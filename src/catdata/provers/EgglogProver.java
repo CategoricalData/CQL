@@ -29,6 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.io.Writer;
 import java.lang.ref.Cleaner;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +54,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVRecord;
 
 /**
  * CQL's use of egglog (https://github.com/egraphs-good/egglog), a program that CQL starts and talks
@@ -74,7 +77,8 @@ import java.util.function.IntFunction;
  * on standard output. CQL sends one command a line and reads standard output up to that mark. It
  * reads nothing from egglog's log; standard error is only kept to quote when a command is refused.
  * The facts of a program, which are most of an instance, go another way: CQL writes them to files
- * as rows of numbers, and egglog reads each file with {@code input} ({@link Session#load}).
+ * as rows of numbers, and egglog reads each file with {@code input} ({@link Session#load}). So do
+ * the tables that a chase reads back, the other way: egglog writes them to files ({@link Model}).
  *
  * <p><b>Program.</b> A theory becomes a sort for each sort, with a relation that holds its
  * universe, and a constructor for each symbol with arguments. Every constant is in the universe of
@@ -102,6 +106,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
   /** The ruleset of the rules that add the facts that egglog reads from files. */
   private static final String FACTS = "R1";
+
+  /** The ruleset of the rules that number the rows of {@link Model}, from files too. */
+  private static final String NUMBERS = "R2";
 
   private final Program program;
   private final Session egglog;
@@ -344,18 +351,28 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return sb.toString();
     }
 
+    /** Writes the facts to temporary files, and returns the commands that have egglog read them. */
+    List<String> input(TempFiles files) throws IOException {
+      return input(facts, files, FACTS, Names::facts);
+    }
+
     /**
      * Writes the facts of each shape to a temporary file, a line of numbers separated by tabs for
-     * each fact, and returns the commands that have egglog read them: for each shape a relation,
-     * which {@code input} fills from the file, and a rule that adds the fact of each of its rows;
-     * then a single run of those rules.
+     * each fact, and returns the commands that have egglog read them: a ruleset; for each shape a
+     * relation, which {@code input} fills from the file, and a rule of the ruleset that adds the
+     * fact of each of its rows; then a single run of the ruleset.
      */
-    List<String> input(TempFiles files) throws IOException {
+    static List<String> input(
+        Map<List<String>, List<int[]>> facts,
+        TempFiles files,
+        String ruleset,
+        IntFunction<String> relations)
+        throws IOException {
       List<String> commands = new ArrayList<>();
-      commands.add("(ruleset " + FACTS + ")");
+      commands.add("(ruleset " + ruleset + ")");
       int n = 0;
       for (Map.Entry<List<String>, List<int[]>> shape : facts.entrySet()) {
-        String relation = Names.facts(n++);
+        String relation = relations.apply(n++);
         Path file = files.file(relation, ".tsv");
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.US_ASCII)) {
           for (int[] numbers : shape.getValue()) {
@@ -380,11 +397,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + ")) ("
                 + Fact.fill(shape.getKey(), i -> "V" + i)
                 + ") :ruleset "
-                + FACTS
+                + ruleset
                 + ")");
         commands.add("(input " + relation + " " + Session.quoted(file.toString()) + ")");
       }
-      commands.add("(run " + FACTS + " 1)");
+      commands.add("(run " + ruleset + " 1)");
       return commands;
     }
   }
@@ -433,11 +450,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       Names.Constant constant = names.constantOf(e.f());
       if (constant != null) {
         text.append('(').append(constant.constructor()).append(' ');
-        shape.add(text.toString());
-        text.setLength(0);
-        numbers.add(constant.number());
-        text.append(')');
-        return this;
+        return number(constant.number()).text(")");
       }
       text.append('(').append(names.symbol(e.f()));
       for (KBExp<C, V> arg : e.getArgs()) {
@@ -445,6 +458,33 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         term(arg);
       }
       text.append(')');
+      return this;
+    }
+
+    /** A term as egglog printed it. */
+    FactWriter term(Sexp term) {
+      if (term.bare) {
+        text.append(term.text());
+        return this;
+      }
+      text.append('(').append(term.head);
+      if (names.isConstant(term) && term.args.size() == 1) {
+        text.append(' ');
+        return number(term.args.get(0).number()).text(")");
+      }
+      for (Sexp arg : term.args) {
+        text.append(' ');
+        term(arg);
+      }
+      text.append(')');
+      return this;
+    }
+
+    /** A number, which is kept apart. */
+    FactWriter number(int n) {
+      shape.add(text.toString());
+      text.setLength(0);
+      numbers.add(n);
       return this;
     }
 
@@ -734,7 +774,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * the relation that holds its universe and I for the function that numbers its rows. F for a
    * symbol with arguments and T for the table of its values; K for the witness of an existential
    * variable of a constraint; V for a variable of a rule; L for the relation that egglog reads the
-   * facts of one shape into.
+   * facts of one shape into, and M for the one that it reads the numbers of rows of one shape into.
    */
   static final class Names {
 
@@ -823,6 +863,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     /** The relation that egglog reads the facts of the n-th shape into. */
     static String facts(int n) {
       return "L" + n;
+    }
+
+    /** The relation that egglog reads the numbers of the rows of the n-th shape into. */
+    static String numbers(int n) {
+      return "M" + n;
     }
 
     /** The witness of an existential variable of the n-th constraint, shown as CQL did: R2x. */
@@ -946,12 +991,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   /**
-   * What egglog holds after saturation, as tables of row numbers. For each sort CQL prints its
-   * universe, which has one row for each element of the sort, numbers the rows, and tells egglog
-   * the numbers; egglog then fills, for each foreign key and attribute, a table from the number of
-   * a row to the number of the row it is sent to. Which row a row is sent to is therefore egglog's
-   * answer, and not a comparison of printed terms. A term is read only for the name of a row of an
-   * entity, and for the value of a row of a type.
+   * What egglog holds after saturation, as tables of row numbers. egglog writes the universe of
+   * each sort, which has one row for each element of the sort, to a file; CQL numbers the rows and
+   * has egglog read the numbers from files; egglog then fills, for each foreign key and attribute,
+   * a table from the number of a row to the number of the row it is sent to, and writes it to a
+   * file too. Which row a row is sent to is therefore egglog's answer, and not a comparison of
+   * printed terms. A term is read only for the name of a row of an entity, and for the value of a
+   * row of a type. The files are temporary files, deleted once they are read.
    */
   private static final class Model {
     private final Names names;
@@ -982,6 +1028,15 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     Model(Session egglog, Names names, Schema<String, String, Sym, Fk, Att> schema) {
       this.names = names;
       this.schema = schema;
+      try (TempFiles files = new TempFiles()) {
+        read(egglog, files);
+      } catch (IOException e) {
+        throw new RuntimeException("CQL cannot exchange files with egglog: " + e.getMessage(), e);
+      }
+    }
+
+    private void read(Session egglog, TempFiles files) throws IOException {
+      Map<String, Path> tableFiles = new HashMap<>();
       List<Chc<String, String>> sorts = new ArrayList<>();
       for (String ty : schema.typeSide.tys) {
         sorts.add(Chc.inLeft(ty));
@@ -993,14 +1048,14 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // The rows of each sort, and a number for each.
       List<String> commands = new ArrayList<>();
       for (Chc<String, String> sort : sorts) {
-        commands.add("(print-function " + names.universe(sort) + ")");
+        commands.add(write(names.universe(sort), files, tableFiles));
       }
-      List<List<String>> printed = egglog.ask(commands);
+      egglog.run(commands);
       commands = new ArrayList<>();
-      for (int s = 0; s < sorts.size(); s++) {
-        Chc<String, String> sort = sorts.get(s);
+      Map<List<String>, List<int[]>> numbered = new LinkedHashMap<>();
+      for (Chc<String, String> sort : sorts) {
         List<Sexp> terms = new ArrayList<>();
-        for (Sexp row : Sexp.rows(printed.get(s), names.universe(sort), 1)) {
+        for (Sexp row : Sexp.rows(tableFiles.get(names.universe(sort)), names.universe(sort), 1)) {
           if (row.args.get(0).bare) {
             throw new RuntimeException("egglog has no term for a row of " + sort + ".");
           }
@@ -1012,12 +1067,23 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         commands.add("(function " + number + " (" + names.sort(sort) + ") i64 :no-merge)");
         Map<String, Integer> numbers = new HashMap<>();
         for (int i = 0; i < terms.size(); i++) {
-          commands.add("(set (" + number + " " + terms.get(i).text() + ") " + i + ")");
+          Fact fact =
+              new FactWriter(names)
+                  .text("(set (" + number + " ")
+                  .term(terms.get(i))
+                  .text(") ")
+                  .number(i)
+                  .text(")")
+                  .fact();
+          numbered.computeIfAbsent(fact.shape(), s -> new ArrayList<>()).add(fact.numbers());
           numbers.put(terms.get(i).text(), i);
         }
         if (!sort.left) {
           rowOf.put(sort.r, numbers);
         }
+      }
+      if (!numbered.isEmpty()) {
+        commands.addAll(Program.input(numbered, files, NUMBERS, Names::numbers));
       }
       egglog.run(commands);
 
@@ -1053,19 +1119,17 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + ")");
       }
       commands.add("(run " + TABLES + " 1)");
-      egglog.run(commands);
-      commands = new ArrayList<>();
       for (Object f : functions.keySet()) {
-        commands.add("(print-function " + names.table(f) + ")");
+        commands.add(write(names.table(f), files, tableFiles));
       }
-      printed = egglog.ask(commands);
-      int n = 0;
+      egglog.run(commands);
       for (Map.Entry<Object, Pair<Chc<String, String>, Chc<String, String>>> f :
           functions.entrySet()) {
         int[] to = new int[rows.get(f.getValue().first).size()];
         Arrays.fill(to, -1);
         int targets = rows.get(f.getValue().second).size();
-        for (Sexp row : Sexp.rows(printed.get(n++), names.table(f.getKey()), 2)) {
+        String table = names.table(f.getKey());
+        for (Sexp row : Sexp.rows(tableFiles.get(table), table, 2)) {
           int from = row.args.get(0).number();
           int target = row.args.get(1).number();
           if (from < 0 || from >= to.length || target < 0 || target >= targets || to[from] != -1) {
@@ -1100,8 +1164,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               "(extract (" + names.rowNumber(Chc.inRight(en.getKey())) + " " + term + "))");
         }
       }
-      printed = egglog.ask(commands);
-      n = 0;
+      List<List<String>> printed = egglog.ask(commands);
+      int n = 0;
       for (Map.Entry<String, Set<String>> en : asked.entrySet()) {
         for (String term : en.getValue()) {
           List<String> answer = printed.get(n++);
@@ -1126,6 +1190,21 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         first.put(en, rowsBefore);
         rowsBefore += gens.length;
       }
+    }
+
+    /**
+     * The command that has egglog write the rows of a table, as CSV, to a temporary file, which is
+     * noted as the table's.
+     */
+    private static String write(String table, TempFiles files, Map<String, Path> tableFiles)
+        throws IOException {
+      Path file = files.file(table, ".csv");
+      tableFiles.put(table, file);
+      return "(print-function "
+          + table
+          + " :file "
+          + Session.quoted(file.toString())
+          + " :mode csv)";
     }
 
     /** Notes the terms for rows inside a value whose row numbers are not known yet. */
@@ -1284,22 +1363,32 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     /**
-     * The rows of a table as {@code print-function} prints them: a line with an opening bracket,
-     * for each row a line with the table applied to its columns, an arrow and what that makes, and
-     * a line with a closing bracket.
+     * The rows of a table as {@code print-function} writes them to a file with {@code :mode csv}: a
+     * record for each row, with the name of the table, a term for each column, and what the row
+     * makes, which for a relation is the row itself. Each row is read as the table applied to its
+     * columns, as in {@code (T0_name 3 1)}.
      */
-    static List<Sexp> rows(List<String> printed, String table, int columns) {
-      List<Sexp> ret = new ArrayList<>(printed.size());
-      for (String line : printed) {
-        String trimmed = line.trim();
-        if (trimmed.isEmpty() || trimmed.equals("(") || trimmed.equals(")")) {
-          continue;
+    static List<Sexp> rows(Path file, String table, int columns) throws IOException {
+      List<Sexp> ret = new ArrayList<>();
+      try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        for (CSVRecord record : CSVFormat.RFC4180.parse(in)) {
+          List<String> fields = record.toList();
+          List<String> row = fields.subList(0, Math.min(fields.size(), columns + 1));
+          String line = "(" + String.join(" ", row) + ")";
+          if (fields.size() < columns + 1 || fields.size() > columns + 2) {
+            throw unreadable(line);
+          }
+          Sexp parsed = read(line);
+          if (!parsed.head.equals(table) || parsed.args.size() != columns) {
+            throw unreadable(line);
+          }
+          for (int i = 0; i < columns; i++) {
+            if (!parsed.args.get(i).text().equals(row.get(i + 1))) {
+              throw unreadable(line);
+            }
+          }
+          ret.add(parsed);
         }
-        Sexp row = read(line);
-        if (!row.head.equals(table) || row.args.size() != columns) {
-          throw unreadable(line);
-        }
-        ret.add(row);
       }
       return ret;
     }

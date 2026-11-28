@@ -44,8 +44,9 @@ import org.junit.jupiter.api.io.TempDir;
  * AgainstEgglog}, against a real egglog. CQL starts egglog with {@code --mode interactive}, writes
  * one command a line, and reads its standard output up to the {@code (done)} or {@code (error)}
  * that ends each line; the facts of a program it writes to files, which egglog reads with {@code
- * input}. A stand-in is a shell script that records the lines it reads, and the files that a line
- * has it read, and ends each line with a mark.
+ * input}, and the tables that a chase reads back egglog writes to files. A stand-in is a shell
+ * script that records the lines it reads, and the files that a line has it read, writes the files
+ * that a line has it write, and ends each line with a mark.
  */
 class EgglogProverTest {
 
@@ -123,15 +124,21 @@ class EgglogProverTest {
     return Files.readString(dir.resolve(name + ".input"));
   }
 
-  /** What a stand-in read, with the path of each file that a line has it read shown as FILE. */
+  /**
+   * What a stand-in read, with the path of each file that a line has it read or write shown as
+   * FILE.
+   */
   private String sent(String name) throws Exception {
-    return input(name).replaceAll("\\(input (L[0-9]+) \"[^\"\n]*\"\\)", "(input $1 FILE)");
+    return input(name)
+        .replaceAll("\\(input ([LM][0-9]+) \"[^\"\n]*\"\\)", "(input $1 FILE)")
+        .replaceAll(" :file \"[^\"\n]*\"", " :file FILE");
   }
 
-  /** The files that a stand-in was told to read. */
+  /** The files that a stand-in was told to read or write. */
   private List<Path> files(String name) throws Exception {
     List<Path> files = new ArrayList<>();
-    Matcher m = Pattern.compile("\\(input L[0-9]+ \"([^\"\n]*)\"\\)").matcher(input(name));
+    Matcher m =
+        Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
     while (m.find()) {
       files.add(Path.of(m.group(1)));
     }
@@ -554,31 +561,32 @@ class EgglogProverTest {
   }
 
   /**
-   * The chase of {@code use_egglog_for_chase = true}, run against a stand-in that answers the
-   * commands that print a table with the lines that egglog 3.0.0 prints for it.
+   * The chase of {@code use_egglog_for_chase = true}, run against a stand-in that writes, for the
+   * commands that write a table to a file, the lines that egglog 3.0.0 writes for it.
    */
   @Nested
   class Chase {
 
     private int stubs = 0;
 
-    /** The two rows of Person, in the order egglog happens to print them. */
+    /** The two rows of Person, in the order egglog happens to write them. */
     private static final String PERSONS =
         """
-           (U1_Person (C1_Person 1)) -> (U1_Person (C1_Person 1))
-           (U1_Person (C1_Person 0)) -> (U1_Person (C1_Person 0))
+        U1_Person,(C1_Person 1),(U1_Person (C1_Person 1))
+        U1_Person,(C1_Person 0),(U1_Person (C1_Person 0))
         """;
 
     /** The table of name: the row of each person, and the row of its name. */
     private static final String NAMES =
         """
-           (T0_name 1 1) -> (T0_name 1 1)
-           (T0_name 0 0) -> (T0_name 0 0)
+        T0_name,1,1,(T0_name 1 1)
+        T0_name,0,0,(T0_name 0 0)
         """;
 
     /**
-     * A stand-in that prints the two names, the rows of Person and the rows of the table of name as
-     * given, and that finds no check to hold. It is named chase1, chase2 and so on.
+     * A stand-in that writes the two names, the rows of Person and the rows of the table of name as
+     * given, each to the file that the line names, and that finds no check to hold. It is named
+     * chase1, chase2 and so on.
      */
     private String tables(String persons, String names) throws Exception {
       return script(
@@ -587,20 +595,14 @@ class EgglogProverTest {
           while IFS= read -r line; do
             printf '%%s\\n' "$line" >> "$0.input"
           %s
+            file=${line#*\\"}
+            file=${file%%\\"*}
             case "$line" in
-              "(print-function U0_String)")
-                echo "("
-                echo "   (U0_String (C0_String 0)) -> (U0_String (C0_String 0))"
-                echo "   (U0_String (C0_String 1)) -> (U0_String (C0_String 1))"
-                echo ")" ;;
-              "(print-function U1_Person)")
-                echo "("
-                printf '%%s' '%s'
-                echo ")" ;;
-              "(print-function T0_name)")
-                echo "("
-                printf '%%s' '%s'
-                echo ")" ;;
+              "(print-function U0_String :file "*)
+                printf '%%s\\n' 'U0_String,(C0_String 0),(U0_String (C0_String 0))' \\
+                  'U0_String,(C0_String 1),(U0_String (C0_String 1))' > "$file" ;;
+              "(print-function U1_Person :file "*) printf '%%s' '%s' > "$file" ;;
+              "(print-function T0_name :file "*) printf '%%s' '%s' > "$file" ;;
               "(check"*) echo "(error)"; continue ;;
             esac
             echo "(done)"
@@ -646,9 +648,10 @@ class EgglogProverTest {
     }
 
     /**
-     * CQL writes the program, with its facts in files, has egglog run it, prints the rows of each
-     * sort, numbers them in the order of their terms, and prints the table that egglog fills for
-     * the attribute.
+     * CQL writes the program, with its facts in files, has egglog run it and write the rows of each
+     * sort to a file, numbers the rows in the order of their terms, has egglog read the numbers
+     * from files, and has it write the table that it fills for the attribute to a file. The files,
+     * temporary files of Java's, are gone afterwards.
      */
     @Test
     void readsTheRowsAndTheirAttributesFromEgglog() throws Exception {
@@ -704,22 +707,35 @@ class EgglogProverTest {
                   (input L2 FILE)
                   (run R1 1)
                   (run-schedule (saturate (run)))
-                  (print-function U0_String)
-                  (print-function U1_Person)
+                  (print-function U0_String :file FILE :mode csv)
+                  (print-function U1_Person :file FILE :mode csv)
                   (function I0_String (S0_String) i64 :no-merge)
-                  (set (I0_String (C0_String 0)) 0)
-                  (set (I0_String (C0_String 1)) 1)
                   (function I1_Person (S1_Person) i64 :no-merge)
-                  (set (I1_Person (C1_Person 0)) 0)
-                  (set (I1_Person (C1_Person 1)) 1)
+                  (ruleset R2)
+                  (relation M0 (i64 i64))
+                  (rule ((M0 V0 V1)) ((set (I0_String (C0_String V0)) V1)) :ruleset R2)
+                  (input M0 FILE)
+                  (relation M1 (i64 i64))
+                  (rule ((M1 V0 V1)) ((set (I1_Person (C1_Person V0)) V1)) :ruleset R2)
+                  (input M1 FILE)
+                  (run R2 1)
                   (ruleset R0)
                   (relation T0_name (i64 i64))
                   """
                   + table
-                  + "(run R0 1)\n(print-function T0_name)\n"),
+                  + "(run R0 1)\n(print-function T0_name :file FILE :mode csv)\n"),
           input);
       assertEquals(
-          "L0\n0\n1\nL1\n0\n1\nL2\n0\t0\n1\t1\n", Files.readString(dir.resolve("chase1.rows")));
+          "L0\n0\n1\nL1\n0\n1\nL2\n0\t0\n1\t1\nM0\n0\t0\n1\t1\nM1\n0\t0\n1\t1\n",
+          Files.readString(dir.resolve("chase1.rows")));
+      List<Path> files = files("chase1");
+      assertEquals(8, files.size(), files.toString());
+      Path tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
+      for (Path file : files) {
+        assertEquals(tmp, file.getParent(), file.toString());
+        assertTrue(file.getFileName().toString().startsWith("cql-egglog-"), file.toString());
+        assertFalse(Files.exists(file), file.toString());
+      }
     }
 
     /** A row that is the witness of a constraint is named as CQL named it before: R2q(a). */
@@ -727,8 +743,8 @@ class EgglogProverTest {
     void namesARowByItsTerm() throws Exception {
       String persons =
           """
-             (U1_Person (K0_q (C1_Person 0))) -> (U1_Person (K0_q (C1_Person 0)))
-             (U1_Person (C1_Person 0)) -> (U1_Person (C1_Person 0))
+          U1_Person,(K0_q (C1_Person 0)),(U1_Person (K0_q (C1_Person 0)))
+          U1_Person,(C1_Person 0),(U1_Person (C1_Person 0))
           """;
       AqlMultiDriver d = run(tables(persons, NAMES));
       assertNull(d.env.exn);
@@ -780,21 +796,29 @@ class EgglogProverTest {
 
     @Test
     void refusesWhatItCannotRead() throws Exception {
-      String one = "   (T0_name 0 0)";
+      String one = "T0_name,0,0,(T0_name 0 0)";
       String msg = refusal(PERSONS, one);
       assertTrue(msg.contains("egglog gave no value for name on a row."), msg);
-      msg = refusal(PERSONS, "   (T0_name 0 7)");
+      msg = refusal(PERSONS, "T0_name,0,7,(T0_name 0 7)");
       assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0 7)"), msg);
-      msg = refusal(PERSONS, "   (T0_name zero 0)");
-      assertTrue(msg.contains("CQL cannot read what egglog printed:    (T0_name zero 0)"), msg);
-      msg = refusal("   (U1_Person Unextractable)", one);
+      msg = refusal(PERSONS, "T0_name,zero,0,(T0_name zero 0)");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name zero 0)"), msg);
+      msg = refusal(PERSONS, "T0_name,0,0");
+      assertTrue(msg.contains("egglog gave no value for name on a row."), msg);
+      msg = refusal(PERSONS, "T0_name,0");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0)"), msg);
+      msg = refusal(PERSONS, "T1_nick,0,0,(T1_nick 0 0)");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T1_nick 0 0)"), msg);
+      msg = refusal(PERSONS, "T0_name,0 0,0,(T0_name 0 0 0)");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0 0 0)"), msg);
+      msg = refusal("U1_Person,Unextractable,(U1_Person Unextractable)", one);
       assertTrue(msg.contains("egglog has no term for a row of inr Person."), msg);
-      msg = refusal("   (U1_Person (F9_z))", one);
+      msg = refusal("U1_Person,(F9_z),(U1_Person (F9_z))", one);
       assertTrue(msg.contains("egglog printed a name that CQL did not give it: (F9_z)"), msg);
-      msg = refusal("   (U1_Person (C1_Person 9))", one);
+      msg = refusal("U1_Person,(C1_Person 9),(U1_Person (C1_Person 9))", one);
       assertTrue(msg.contains("CQL did not give it: (C1_Person 9)"), msg);
-      msg = refusal("   (U1_Person (C1_Person 0)", one);
-      assertTrue(msg.contains("cannot read what egglog printed:    (U1_Person (C1_Person 0)"), msg);
+      msg = refusal("U1_Person,(C1_Person 0,(U1_Person (C1_Person 0)", one);
+      assertTrue(msg.contains("cannot read what egglog printed: (U1_Person (C1_Person 0)"), msg);
     }
 
     @Test
