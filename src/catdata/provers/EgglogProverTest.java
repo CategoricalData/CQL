@@ -766,6 +766,30 @@ class EgglogProverTest {
       assertEquals(sent, input("chase1"));
     }
 
+    /**
+     * The result is made from egglog's tables alone: a row is its number, in the order of the rows'
+     * terms, it is shown by its generator, and a value is what the table gives, with no equations.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void makesTheResultFromTheNumbersOfTheRows() throws Exception {
+      AqlMultiDriver d = run(tables(PERSONS, NAMES));
+      assertNull(d.env.exn);
+      Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
+          (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
+              (Object) d.env.defs.insts.get("J");
+      List<Integer> rows = new ArrayList<>();
+      j.algebra().en("Person").forEach(rows::add);
+      assertEquals(List.of(0, 1), rows);
+      assertEquals("a", j.algebra().printX("Person", 0));
+      assertEquals("b", j.algebra().printX("Person", 1));
+      Att name = Att.Att("Person", "name");
+      assertEquals("Alice", j.algebra().att(name, 0).toString());
+      assertEquals("Bob", j.algebra().att(name, 1).toString());
+      assertTrue(j.algebra().talg().sks.isEmpty());
+      assertTrue(j.algebra().talg().eqsNoDefns().isEmpty());
+    }
+
     /** Asks J whether its two rows are equal, and whether their names are. */
     @SuppressWarnings("unchecked")
     private <X, Y> void askAboutItsTwoRows(AqlMultiDriver d) {
