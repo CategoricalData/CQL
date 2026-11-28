@@ -31,6 +31,7 @@ import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
 import java.lang.ref.Cleaner;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -867,6 +868,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return "I" + sort(sort).substring(1);
     }
 
+    /** How many constants of a sort there are, labelled nulls apart. */
+    int constantsOf(Object sort) {
+      return numbered.get(constants(sort)).size();
+    }
+
     /** The term of a constant, or null for a symbol that takes arguments. */
     String constant(Object symbol) {
       Constant c = constants.get(symbol);
@@ -979,6 +985,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** For each entity, its generators by row number. */
     private final Map<String, String[]> generators = new HashMap<>();
+
+    /**
+     * The equations between values that the values as egglog prints them do not show: an
+     * application of a function of the type side, or a constant, and the term printed for its
+     * value.
+     */
+    private final List<Sexp[]> equations = new ArrayList<>();
 
     Model(Session egglog, Names names, Schema<String, String, Sym, Fk, Att> schema) {
       this.names = names;
@@ -1100,7 +1113,34 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         cells.put(f.getKey(), to);
       }
 
-      // The rows that the terms inside the values of attributes stand for.
+      // Each application of a function of the type side, and each constant of a type with two or
+      // more, whose value egglog prints as some other term: an equation between values.
+      Map<String, Integer> applied = new LinkedHashMap<>();
+      for (Map.Entry<Sym, Pair<List<String>, String>> sym : schema.typeSide.syms.entrySet()) {
+        if (!sym.getValue().first.isEmpty()) {
+          applied.put(names.symbol(Head.SymHead(sym.getKey())), sym.getValue().first.size());
+        }
+      }
+      for (String ty : schema.typeSide.tys) {
+        if (names.constantsOf(Chc.inLeft(ty)) > 1) {
+          applied.put(names.constants(Chc.inLeft(ty)), 1);
+        }
+      }
+      commands = new ArrayList<>();
+      for (String table : applied.keySet()) {
+        commands.add(write(table, files, tableFiles));
+      }
+      egglog.run(commands);
+      for (Map.Entry<String, Integer> table : applied.entrySet()) {
+        for (Sexp[] row :
+            Sexp.values(tableFiles.get(table.getKey()), table.getKey(), table.getValue())) {
+          if (!row[0].text().equals(row[1].text())) {
+            equations.add(row);
+          }
+        }
+      }
+
+      // The rows that the terms inside the values of attributes, and of those equations, stand for.
       Map<String, Set<String>> asked = new LinkedHashMap<>();
       for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
         List<Sexp> values = rows.get(Chc.inLeft(att.getValue().second));
@@ -1111,6 +1151,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
             rowsInside(values.get(value), asked);
           }
         }
+      }
+      for (Sexp[] equation : equations) {
+        rowsInside(equation[0], asked);
+        rowsInside(equation[1], asked);
       }
       commands = new ArrayList<>();
       for (Map.Entry<String, Set<String>> en : asked.entrySet()) {
@@ -1225,6 +1269,20 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private final TAlg<String, Sym, Chc<String, Pair<Integer, Att>>> talg =
         new TAlg<>(new LinkedHashMap<>(), new ArrayList<>());
 
+    /**
+     * The term that each value defined by an equation is ({@link #define}), and, once it is asked
+     * for, the same term with the values defined in it substituted.
+     */
+    private final Map<
+            Chc<String, Pair<Integer, Att>>,
+            Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>
+        defined = new HashMap<>();
+
+    private final Map<
+            Chc<String, Pair<Integer, Att>>,
+            Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>
+        substituted = new HashMap<>();
+
     private final DP<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> values;
 
     Result(Model model, AqlOptions ops, ProverName prover) {
@@ -1248,6 +1306,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         }
         fks.put(fk.getKey(), rows);
       }
+      // The value of each row of a type that is the value of an attribute, as a term.
       Map<String, List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
           made = new HashMap<>();
       for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
@@ -1256,24 +1315,179 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
             made.computeIfAbsent(
                 att.getValue().second,
                 type -> new ArrayList<>(Collections.nCopies(terms.size(), null)));
+        for (int v : model.cells.get(Head.AttHead(att.getKey()))) {
+          if (done.get(v) == null) {
+            done.set(v, value(model, terms.get(v)));
+          }
+        }
+      }
+
+      // The equations that the values do not show, as CQL's own chase keeps them: one that defines
+      // a labelled null, or the attribute of a row, by a term without it puts that term in its
+      // place, as the type algebra of an instance does.
+      List<
+              Pair<
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+          equations = new ArrayList<>();
+      for (Sexp[] equation : model.equations) {
+        equations.add(new Pair<>(value(model, equation[0]), value(model, equation[1])));
+      }
+      define(equations);
+      for (var done : made.values()) {
+        for (int i = 0; i < done.size(); i++) {
+          if (done.get(i) != null) {
+            var t = substitute(done.get(i));
+            done.set(i, schema.typeSide.js.java_tys.isEmpty() ? t : schema.typeSide.js.reduce(t));
+          }
+        }
+      }
+      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
+        var done = made.get(att.getValue().second);
         int[] to = model.cells.get(Head.AttHead(att.getKey()));
         List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> column =
             new ArrayList<>(to.length);
         for (int v : to) {
-          if (done.get(v) == null) {
-            var t = value(model, terms.get(v));
-            done.set(v, schema.typeSide.js.java_tys.isEmpty() ? t : schema.typeSide.js.reduce(t));
-          }
           column.add(done.get(v));
         }
         atts.put(att.getKey(), column);
       }
+
+      // The other equations are the type algebra's, apart from those that the type side proves.
       AqlOptions options =
           new AqlOptions(
               new AqlOptions(ops, AqlOption.prover, prover), AqlOption.completion_precedence, null);
-      values =
+      var free =
           AqlProver.createInstance(
               options, talg.toCollage(schema.typeSide, true), Schema.terminal(schema.typeSide));
+      var left = remaining(equations, free);
+      if (left.isEmpty()) {
+        values = free;
+      } else {
+        talg.eqsNoDefns().addAll(left);
+        values =
+            AqlProver.createInstance(
+                options, talg.toCollage(schema.typeSide, true), Schema.terminal(schema.typeSide));
+      }
+    }
+
+    /**
+     * Solves the equations that define a labelled null or the attribute of a row by a term in which
+     * it does not occur, one at a time until none is left, as CQL's type algebras are simplified.
+     */
+    private void define(
+        List<
+                Pair<
+                    Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                    Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+            equations) {
+      for (boolean changed = true; changed; ) {
+        changed = false;
+        for (var equation : equations) {
+          var l = substitute(equation.first);
+          var r = substitute(equation.second);
+          if (l.sk() != null && talg.sks.containsKey(l.sk()) && !r.contains(Head.SkHead(l.sk()))) {
+            define(l.sk(), r);
+            changed = true;
+          } else if (r.sk() != null
+              && talg.sks.containsKey(r.sk())
+              && !l.contains(Head.SkHead(r.sk()))) {
+            define(r.sk(), l);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    private void define(
+        Chc<String, Pair<Integer, Att>> y,
+        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> term) {
+      talg.sks.remove(y);
+      defined.put(y, term);
+      substituted.clear();
+    }
+
+    /**
+     * A term with each value that an equation defines replaced by its definition, and so on in that
+     * definition. A definition is substituted once until the next value is defined, so that many
+     * definitions take time in proportion to their number.
+     */
+    private Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> substitute(
+        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> term) {
+      if (defined.isEmpty()) {
+        return term;
+      } else if (term.sk() != null) {
+        var definition = defined.get(term.sk());
+        if (definition == null) {
+          return term;
+        }
+        var ret = substituted.get(term.sk());
+        if (ret == null) {
+          ret = substitute(definition);
+          substituted.put(term.sk(), ret);
+        }
+        return ret;
+      } else if (term.sym() == null || term.args.isEmpty()) {
+        return term;
+      }
+      List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> args =
+          new ArrayList<>(term.args.size());
+      boolean changed = false;
+      for (var arg : term.args) {
+        var s = substitute(arg);
+        args.add(s);
+        changed = changed || s != arg;
+      }
+      return changed ? Term.Sym(term.sym(), args) : term;
+    }
+
+    /**
+     * The equations left once those that define a value are solved: those of the type algebra. An
+     * equation that holds once the values are substituted, or that the type side proves, is
+     * dropped; one between two different values computed in Java is refused, as CQL refuses it.
+     */
+    private List<
+            Pair<
+                Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+        remaining(
+            List<
+                    Pair<
+                        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+                equations,
+            DP<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> free) {
+      List<
+              Pair<
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+          ret = new ArrayList<>();
+      Set<String> contradictions = new LinkedHashSet<>();
+      for (var equation : equations) {
+        var l = substitute(equation.first);
+        var r = substitute(equation.second);
+        var a = schema.typeSide.js.reduce(l);
+        var b = schema.typeSide.js.reduce(r);
+        if (l.equals(r) || a.equals(b) || equalNumbers(a, b)) {
+          continue;
+        }
+        if (a.obj() != null && b.obj() != null) {
+          contradictions.add(a + " = " + b);
+        } else if (!free.eq(null, l, r)) {
+          ret.add(new Pair<>(l, r));
+        }
+      }
+      if (!contradictions.isEmpty()) {
+        throw new RuntimeException("Contradictions: \n" + String.join("\n", contradictions));
+      }
+      return ret;
+    }
+
+    /** Whether two values are the same decimal number, written differently. */
+    private static boolean equalNumbers(Term<?, ?, ?, ?, ?, ?, ?> a, Term<?, ?, ?, ?, ?, ?, ?> b) {
+      return a.obj() instanceof BigDecimal x
+          && b.obj() instanceof BigDecimal y
+          && x.compareTo(y) == 0;
     }
 
     /**
@@ -1490,12 +1704,30 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      */
     static List<Sexp> rows(Path file, String table, int columns) throws IOException {
       List<Sexp> ret = new ArrayList<>();
+      for (Sexp[] row : table(file, table, columns, false)) {
+        ret.add(row[0]);
+      }
+      return ret;
+    }
+
+    /**
+     * The rows of the table of a function, as {@link #rows} reads them, each with what egglog
+     * printed for its value: the function applied to its columns, as in {@code (F2_succ (F0_age
+     * (C1_P 0)))}, and that value, as in {@code (F1_next (C1_P 0))}.
+     */
+    static List<Sexp[]> values(Path file, String table, int columns) throws IOException {
+      return table(file, table, columns, true);
+    }
+
+    private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
+        throws IOException {
+      List<Sexp[]> ret = new ArrayList<>();
       try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
         for (CSVRecord record : CSVFormat.RFC4180.parse(in)) {
           List<String> fields = record.toList();
           List<String> row = fields.subList(0, Math.min(fields.size(), columns + 1));
           String line = "(" + String.join(" ", row) + ")";
-          if (fields.size() < columns + 1 || fields.size() > columns + 2) {
+          if (fields.size() != columns + 2 && (valued || fields.size() != columns + 1)) {
             throw unreadable(line);
           }
           Sexp parsed = read(line);
@@ -1507,7 +1739,15 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               throw unreadable(line);
             }
           }
-          ret.add(parsed);
+          Sexp value = null;
+          if (valued) {
+            String column = fields.get(columns + 1);
+            value = read(column);
+            if (!value.text().equals(column)) {
+              throw unreadable(line + " -> " + column);
+            }
+          }
+          ret.add(new Sexp[] {parsed, value});
         }
       }
       return ret;

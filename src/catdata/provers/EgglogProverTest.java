@@ -583,12 +583,23 @@ class EgglogProverTest {
         T0_name,0,0,(T0_name 0 0)
         """;
 
-    /**
-     * A stand-in that writes the two names, the rows of Person and the rows of the table of name as
-     * given, each to the file that the line names, and that finds no check to hold. It is named
-     * chase1, chase2 and so on.
-     */
+    /** The two constants of String, Alice and Bob, each its own value. */
+    private static final String CONSTANTS =
+        """
+        C0_String,0,(C0_String 0)
+        C0_String,1,(C0_String 1)
+        """;
+
     private String tables(String persons, String names) throws Exception {
+      return tables(persons, names, CONSTANTS);
+    }
+
+    /**
+     * A stand-in that writes the two names, the rows of Person, the rows of the table of name and
+     * the values of the constants of String as given, each to the file that the line names, and
+     * that finds no check to hold. It is named chase1, chase2 and so on.
+     */
+    private String tables(String persons, String names, String constants) throws Exception {
       return script(
           "chase" + (++stubs),
           """
@@ -603,12 +614,13 @@ class EgglogProverTest {
                   'U0_String,(C0_String 1),(U0_String (C0_String 1))' > "$file" ;;
               "(print-function U1_Person :file "*) printf '%%s' '%s' > "$file" ;;
               "(print-function T0_name :file "*) printf '%%s' '%s' > "$file" ;;
+              "(print-function C0_String :file "*) printf '%%s' '%s' > "$file" ;;
               "(check"*) echo "(error)"; continue ;;
             esac
             echo "(done)"
           done
           """
-              .formatted(READ, persons, names));
+              .formatted(READ, persons, names, constants));
     }
 
     private AqlMultiDriver run(String path) throws Exception {
@@ -723,13 +735,14 @@ class EgglogProverTest {
                   (relation T0_name (i64 i64))
                   """
                   + table
-                  + "(run R0 1)\n(print-function T0_name :file FILE :mode csv)\n"),
+                  + "(run R0 1)\n(print-function T0_name :file FILE :mode csv)\n"
+                  + "(print-function C0_String :file FILE :mode csv)\n"),
           input);
       assertEquals(
           "L0\n0\n1\nL1\n0\n1\nL2\n0\t0\n1\t1\nM0\n0\t0\n1\t1\nM1\n0\t0\n1\t1\n",
           Files.readString(dir.resolve("chase1.rows")));
       List<Path> files = files("chase1");
-      assertEquals(8, files.size(), files.toString());
+      assertEquals(9, files.size(), files.toString());
       Path tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
       for (Path file : files) {
         assertEquals(tmp, file.getParent(), file.toString());
@@ -788,6 +801,38 @@ class EgglogProverTest {
       assertEquals("Bob", j.algebra().att(name, 1).toString());
       assertTrue(j.algebra().talg().sks.isEmpty());
       assertTrue(j.algebra().talg().eqsNoDefns().isEmpty());
+    }
+
+    /**
+     * Where egglog holds two constants as one value, which it prints as the first, the result keeps
+     * the equation, as CQL's own chase does: the value of b's name is Bob, and Bob = Alice.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void keepsAnEquationThatTheValuesDoNotShow() throws Exception {
+      String names =
+          """
+          T0_name,1,0,(T0_name 1 0)
+          T0_name,0,0,(T0_name 0 0)
+          """;
+      String constants =
+          """
+          C0_String,0,(C0_String 0)
+          C0_String,1,(C0_String 0)
+          """;
+      AqlMultiDriver d = run(tables(PERSONS, names, constants));
+      assertNull(d.env.exn);
+      Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
+          (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
+              (Object) d.env.defs.insts.get("J");
+      Att name = Att.Att("Person", "name");
+      assertEquals("Alice", j.algebra().att(name, 1).toString());
+      assertEquals(
+          "[(Bob, Alice)]", String.valueOf(new ArrayList<>(j.algebra().talg().eqsNoDefns())));
+      assertFalse(j.algebra().hasFreeTypeAlgebra());
+      Term<String, String, Sym, Fk, Att, Integer, Object> bob =
+          Term.Sym(Sym.Sym("Bob", new Pair<>(List.of(), "String")), List.of());
+      assertTrue(j.dp().eq(null, Term.Att(name, Term.Gen(1)), bob));
     }
 
     /** Asks J whether its two rows are equal, and whether their names are. */
@@ -1376,6 +1421,87 @@ class EgglogProverTest {
       d = run(program.replace("SECOND", ""));
       String msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Cannot automatically"), msg);
+    }
+
+    /** The row of an instance that its generator names. */
+    private <X, Y> X row(
+        Instance<String, String, Sym, Fk, Att, String, String, X, Y> i, String gen) {
+      for (String en : i.schema().ens) {
+        for (X x : i.algebra().en(en)) {
+          if (i.algebra().printX(en, x).toString().equals(gen)) {
+            return x;
+          }
+        }
+      }
+      throw new AssertionError("no row " + gen);
+    }
+
+    private static Sym symbol(Instance<?, ?, Sym, ?, ?, ?, ?, ?, ?> i, String name) {
+      for (Sym s : i.schema().typeSide.syms.keySet()) {
+        if (s.toString().equals(name)) {
+          return s;
+        }
+      }
+      throw new AssertionError("no symbol " + name);
+    }
+
+    /**
+     * A value that applies a function of the type side to another attribute of its row is that
+     * application, as in CQL's own chase, though egglog prints the attribute itself for it, which
+     * costs less: a.next is succ(a.age).
+     */
+    @Test
+    void keepsAValueThatAppliesAFunctionToAnotherAttribute() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types Int constants one : Int functions succ : Int -> Int }
+              schema S = literal : Ty { entities P attributes age next : P -> Int }
+              instance I = literal : S {
+                generators a b : P equations a.next = succ(a.age) b.age = one b.next = succ(one) }
+              constraints C = literal : S { forall p q : P where p.next = q.next -> where p = q }
+              """
+                  + CHASES);
+      assertNull(d.env.exn);
+      for (String chase : List.of("Native", "Egg")) {
+        var i = instance(d, chase);
+        var a = row(i, "a");
+        var age = i.algebra().att(Att.Att("P", "age"), a);
+        assertEquals(
+            Term.Sym(symbol(i, "succ"), List.of(age)),
+            i.algebra().att(Att.Att("P", "next"), a),
+            chase);
+        assertTrue(i.algebra().hasFreeTypeAlgebra(), chase);
+      }
+    }
+
+    /**
+     * Two constants that the chase makes one value stay equal in the result, as in CQL's own chase,
+     * though egglog prints one of them for both: Alice = Bob, in the type algebra.
+     */
+    @Test
+    void keepsTwoConstantsThatTheChaseEquates() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types String constants Alice Bob : String }
+              schema S = literal : Ty { entities P attributes name : P -> String }
+              instance I = literal : S { generators a b : P equations a.name = Alice b.name = Bob }
+              constraints C = literal : S { forall p q : P -> where p.name = q.name }
+              instance Native = chase C I { options require_consistency = false }
+              instance Egg = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+              """);
+      assertNull(d.env.exn);
+      for (String chase : List.of("Native", "Egg")) {
+        var i = instance(d, chase);
+        Term<String, String, Sym, Fk, Att, String, String> alice =
+            Term.Sym(symbol(i, "Alice"), List.of());
+        Term<String, String, Sym, Fk, Att, String, String> bob =
+            Term.Sym(symbol(i, "Bob"), List.of());
+        assertTrue(i.dp().eq(null, alice, bob), chase);
+        assertEquals(1, i.algebra().talg().eqsNoDefns().size(), chase);
+        assertFalse(i.algebra().hasFreeTypeAlgebra(), chase);
+      }
     }
   }
 }
