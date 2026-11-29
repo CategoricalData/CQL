@@ -363,7 +363,76 @@ class EgglogProverTest {
       assertEquals(tmp, file.getParent(), file.toString());
       assertTrue(file.getFileName().toString().startsWith("cql-egglog-L"), file.toString());
       assertFalse(Files.exists(file), file.toString());
+      assertFalse(EgglogProver.TempFiles.inUse(file), file.toString());
     }
+  }
+
+  /**
+   * A temporary file is in use from when it is made until it is deleted, and then forgotten, so the
+   * files that the shutdown hook would delete are those of the loads under way.
+   */
+  @Test
+  void forgetsAFileOnceItIsDeleted() throws Exception {
+    List<Path> made = new ArrayList<>();
+    try (EgglogProver.TempFiles files = new EgglogProver.TempFiles()) {
+      made.add(files.file("L0", ".tsv"));
+      made.add(files.file("L1", ".tsv"));
+      for (Path file : made) {
+        assertTrue(Files.exists(file), file.toString());
+        assertTrue(EgglogProver.TempFiles.inUse(file), file.toString());
+      }
+    }
+    for (Path file : made) {
+      assertFalse(Files.exists(file), file.toString());
+      assertFalse(EgglogProver.TempFiles.inUse(file), file.toString());
+    }
+  }
+
+  /** A file that cannot be deleted when its load is done stays in use, for the shutdown hook. */
+  @Test
+  void keepsInUseAFileItCannotDelete() throws Exception {
+    Path file;
+    try (EgglogProver.TempFiles files = new EgglogProver.TempFiles()) {
+      file = files.file("L0", ".tsv");
+      Files.delete(file);
+      Files.createDirectory(file);
+      Files.writeString(file.resolve("row"), "0\n");
+    }
+    try {
+      assertTrue(Files.exists(file), file.toString());
+      assertTrue(EgglogProver.TempFiles.inUse(file), file.toString());
+    } finally {
+      Files.delete(file.resolve("row"));
+      Files.delete(file);
+    }
+  }
+
+  /**
+   * A session loads one program: egglog would refuse to declare the program a second time, so a
+   * second load is refused before anything is sent.
+   */
+  @Test
+  void loadsOneProgramASession() throws Exception {
+    EgglogProver.Program program = new EgglogProver.Program();
+    program.lines.add("(relation R (i64))");
+    program.add(new EgglogProver.Fact(List.of("(R ", ")"), new int[] {7}));
+    try (EgglogProver.Session s = EgglogProver.Session.start(stub("once", "(done)"))) {
+      s.load(program);
+      IllegalStateException e = assertThrows(IllegalStateException.class, () -> s.load(program));
+      assertEquals(
+          "An egglog session loads one program, and this one has loaded its program already.",
+          e.getMessage());
+    }
+    assertEquals(
+        """
+        (relation R (i64))
+        (ruleset R1)
+        (relation L0 (i64))
+        (rule ((L0 V0)) ((R V0)) :ruleset R1)
+        (input L0 FILE)
+        (run R1 1)
+        """,
+        sent("once"));
   }
 
   /**

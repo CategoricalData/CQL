@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -1351,31 +1352,64 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
   /**
    * The files that CQL and egglog give each other, each a temporary file of Java's, made in Java's
-   * temporary directory and marked to be deleted when Java ends. CQL deletes them once egglog is
-   * done with them; any left when Java ends, as when it ends during a load, Java deletes then.
+   * temporary directory. CQL deletes them once egglog is done with them. Until then each is in the
+   * set of files in use, which one shutdown hook deletes when Java ends, as when it ends during a
+   * load. A file leaves the set once it is deleted, so the set holds the files of the loads under
+   * way, where {@link File#deleteOnExit()} would keep the path of every file until Java ends.
    */
   static final class TempFiles implements AutoCloseable {
+    private static final Set<Path> IN_USE = ConcurrentHashMap.newKeySet();
+
+    static {
+      try {
+        Runtime.getRuntime()
+            .addShutdownHook(new Thread(TempFiles::deleteInUse, "cql-egglog-files"));
+      } catch (IllegalStateException e) {
+        // Java is ending already, and close() deletes the files
+      }
+    }
+
     private final List<Path> files = new ArrayList<>();
 
     /** A new, empty temporary file, whose name begins with that of what it will hold. */
     Path file(String name, String suffix) throws IOException {
       Path file = Files.createTempFile("cql-egglog-" + name + "-", suffix).toAbsolutePath();
-      file.toFile().deleteOnExit();
+      IN_USE.add(file);
       files.add(file);
       return file;
     }
 
-    /** Deletes the files; one that cannot be deleted now is deleted when Java ends. */
+    /**
+     * Deletes the files; one that cannot be deleted now stays in use, and is deleted when Java
+     * ends.
+     */
     @Override
     public void close() {
       for (Path file : files) {
         try {
           Files.deleteIfExists(file);
+          IN_USE.remove(file);
         } catch (IOException e) {
           // deleted when Java ends
         }
       }
       files.clear();
+    }
+
+    /** Whether a file is in use: made and not yet deleted. */
+    static boolean inUse(Path file) {
+      return IN_USE.contains(file);
+    }
+
+    /** Deletes the files in use, when Java ends. */
+    private static void deleteInUse() {
+      for (Path file : IN_USE) {
+        try {
+          Files.deleteIfExists(file);
+        } catch (IOException e) {
+          // left in Java's temporary directory
+        }
+      }
     }
   }
 
@@ -1402,6 +1436,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private final Writer commands;
     private final BlockingQueue<Object> answers = new LinkedBlockingQueue<>();
     private final Complaints complaints = new Complaints();
+    private boolean loaded = false;
 
     static void requireFile(String exePath) {
       if (!new File(exePath).exists()) {
@@ -1453,9 +1488,16 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /**
      * Has egglog run a program: its commands, and then its facts, which egglog reads from temporary
-     * files that CQL writes and deletes once egglog has read them.
+     * files that CQL writes and deletes once egglog has read them. A session loads one program:
+     * egglog would refuse to declare its sorts, functions and rules, or the ruleset and relations
+     * of its facts, a second time, so another program needs another session.
      */
     void load(Program program) {
+      if (loaded) {
+        throw new IllegalStateException(
+            "An egglog session loads one program, and this one has loaded its program already.");
+      }
+      loaded = true;
       run(program.lines);
       if (program.facts.isEmpty()) {
         return;
