@@ -22,5 +22,4 @@ public class Split extends JSplitPane {
     setDividerLocation(bias);
     invalidate();
   }
-
 }

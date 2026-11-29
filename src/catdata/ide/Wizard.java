@@ -7,7 +7,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
-
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -70,27 +69,27 @@ class Wizard<T> implements ActionListener, ChangeListener {
   @Override
   public void actionPerformed(ActionEvent e) {
     switch (e.getActionCommand()) {
-    case "Next":
-      model.forward();
-      break;
-    case "Cancel":
-      dialog.dispose();
-      break;
-    case "Back":
-      model.back();
-      break;
-    case "Finish":
-      complete();
-      break;
-    default:
-      throw new RuntimeException();
+      case "Next":
+        model.forward();
+        break;
+      case "Cancel":
+        dialog.dispose();
+        break;
+      case "Back":
+        model.back();
+        break;
+      case "Finish":
+        complete();
+        break;
+      default:
+        throw new RuntimeException();
     }
   }
 
   /**
    * Starts the wizard and displays it.
-   * 
-   * A wizard may only be started once.
+   *
+   * <p>A wizard may only be started once.
    */
   public void startWizard() {
     if (started) {
@@ -107,17 +106,14 @@ class Wizard<T> implements ActionListener, ChangeListener {
 
   /**
    * Returns whether or not this wizard can be completed.
-   * 
+   *
    * @return true when completable
    */
   private boolean isComplete() {
     return model.isComplete();
   }
 
-  /**
-   * Finish the wizard. The callback method is applied and the JDialog is
-   * disposed.
-   */
+  /** Finish the wizard. The callback method is applied and the JDialog is disposed. */
   private void complete() {
     if (!isComplete()) {
       throw new IllegalStateException("Attempted to complete an unfinished model.");
@@ -141,7 +137,6 @@ class Wizard<T> implements ActionListener, ChangeListener {
       nextButton.setActionCommand(nextButton.getText());
       layout.show(contentPanel, ((WizardModelChangeEvent) e).newState);
     }
-
   }
 
   @SuppressWarnings("serial")
@@ -155,5 +150,4 @@ class Wizard<T> implements ActionListener, ChangeListener {
       this.oldState = oldState;
     }
   }
-
 }

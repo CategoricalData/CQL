@@ -1,16 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.fdm.Anonymized;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.Anonymized;
 
 public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> {
 
@@ -40,7 +39,8 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(AqlEnv env, boolean isC) {
+  public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
+      AqlEnv env, boolean isC) {
     if (isC) {
       I.eval(env, true);
       throw new IgnoreException();
@@ -60,18 +60,13 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpAnonymize<?, ?, ?, ?> other = (InstExpAnonymize<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     return true;
   }
 
@@ -81,12 +76,10 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     I.map(f);
   }
-
 }

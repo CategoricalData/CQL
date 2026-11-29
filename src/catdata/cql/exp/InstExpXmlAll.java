@@ -1,5 +1,11 @@
 package catdata.cql.exp;
 
+import catdata.Null;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -11,120 +17,111 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
-
 import org.json.JSONObject;
 import org.json.XML;
 
-import catdata.Null;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-
 public class InstExpXmlAll extends InstExp<String, Null<?>, String, Null<?>> {
 
-	private final Map<String, String> options;
+  private final Map<String, String> options;
 
-	private final String jdbcString;
-	
-	private TyExp ty;
+  private final String jdbcString;
 
-	@Override
-	public void mapSubExps(Consumer<Exp<?>> f) {
-		ty.mapSubExps(f);
-	}
+  private TyExp ty;
 
-	public <R, P, E extends Exception> R accept(P param, InstExpVisitor<R, P, E> v) throws E {
-		return v.visit(param, this);
-	}
+  @Override
+  public void mapSubExps(Consumer<Exp<?>> f) {
+    ty.mapSubExps(f);
+  }
 
-	@Override
-	public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
-		return Collections.emptySet();
-	}
+  public <R, P, E extends Exception> R accept(P param, InstExpVisitor<R, P, E> v) throws E {
+    return v.visit(param, this);
+  }
 
-	@Override
-	public Map<String, String> options() {
-		return options;
-	}
+  @Override
+  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+    return Collections.emptySet();
+  }
 
-	public InstExpXmlAll(String jdbcString, List<Pair<String, String>> options, TyExp ty) {
-		this.jdbcString = jdbcString;
-		this.options = Util.toMapSafely(options);
-		this.o2 = options;
-		this.ty = ty;
-	}
+  @Override
+  public Map<String, String> options() {
+    return options;
+  }
 
-	private List<Pair<String, String>> o2;
+  public InstExpXmlAll(String jdbcString, List<Pair<String, String>> options, TyExp ty) {
+    this.jdbcString = jdbcString;
+    this.options = Util.toMapSafely(options);
+    this.o2 = options;
+    this.ty = ty;
+  }
 
-	@Override
-	protected void allowedOptions(Set<AqlOption> set) {
-		set.add(AqlOption.jena_reasoner);
-	}
+  private List<Pair<String, String>> o2;
 
-	@Override
-	public synchronized Instance<String, String, Sym, Fk, Att, String, Null<?>, String, Null<?>> eval0(AqlEnv env,
-			boolean isC) {
-		if (isC) {
-			throw new IgnoreException();
-		}
+  @Override
+  protected void allowedOptions(Set<AqlOption> set) {
+    set.add(AqlOption.jena_reasoner);
+  }
 
-		try {
-			String in = Util.readFile(new FileReader(new File(jdbcString)));
-			JSONObject json = XML.toJSONObject(in); // converts xml to json
-			String s = json.toString(4); // json pretty print
+  @Override
+  public synchronized Instance<String, String, Sym, Fk, Att, String, Null<?>, String, Null<?>>
+      eval0(AqlEnv env, boolean isC) {
+    if (isC) {
+      throw new IgnoreException();
+    }
 
-			File f = File.createTempFile("xml_cql_import", ".json");
-			FileWriter w = new FileWriter(f);
-			w.write(s);
-			w.close();
-			return new InstExpJsonAll(f.getAbsolutePath(), o2, ty).eval(env, isC);
+    try {
+      String in = Util.readFile(new FileReader(new File(jdbcString)));
+      JSONObject json = XML.toJSONObject(in); // converts xml to json
+      String s = json.toString(4); // json pretty print
 
-		} catch (IOException e) {
-			e.printStackTrace();
-			throw new RuntimeException(e);
-		}
-	}
+      File f = File.createTempFile("xml_cql_import", ".json");
+      FileWriter w = new FileWriter(f);
+      w.write(s);
+      w.close();
+      return new InstExpJsonAll(f.getAbsolutePath(), o2, ty).eval(env, isC);
 
-	@Override
-	public String toString() {
-		final StringBuilder sb = new StringBuilder().append("import_xml_all ").append(Util.quote(jdbcString));
-		if (!options.isEmpty()) {
-			sb.append(" {\n\t").append("\n\toptions\n\t\t").append(Util.sep(options, " = ", "\n\t\t")).append("}");
-		}
-		return sb.toString();
-	}
+    } catch (IOException e) {
+      e.printStackTrace();
+      throw new RuntimeException(e);
+    }
+  }
 
-	@Override
-	public Collection<Pair<String, Kind>> deps() {
-		return ty.deps();
-	}
+  @Override
+  public String toString() {
+    final StringBuilder sb =
+        new StringBuilder().append("import_xml_all ").append(Util.quote(jdbcString));
+    if (!options.isEmpty()) {
+      sb.append(" {\n\t")
+          .append("\n\toptions\n\t\t")
+          .append(Util.sep(options, " = ", "\n\t\t"))
+          .append("}");
+    }
+    return sb.toString();
+  }
 
-	@Override
-	public SchExp type(AqlTyping G) {
-		ty.type(G);
-		return new SchExpRdf(ty); // new SchExpInst<>(this);
-	}
+  @Override
+  public Collection<Pair<String, Kind>> deps() {
+    return ty.deps();
+  }
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(jdbcString, options, ty);
-	}
+  @Override
+  public SchExp type(AqlTyping G) {
+    ty.type(G);
+    return new SchExpRdf(ty); // new SchExpInst<>(this);
+  }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		InstExpXmlAll other = (InstExpXmlAll) obj;
-		return Objects.equals(jdbcString, other.jdbcString) && Objects.equals(options, other.options)
-				&& Objects.equals(ty, other.ty);
-	}
+  @Override
+  public int hashCode() {
+    return Objects.hash(jdbcString, options, ty);
+  }
 
-	
-
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
+    InstExpXmlAll other = (InstExpXmlAll) obj;
+    return Objects.equals(jdbcString, other.jdbcString)
+        && Objects.equals(options, other.options)
+        && Objects.equals(ty, other.ty);
+  }
 }

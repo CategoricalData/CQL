@@ -1,5 +1,14 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.fdm.CoEvalInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -7,18 +16,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.CoEvalInstance;
-
-public final class InstExpCoEval<Gen, Sk, X, Y> extends
-    InstExp<Triple<String, X, String>, Chc<Triple<String, X, String>, Y>, Integer, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>> {
+public final class InstExpCoEval<Gen, Sk, X, Y>
+    extends InstExp<
+        Triple<String, X, String>,
+        Chc<Triple<String, X, String>, Y>,
+        Integer,
+        Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>> {
 
   public final QueryExp Q;
   public final InstExp<Gen, Sk, X, Y> J;
@@ -65,15 +68,24 @@ public final class InstExpCoEval<Gen, Sk, X, Y> extends
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>, Integer, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>> eval0(
-      AqlEnv env, boolean isC) {
+  public synchronized Instance<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Triple<String, X, String>,
+          Chc<Triple<String, X, String>, Y>,
+          Integer,
+          Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       Q.eval(env, true);
       J.eval(env, true);
       throw new IgnoreException();
     }
-    return new CoEvalInstance<>(Q.eval(env, false), J.eval(env, false),
-        new AqlOptions(options, env.defaults));
+    return new CoEvalInstance<>(
+        Q.eval(env, false), J.eval(env, false), new AqlOptions(options, env.defaults));
   }
 
   @Override
@@ -93,28 +105,19 @@ public final class InstExpCoEval<Gen, Sk, X, Y> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpCoEval<?, ?, ?, ?> other = (InstExpCoEval<?, ?, ?, ?>) obj;
     if (J == null) {
-      if (other.J != null)
-        return false;
-    } else if (!J.equals(other.J))
-      return false;
+      if (other.J != null) return false;
+    } else if (!J.equals(other.J)) return false;
     if (Q == null) {
-      if (other.Q != null)
-        return false;
-    } else if (!Q.equals(other.Q))
-      return false;
+      if (other.Q != null) return false;
+    } else if (!Q.equals(other.Q)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -124,5 +127,4 @@ public final class InstExpCoEval<Gen, Sk, X, Y> extends
     set.add(AqlOption.allow_java_eqs_unsafe);
     set.addAll(AqlOptions.proverOptionNames());
   }
-
 }

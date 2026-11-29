@@ -1,16 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Unit;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.TypeSide;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Unit;
-import catdata.cql.Kind;
-import catdata.cql.TypeSide;
-import catdata.cql.AqlOptions.AqlOption;
 
 public final class TyExpEmpty extends TyExp {
   public Unit type(AqlTyping t) {
@@ -23,7 +22,8 @@ public final class TyExpEmpty extends TyExp {
   }
 
   @Override
-  public <R, P, E extends Exception> TyExpEmpty coaccept(P params, TyExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> TyExpEmpty coaccept(P params, TyExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitTyExpEmpty(params, r);
   }
 
@@ -33,9 +33,7 @@ public final class TyExpEmpty extends TyExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -63,7 +61,5 @@ public final class TyExpEmpty extends TyExp {
   }
 
   @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-  }
-
+  public void mapSubExps(Consumer<Exp<?>> f) {}
 }

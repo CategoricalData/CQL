@@ -1,24 +1,55 @@
 package catdata.cql.exp;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
-
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
 import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Term;
 import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.fdm.CoEvalEvalUnitTransform;
 import catdata.cql.fdm.Row;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
-public class TransExpCoEvalEvalUnit<Gen, Sk, X, Y> extends
-    TransExp<Gen, Sk, Row<String, Chc<Integer, Term<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>>>, Chc<String,String>>, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>, X, Y, Row<String, Chc<Integer, Term<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>>>, Chc<String,String>>, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>> {
+public class TransExpCoEvalEvalUnit<Gen, Sk, X, Y>
+    extends TransExp<
+        Gen,
+        Sk,
+        Row<
+            String,
+            Chc<
+                Integer,
+                Term<
+                    String,
+                    String,
+                    Sym,
+                    Fk,
+                    Att,
+                    Triple<String, X, String>,
+                    Chc<Triple<String, X, String>, Y>>>,
+            Chc<String, String>>,
+        Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>,
+        X,
+        Y,
+        Row<
+            String,
+            Chc<
+                Integer,
+                Term<
+                    String,
+                    String,
+                    Sym,
+                    Fk,
+                    Att,
+                    Triple<String, X, String>,
+                    Chc<Triple<String, X, String>, Y>>>,
+            Chc<String, String>>,
+        Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>> {
   public final QueryExp Q;
   public final InstExp<Gen, Sk, X, Y> I;
   public final Map<String, String> options;
@@ -52,28 +83,19 @@ public class TransExpCoEvalEvalUnit<Gen, Sk, X, Y> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpCoEvalEvalUnit<?, ?, ?, ?> other = (TransExpCoEvalEvalUnit<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (Q == null) {
-      if (other.Q != null)
-        return false;
-    } else if (!Q.equals(other.Q))
-      return false;
+      if (other.Q != null) return false;
+    } else if (!Q.equals(other.Q)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -83,26 +105,95 @@ public class TransExpCoEvalEvalUnit<Gen, Sk, X, Y> extends
   }
 
   @Override
-  public Pair<InstExp<Gen, Sk, X, Y>, InstExp<Row<String, Chc<Integer, Term<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>>>, Chc<String,String>>, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>, Row<String, Chc<Integer, Term<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>>>, Chc<String,String>>, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>>> type(
-      AqlTyping G) {
+  public Pair<
+          InstExp<Gen, Sk, X, Y>,
+          InstExp<
+              Row<
+                  String,
+                  Chc<
+                      Integer,
+                      Term<
+                          String,
+                          String,
+                          Sym,
+                          Fk,
+                          Att,
+                          Triple<String, X, String>,
+                          Chc<Triple<String, X, String>, Y>>>,
+                  Chc<String, String>>,
+              Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>,
+              Row<
+                  String,
+                  Chc<
+                      Integer,
+                      Term<
+                          String,
+                          String,
+                          Sym,
+                          Fk,
+                          Att,
+                          Triple<String, X, String>,
+                          Chc<Triple<String, X, String>, Y>>>,
+                  Chc<String, String>>,
+              Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>>>
+      type(AqlTyping G) {
     if (!Q.type(G).second.equals(I.type(G))) {
       throw new RuntimeException(
           "Q has dst schema " + Q.type(G).second + " but instance has schema " + I.type(G));
     }
-    return new Pair<>(I,
-        new InstExpEval<>(Q, new InstExpCoEval<>(Q, I, Util.toList(options)), Util.toList(options)));
+    return new Pair<>(
+        I,
+        new InstExpEval<>(
+            Q, new InstExpCoEval<>(Q, I, Util.toList(options)), Util.toList(options)));
   }
 
   @Override
-  public Transform<String, String, Sym, Fk, Att, Gen, Sk, Row<String, Chc<Integer, Term<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>>>, Chc<String,String>>, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>, X, Y, Row<String, Chc<Integer, Term<String, String, Sym, Fk, Att, Triple<String, X, String>, Chc<Triple<String, X, String>, Y>>>, Chc<String,String>>, Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>> eval0(
-      AqlEnv env, boolean isC) {
+  public Transform<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Gen,
+          Sk,
+          Row<
+              String,
+              Chc<
+                  Integer,
+                  Term<
+                      String,
+                      String,
+                      Sym,
+                      Fk,
+                      Att,
+                      Triple<String, X, String>,
+                      Chc<Triple<String, X, String>, Y>>>,
+              Chc<String, String>>,
+          Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>,
+          X,
+          Y,
+          Row<
+              String,
+              Chc<
+                  Integer,
+                  Term<
+                      String,
+                      String,
+                      Sym,
+                      Fk,
+                      Att,
+                      Triple<String, X, String>,
+                      Chc<Triple<String, X, String>, Y>>>,
+              Chc<String, String>>,
+          Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       Q.eval(env, true);
       I.eval(env, true);
       throw new IgnoreException();
     }
-    return new CoEvalEvalUnitTransform<>(Q.eval(env, false), I.eval(env, false),
-        new AqlOptions(options, env.defaults));
+    return new CoEvalEvalUnitTransform<>(
+        Q.eval(env, false), I.eval(env, false), new AqlOptions(options, env.defaults));
   }
 
   @Override

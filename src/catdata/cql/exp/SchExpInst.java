@@ -1,16 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Program;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Program;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
 
 public final class SchExpInst<Gen, Sk, X, Y> extends SchExp {
   public final InstExp<Gen, Sk, X, Y> inst;
@@ -21,7 +20,8 @@ public final class SchExpInst<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitSchExpInst(params, r);
   }
 
@@ -58,12 +58,9 @@ public final class SchExpInst<Gen, Sk, X, Y> extends SchExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     SchExpInst<?, ?, ?, ?> other = (SchExpInst<?, ?, ?, ?>) obj;
     return inst.equals(other.inst);
   }
@@ -85,7 +82,5 @@ public final class SchExpInst<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

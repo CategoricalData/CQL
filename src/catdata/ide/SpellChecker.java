@@ -1,14 +1,14 @@
 package catdata.ide;
 
+import catdata.Unit;
+import gnu.trove.set.hash.THashSet;
 import java.awt.Color;
 import java.util.Collection;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import javax.swing.JCheckBox;
 import javax.swing.text.Element;
-
 import org.fife.ui.rsyntaxtextarea.RSyntaxDocument;
 import org.fife.ui.rsyntaxtextarea.Token;
 import org.fife.ui.rsyntaxtextarea.parser.AbstractParser;
@@ -16,16 +16,13 @@ import org.fife.ui.rsyntaxtextarea.parser.DefaultParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.DefaultParserNotice;
 import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 
-import catdata.Unit;
-import gnu.trove.set.hash.THashSet;
-
 class SpellChecker extends AbstractParser {
 
   private static Collection<String> words0;
 
   private boolean spPrev = true;
 
-  private synchronized static Collection<String> getWords() {
+  private static synchronized Collection<String> getWords() {
     if (words0 != null) {
       return words0;
     }
@@ -88,18 +85,22 @@ class SpellChecker extends AbstractParser {
           String word = matcher.group();
           String word2 = word.toLowerCase().replaceAll("[^a-z ]", "");
 
-          if (word2.length() > 0 && !getWords().contains(word2)
-              && !local.apply(Unit.unit).contains(word.replace("`", "").replaceAll("\"", "")
-                  .replaceAll(".", "").replaceAll(",", "").replaceAll(":", ""))) {
+          if (word2.length() > 0
+              && !getWords().contains(word2)
+              && !local
+                  .apply(Unit.unit)
+                  .contains(
+                      word.replace("`", "")
+                          .replaceAll("\"", "")
+                          .replaceAll(".", "")
+                          .replaceAll(",", "")
+                          .replaceAll(":", ""))) {
             spellingError(word, startOffs + matcher.start());
           }
-
         }
-
       }
     }
     return result;
-
   }
 
   private void spellingError(String word, int off) {
@@ -108,7 +109,6 @@ class SpellChecker extends AbstractParser {
     String text = word; // noticePrefix + word + noticeSuffix;
     SpellingParserNotice notice = new SpellingParserNotice(this, text, line, off, word.length());
     result.addNotice(notice);
-
   }
 
   private static class SpellingParserNotice extends DefaultParserNotice {
@@ -122,7 +122,5 @@ class SpellChecker extends AbstractParser {
     public Color getColor() {
       return Color.orange;
     }
-
   }
-
 }

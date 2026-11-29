@@ -19,7 +19,5 @@ public class RuntimeInterruptedException extends RuntimeException {
   }
 
   @Override
-  public void printStackTrace() {
-  }
-
+  public void printStackTrace() {}
 }

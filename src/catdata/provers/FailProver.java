@@ -27,5 +27,4 @@ public class FailProver<T, C, V> extends DPKB<T, C, V> {
   public boolean supportsTrivialityCheck() {
     return false;
   }
-
 }

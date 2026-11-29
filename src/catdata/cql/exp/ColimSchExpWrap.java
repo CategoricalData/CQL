@@ -1,17 +1,16 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.ColimitSchema;
+import catdata.cql.Kind;
+import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.ColimitSchema;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import gnu.trove.set.hash.THashSet;
 
 public class ColimSchExpWrap extends ColimSchExp {
 
@@ -56,28 +55,19 @@ public class ColimSchExpWrap extends ColimSchExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     ColimSchExpWrap other = (ColimSchExpWrap) obj;
     if (colim == null) {
-      if (other.colim != null)
-        return false;
-    } else if (!colim.equals(other.colim))
-      return false;
+      if (other.colim != null) return false;
+    } else if (!colim.equals(other.colim)) return false;
     if (fromUser == null) {
-      if (other.fromUser != null)
-        return false;
-    } else if (!fromUser.equals(other.fromUser))
-      return false;
+      if (other.fromUser != null) return false;
+    } else if (!fromUser.equals(other.fromUser)) return false;
     if (toUser == null) {
-      if (other.toUser != null)
-        return false;
-    } else if (!toUser.equals(other.toUser))
-      return false;
+      if (other.toUser != null) return false;
+    } else if (!toUser.equals(other.toUser)) return false;
     return true;
   }
 
@@ -113,9 +103,7 @@ public class ColimSchExpWrap extends ColimSchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
@@ -123,5 +111,4 @@ public class ColimSchExpWrap extends ColimSchExp {
     toUser.map(f);
     fromUser.map(f);
   }
-
 }

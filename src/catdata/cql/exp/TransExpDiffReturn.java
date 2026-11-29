@@ -1,17 +1,16 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Transform;
+import catdata.cql.fdm.DiffInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Kind;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.DiffInstance;
 
 public final class TransExpDiffReturn<Gen, Sk, X, Y> extends TransExp<X, Y, Gen, Sk, X, Y, X, Y> {
 
@@ -37,23 +36,16 @@ public final class TransExpDiffReturn<Gen, Sk, X, Y> extends TransExp<X, Y, Gen,
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpDiffReturn<?, ?, ?, ?> other = (TransExpDiffReturn<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (J == null) {
-      if (other.J != null)
-        return false;
-    } else if (!J.equals(other.J))
-      return false;
+      if (other.J != null) return false;
+    } else if (!J.equals(other.J)) return false;
     return true;
   }
 
@@ -74,7 +66,8 @@ public final class TransExpDiffReturn<Gen, Sk, X, Y> extends TransExp<X, Y, Gen,
   }
 
   @Override
-  public Transform<String, String, Sym, Fk, Att, X, Y, Gen, Sk, X, Y, X, Y> eval0(AqlEnv env, boolean isC) {
+  public Transform<String, String, Sym, Fk, Att, X, Y, Gen, Sk, X, Y, X, Y> eval0(
+      AqlEnv env, boolean isC) {
     if (isC) {
       I.eval(env, true);
       J.eval(env, true);
@@ -94,8 +87,5 @@ public final class TransExpDiffReturn<Gen, Sk, X, Y> extends TransExp<X, Y, Gen,
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

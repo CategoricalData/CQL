@@ -1,5 +1,19 @@
 package catdata.cql.gui;
 
+import catdata.Pair;
+import catdata.cql.Instance;
+import catdata.cql.Term;
+import catdata.ide.ProgressPanel;
+import com.google.common.base.Function;
+import edu.uci.ics.jung.algorithms.layout.FRLayout;
+import edu.uci.ics.jung.algorithms.layout.Layout;
+import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
+import edu.uci.ics.jung.graph.Graph;
+import edu.uci.ics.jung.visualization.GraphZoomScrollPane;
+import edu.uci.ics.jung.visualization.VisualizationViewer;
+import edu.uci.ics.jung.visualization.control.DefaultModalGraphMouse;
+import edu.uci.ics.jung.visualization.control.ModalGraphMouse.Mode;
+import edu.uci.ics.jung.visualization.renderers.VertexLabelRenderer;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -9,7 +23,6 @@ import java.awt.GridLayout;
 import java.awt.Paint;
 import java.util.HashMap;
 import java.util.Map;
-
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -20,22 +33,6 @@ import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 
-import com.google.common.base.Function;
-
-import catdata.Pair;
-import catdata.cql.Instance;
-import catdata.cql.Term;
-import catdata.ide.ProgressPanel;
-import edu.uci.ics.jung.algorithms.layout.FRLayout;
-import edu.uci.ics.jung.algorithms.layout.Layout;
-import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
-import edu.uci.ics.jung.graph.Graph;
-import edu.uci.ics.jung.visualization.GraphZoomScrollPane;
-import edu.uci.ics.jung.visualization.VisualizationViewer;
-import edu.uci.ics.jung.visualization.control.DefaultModalGraphMouse;
-import edu.uci.ics.jung.visualization.control.ModalGraphMouse.Mode;
-import edu.uci.ics.jung.visualization.renderers.VertexLabelRenderer;
-
 public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I;
@@ -44,7 +41,10 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     I = i;
   }
 
-  private Pair<Graph<Pair<En, X>, Pair<Fk, Integer>>, Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>> build() {
+  private Pair<
+          Graph<Pair<En, X>, Pair<Fk, Integer>>,
+          Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>>
+      build() {
 
     Graph<Pair<En, X>, Pair<Fk, Integer>> g2 = new DirectedSparseMultigraph<>();
     Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> map = new HashMap<>();
@@ -68,7 +68,8 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       for (X x : I.algebra().en(n)) {
         for (Fk fk : I.schema().fksFrom(n)) {
           X y = I.algebra().fk(fk, x);
-          g2.addEdge(new Pair<>(fk, j++), new Pair<>(n, x), new Pair<>(I.schema().fks.get(fk).second, y));
+          g2.addEdge(
+              new Pair<>(fk, j++), new Pair<>(n, x), new Pair<>(I.schema().fks.get(fk).second, y));
         }
       }
     }
@@ -76,7 +77,9 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     return new Pair<>(g2, map);
   }
 
-  private JPanel doView(Color clr, Graph<Pair<En, X>, Pair<Fk, Integer>> sgv,
+  private JPanel doView(
+      Color clr,
+      Graph<Pair<En, X>, Pair<Fk, Integer>> sgv,
       Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> map0) {
     JPanel cards = new JPanel(new CardLayout());
 
@@ -91,7 +94,7 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     vv.getRenderContext().setVertexLabelRenderer(new MyVertexT(cards));
     vv.getRenderContext().setVertexFillPaintTransformer(vertexPaint);
     vv.getRenderContext().setEdgeLabelTransformer(t -> t.first.toString());
- 
+
     JPanel ret = new JPanel(new GridLayout(1, 1));
     JSplitPane pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
 
@@ -110,7 +113,8 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       JTable table = new JTable(rowData, columnNames);
       JScrollPane jsp = new JScrollPane(table);
       p.setBorder(
-          BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Attributes for " + n.second));
+          BorderFactory.createTitledBorder(
+              BorderFactory.createEmptyBorder(), "Attributes for " + n.second));
 
       p.add(jsp);
       cards.add(p, n.second.toString());
@@ -135,7 +139,10 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
   private JPanel makePanel(String name, Color c) {
     try {
       JPanel ret;
-      Pair<Graph<Pair<En, X>, Pair<Fk, Integer>>, Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>> g = build();
+      Pair<
+              Graph<Pair<En, X>, Pair<Fk, Integer>>,
+              Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>>
+          g = build();
       ret = g.first.getVertexCount() == 0 ? new JPanel() : doView(c, g.first, g.second);
       return ret;
     } catch (Exception e) {
@@ -157,8 +164,8 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> Component getVertexLabelRendererComponent(JComponent arg0, Object arg1, Font arg2, boolean arg3,
-        T arg4) {
+    public <T> Component getVertexLabelRendererComponent(
+        JComponent arg0, Object arg1, Font arg2, boolean arg3, T arg4) {
       Pair<En, X> p = (Pair<En, X>) arg4;
       if (arg3) {
         CardLayout c = (CardLayout) cards.getLayout();
@@ -168,5 +175,4 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       return new JLabel(I.algebra().repr(p.first, p.second).toString());
     }
   }
-
 }

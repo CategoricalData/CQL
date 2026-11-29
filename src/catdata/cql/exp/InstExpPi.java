@@ -1,23 +1,26 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Term;
+import catdata.cql.fdm.Row;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Term;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.Row;
-
-public final class InstExpPi<Gen, Sk, X, Y> extends
-    InstExp<Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y> {
+public final class InstExpPi<Gen, Sk, X, Y>
+    extends InstExp<
+        Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+        Y,
+        Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+        Y> {
 
   public final InstExp<Gen, Sk, X, Y> I;
   public final MapExp F;
@@ -82,28 +85,19 @@ public final class InstExpPi<Gen, Sk, X, Y> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpPi<?, ?, ?, ?> other = (InstExpPi<?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -114,7 +108,12 @@ public final class InstExpPi<Gen, Sk, X, Y> extends
 
     if (!G.eq(t1.first, t0)) {
       throw new RuntimeException(
-          "Type error: In " + this + " domain of mapping is " + t1.first + " but instance has schema " + t0);
+          "Type error: In "
+              + this
+              + " domain of mapping is "
+              + t1.first
+              + " but instance has schema "
+              + t0);
     }
 
     return t1.second;
@@ -126,15 +125,32 @@ public final class InstExpPi<Gen, Sk, X, Y> extends
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, Fk, Att, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y> eval0(
-      AqlEnv env, boolean isC) {
+  public synchronized Instance<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+          Y,
+          Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+          Y>
+      eval0(AqlEnv env, boolean isC) {
     QueryExp q = new QueryExpDeltaCoEval(F, Util.toList(options));
     InstExpEval<Gen, Sk, X, Y> r = new InstExpEval<>(q, I, Util.toList(options));
-    
-    Instance<String, String, Sym, Fk, Att, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y> 
-    w = r.eval(env, isC);
-     
+
+    Instance<
+            String,
+            String,
+            Sym,
+            Fk,
+            Att,
+            Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+            Y,
+            Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+            Y>
+        w = r.eval(env, isC);
+
     return w;
   }
-
 }

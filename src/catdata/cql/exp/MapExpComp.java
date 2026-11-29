@@ -1,16 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
 
 public final class MapExpComp extends MapExp {
 
@@ -19,14 +18,13 @@ public final class MapExpComp extends MapExp {
   }
 
   @Override
-  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitMapExpComp(params, r);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   public final MapExp m1, m2;
 
@@ -51,23 +49,16 @@ public final class MapExpComp extends MapExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     MapExpComp other = (MapExpComp) obj;
     if (m1 == null) {
-      if (other.m1 != null)
-        return false;
-    } else if (!m1.equals(other.m1))
-      return false;
+      if (other.m1 != null) return false;
+    } else if (!m1.equals(other.m1)) return false;
     if (m2 == null) {
-      if (other.m2 != null)
-        return false;
-    } else if (!m2.equals(other.m2))
-      return false;
+      if (other.m2 != null) return false;
+    } else if (!m2.equals(other.m2)) return false;
     return true;
   }
 
@@ -79,8 +70,13 @@ public final class MapExpComp extends MapExp {
   @Override
   public Pair<SchExp, SchExp> type(AqlTyping G) {
     if (!G.eq(m1.type(G).second, m2.type(G).first)) {
-      throw new RuntimeException("Cod of first arg, " + m1.type(G).second + " is not equal to dom of second arg, "
-          + m2.type(G).first + " in " + this);
+      throw new RuntimeException(
+          "Cod of first arg, "
+              + m1.type(G).second
+              + " is not equal to dom of second arg, "
+              + m2.type(G).first
+              + " in "
+              + this);
     }
     return new Pair<>(m1.type(G).first, m2.type(G).second);
   }
@@ -105,5 +101,4 @@ public final class MapExpComp extends MapExp {
     m1.map(f);
     m2.map(f);
   }
-
 }

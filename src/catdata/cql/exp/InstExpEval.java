@@ -1,5 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Term;
+import catdata.cql.fdm.EvalInstance;
+import catdata.cql.fdm.Row;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -7,19 +17,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Term;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.EvalInstance;
-import catdata.cql.fdm.Row;
-
-public final class InstExpEval<Gen, Sk, X, Y> extends
-    InstExp<Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y> {
+public final class InstExpEval<Gen, Sk, X, Y>
+    extends InstExp<
+        Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+        Y,
+        Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+        Y> {
 
   public final QueryExp Q;
   public final InstExp<Gen, Sk, X, Y> I;
@@ -63,28 +66,19 @@ public final class InstExpEval<Gen, Sk, X, Y> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpEval<?, ?, ?, ?> other = (InstExpEval<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (Q == null) {
-      if (other.Q != null)
-        return false;
-    } else if (!Q.equals(other.Q))
-      return false;
+      if (other.Q != null) return false;
+    } else if (!Q.equals(other.Q)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -96,21 +90,36 @@ public final class InstExpEval<Gen, Sk, X, Y> extends
   @Override
   public SchExp type(AqlTyping G) {
     if (!G.eq(I.type(G), Q.type(G).first)) {
-      throw new RuntimeException("In evaluating a query, schema of instance is " + I.type(G)
-          + " but source of query is " + Q.type(G).first + "\nThe query is " + this);
+      throw new RuntimeException(
+          "In evaluating a query, schema of instance is "
+              + I.type(G)
+              + " but source of query is "
+              + Q.type(G).first
+              + "\nThe query is "
+              + this);
     }
     return Q.type(G).second;
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, Fk, Att, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String,String>>, Y> eval0(
-      AqlEnv env, boolean isC) {
+  public synchronized Instance<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+          Y,
+          Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
+          Y>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       Q.eval(env, true);
       I.eval(env, true);
       throw new IgnoreException();
     }
-    return new EvalInstance<>(Q.eval(env, false), I.eval(env, false), new AqlOptions(options, env.defaults));
+    return new EvalInstance<>(
+        Q.eval(env, false), I.eval(env, false), new AqlOptions(options, env.defaults));
   }
 
   @Override
@@ -132,5 +141,4 @@ public final class InstExpEval<Gen, Sk, X, Y> extends
     set.add(AqlOption.varchar_length);
     set.add(AqlOption.start_ids_at);
   }
-
 }

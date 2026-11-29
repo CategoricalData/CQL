@@ -4,8 +4,8 @@ import catdata.cql.gui.WarehouseUI.Example;
 
 public class NISTExample extends Example {
 
-	public String getOptions() {
-		return """
+  public String getOptions() {
+    return """
 				options
 						require_consistency=false
 						allow_sql_import_all_unsafe=true
@@ -14,37 +14,41 @@ public class NISTExample extends Example {
 						allow_aggregation_unsafe=true
 						jdbc_quote_char="`"
 						""";
-	}
-	
-	@Override
-	public String getName() {
-		return "NIST";
-	}
-	public boolean push() {
-		return false;
-	}
-	@Override
-	public String getSources() {
-		return """
+  }
+
+  @Override
+  public String getName() {
+    return "NIST";
+  }
+
+  public boolean push() {
+    return false;
+  }
+
+  @Override
+  public String getSources() {
+    return
+"""
 				schema S1 = import_jdbc_all "jdbc:mysql://localhost:3306/portala?user=root&password=password&useSSL=false"
 instance S1Instance = import_jdbc_direct "jdbc:mysql://localhost:3306/portala?user=root&password=password&useSSL=false"
- "ROW_NUMBER() OVER (Order by CQL_ZERO)" : S1  
+ "ROW_NUMBER() OVER (Order by CQL_ZERO)" : S1
 constraints S1Constraints =  from_mysql "jdbc:mysql://localhost:3306/portala?user=root&password=password&useSSL=false"
- : S1  
+ : S1
 command c1 = check S1Constraints S1Instance
 
 schema S2 = import_jdbc_all "jdbc:mysql://localhost:3306/portalb?user=root&password=password&useSSL=false"
 instance S2Instance = import_jdbc_direct "jdbc:mysql://localhost:3306/portalb?user=root&password=password&useSSL=false"
- "ROW_NUMBER() OVER (Order by CQL_ZERO)" : S2  
+ "ROW_NUMBER() OVER (Order by CQL_ZERO)" : S2
 constraints S2Constraints =  from_mysql "jdbc:mysql://localhost:3306/portalb?user=root&password=password&useSSL=false"
- : S2  
+ : S2
 command c2 = check S2Constraints S2Instance
 				""";
-	}
+  }
 
-	@Override
-	public String getLinks() {
-		return """
+  @Override
+  public String getLinks() {
+    return
+"""
 				entity_isomorphisms
 		LinkMaterial : S1.Material -> S2.Material
 		LinkIndustry : S1.Industry -> S2.Industry
@@ -53,16 +57,16 @@ command c2 = check S2Constraints S2Instance
 		LinkEDMCapability : S1.Capability -> S2.EDMCapability
 		LinkMachiningCapability : S1.Capability -> S2.MachiningCapability
 		#LinkCapability : S0.CapabilitiesMaster -> S1.Capability
-		
+
 	equations
-	
+
 	eq1: forall x:S1.Capability, x.Capability_Name = x.LinkEDMCapability.EDMCapabilitiesName
 	eq2: forall x:S1.Capability, x.Capability_Name = x.LinkMachiningCapability.MachiningCapabilityName
 	eq3: forall x:S1.Material, x.Material_Name = x.LinkMaterial.MaterialName
 	eq4: forall x:S1.Industry, x.Industry_Name = x.LinkIndustry.IndustryName
 	eq5: forall x:S1.MoldTypes, x.MoldTypes_Name = x.LinkMold.MoldOrProcessTypeName
 	eq6: forall x:S1.Supplier, x.Source = x.LinkSupplier.Source
-				
+
 				constraints
 r1: forall s1m:S1_Material s2m:S2_Material
 	where s1m.Material_Name = s2m.MaterialName -> where s1m.LinkMaterial = s2m
@@ -78,18 +82,15 @@ r1: forall s1m:S1_Material s2m:S2_Material
 
 	r5: forall s0c:S1_Capability s2c:S2_EDMCapability
 	where s0c.Capability_Name = s2c.EDMCapabilitiesName -> where s0c.LinkEDMCapability = s2c
-	
+
 	r6: forall s0c:S1_Capability s2c:S2_MachiningCapability
 	where s0c.Capability_Name = s2c.MachiningCapabilityName -> where s0c.LinkMachiningCapability = s2c
-				
+
 				""";
-	
-	}
+  }
 
-	@Override
-	public String getTargets() {
-		return "";
-	}
-
-	
+  @Override
+  public String getTargets() {
+    return "";
+  }
 }

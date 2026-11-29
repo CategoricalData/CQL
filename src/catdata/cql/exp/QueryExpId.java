@@ -1,19 +1,18 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Query;
+import catdata.cql.Schema;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Kind;
-import catdata.cql.Query;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
 
 public final class QueryExpId extends QueryExp {
 
@@ -58,12 +57,9 @@ public final class QueryExpId extends QueryExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     QueryExpId other = (QueryExpId) obj;
     return sch.equals(other.sch) && sch2.equals(other.sch2);
   }
@@ -78,14 +74,15 @@ public final class QueryExpId extends QueryExp {
 
   @Override
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
-    Schema<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att> s = sch
-        .eval(env, isC);
+    Schema<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att> s =
+        sch.eval(env, isC);
     if (sch2.isEmpty()) {
       return Query.id(new AqlOptions(env.defaults, AqlOption.dont_validate_unsafe, true), s, s);
     }
-    return Query.id(new AqlOptions(env.defaults, AqlOption.dont_validate_unsafe, true),
-        sch2.get().eval(env, isC), s);
-
+    return Query.id(
+        new AqlOptions(env.defaults, AqlOption.dont_validate_unsafe, true),
+        sch2.get().eval(env, isC),
+        s);
   }
 
   @Override
@@ -97,9 +94,7 @@ public final class QueryExpId extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
@@ -108,5 +103,4 @@ public final class QueryExpId extends QueryExp {
       sch2.get().map(f);
     }
   }
-
 }

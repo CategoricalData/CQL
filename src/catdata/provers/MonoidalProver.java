@@ -1,14 +1,5 @@
 package catdata.provers;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.commons.collections4.list.TreeList;
-
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
@@ -16,10 +7,15 @@ import catdata.Unit;
 import catdata.Util;
 import catdata.cql.ConsList;
 import gnu.trove.map.hash.THashMap;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import org.apache.commons.collections4.list.TreeList;
 
-/**
- * works correctly on empty sorts
- */
+/** works correctly on empty sorts */
 public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
   private final Thue thue;
@@ -29,7 +25,9 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
     // !_1 = (might be superflous) TODO aql
     List<Pair<List<Chc<Chc<Unit, T>, C>>, List<Chc<Chc<Unit, T>, C>>>> rules = new LinkedList<>();
-    rules.add(new Pair<>(Collections.singletonList(Chc.inLeft(Chc.inLeft(Unit.unit))), Collections.emptyList()));
+    rules.add(
+        new Pair<>(
+            Collections.singletonList(Chc.inLeft(Chc.inLeft(Unit.unit))), Collections.emptyList()));
 
     // e : t -> 1 = !_1 - don't have any
     Map<Chc<Chc<Unit, T>, C>, Pair<Chc<Unit, T>, Chc<Unit, T>>> typing = new THashMap<>();
@@ -41,19 +39,22 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
       if (th.syms.get(c).first.size() > 1) {
         throw new RuntimeException(c + " is not unary or zero-ary");
       }
-      Chc<Unit, T> t = th.syms.get(c).first.isEmpty() ? Chc.inLeft(Unit.unit)
-          : Chc.inRight(th.syms.get(c).first.get(0));
+      Chc<Unit, T> t =
+          th.syms.get(c).first.isEmpty()
+              ? Chc.inLeft(Unit.unit)
+              : Chc.inRight(th.syms.get(c).first.get(0));
       Chc<Unit, T> t0 = Chc.inRight(th.syms.get(c).second);
       typing.put(Chc.inRight(c), new Pair<>(t, t0));
       List<Chc<Chc<Unit, T>, C>> lhs = (Util.list(Chc.inRight(c), Chc.inLeft(t0)));
       List<Chc<Chc<Unit, T>, C>> rhs = (Collections.singletonList(Chc.inLeft(t)));
       rules.add(new Pair<>(lhs, rhs));
     }
-    typing.put(Chc.inLeft(Chc.inLeft(Unit.unit)), new Pair<>(Chc.inLeft(Unit.unit), Chc.inLeft(Unit.unit)));
+    typing.put(
+        Chc.inLeft(Chc.inLeft(Unit.unit)),
+        new Pair<>(Chc.inLeft(Unit.unit), Chc.inLeft(Unit.unit)));
     for (T t : th.tys) {
       types.add(Chc.inRight(t));
       typing.put(Chc.inLeft(Chc.inRight(t)), new Pair<>(Chc.inRight(t), Chc.inLeft(Unit.unit)));
-
     }
     // System.out.println(rules);
     for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : th.eqs) {
@@ -77,7 +78,8 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
         ret.add(0, Chc.inRight(term.f()));
         break;
       } else if (term.getArgs().isEmpty() && !ctx.isEmpty()) {
-        Chc<Unit, T> t = ctx.isEmpty() ? Chc.inLeft(Unit.unit) : Chc.inRight(ctx.values().iterator().next());
+        Chc<Unit, T> t =
+            ctx.isEmpty() ? Chc.inLeft(Unit.unit) : Chc.inRight(ctx.values().iterator().next());
         ret.add(0, Chc.inRight(term.f()));
         ret.add(0, Chc.inLeft(t));
         break;
@@ -116,12 +118,13 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
     Chc<Unit, T> t = Chc.inLeft(Unit.unit);
     Chc<Unit, T> t0 = Chc.inRight(tt);
-    ConsList<Chc<Chc<Unit, T>, C>> lhs = ConsList.new0(Util.list(Chc.inRight(c), Chc.inLeft(t0)), false);
-    ConsList<Chc<Chc<Unit, T>, C>> rhs = ConsList.new0(Collections.singletonList(Chc.inLeft(t)), false);
+    ConsList<Chc<Chc<Unit, T>, C>> lhs =
+        ConsList.new0(Util.list(Chc.inRight(c), Chc.inLeft(t0)), false);
+    ConsList<Chc<Chc<Unit, T>, C>> rhs =
+        ConsList.new0(Collections.singletonList(Chc.inLeft(t)), false);
     this.thue.rules.add(lhs.list.get(0));
     this.thue.rules.add(new Pair<>(lhs, rhs));
     this.thue.complete();
-
   }
 
   @Override

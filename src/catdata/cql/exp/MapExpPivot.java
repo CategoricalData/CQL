@@ -1,19 +1,18 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.fdm.CqlPivot;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.CqlPivot;
 
 public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
 
@@ -51,10 +50,11 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
   }
 
   @Override
-  public Mapping<String, String, Sym, Fk, catdata.cql.exp.Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Mapping<String, String, Sym, Fk, catdata.cql.exp.Att, String, Fk, Att> eval0(
+      AqlEnv env, boolean isC) {
     AqlOptions strat = new AqlOptions(ops, env.defaults);
-    Mapping<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, String, Fk, Att> l = new CqlPivot<>(
-        I.eval(env, isC), strat).F;
+    Mapping<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, String, Fk, Att> l =
+        new CqlPivot<>(I.eval(env, isC), strat).F;
     return l;
   }
 
@@ -69,23 +69,16 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     MapExpPivot<?, ?, ?, ?> other = (MapExpPivot<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (ops == null) {
-      if (other.ops != null)
-        return false;
-    } else if (!ops.equals(other.ops))
-      return false;
+      if (other.ops != null) return false;
+    } else if (!ops.equals(other.ops)) return false;
     return true;
   }
 
@@ -95,7 +88,8 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
   }
 
   @Override
-  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitMapExpPivot(params, r);
   }
 
@@ -103,5 +97,4 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
   public void mapSubExps(Consumer<Exp<?>> f) {
     I.map(f);
   }
-
 }

@@ -1,17 +1,16 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Program;
+import catdata.Unit;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.TypeSide;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Program;
-import catdata.Unit;
-import catdata.cql.Kind;
-import catdata.cql.TypeSide;
-import catdata.cql.AqlOptions.AqlOption;
 
 public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
 
@@ -27,13 +26,14 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     public abstract TyExpRaw visitTyExpRaw(P params, R r) throws E;
 
     public abstract TyExpSql visitTyExpSql(P params, R r) throws E;
-    
+
     public abstract TyExpRdf visitTyExpRdf(P params, R r) throws E;
 
     public abstract TyExp visitTyExpAdt(P params, R r) throws E;
   }
 
-  public abstract <R, P, E extends Exception> TyExp coaccept(P params, TyExpCoVisitor<R, P, E> v, R r) throws E;
+  public abstract <R, P, E extends Exception> TyExp coaccept(
+      P params, TyExpCoVisitor<R, P, E> v, R r) throws E;
 
   public static interface TyExpVisitor<R, P, E extends Exception> {
     public abstract R visit(P params, TyExpSch exp) throws E;
@@ -47,7 +47,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     public abstract R visit(P params, TyExpRaw exp) throws E;
 
     public abstract R visit(P params, TyExpSql exp) throws E;
-    
+
     public abstract R visit(P params, TyExpRdf exp) throws E;
 
     public abstract R visit(P params, TyExpAdt exp) throws E;
@@ -72,7 +72,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     return ret;
   }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
 
   public static final class TyExpLit extends TyExp {
     public final TypeSide<String, Sym> typeSide;
@@ -87,14 +87,13 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    public <R, P, E extends Exception> TyExpLit coaccept(P params, TyExpCoVisitor<R, P, E> v, R r) throws E {
+    public <R, P, E extends Exception> TyExpLit coaccept(P params, TyExpCoVisitor<R, P, E> v, R r)
+        throws E {
       return v.visitTyExpLit(params, r);
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-
-    }
+    protected void allowedOptions(Set<AqlOption> set) {}
 
     @Override
     public Map<String, String> options() {
@@ -122,12 +121,9 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       TyExpLit other = (TyExpLit) obj;
       return typeSide.equals(other.typeSide);
     }
@@ -138,13 +134,10 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-
-    }
-
+    public void mapSubExps(Consumer<Exp<?>> f) {}
   }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
 
   public static final class TyExpVar extends TyExp {
     public final String var;
@@ -155,14 +148,13 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    public <R, P, E extends Exception> TyExpVar coaccept(P params, TyExpCoVisitor<R, P, E> v, R r) throws E {
+    public <R, P, E extends Exception> TyExpVar coaccept(P params, TyExpCoVisitor<R, P, E> v, R r)
+        throws E {
       return v.visitTyExpVar(params, r);
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-
-    }
+    protected void allowedOptions(Set<AqlOption> set) {}
 
     @Override
     public TyExp resolve(Program<Exp<?>> prog) {
@@ -211,12 +203,9 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       TyExpVar other = (TyExpVar) obj;
       return var.equals(other.var);
     }
@@ -227,15 +216,11 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-
-    }
+    public void mapSubExps(Consumer<Exp<?>> f) {}
 
     @Override
     public boolean isVar() {
       return true;
     }
-
   }
-
 }

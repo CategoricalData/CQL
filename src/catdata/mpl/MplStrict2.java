@@ -1,9 +1,5 @@
 package catdata.mpl;
 
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-
 import catdata.Pair;
 import catdata.Unit;
 import catdata.mpl.Mpl.MplExp.MplSch;
@@ -25,9 +21,13 @@ import catdata.mpl.Mpl.MplTypeVisitor;
 import catdata.mpl.MplStrict2.Node;
 import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
 import edu.uci.ics.jung.graph.Graph;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
 
 public class MplStrict2<O, A>
-    implements MplTypeVisitor<O, List<O>, Unit>, MplTermVisitor<O, A, Pair<Node<O, A>, String>, Unit> {
+    implements MplTypeVisitor<O, List<O>, Unit>,
+        MplTermVisitor<O, A, Pair<Node<O, A>, String>, Unit> {
 
   static class Node<O, A> {
 
@@ -109,7 +109,8 @@ public class MplStrict2<O, A>
     Pair<Node<O, A>, String> l = e.l.accept(env, this);
     Pair<Node<O, A>, String> r = e.r.accept(env, this);
 
-    String ret = "subgraph cluster" + fresh() + " { label=\"" + e + "\"; " + l.first + " " + r.first;
+    String ret =
+        "subgraph cluster" + fresh() + " { label=\"" + e + "\"; " + l.first + " " + r.first;
 
     Node<O, A> n = new Node<>(e);
     g.addVertex(n);
@@ -181,8 +182,8 @@ public class MplStrict2<O, A>
   public Pair<Node<O, A>, String> visit(Unit env, MplTr<O, A> e) {
     Pair<Node<O, A>, String> xs = e.t.accept(env, this);
 
-//    List<O> ft = e.t.type(ctx).first.accept(env, this);
-//    List<O> et = e.type(ctx).first.accept(env, this);
+    //    List<O> ft = e.t.type(ctx).first.accept(env, this);
+    //    List<O> et = e.type(ctx).first.accept(env, this);
 
     String ret = "subgraph cluster" + fresh() + "{ label=\"" + e + "\"; " + xs.first;
 

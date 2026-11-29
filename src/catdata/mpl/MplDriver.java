@@ -8,9 +8,9 @@ import catdata.mpl.Mpl.MplExp;
 
 class MplDriver {
 
-  @SuppressWarnings({ "rawtypes", "unchecked" })
-  public static Environment<MplObject> makeEnv(@SuppressWarnings("unused") String str,
-      Program<MplExp<String, String>> init) {
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  public static Environment<MplObject> makeEnv(
+      @SuppressWarnings("unused") String str, Program<MplExp<String, String>> init) {
     Environment<MplObject> ret = new Environment<>();
     // Map<String, Integer> extra = new HashMap<>();
 
@@ -27,5 +27,4 @@ class MplDriver {
 
     return ret;
   }
-
 }

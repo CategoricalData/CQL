@@ -1,16 +1,14 @@
 package catdata.ide;
 
+import catdata.Pair;
+import catdata.Unit;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.io.Serializable;
 import java.util.function.Function;
-
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-
-import catdata.Pair;
-import catdata.Unit;
 
 public abstract class Options implements Serializable {
 

@@ -1,20 +1,27 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.fdm.SigmaDeltaUnitTransform;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.SigmaDeltaUnitTransform;
-
-public final class TransExpSigmaDeltaUnit<Gen, Sk, X, Y> extends
-    TransExp<Gen, Sk, Pair<String, Integer>, Chc<Sk, Pair<Integer, Att>>, X, Y, Pair<String, Integer>, Chc<Sk, Pair<Integer, Att>>> {
+public final class TransExpSigmaDeltaUnit<Gen, Sk, X, Y>
+    extends TransExp<
+        Gen,
+        Sk,
+        Pair<String, Integer>,
+        Chc<Sk, Pair<Integer, Att>>,
+        X,
+        Y,
+        Pair<String, Integer>,
+        Chc<Sk, Pair<Integer, Att>>> {
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
@@ -54,34 +61,31 @@ public final class TransExpSigmaDeltaUnit<Gen, Sk, X, Y> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpSigmaDeltaUnit<?, ?, ?, ?> other = (TransExpSigmaDeltaUnit<?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
   @Override
-  public Pair<InstExp<Gen, Sk, X, Y>, InstExp<Pair<String, Integer>, Chc<Sk, Pair<Integer, Att>>, Pair<String, Integer>, Chc<Sk, Pair<Integer, Att>>>> type(
-      AqlTyping G) {
+  public Pair<
+          InstExp<Gen, Sk, X, Y>,
+          InstExp<
+              Pair<String, Integer>,
+              Chc<Sk, Pair<Integer, Att>>,
+              Pair<String, Integer>,
+              Chc<Sk, Pair<Integer, Att>>>>
+      type(AqlTyping G) {
     SchExp x = I.type(G);
     if (!G.eq(x, F.type(G).first)) {
       throw new RuntimeException(
@@ -91,15 +95,16 @@ public final class TransExpSigmaDeltaUnit<Gen, Sk, X, Y> extends
   }
 
   @Override
-  public synchronized SigmaDeltaUnitTransform<String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y> eval0(AqlEnv env,
-      boolean isC) {
+  public synchronized SigmaDeltaUnitTransform<
+          String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       F.eval(env, true);
       I.eval(env, true);
       throw new IgnoreException();
     }
-    return new SigmaDeltaUnitTransform<>(F.eval(env, false), I.eval(env, false),
-        new AqlOptions(options, env.defaults));
+    return new SigmaDeltaUnitTransform<>(
+        F.eval(env, false), I.eval(env, false), new AqlOptions(options, env.defaults));
   }
 
   @Override

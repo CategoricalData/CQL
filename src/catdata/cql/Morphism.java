@@ -1,9 +1,8 @@
 package catdata.cql;
 
-import java.util.Map;
-
 import catdata.Chc;
 import catdata.Pair;
+import java.util.Map;
 
 public interface Morphism<Ty, En1, Sym1, Fk1, Att1, Gen1, Sk1, En2, Sym2, Fk2, Att2, Gen2, Sk2> {
 
@@ -11,7 +10,6 @@ public interface Morphism<Ty, En1, Sym1, Fk1, Att1, Gen1, Sk1, En2, Sym2, Fk2, A
 
   Collage<Ty, En2, Sym2, Fk2, Att2, Gen2, Sk2> dst();
 
-  Pair<Map<String, Chc<Ty, En2>>, Term<Ty, En2, Sym2, Fk2, Att2, Gen2, Sk2>> translate(Map<String, Chc<Ty, En1>> ctx,
-      Term<Ty, En1, Sym1, Fk1, Att1, Gen1, Sk1> term);
-
+  Pair<Map<String, Chc<Ty, En2>>, Term<Ty, En2, Sym2, Fk2, Att2, Gen2, Sk2>> translate(
+      Map<String, Chc<Ty, En1>> ctx, Term<Ty, En1, Sym1, Fk1, Att1, Gen1, Sk1> term);
 }

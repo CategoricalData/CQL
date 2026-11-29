@@ -1,8 +1,7 @@
 package catdata.sql;
 
-import java.util.Map;
-
 import gnu.trove.map.hash.THashMap;
+import java.util.Map;
 
 public class SqlForeignKey {
   public SqlTable source, target;
@@ -25,23 +24,16 @@ public class SqlForeignKey {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     SqlForeignKey other = (SqlForeignKey) obj;
     if (name == null) {
-      if (other.name != null)
-        return false;
-    } else if (!name.equals(other.name))
-      return false;
+      if (other.name != null) return false;
+    } else if (!name.equals(other.name)) return false;
     if (source == null) {
-      if (other.source != null)
-        return false;
-    } else if (!source.equals(other.source))
-      return false;
+      if (other.source != null) return false;
+    } else if (!source.equals(other.source)) return false;
     return true;
   }
 
@@ -71,5 +63,4 @@ public class SqlForeignKey {
       }
     }
   }
-
 }

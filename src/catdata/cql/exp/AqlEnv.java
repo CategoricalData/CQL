@@ -1,7 +1,5 @@
 package catdata.cql.exp;
 
-import java.util.Map;
-
 import catdata.Program;
 import catdata.Util;
 import catdata.apg.ApgInstance;
@@ -23,11 +21,9 @@ import catdata.cql.Semantics;
 import catdata.cql.Transform;
 import catdata.cql.TypeSide;
 import catdata.graph.DMG;
+import java.util.Map;
 
 public final class AqlEnv {
-  
-  
-
 
   public AqlEnv(Program<Exp<?>> prog) {
     Util.assertNotNull(prog);
@@ -38,7 +34,25 @@ public final class AqlEnv {
   public final Program<Exp<?>> prog;
 
   @SuppressWarnings("rawtypes")
-  public final KindCtx<String, DMG, TypeSide, Schema, Instance, Transform, Mapping, Query, Pragma, Comment, ColimitSchema, Constraints, ApgTypeside, ApgInstance, ApgTransform, ApgSchema, ApgMapping> defs = new KindCtx<>();
+  public final KindCtx<
+          String,
+          DMG,
+          TypeSide,
+          Schema,
+          Instance,
+          Transform,
+          Mapping,
+          Query,
+          Pragma,
+          Comment,
+          ColimitSchema,
+          Constraints,
+          ApgTypeside,
+          ApgInstance,
+          ApgTransform,
+          ApgSchema,
+          ApgMapping>
+      defs = new KindCtx<>();
 
   public RuntimeException exn = null;
 
@@ -50,17 +64,15 @@ public final class AqlEnv {
 
   Map<Exp<?>, Object> cache = Util.mk();
 
-  public long fd = Long.MAX_VALUE, md = Long.MAX_VALUE, ud = Long.MAX_VALUE; //memory deltas
-
+  public long fd = Long.MAX_VALUE, md = Long.MAX_VALUE, ud = Long.MAX_VALUE; // memory deltas
   public long fl = Long.MAX_VALUE, mh = Long.MIN_VALUE, uh = Long.MIN_VALUE;
-  
+
   public Semantics get(Kind k, String s) {
     return (Semantics) defs.get(s, k);
   }
 
   @Override
   public String toString() {
-	return defs.toString();  
+    return defs.toString();
   }
-  
 }

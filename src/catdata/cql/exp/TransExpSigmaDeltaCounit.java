@@ -1,18 +1,17 @@
 package catdata.cql.exp;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
-
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.fdm.SigmaDeltaCounitTransform;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
 public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
     extends TransExp<Pair<String, X>, Y, Gen, Sk, Integer, Chc<Y, Pair<Integer, Att>>, X, Y> {
@@ -55,28 +54,19 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpSigmaDeltaCounit<?, ?, ?, ?> other = (TransExpSigmaDeltaCounit<?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -87,15 +77,28 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
   }
 
   @Override
-  public synchronized Transform<String, String, Sym, Fk, Att, Pair<String, X>, Y, Gen, Sk, Integer, Chc<Y, Pair<Integer, Att>>, X, Y> eval0(
-      AqlEnv env, boolean isC) {
+  public synchronized Transform<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Pair<String, X>,
+          Y,
+          Gen,
+          Sk,
+          Integer,
+          Chc<Y, Pair<Integer, Att>>,
+          X,
+          Y>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       F.eval(env, true);
       I.eval(env, true);
       throw new IgnoreException();
     }
-    return new SigmaDeltaCounitTransform<>(F.eval(env, false), I.eval(env, false),
-        new AqlOptions(options, env.defaults));
+    return new SigmaDeltaCounitTransform<>(
+        F.eval(env, false), I.eval(env, false), new AqlOptions(options, env.defaults));
   }
 
   @Override
@@ -109,14 +112,19 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
   }
 
   @Override
-  public Pair<InstExp<Pair<String, X>, Y, Integer, Chc<Y, Pair<Integer, Att>>>, InstExp<Gen, Sk, X, Y>> type(
-      AqlTyping G) {
+  public Pair<
+          InstExp<Pair<String, X>, Y, Integer, Chc<Y, Pair<Integer, Att>>>, InstExp<Gen, Sk, X, Y>>
+      type(AqlTyping G) {
     SchExp x = I.type(G);
     if (!G.eq(x, F.type(G).second)) {
       throw new RuntimeException(
-          "In " + this + ", mapping codomain is " + F.type(G).second + " but instance schema is " + x);
+          "In "
+              + this
+              + ", mapping codomain is "
+              + F.type(G).second
+              + " but instance schema is "
+              + x);
     }
     return new Pair<>(new InstExpSigma<>(F, new InstExpDelta<>(F, I), options), I);
   }
-
 }

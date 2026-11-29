@@ -1,18 +1,15 @@
 package catdata.cql.exp;
 
-//import catdata.aql.grammar.AqlLexerRules;
-//import catdata.aql.grammar.AqlParser;
+// import catdata.aql.grammar.AqlLexerRules;
+// import catdata.aql.grammar.AqlParser;
 
 /**
- * The real parsers are called with a CharStreams. Wrappers are provided for the
- * interface methods: CharStreams.fromReader(input)
- * CharStreams.fromString(input) CharStreams.fromStream(input)
+ * The real parsers are called with a CharStreams. Wrappers are provided for the interface methods:
+ * CharStreams.fromReader(input) CharStreams.fromString(input) CharStreams.fromStream(input)
  *
  * @author fredrick.eisele
- *
  */
-public class Antlr4Parser   {
-
+public class Antlr4Parser {
 
   /*
    * protected Antlr4Parser() { }

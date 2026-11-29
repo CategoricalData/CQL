@@ -1,18 +1,16 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.ColimitSchema;
+import catdata.cql.Kind;
+import catdata.cql.gui.ColimSchExpLit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Unit;
-import catdata.Util;
-import catdata.cql.ColimitSchema;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.gui.ColimSchExpLit;
 
 public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
@@ -45,7 +43,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     public abstract ColimSchExpWrap visitColimSchExpWrap(P params, R exp) throws E;
 
     public abstract ColimSchExpModify visitColimSchExpModify(P params, R exp) throws E;
-    
+
     public abstract ColimSchExpSimplify visitColimSchExpSimplify(P params, R exp) throws E;
 
     public abstract ColimSchExpPseudo visitColimSchExpPseudo(P params, R exp) throws E;
@@ -53,7 +51,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
   public static interface ColimSchExpVisitor<R, P, E extends Exception> {
     public abstract R visit(P params, ColimSchExpQuotient exp) throws E;
-    
+
     public abstract R visit(P params, ColimSchExpSimplify exp) throws E;
 
     public abstract R visit(P params, ColimSchExpRaw exp) throws E;
@@ -64,12 +62,13 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
     public abstract R visit(P params, ColimSchExpModify exp) throws E;
 
-	public abstract R visit(P param, ColimSchExpLit colimSchExpLit) throws E;
+    public abstract R visit(P param, ColimSchExpLit colimSchExpLit) throws E;
 
-	public abstract R visit(P param, ColimSchExpPseudo colimSchExpPseudo) throws E;
+    public abstract R visit(P param, ColimSchExpPseudo colimSchExpPseudo) throws E;
   }
 
-  public abstract <R, P, E extends Exception> R accept(P params, ColimSchExpVisitor<R, P, E> v) throws E;
+  public abstract <R, P, E extends Exception> R accept(P params, ColimSchExpVisitor<R, P, E> v)
+      throws E;
 
   /////////////////////////////////////////////////////////////////
 
@@ -114,12 +113,9 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       ColimSchExpVar other = (ColimSchExpVar) obj;
       return var.equals(other.var);
     }
@@ -149,7 +145,6 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
         throw new RuntimeException("Not a colimit schema variable: " + var);
       }
       return ((ColimSchExp) l).typeOf(G);
-
     }
 
     @Override
@@ -158,14 +153,10 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-    }
+    protected void allowedOptions(Set<AqlOption> set) {}
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-
-    }
-
+    public void mapSubExps(Consumer<Exp<?>> f) {}
   }
 
   ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

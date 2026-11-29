@@ -2,14 +2,14 @@ package catdata.cql.gui;
 
 public class SynchExampleHidden extends SynchExample {
 
-	@Override
-	public String getName() {
-		return "Finance 2";
-	}
+  @Override
+  public String getName() {
+    return "Finance 2";
+  }
 
-	@Override
-	public String getLinks() {
-		return """
+  @Override
+  public String getLinks() {
+    return """
 				entity_isomorphisms
 					client_Client_to_HoldPos : Client.client -> HoldPos.client
 					asset_Ref_to_Trans : Ref.asset     -> Trans.asset
@@ -26,6 +26,5 @@ public class SynchExampleHidden extends SynchExample {
 				constraints
 
 				""";
-	}
-
+  }
 }

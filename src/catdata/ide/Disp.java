@@ -7,5 +7,4 @@ public interface Disp {
   default Throwable exn() {
     return null;
   }
-
 }

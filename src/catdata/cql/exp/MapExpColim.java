@@ -1,15 +1,14 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
 
 public class MapExpColim extends MapExp {
 
@@ -19,7 +18,8 @@ public class MapExpColim extends MapExp {
   }
 
   @Override
-  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitMapExpColim(params, r);
   }
 
@@ -52,23 +52,16 @@ public class MapExpColim extends MapExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     MapExpColim other = (MapExpColim) obj;
     if (exp == null) {
-      if (other.exp != null)
-        return false;
-    } else if (!exp.equals(other.exp))
-      return false;
+      if (other.exp != null) return false;
+    } else if (!exp.equals(other.exp)) return false;
     if (node == null) {
-      if (other.node != null)
-        return false;
-    } else if (!node.equals(other.node))
-      return false;
+      if (other.node != null) return false;
+    } else if (!node.equals(other.node)) return false;
     return true;
   }
 
@@ -86,7 +79,8 @@ public class MapExpColim extends MapExp {
 
   @Override
   public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
-    Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z = exp.eval(env, isC).mappingsStr;
+    Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z =
+        exp.eval(env, isC).mappingsStr;
     if (!z.containsKey(node)) {
       throw new RuntimeException("No mapping for " + node + " given.");
     }
@@ -104,7 +98,5 @@ public class MapExpColim extends MapExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

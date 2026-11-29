@@ -1,14 +1,12 @@
 package catdata.graph;
 
-import java.util.Map;
-
 import catdata.Util;
+import java.util.Map;
 
 /**
  * Class for matching graphs.
- * 
- * @author ryan
  *
+ * @author ryan
  * @param <P> type of parameters
  */
 public abstract class Matcher<N1, E1, N2, E2, P> {
@@ -35,9 +33,7 @@ public abstract class Matcher<N1, E1, N2, E2, P> {
   protected abstract P createParams(Map<String, String> options);
 
   /**
-   * @return the best match. must not be null - throw exception if no best match
-   *         exists
+   * @return the best match. must not be null - throw exception if no best match exists
    */
   protected abstract Match<N1, E1, N2, E2> bestMatch();
-
 }

@@ -16,5 +16,4 @@ public interface Prog {
   default long timeout() {
     return 30;
   }
-
 }

@@ -24,19 +24,13 @@ public class Null<X> {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     Null<?> other = (Null<?>) obj;
     if (x == null) {
-      if (other.x != null)
-        return false;
-    } else if (!x.equals(other.x))
-      return false;
+      if (other.x != null) return false;
+    } else if (!x.equals(other.x)) return false;
     return true;
   }
-
 }

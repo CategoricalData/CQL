@@ -1,27 +1,25 @@
 package catdata.cql.exp;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
-
-import org.apache.commons.collections4.list.TreeList;
-
 import catdata.InteriorLabel;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
 import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import org.apache.commons.collections4.list.TreeList;
 
 public class ColimSchExpRaw extends ColimSchExp implements Raw {
 
@@ -66,8 +64,12 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
     return nodes.get(n);
   }
 
-  public ColimSchExpRaw(GraphExp shape, TyExp ty, List<Pair<LocStr, SchExp>> nodes,
-      List<Pair<LocStr, MapExp>> edges, List<Pair<String, String>> options) {
+  public ColimSchExpRaw(
+      GraphExp shape,
+      TyExp ty,
+      List<Pair<LocStr, SchExp>> nodes,
+      List<Pair<LocStr, MapExp>> edges,
+      List<Pair<String, String>> options) {
     this.shape = shape;
     this.ty = ty;
     this.nodes = new LinkedHashMap<>();
@@ -82,18 +84,27 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
 
     List<InteriorLabel<Object>> f = new TreeList<>();
     for (Pair<LocStr, SchExp> p : nodes) {
-      f.add(new InteriorLabel<>("nodes", new Pair<>(p.first.str, p.second), p.first.loc,
-          x -> x.first + " -> " + x.second).conv());
+      f.add(
+          new InteriorLabel<>(
+                  "nodes",
+                  new Pair<>(p.first.str, p.second),
+                  p.first.loc,
+                  x -> x.first + " -> " + x.second)
+              .conv());
     }
     raw.put("nodes", f);
 
     f = new TreeList<>();
     for (Pair<LocStr, MapExp> p : edges) {
-      f.add(new InteriorLabel<>("edges", new Pair<>(p.first.str, p.second), p.first.loc,
-          x -> x.first + " -> " + x.second).conv());
+      f.add(
+          new InteriorLabel<>(
+                  "edges",
+                  new Pair<>(p.first.str, p.second),
+                  p.first.loc,
+                  x -> x.first + " -> " + x.second)
+              .conv());
     }
     raw.put("edges", f);
-
   }
 
   @Override
@@ -126,38 +137,25 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     ColimSchExpRaw other = (ColimSchExpRaw) obj;
     if (edges == null) {
-      if (other.edges != null)
-        return false;
-    } else if (!edges.equals(other.edges))
-      return false;
+      if (other.edges != null) return false;
+    } else if (!edges.equals(other.edges)) return false;
     if (nodes == null) {
-      if (other.nodes != null)
-        return false;
-    } else if (!nodes.equals(other.nodes))
-      return false;
+      if (other.nodes != null) return false;
+    } else if (!nodes.equals(other.nodes)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     if (shape == null) {
-      if (other.shape != null)
-        return false;
-    } else if (!shape.equals(other.shape))
-      return false;
+      if (other.shape != null) return false;
+    } else if (!shape.equals(other.shape)) return false;
     if (ty == null) {
-      if (other.ty != null)
-        return false;
-    } else if (!ty.equals(other.ty))
-      return false;
+      if (other.ty != null) return false;
+    } else if (!ty.equals(other.ty)) return false;
     return true;
   }
 
@@ -181,11 +179,17 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
     for (String n : nodes.keySet()) {
       nodes0.put(n, nodes.get(n).eval(env, isC));
     }
-    Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> edges0 = new THashMap<>(edges.size());
+    Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> edges0 =
+        new THashMap<>(edges.size());
     for (String e : edges.keySet()) {
       edges0.put(e, edges.get(e).eval(env, isC));
     }
-    return new ColimitSchema<>(nodes.keySet(), shape.eval(env, isC).dmg, ty.eval(env, isC), nodes0, edges0,
+    return new ColimitSchema<>(
+        nodes.keySet(),
+        shape.eval(env, isC).dmg,
+        ty.eval(env, isC),
+        nodes0,
+        edges0,
         new AqlOptions(options, env.defaults));
   }
 

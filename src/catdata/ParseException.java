@@ -2,10 +2,9 @@ package catdata;
 
 public class ParseException extends Exception {
 
-  /**
-   * 
-   */
+  /** */
   private static final long serialVersionUID = 1L;
+
   public final int column;
   public final int line;
 
@@ -14,5 +13,4 @@ public class ParseException extends Exception {
     this.column = column;
     this.line = line;
   }
-
 }

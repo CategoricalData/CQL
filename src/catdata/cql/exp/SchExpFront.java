@@ -1,21 +1,20 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Program;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.DP;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
+import catdata.cql.Term;
+import gnu.trove.map.hash.THashMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Program;
-import catdata.cql.DP;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.Term;
-import catdata.cql.AqlOptions.AqlOption;
-import gnu.trove.map.hash.THashMap;
 
 public class SchExpFront extends SchExp {
 
@@ -42,20 +41,14 @@ public class SchExpFront extends SchExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     SchExpFront other = (SchExpFront) obj;
     if (eds == null) {
-      if (other.eds != null)
-        return false;
-    } else if (!eds.equals(other.eds))
-      return false;
-    if (i != other.i)
-      return false;
+      if (other.eds != null) return false;
+    } else if (!eds.equals(other.eds)) return false;
+    if (i != other.i) return false;
     return true;
   }
 
@@ -105,22 +98,30 @@ public class SchExpFront extends SchExp {
       }
     }
 
-    DP<String, String, Sym, Fk, Att, Void, Void> dp = new DP<>() {
+    DP<String, String, Sym, Fk, Att, Void, Void> dp =
+        new DP<>() {
 
-      @Override
-      public String toStringProver() {
-        return "SchExpFront";
-      }
+          @Override
+          public String toStringProver() {
+            return "SchExpFront";
+          }
 
-      @Override
-      public boolean eq(Map<String, Chc<String, String>> ctx, Term<String, String, Sym, Fk, Att, Void, Void> lhs,
-          Term<String, String, Sym, Fk, Att, Void, Void> rhs) {
-        return lhs.equals(rhs);
-      }
-
-    };
-    return new Schema<String, String, Sym, Fk, Att>(eds0.schema.typeSide, ens, atts, Collections.emptyMap(),
-        Collections.emptyList(), dp, false);
+          @Override
+          public boolean eq(
+              Map<String, Chc<String, String>> ctx,
+              Term<String, String, Sym, Fk, Att, Void, Void> lhs,
+              Term<String, String, Sym, Fk, Att, Void, Void> rhs) {
+            return lhs.equals(rhs);
+          }
+        };
+    return new Schema<String, String, Sym, Fk, Att>(
+        eds0.schema.typeSide,
+        ens,
+        atts,
+        Collections.emptyMap(),
+        Collections.emptyList(),
+        dp,
+        false);
   }
 
   @Override
@@ -134,13 +135,11 @@ public class SchExpFront extends SchExp {
   }
 
   @Override
-  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitSchExpFront(params, r);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

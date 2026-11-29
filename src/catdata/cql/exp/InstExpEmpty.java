@@ -1,15 +1,14 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.fdm.InitialInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.InitialInstance;
 
 public final class InstExpEmpty extends InstExp<Void, Void, Void, Void> {
 
@@ -50,12 +49,9 @@ public final class InstExpEmpty extends InstExp<Void, Void, Void, Void> {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpEmpty other = (InstExpEmpty) obj;
     return schema.equals(other.schema);
   }
@@ -77,7 +73,5 @@ public final class InstExpEmpty extends InstExp<Void, Void, Void, Void> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

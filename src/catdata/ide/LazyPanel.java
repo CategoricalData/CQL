@@ -1,13 +1,11 @@
 package catdata.ide;
 
+import catdata.Unit;
 import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.util.function.Function;
-
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-
-import catdata.Unit;
 
 public class LazyPanel extends JPanel {
   private static final long serialVersionUID = 1L;
@@ -60,12 +58,11 @@ public class LazyPanel extends JPanel {
     super.update(g);
   }
 
-  public synchronized final void callLazyConstructor() {
+  public final synchronized void callLazyConstructor() {
     if ((lazyConstructorCalled == false) && (getParent() != null)) {
       add(lazyConstructor.apply(Unit.unit));
       lazyConstructorCalled = true;
       validate();
     }
   }
-
 }

@@ -1,8 +1,7 @@
 package catdata.cql.exp;
 
-import java.util.Map;
-
 import gnu.trove.map.hash.THashMap;
+import java.util.Map;
 
 public class Fk {
   public final String str;
@@ -13,7 +12,7 @@ public class Fk {
     this.en = en;
   }
 
-  public synchronized static Fk Fk(String en, String str) {
+  public static synchronized Fk Fk(String en, String str) {
     Map<String, Fk> m = SchExpRaw.fkCache.get(en);
     if (m == null) {
       m = new THashMap<>(16, 1);
@@ -46,5 +45,4 @@ public class Fk {
   public String convert() {
     return str;
   }
-
 }

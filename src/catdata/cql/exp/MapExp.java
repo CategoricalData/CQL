@@ -1,17 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.exp.SchExp.SchExpLit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Unit;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.exp.SchExp.SchExpLit;
 
 public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> {
 
@@ -22,7 +20,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
   public abstract Pair<SchExp, SchExp> type(AqlTyping G);
 
-  @SuppressWarnings({ "unchecked", "rawtypes" })
+  @SuppressWarnings({"unchecked", "rawtypes"})
   @Override
   public Exp<Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> Var(String v) {
     Exp ret = new MapExpVar(v);
@@ -49,10 +47,10 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     public MapExpFromPrefix visitMapExpFromPrefix(P params, R exp) throws E;
 
     public MapExpPseudo visitMapExpPseudo(P params, R exp) throws E;
-
   }
 
-  public abstract <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E;
+  public abstract <R, P, E extends Exception> MapExp coaccept(
+      P params, MapExpCoVisitor<R, P, E> v, R r) throws E;
 
   public static interface MapExpVisitor<R, P, E extends Exception> {
     public <Gen, Sk, X, Y> R visit(P params, MapExpPivot<Gen, Sk, X, Y> mapExpPivot) throws E;
@@ -73,7 +71,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
     public R visit(P params, MapExpFromPrefix exp) throws E;
 
-	public R visit(P params, MapExpPseudo exp) throws E;
+    public R visit(P params, MapExpPseudo exp) throws E;
   }
 
   public abstract <R, P, E extends Exception> R accept(P params, MapExpVisitor<R, P, E> v) throws E;
@@ -91,12 +89,11 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-
-    }
+    protected void allowedOptions(Set<AqlOption> set) {}
 
     @Override
-    public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+    public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+        throws E {
       return v.visitMapExpVar(params, r);
     }
 
@@ -115,7 +112,8 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+    public Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> eval0(
+        AqlEnv env, boolean isC) {
       return env.defs.maps.get(var);
     }
 
@@ -126,12 +124,9 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       MapExpVar other = (MapExpVar) obj;
       return var.equals(other.var);
     }
@@ -151,13 +146,10 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-
-    }
-
+    public void mapSubExps(Consumer<Exp<?>> f) {}
   }
 
-/////////////////////////////////////////////////////////////////////
+  /////////////////////////////////////////////////////////////////////
 
   public static final class MapExpLit extends MapExp {
 
@@ -166,7 +158,8 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+    public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+        throws E {
       return v.visitMapExpLit(params, r);
     }
 
@@ -198,12 +191,9 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       MapExpLit other = (MapExpLit) obj;
       return map.equals(other.map);
     }
@@ -219,14 +209,9 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-    }
+    protected void allowedOptions(Set<AqlOption> set) {}
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-
-    }
-
+    public void mapSubExps(Consumer<Exp<?>> f) {}
   }
-
 }

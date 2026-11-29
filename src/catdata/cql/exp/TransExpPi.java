@@ -1,23 +1,30 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Term;
+import catdata.cql.Transform;
+import catdata.cql.fdm.Row;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Kind;
-import catdata.cql.Term;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.Row;
-
-public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> extends
-    TransExp<Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2> {
+public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
+    extends TransExp<
+        Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+        Y1,
+        Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
+        Y2,
+        Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+        Y1,
+        Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
+        Y2> {
 
   public final MapExp F;
   public final TransExp<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> t;
@@ -35,7 +42,10 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> extends
     return Collections.emptyMap();
   }
 
-  public TransExpPi(MapExp F, TransExp<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> t, Map<String, String> options1,
+  public TransExpPi(
+      MapExp F,
+      TransExp<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> t,
+      Map<String, String> options1,
       Map<String, String> options2) {
     this.F = F;
     this.t = t;
@@ -56,52 +66,97 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpPi<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpPi<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (options1 == null) {
-      if (other.options1 != null)
-        return false;
-    } else if (!options1.equals(other.options1))
-      return false;
+      if (other.options1 != null) return false;
+    } else if (!options1.equals(other.options1)) return false;
     if (options2 == null) {
-      if (other.options2 != null)
-        return false;
-    } else if (!options2.equals(other.options2))
-      return false;
+      if (other.options2 != null) return false;
+    } else if (!options2.equals(other.options2)) return false;
     if (t == null) {
-      if (other.t != null)
-        return false;
-    } else if (!t.equals(other.t))
-      return false;
+      if (other.t != null) return false;
+    } else if (!t.equals(other.t)) return false;
     return true;
   }
 
   @Override
-  public Pair<InstExp<Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1>, InstExp<Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2>> type(
-      AqlTyping G) {
+  public Pair<
+          InstExp<
+              Row<
+                  String,
+                  Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
+                  Chc<String, String>>,
+              Y1,
+              Row<
+                  String,
+                  Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
+                  Chc<String, String>>,
+              Y1>,
+          InstExp<
+              Row<
+                  String,
+                  Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>,
+                  Chc<String, String>>,
+              Y2,
+              Row<
+                  String,
+                  Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>,
+                  Chc<String, String>>,
+              Y2>>
+      type(AqlTyping G) {
     Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<GEn, Sk2, X2, Y2>> x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).first)) {
-      throw new RuntimeException("In " + this + ", mapping domain is " + F.type(G).first
-          + " but transform domain schema is " + x.first.type(G));
+      throw new RuntimeException(
+          "In "
+              + this
+              + ", mapping domain is "
+              + F.type(G).first
+              + " but transform domain schema is "
+              + x.first.type(G));
     }
     InstExpPi<Gen1, Sk1, X1, Y1> a = new InstExpPi<>(F, x.first, options1);
     InstExpPi<GEn, Sk2, X2, Y2> b = new InstExpPi<>(F, x.second, options2);
-    return new Pair<InstExp<Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1>, InstExp<Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2>>(a, b);
+    return new Pair<
+        InstExp<
+            Row<
+                String,
+                Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
+                Chc<String, String>>,
+            Y1,
+            Row<
+                String,
+                Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
+                Chc<String, String>>,
+            Y1>,
+        InstExp<
+            Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
+            Y2,
+            Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
+            Y2>>(a, b);
   }
 
   @Override
-  public synchronized Transform<String, String, Sym, Fk, Att, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String,String>>, Y2> eval0(
-      AqlEnv env, boolean isC) {
+  public synchronized Transform<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+          Y1,
+          Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
+          Y2,
+          Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+          Y1,
+          Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
+          Y2>
+      eval0(AqlEnv env, boolean isC) {
     QueryExp q = new QueryExpDeltaCoEval(F, Util.toList(options1));
     return new TransExpEval<>(q, t, Util.toList(options2)).eval0(env, isC);
   }
@@ -137,5 +192,4 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2> extends
     set.add(AqlOption.allow_java_eqs_unsafe);
     set.addAll(AqlOptions.proverOptionNames());
   }
-
 }

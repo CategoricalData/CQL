@@ -1,5 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Term;
+import catdata.cql.Transform;
+import catdata.cql.fdm.EvalTransform;
+import catdata.cql.fdm.Row;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -7,19 +17,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Kind;
-import catdata.cql.Term;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.EvalTransform;
-import catdata.cql.fdm.Row;
-
-public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
-    TransExp<Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String,String>>, Y2> {
+public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
+    extends TransExp<
+        Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+        Y1,
+        Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String, String>>,
+        Y2,
+        Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+        Y1,
+        Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String, String>>,
+        Y2> {
 
   public final QueryExp Q;
   public final TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t;
@@ -36,7 +43,9 @@ public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
     return options;
   }
 
-  public TransExpEval(QueryExp q, TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t,
+  public TransExpEval(
+      QueryExp q,
+      TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t,
       List<Pair<String, String>> options) {
     this.t = t;
     Q = q;
@@ -44,26 +53,67 @@ public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
   }
 
   @Override
-  public Pair<InstExp<Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1>, InstExp<Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String,String>>, Y2>> type(
-      AqlTyping G) {
+  public Pair<
+          InstExp<
+              Row<
+                  String,
+                  Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
+                  Chc<String, String>>,
+              Y1,
+              Row<
+                  String,
+                  Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
+                  Chc<String, String>>,
+              Y1>,
+          InstExp<
+              Row<
+                  String,
+                  Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>,
+                  Chc<String, String>>,
+              Y2,
+              Row<
+                  String,
+                  Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>,
+                  Chc<String, String>>,
+              Y2>>
+      type(AqlTyping G) {
     if (!t.type(G).first.type(G).equals(Q.type(G).first)) {
       throw new RuntimeException(
-          "Source of query is " + t.type(G).first.type(G) + " but transform is on " + t.type(G).first);
+          "Source of query is "
+              + t.type(G).first.type(G)
+              + " but transform is on "
+              + t.type(G).first);
     }
-    InstExpEval<Gen1, Sk1, X1, Y1> a = new InstExpEval<>(Q, t.type(G).first, Collections.emptyList());
-    InstExpEval<Gen2, Sk2, X2, Y2> b = new InstExpEval<>(Q, t.type(G).second, Collections.emptyList());
+    InstExpEval<Gen1, Sk1, X1, Y1> a =
+        new InstExpEval<>(Q, t.type(G).first, Collections.emptyList());
+    InstExpEval<Gen2, Sk2, X2, Y2> b =
+        new InstExpEval<>(Q, t.type(G).second, Collections.emptyList());
     return new Pair<>(a, b);
   }
 
   @Override
-  public Transform<String, String, Sym, Fk, Att, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String,String>>, Y2, Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String,String>>, Y1, Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String,String>>, Y2> eval0(
-      AqlEnv env, boolean isC) {
+  public Transform<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+          Y1,
+          Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String, String>>,
+          Y2,
+          Row<String, Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>, Chc<String, String>>,
+          Y1,
+          Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, Gen2, Sk2>>, Chc<String, String>>,
+          Y2>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       Q.eval(env, true);
       t.eval(env, true);
       throw new IgnoreException();
     }
-    return new EvalTransform<>(Q.eval(env, false), t.eval(env, false), new AqlOptions(options, env.defaults));
+    return new EvalTransform<>(
+        Q.eval(env, false), t.eval(env, false), new AqlOptions(options, env.defaults));
   }
 
   @Override
@@ -83,28 +133,19 @@ public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpEval<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpEval<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (Q == null) {
-      if (other.Q != null)
-        return false;
-    } else if (!Q.equals(other.Q))
-      return false;
+      if (other.Q != null) return false;
+    } else if (!Q.equals(other.Q)) return false;
     if (t == null) {
-      if (other.t != null)
-        return false;
-    } else if (!t.equals(other.t))
-      return false;
+      if (other.t != null) return false;
+    } else if (!t.equals(other.t)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -134,5 +175,4 @@ public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
     set.add(AqlOption.allow_java_eqs_unsafe);
     set.addAll(AqlOptions.proverOptionNames());
   }
-
 }

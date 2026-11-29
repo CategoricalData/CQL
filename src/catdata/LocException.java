@@ -1,4 +1,3 @@
-
 package catdata;
 
 public class LocException extends RuntimeException {
@@ -11,5 +10,4 @@ public class LocException extends RuntimeException {
     super(msg);
     this.loc = loc;
   }
-
 }

@@ -4,8 +4,7 @@ public class Unit {
 
   public static final Unit unit = new Unit();
 
-  private Unit() {
-  }
+  private Unit() {}
 
   @Override
   public String toString() {
@@ -21,5 +20,4 @@ public class Unit {
   public int hashCode() {
     return 0;
   }
-
 }

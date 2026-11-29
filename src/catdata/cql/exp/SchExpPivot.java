@@ -1,19 +1,18 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Program;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
+import catdata.cql.fdm.CqlPivot;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Program;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.CqlPivot;
 
 public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   public final InstExp<Gen, Sk, X, Y> I;
@@ -35,7 +34,8 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitSchExpPivot(params, r);
   }
 
@@ -72,23 +72,16 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     SchExpPivot<?, ?, ?, ?> other = (SchExpPivot<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -106,6 +99,5 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   public TyExp type(AqlTyping G) {
     return I.type(G).type(G);
   }
-
 }
 //////////////////////////////////////////////////////////////

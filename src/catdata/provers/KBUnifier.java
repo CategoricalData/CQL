@@ -1,20 +1,16 @@
 package catdata.provers;
 
+import catdata.Pair;
+import gnu.trove.map.hash.THashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import catdata.Pair;
-import gnu.trove.map.hash.THashMap;
-
 /**
- * 
  * @author Ryan Wisnesky
- *
- *         Naive implementation of first-order unification.
- *
+ *     <p>Naive implementation of first-order unification.
  * @param <C> type of constant/function symbols
  * @param <V> type of variables
  */
@@ -26,16 +22,15 @@ public class KBUnifier<C, V> {
     } catch (OkExn ex) {
       return null;
     }
-
   }
 
   static class OkExn extends Exception {
 
     private static final long serialVersionUID = 1L;
-
   }
 
-  public static <C, V> Map<V, KBExp<C, V>> findSubst0(List<Pair<KBExp<C, V>, KBExp<C, V>>> l, Map<V, KBExp<C, V>> m)
+  public static <C, V> Map<V, KBExp<C, V>> findSubst0(
+      List<Pair<KBExp<C, V>, KBExp<C, V>>> l, Map<V, KBExp<C, V>> m)
       throws OkExn { // throws InterruptedException {
     if (l.isEmpty()) {
       return m;
@@ -71,7 +66,8 @@ public class KBUnifier<C, V> {
     return findSubst0(ret, m);
   }
 
-  public static <C, V> Map<V, KBExp<C, V>> unify0(KBExp<C, V> s, KBExp<C, V> t) { // throws InterruptedException {
+  public static <C, V> Map<V, KBExp<C, V>> unify0(
+      KBExp<C, V> s, KBExp<C, V> t) { // throws InterruptedException {
     if (s.isVar()) {
       V v = s.getVar();
       if (!t.isVar() && t.getVars().contains(v)) {
@@ -118,5 +114,4 @@ public class KBUnifier<C, V> {
     }
     return ret;
   }
-
 }

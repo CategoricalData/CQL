@@ -1,22 +1,22 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.fdm.SigmaInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.SigmaInstance;
-
-public final class InstExpSigma<Gen, Sk, X, Y> extends InstExp<Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>> {
+public final class InstExpSigma<Gen, Sk, X, Y>
+    extends InstExp<Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>> {
 
   public final InstExp<Gen, Sk, X, Y> I;
   public final MapExp F;
@@ -65,28 +65,19 @@ public final class InstExpSigma<Gen, Sk, X, Y> extends InstExp<Gen, Sk, Integer,
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpSigma<?, ?, ?, ?> other = (InstExpSigma<?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     return true;
   }
 
@@ -95,10 +86,15 @@ public final class InstExpSigma<Gen, Sk, X, Y> extends InstExp<Gen, Sk, Integer,
     SchExp t0 = I.type(G);
     Pair<SchExp, SchExp> t1 = F.type(G);
 
-	if (!G.eq(t1.first, t0)) {
-		throw new RuntimeException(
-				"Type error: In " + this + " domain of mapping is " + t1.first + " but instance has schema " + t0);
-	}
+    if (!G.eq(t1.first, t0)) {
+      throw new RuntimeException(
+          "Type error: In "
+              + this
+              + " domain of mapping is "
+              + t1.first
+              + " but instance has schema "
+              + t0);
+    }
 
     return t1.second;
   }
@@ -109,14 +105,16 @@ public final class InstExpSigma<Gen, Sk, X, Y> extends InstExp<Gen, Sk, Integer,
   }
 
   @Override
-  public synchronized SigmaInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y> eval0(AqlEnv env, boolean isC) {
-    Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> F = this.F.eval(env, isC);
+  public synchronized SigmaInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y>
+      eval0(AqlEnv env, boolean isC) {
+    Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> F =
+        this.F.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I = this.I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
 
-  //  Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col = new Collage<>(F.dst.collage());
+    //  Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col = new Collage<>(F.dst.collage());
 
     /*col.sks.putAll(I.sks());
     for (Gen gen : I.gens().keySet()) {
@@ -135,5 +133,4 @@ public final class InstExpSigma<Gen, Sk, X, Y> extends InstExp<Gen, Sk, Integer,
     set.add(AqlOption.allow_java_eqs_unsafe);
     set.addAll(AqlOptions.proverOptionNames());
   }
-
 }

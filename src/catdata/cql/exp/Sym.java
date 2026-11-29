@@ -1,16 +1,16 @@
 package catdata.cql.exp;
 
-import java.util.List;
-import java.util.Map;
-
 import catdata.Pair;
 import gnu.trove.map.hash.THashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Sym {
   public final String str;
   public final Pair<List<String>, String> ty;
 
-  private static Map<String, Map<Pair<List<String>, String>, Sym>> cache = new THashMap<>(1024 * 54, 1);
+  private static Map<String, Map<Pair<List<String>, String>, Sym>> cache =
+      new THashMap<>(1024 * 54, 1);
 
   public static synchronized Sym Sym(String str, Pair<List<String>, String> ty) {
     Map<Pair<List<String>, String>, Sym> m = cache.get(str);
@@ -46,5 +46,4 @@ public class Sym {
   public String toString() {
     return str;
   }
-
 }

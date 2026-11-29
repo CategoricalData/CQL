@@ -1,17 +1,16 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
 
 public final class MapExpId extends MapExp {
 
@@ -20,14 +19,13 @@ public final class MapExpId extends MapExp {
   }
 
   @Override
-  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitMapExpId(params, r);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -69,12 +67,9 @@ public final class MapExpId extends MapExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     MapExpId other = (MapExpId) obj;
     return sch.equals(other.sch) && sch2.equals(other.sch2);
   }
@@ -85,7 +80,6 @@ public final class MapExpId extends MapExp {
       return "identity " + sch;
     }
     return "include " + sch + " " + sch2.get();
-
   }
 
   @Override
@@ -113,5 +107,4 @@ public final class MapExpId extends MapExp {
       sch2.get().map(f);
     }
   }
-
 }

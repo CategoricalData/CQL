@@ -1,20 +1,20 @@
 package catdata.graph;
 
+import catdata.Util;
+import gnu.trove.map.hash.THashMap;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 
-import catdata.Util;
-import gnu.trove.map.hash.THashMap;
-
 /**
  * Naive (edge to edge) graph matching based on string distance .
- * 
+ *
  * @author ryan
  */
-public class NaiveMatcher<N1, N2, E1, E2> extends Matcher<N1, E1, N2, E2, BiFunction<String, String, Integer>> {
+public class NaiveMatcher<N1, N2, E1, E2>
+    extends Matcher<N1, E1, N2, E2, BiFunction<String, String, Integer>> {
 
   public NaiveMatcher(DMG<N1, E1> src, DMG<N2, E2> dst, Map<String, String> options) {
     super(src, dst, options);

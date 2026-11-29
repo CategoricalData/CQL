@@ -1,16 +1,15 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Unit;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.TypeSide;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Unit;
-import catdata.cql.Kind;
-import catdata.cql.TypeSide;
-import catdata.cql.AqlOptions.AqlOption;
 
 public final class TyExpSch extends TyExp {
 
@@ -37,12 +36,9 @@ public final class TyExpSch extends TyExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TyExpSch other = (TyExpSch) obj;
     return schema.equals(other.schema);
   }
@@ -63,13 +59,13 @@ public final class TyExpSch extends TyExp {
   }
 
   @Override
-  public <R, P, E extends Exception> TyExp coaccept(P params, TyExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> TyExp coaccept(P params, TyExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitTyExpSch(params, r);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   public Unit type(AqlTyping t) {
     schema.type(t);
@@ -80,5 +76,4 @@ public final class TyExpSch extends TyExp {
   public void mapSubExps(Consumer<Exp<?>> f) {
     schema.map(f);
   }
-
 }
