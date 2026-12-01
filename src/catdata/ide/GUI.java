@@ -768,39 +768,35 @@ public class GUI extends JPanel {
 
 	}
 
-	private static FileDialog openDialog;
+	// One dialog for Open and Save, so each starts in the folder the other
+	// last used (a FileDialog keeps the directory the user picked).
+	private static FileDialog fileDialog;
 
-	private static FileDialog getOpenDialog() {
-		if (openDialog != null) {
-			openDialog.setFile(AllNameFilter.getAllString());
-			return openDialog;
+	private static FileDialog getFileDialog(int mode) {
+		if (fileDialog == null) {
+			fileDialog = new FileDialog((Dialog) null);
+			fileDialog.setDirectory(IdeOptions.theCurrentOptions.getFile(IdeOption.FILE_PATH).getAbsolutePath());
 		}
-		openDialog = new FileDialog((Dialog) null, "Open", FileDialog.LOAD);
-		openDialog.setFile(AllNameFilter.getAllString());
-		openDialog.setFilenameFilter(new AllNameFilter());
-		// if (!GlobalOptions.debug.general.file_path.isEmpty()) {
-		openDialog.setDirectory(IdeOptions.theCurrentOptions.getFile(IdeOption.FILE_PATH).getAbsolutePath());
-		// }
-		openDialog.setMultipleMode(true);
-		return openDialog;
+		fileDialog.setMode(mode);
+		return fileDialog;
 	}
 
-	private static FileDialog saveDialog;
+	private static FileDialog getOpenDialog() {
+		FileDialog d = getFileDialog(FileDialog.LOAD);
+		d.setTitle("Open");
+		d.setFile(AllNameFilter.getAllString());
+		d.setFilenameFilter(new AllNameFilter());
+		d.setMultipleMode(true);
+		return d;
+	}
 
 	private static FileDialog getSaveDialog(Language lang) {
-		if (saveDialog != null) {
-			saveDialog.setFile("*." + lang.fileExtension());
-			return saveDialog;
-		}
-		saveDialog = new FileDialog((Dialog) null, "Save", FileDialog.SAVE);
-		saveDialog.setFile("*." + lang.fileExtension());
-
-		// openDialog.setFilenameFilter(new AllNameFilter());
-		// if (!GlobalOptions.debug.general.file_path.isEmpty()) {
-		saveDialog.setDirectory(IdeOptions.theCurrentOptions.getFile(IdeOption.FILE_PATH).getAbsolutePath());
-		// }
-		saveDialog.setMultipleMode(false);
-		return saveDialog;
+		FileDialog d = getFileDialog(FileDialog.SAVE);
+		d.setTitle("Save");
+		d.setFile("*." + lang.fileExtension());
+		d.setFilenameFilter(null);
+		d.setMultipleMode(false);
+		return d;
 	}
 
 	public static void openAction(File... fs0) {
