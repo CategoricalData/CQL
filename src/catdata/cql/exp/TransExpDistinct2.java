@@ -1,19 +1,18 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Term;
+import catdata.cql.Transform;
+import catdata.cql.fdm.DistinctInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Term;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.DistinctInstance;
 
 public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, X, Y, X, Y> {
 
@@ -44,18 +43,13 @@ public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Ge
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpDistinct2<?, ?, ?, ?> other = (TransExpDistinct2<?, ?, ?, ?>) obj;
     if (t == null) {
-      if (other.t != null)
-        return false;
-    } else if (!t.equals(other.t))
-      return false;
+      if (other.t != null) return false;
+    } else if (!t.equals(other.t)) return false;
     return true;
   }
 
@@ -65,14 +59,15 @@ public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Ge
   }
 
   @Override
-  public Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y> eval0(AqlEnv env, boolean isC) {
+  public Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y> eval0(
+      AqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> x = t.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X,Y> y = new DistinctInstance<>(x, env.defaults);
-    
-    
+    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> y =
+        new DistinctInstance<>(x, env.defaults);
+
     return new Transform<>() {
 
       @Override
@@ -94,7 +89,6 @@ public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Ge
       public Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> dst() {
         return y;
       }
-      
     };
   }
 
@@ -109,8 +103,5 @@ public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Ge
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

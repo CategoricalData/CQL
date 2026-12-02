@@ -4,26 +4,27 @@ import catdata.cql.gui.WarehouseUI.Example;
 
 public class PharmaExample extends Example {
 
-		@Override
-		public String getName() {
-			return "Pharma";
-		}
+  @Override
+  public String getName() {
+    return "Pharma";
+  }
 
-		@Override
-		public String getSources() {
-			return """
-					
+  @Override
+  public String getSources() {
+    return
+"""
+
 schema S0 = literal : sql {
 	entities
 		O P T
 	attributes
 		l r : O -> String
 		l r : P -> String
-		l r : T -> String	
-}	
+		l r : T -> String
+}
 instance S0Instance = literal : S0 {
 	generators
-		bp wt : T 
+		bp wt : T
 		p : P
 	equations
 		bp.l = BP bp.r = BP
@@ -33,9 +34,9 @@ instance S0Instance = literal : S0 {
 constraints S0Constraints = literal : S0 { }
 
 schema S1 = literal : sql {
-	entities 
-		Observation Person Gender Type 
-	attributes	
+	entities
+		Observation Person Gender Type
+	attributes
      	f: Observation -> String #person
 		h: Person -> String #gender
 		g: Observation -> String #obstype
@@ -44,7 +45,7 @@ schema S1 = literal : sql {
 	    name: Person -> String
 	    id: Gender -> String
 	    id: Type -> String
-} 
+}
 constraints S1Constraints = literal : S1 {
 	forall x y : Observation where x.id = y.id -> where x = y
 	forall x y : Person where x.name = y.name -> where x = y
@@ -71,14 +72,14 @@ instance S1Instance = literal : S1 {
 		Peter.h = M Paul.h = M
 		one.g = BP two.g = Wt three.g = HR
 		one.id = o5 two.id = o6 three.id = o7
-} 
+}
 command c1 = check S1Constraints S1Instance
 
 schema S2 = literal : sql {
-	entities 
+	entities
 		Observation Person Method Type
-	foreign_keys 
-		
+	foreign_keys
+
 	attributes
 	    nombre: Person -> String
 	    id: Type -> String
@@ -114,15 +115,15 @@ instance S2Instance = literal : S2 {
 	     m1.g2 = BP m2.g2 = BP m3.g2 = Wt m4.g2 = Wt
 	     o1.id=o1 o2.id=o2 o3.id=o3 o4.id=o4
 	     m1.id=m1 m2.id=m2 m3.id=m3 m4.id=m4
-} 
+}
 command c2 = check S2Constraints S2Instance
 
 										""";
-		}
+  }
 
-		@Override
-		public String getLinks() {
-			return """
+  @Override
+  public String getLinks() {
+    return """
 					entity_isomorphisms
 				linkO : S1.Observation -> S2.Observation
 		linkP : S1.Person -> S2.Person
@@ -130,21 +131,20 @@ command c2 = check S2Constraints S2Instance
 	equations
 		oEq: forall x:S1.Observation, x.id = x.linkO.id
 		tEq: forall x:S1.Type, x.id = x.linkT.id
-		
+
 		constraints
 		fRule: forall x:S1_Observation xf:S1_Person xf2:S2_Person
-  where x.f = xf.name  x.linkO.F = xf2.nombre  ->  where xf.linkP = xf2   
+  where x.f = xf.name  x.linkO.F = xf2.nombre  ->  where xf.linkP = xf2
 
-  gRule: forall x:S1_Observation xg:S1_Type m:S2_Method t:S2_Type   
+  gRule: forall x:S1_Observation xg:S1_Type m:S2_Method t:S2_Type
   where x.g = xg.id  x.linkO.g1=m.id  m.g2=t.id -> where xg.linkT = t
 
   prefixRule: forall x : S1_Person y : S2_Person o : S0_P
   where o.l=x.name  o.r=y.nombre -> where x.linkP = y 										""";
-		}
+  }
 
-		@Override
-		public String getTargets() {
-			return "";
-		}
-
-	}
+  @Override
+  public String getTargets() {
+    return "";
+  }
+}

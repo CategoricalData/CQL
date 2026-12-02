@@ -1,19 +1,18 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.fdm.CqlPivot;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.CqlPivot;
 
 public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
 
@@ -61,14 +60,15 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y> eval0(
-      AqlEnv env, boolean isC) {
+  public synchronized Instance<
+          String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
     AqlOptions strat = new AqlOptions(ops, env.defaults);
-    Instance<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y> l = new CqlPivot<>(
-        I.eval(env, false), strat).J;
+    Instance<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y> l =
+        new CqlPivot<>(I.eval(env, false), strat).J;
     return l;
   }
 
@@ -83,23 +83,16 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpPivot<?, ?, ?, ?> other = (InstExpPivot<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (ops == null) {
-      if (other.ops != null)
-        return false;
-    } else if (!ops.equals(other.ops))
-      return false;
+      if (other.ops != null) return false;
+    } else if (!ops.equals(other.ops)) return false;
     return true;
   }
 
@@ -107,5 +100,4 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   public Collection<Pair<String, Kind>> deps() {
     return I.deps();
   }
-
 }

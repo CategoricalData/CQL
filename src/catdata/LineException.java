@@ -1,4 +1,3 @@
-
 package catdata;
 
 @SuppressWarnings("serial")
@@ -31,5 +30,4 @@ public class LineException extends RuntimeException {
   public int hashCode() {
     return 0;
   }
-
 }

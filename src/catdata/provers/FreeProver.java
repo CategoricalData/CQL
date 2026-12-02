@@ -1,9 +1,8 @@
 package catdata.provers;
 
+import catdata.Pair;
 import java.util.Collections;
 import java.util.Map;
-
-import catdata.Pair;
 
 public class FreeProver<T, C, V> extends DPKB<T, C, V> {
 
@@ -35,5 +34,4 @@ public class FreeProver<T, C, V> extends DPKB<T, C, V> {
   public boolean supportsTrivialityCheck() {
     return true;
   }
-
 }

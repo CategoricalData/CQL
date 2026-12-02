@@ -18,8 +18,7 @@ public class SqlColumn {
   }
 
   @SuppressWarnings("unused")
-  private SqlColumn() {
-  }
+  private SqlColumn() {}
 
   @Override
   public int hashCode() {
@@ -33,28 +32,19 @@ public class SqlColumn {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     SqlColumn other = (SqlColumn) obj;
     if (name == null) {
-      if (other.name != null)
-        return false;
-    } else if (!name.equals(other.name))
-      return false;
+      if (other.name != null) return false;
+    } else if (!name.equals(other.name)) return false;
     if (table == null) {
-      if (other.table != null)
-        return false;
-    } else if (!table.equals(other.table))
-      return false;
+      if (other.table != null) return false;
+    } else if (!table.equals(other.table)) return false;
     if (type == null) {
-      if (other.type != null)
-        return false;
-    } else if (!type.equals(other.type))
-      return false;
+      if (other.type != null) return false;
+    } else if (!type.equals(other.type)) return false;
     return true;
   }
 
@@ -65,6 +55,6 @@ public class SqlColumn {
 
   // public String toString(String x) {
   // return table + x + name;
-//  }
+  //  }
 
 }

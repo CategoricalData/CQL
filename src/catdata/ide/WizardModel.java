@@ -1,20 +1,18 @@
 package catdata.ide;
 
+import catdata.ide.Wizard.WizardModelChangeEvent;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-
 import javax.swing.JComponent;
 import javax.swing.event.ChangeListener;
 
-import catdata.ide.Wizard.WizardModelChangeEvent;
-
 /**
- * A data model for a Wizard. The model is responsible for maintaining both the
- * data and the state of the wizard as it works and the pages it uses.
- * 
- * A properly implemented model must give each of it's possible states a String
- * identifier and a WizardPage to be displayed while it is in that state.
+ * A data model for a Wizard. The model is responsible for maintaining both the data and the state
+ * of the wizard as it works and the pages it uses.
+ *
+ * <p>A properly implemented model must give each of it's possible states a String identifier and a
+ * WizardPage to be displayed while it is in that state.
  *
  * @param <T> the type of the result value
  */

@@ -23,33 +23,22 @@ public class Quad<A, B, C, D> {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     Quad<?, ?, ?, ?> other = (Quad<?, ?, ?, ?>) obj;
     if (first == null) {
-      if (other.first != null)
-        return false;
-    } else if (!first.equals(other.first))
-      return false;
+      if (other.first != null) return false;
+    } else if (!first.equals(other.first)) return false;
     if (fourth == null) {
-      if (other.fourth != null)
-        return false;
-    } else if (!fourth.equals(other.fourth))
-      return false;
+      if (other.fourth != null) return false;
+    } else if (!fourth.equals(other.fourth)) return false;
     if (second == null) {
-      if (other.second != null)
-        return false;
-    } else if (!second.equals(other.second))
-      return false;
+      if (other.second != null) return false;
+    } else if (!second.equals(other.second)) return false;
     if (third == null) {
-      if (other.third != null)
-        return false;
-    } else if (!third.equals(other.third))
-      return false;
+      if (other.third != null) return false;
+    } else if (!third.equals(other.third)) return false;
     return true;
   }
 
@@ -71,7 +60,5 @@ public class Quad<A, B, C, D> {
 
   public Triple<B, C, D> last3() {
     return new Triple<>(second, third, fourth);
-
   }
-
 }

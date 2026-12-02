@@ -1,5 +1,10 @@
 package catdata.graph;
 
+import catdata.Pair;
+import catdata.Quad;
+import catdata.Triple;
+import catdata.graph.SimilarityFloodingMatcher.SimilarityFloodingParams;
+import gnu.trove.map.hash.THashMap;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -8,62 +13,52 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.BiFunction;
 
-import catdata.Pair;
-import catdata.Quad;
-import catdata.Triple;
-import catdata.graph.SimilarityFloodingMatcher.SimilarityFloodingParams;
-import gnu.trove.map.hash.THashMap;
-
 /**
  * @author ryan, serena
- *
- *         Graph matching by similarity flooding
- *
+ *     <p>Graph matching by similarity flooding
  * @param <N1> type of source nodes
  * @param <N2> type of target nodes
  * @param <E1> type of source edges
  * @param <E2> type of target edges
  */
-@SuppressWarnings({ "static-method", "unused" })
+@SuppressWarnings({"static-method", "unused"})
 public class SimilarityFloodingMatcher<N1, N2, E1, E2>
     extends Matcher<N1, E1, N2, E2, SimilarityFloodingParams<N1, N2, E1, E2>> {
 
   // The four variations of the fixpoint formula from table 3
   public static enum Sigma {
-    Basic, A, B, C;
+    Basic,
+    A,
+    B,
+    C;
   }
 
-  /**
-   * Parameters to similarity flooding algorithm.
-   */
-
+  /** Parameters to similarity flooding algorithm. */
   public static class SimilarityFloodingParams<N1, N2, E1, E2> {
     // TODO note to Serena: add max iterations
 
     public final int max_iterations;
 
     /**
-     * A function assigning pairs of source edges and target edges to doubles. It's
-     * possible this may need a different signature, such as E1*E1 -> Double or
-     * E2*E2->Double
+     * A function assigning pairs of source edges and target edges to doubles. It's possible this
+     * may need a different signature, such as E1*E1 -> Double or E2*E2->Double
      */
     public final BiFunction<E1, E2, Double> edgeComparator;
 
-    /**
-     * If two edges compare to a number >= cutoff, they should be considered the
-     * same.
-     */
+    /** If two edges compare to a number >= cutoff, they should be considered the same. */
     public final Double cutoff;
 
     public final Double threshold; // convergence of sigma vector
 
-    /**
-     * Which fixpoint formula to use (Table 3)
-     */
+    /** Which fixpoint formula to use (Table 3) */
     public final Sigma sigma;
 
-    public SimilarityFloodingParams(BiFunction<E1, E2, Double> edgeComparator, Double cutoff, Sigma sigma,
-        int max_its, Double threshold) {
+    public SimilarityFloodingParams(
+        BiFunction<E1, E2, Double> edgeComparator,
+        Double cutoff,
+        Sigma sigma,
+        int max_its,
+        Double threshold) {
       this.edgeComparator = edgeComparator;
       this.cutoff = cutoff;
       this.sigma = sigma;
@@ -85,8 +80,12 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
     if (!options.isEmpty()) {
       throw new RuntimeException("No options allowed for similarity flooding matching - yet");
     }
-    return new SimilarityFloodingParams<>((x, y) -> x.toString().trim().equals(y.toString().trim()) ? 1.0 : 0.0,
-        1.0, Sigma.Basic, 7, 0.1); // note the use of trim
+    return new SimilarityFloodingParams<>(
+        (x, y) -> x.toString().trim().equals(y.toString().trim()) ? 1.0 : 0.0,
+        1.0,
+        Sigma.Basic,
+        7,
+        0.1); // note the use of trim
     // TODO note to serena, here is where the magic number 6 went. see how we are
     // collecting all the defaults in one place?
 
@@ -103,7 +102,7 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
 
   /**
    * Constructs a pairwise connectivity graph (pcg)
-   * 
+   *
    * @param A the source graph
    * @param B the target graph
    * @return the pcg
@@ -147,28 +146,29 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
   }
 
   private static enum Direction {
-    forward, backward;
+    forward,
+    backward;
   }
 
   /**
-   * Constructs an inducted propagation graph that has the same nodes as the pcg
-   * and for each edge
-   * 
-   * (e1,e2) : s1,s2 -> t1,t2 in the pcg
-   * 
-   * two edges
-   * 
-   * (forward, e1, e2, similarity(e1,e2)) : s1 -> s2 (backward, e1, e2,
-   * similarity(e1,e2)) : s2 -> s1 (note reversal)
-   * 
-   * in the ipg.
-   * 
+   * Constructs an inducted propagation graph that has the same nodes as the pcg and for each edge
+   *
+   * <p>(e1,e2) : s1,s2 -> t1,t2 in the pcg
+   *
+   * <p>two edges
+   *
+   * <p>(forward, e1, e2, similarity(e1,e2)) : s1 -> s2 (backward, e1, e2, similarity(e1,e2)) : s2
+   * -> s1 (note reversal)
+   *
+   * <p>in the ipg.
+   *
    * @param pcg a pairwise connectivity graph
    * @return the induced propagation graph
    */
 
   // must make sure ipg is created with correct weights
-  private DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg(DMG<Pair<N1, N2>, Pair<E1, E2>> pcg) {
+  private DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg(
+      DMG<Pair<N1, N2>, Pair<E1, E2>> pcg) {
 
     // the nodes of the ipg are the same as the pcg
     Set<Pair<N1, N2>> nodes = new HashSet<>(pcg.nodes);
@@ -176,7 +176,8 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
     Set<Pair<N1, N2>> inodes = new HashSet<>();
 
     // initialize the edges of the ipg
-    Set<Triple<Quad<Direction, E1, E2, Double>, Pair<N1, N2>, Pair<N1, N2>>> edges = new HashSet<>();
+    Set<Triple<Quad<Direction, E1, E2, Double>, Pair<N1, N2>, Pair<N1, N2>>> edges =
+        new HashSet<>();
 
     // alternative method of adding edges based on the iteration of nodes
     for (Pair<N1, N2> n : pcg.nodes) {
@@ -206,26 +207,28 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
         E2 e2 = e.second;
 
         if (s.equals(n)) {
-          Quad<Direction, E1, E2, Double> fwde1e2double = new Quad<>(Direction.forward, e1, e2, wt); // TODO
-                                                        // note
-                                                        // to
-                                                        // serena
-                                                        // - we
-                                                        // used
-                                                        // params
-                                                        // again
+          Quad<Direction, E1, E2, Double> fwde1e2double =
+              new Quad<>(Direction.forward, e1, e2, wt); // TODO
+          // note
+          // to
+          // serena
+          // - we
+          // used
+          // params
+          // again
 
           // also check if the backward edge already exists within the edge
 
           // try symmetric edges
-          Quad<Direction, E1, E2, Double> bwde1e2double = new Quad<>(Direction.backward, e1, e2, wt); // TODO
-                                                        // note
-                                                        // to
-                                                        // serena
-                                                        // - we
-                                                        // used
-                                                        // params
-                                                        // again
+          Quad<Direction, E1, E2, Double> bwde1e2double =
+              new Quad<>(Direction.backward, e1, e2, wt); // TODO
+          // note
+          // to
+          // serena
+          // - we
+          // used
+          // params
+          // again
 
           if (edges.contains(new Triple<>(bwde1e2double, t2, t1))) {
 
@@ -240,9 +243,7 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
           inodes.add(t1);
           inodes.add(t2);
         }
-
       }
-
     }
 
     DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg = new DMG<>(inodes, edges);
@@ -313,7 +314,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
       Double wt = e.fourth;
       // ad matrix
       ipgAdMat[ip1][ip2] = wt;
-
     }
 
     // print adj matrix
@@ -396,7 +396,7 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
 
     /*
      * sigmagrp.put(sp,i); Revsigmagrp.put(i, sp);
-     * 
+     *
      */
 
     Set<Pair<N1, N2>> maxpr = Revsigmagrp.get(index);
@@ -465,13 +465,13 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
 
     // check for convergence
 
-    Match<N1,E1,N2,E2> best = createMatchFromIpg(ipg_n, sigmap_n);
-//    //System.out.println("best match is " + best + "\n");
-//    //System.out.println("----------------------------");
+    Match<N1, E1, N2, E2> best = createMatchFromIpg(ipg_n, sigmap_n);
+    //    //System.out.println("best match is " + best + "\n");
+    //    //System.out.println("----------------------------");
 
     return best;
 
-//    throw new RuntimeException("Todo");
+    //    throw new RuntimeException("Todo");
   }
 
   // function for the fixpt computation based on ad mat representation of ipg
@@ -500,7 +500,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
           }
         }
         tempsig[j] = sig;
-
       }
 
       // set the sigma array update
@@ -522,7 +521,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
       for (int p = 0; p < size; p++) {
         sigma[p] = tempsig[p] / mx;
       }
-
     }
 
     return sigma;
@@ -531,8 +529,14 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
   // function for the fixpt computation based on ad mat representation of ipg and
   // the sigmagrp
   // same function except normalize for each group of nodes separately
-  private double[] sigmaBasicVectorGp(double[][] matrix, int maxiter, int size, int sizeg, Double threshold,
-      Map<Set<Pair<N1, N2>>, Integer> sg, Map<Integer, Set<Pair<N1, N2>>> Revsg) {
+  private double[] sigmaBasicVectorGp(
+      double[][] matrix,
+      int maxiter,
+      int size,
+      int sizeg,
+      Double threshold,
+      Map<Set<Pair<N1, N2>>, Integer> sg,
+      Map<Integer, Set<Pair<N1, N2>>> Revsg) {
 
     // sigma, temp sig
     double[] sigma = new double[size];
@@ -561,7 +565,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
           }
         }
         tempsig[j] = sig;
-
       }
 
       // set the sigma array update
@@ -601,19 +604,19 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
 
   // TODO serena notice how sigma(which) has type X -> X - this is how we know we
   // can take its fixed point
-  private Collection<Pair<Pair<N1, N2>, Double>> sigma(Sigma which,
-      DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg_n) {
+  private Collection<Pair<Pair<N1, N2>, Double>> sigma(
+      Sigma which, DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg_n) {
     switch (which) {
-    case A:
+      case A:
       // return sigmaA(ipg_n);
-    case B:
+      case B:
       // return sigmaB(ipg_n);
-    case Basic:
+      case Basic:
       // return sigmaBasic(ipg_n);
-    case C:
+      case C:
       // return sigmaC(ipg_n);
-    default:
-      throw new RuntimeException();
+      default:
+        throw new RuntimeException();
     }
   }
 
@@ -647,8 +650,8 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
   // vector sigma functions
   // also input map from nodes to an index
   // save sigma values in a map
-  private Map<Pair<N1, N2>, Double> sigmaBasic(DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg_n,
-      Map<Pair<N1, N2>, Double> sigmap) {
+  private Map<Pair<N1, N2>, Double> sigmaBasic(
+      DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg_n, Map<Pair<N1, N2>, Double> sigmap) {
 
     // note to serena: please use generics. If you don't, nothing will ever compile
     // or run correctly.
@@ -686,7 +689,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
         } else if (d.equals(Direction.backward) && p2.equals(pn1n2)) {
           sig0 = sig0 + sigmap.get(p2) * e.fourth;
         }
-
       }
 
       tempsig.put(pn1n2, sig0);
@@ -694,7 +696,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
       if (sig0 > maxsig) {
         maxsig = sig0;
       }
-
     }
 
     // must normalize sigma values
@@ -731,7 +732,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
       if (snode1.equals(s1) && snode2.equals(s2)) {
         totout = totout + 1; // add to
       }
-
     }
     // weight = 2/totout
     return 2 / totout;
@@ -739,17 +739,16 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
 
   /**
    * Constructs a graph morphism from an induced propaation graph.
-   * 
+   *
    * @param ipg_n
    * @return
    */
   // also sigma val
-  private Match<N1, E1, N2, E2> createMatchFromIpg(DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg_n,
-      Map<Pair<N1, N2>, Double> sig) {
+  private Match<N1, E1, N2, E2> createMatchFromIpg(
+      DMG<Pair<N1, N2>, Quad<Direction, E1, E2, Double>> ipg_n, Map<Pair<N1, N2>, Double> sig) {
 
     // return bestMatch;
     throw new RuntimeException("Todo - serena");
-
   }
 
   // other fixpt functions based on matrix
@@ -779,7 +778,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
           }
         }
         tempsig[j] = sig;
-
       }
       // set the sigma array update
       for (int p = 0; p < size; p++) {
@@ -829,7 +827,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
           }
         }
         tempsig[j] = sig;
-
       }
       // set the sigma array update
       for (int p = 0; p < size; p++) {
@@ -878,7 +875,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
           }
         }
         tempsig[j] = sig;
-
       }
       // set the sigma array update
       for (int p = 0; p < size; p++) {
@@ -929,7 +925,6 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
         }
         double sig2 = 2 / sig;
         tempsig[j] = sigma[j] * sig2;
-
       }
       // set the sigma array update
       for (int p = 0; p < size; p++) {
@@ -944,47 +939,47 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
     }
     return sigma;
   }
-
 }
 
-//note to serena: you should never need to cast anything.  If you are, 
-//it's a sign that something is wrong.
-//Pair<Pair<N1,N2>, Double> nex = (Pair<Pair<N1, N2>, Double>) sigIt.next();
+// note to serena: you should never need to cast anything.  If you are,
+// it's a sign that something is wrong.
+// Pair<Pair<N1,N2>, Double> nex = (Pair<Pair<N1, N2>, Double>) sigIt.next();
 // Double dnex = nex.second;
 // Pair<N1,N2> pn1n2 = nex.first;
 // note to serena: you can only call next() once per iteration through the loop.
 // more seriously, here you casting the next value in the iterator to a double,
 // but directly above here you casting the next value in the iterator to a pair.
 // the next value in the iterator can't be both a double and a pair, so this
-//code would not have worked.
+// code would not have worked.
 // double sig0 = (double) sigIt.next();
 
-// sum outgoing edges from this node by searching all forward n1n2 first entry or backward n1n2 sec entry
-// iterate over edges 
+// sum outgoing edges from this node by searching all forward n1n2 first entry or backward n1n2 sec
+// entry
+// iterate over edges
 
 /*
  * double sig0 = 1.0; //note to Serena: please read
  * https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html
- * 
- * 
- * 
- * 
+ *
+ *
+ *
+ *
  * for (Quad<Direction, E1, E2, Double> e: ipg_n.edges.keySet() ) { Pair<N1, N2>
  * p1 = ipg_n.edges.get(e).first;
- * 
+ *
  * Pair<N1, N2> p2 = ipg_n.edges.get(e).second;
- * 
+ *
  * Direction d = e.first; // forward with first entry matching if
  * (d.equals(Direction.forward) && p1.equals(pn1n2)) { // add sig0 = sig0 +
  * sigmap.get(pn1n2)*e.fourth; } else if (d.equals(Direction.backward) &&
  * p2.equals(pn1n2)) { //add
- * 
- * 
+ *
+ *
  * //note to serena: if forward and backward are handled the same way, //you
  * don't to do an if/else sig0 = sig0 + sigmap.get(pn1n2)*e.fourth;
- * 
+ *
  * }
- * 
+ *
  * }
  */
 
@@ -992,24 +987,24 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
  * for (Pair<E1, E2> e : pcg.edges.keySet()) { Pair<N1, N2> s =
  * pcg.edges.get(e).first; Pair<N1, N2> t = pcg.edges.get(e).second; //e : s ->
  * t is an edge in pcg
- * 
+ *
  * E1 e1 = e.first; N1 s1 = s.first; N1 t1 = t.first; //e1 : s1 -> t1 is an edge
  * in the pcg's A graph
- * 
+ *
  * E2 e2 = e.second; N2 s2 = s.second; N2 t2 = t.second; //e2 : s2 -> t2 is an
  * edge in the pcg's B graph
- * 
+ *
  * // use other function to find edge wt out of the outgoing edges of each node
- * 
+ *
  * Quad<Direction,E1,E2,Double> fwde1e2double = new Quad<>(Direction.forward,
  * e1, e2, params.edgeComparator.apply(e1, e2)); //TODO note to serena - we used
  * params again Quad<Direction,E1,E2,Double> bkwde1e2double = new
  * Quad<>(Direction.backward, e1, e2, params.edgeComparator.apply(e1, e2));
  * //TODO note to serena - we used params again
- * 
+ *
  * //add (e1, e2, similarity(e1,e2)) : s -> t to ipg edges.add(new
  * Triple<>(fwde1e2double, s, t));
- * 
+ *
  * //add (e1, e2, similarity(e1,e2)) : s -> t to ipg edges.add(new
  * Triple<>(bkwde1e2double, t, s)); }
  */
@@ -1019,15 +1014,15 @@ public class SimilarityFloodingMatcher<N1, N2, E1, E2>
  * sigmap_n = sigmaBasic(ipg, sigmap_n); //note to serena: please have this loop
  * break when the algorithm has converged //note to serena: if the loop doesn't
  * converge after max iterations, please throw an error
- * 
+ *
  * ////System.out.println("On iteration " + i + ", ipg_n+1 is " + ipg_np1 +
  * "\n");
- * 
+ *
  * }
- * 
- * 
+ *
+ *
  * //System.out.println("sigma is " + sigmap_n + "\n");
- * 
+ *
  * // Print final sigma values for (Pair<N1,N2> pn : sigmap_n.keySet()) { //
  * String value= sigmap.get(pn).toString(); ////System.out.println(pn + " " +
  * value); //System.out.println(pn.toString()); //System.out.printf("%f \n",

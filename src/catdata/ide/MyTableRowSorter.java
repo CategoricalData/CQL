@@ -1,11 +1,9 @@
 package catdata.ide;
 
+import catdata.AlphanumComparator;
 import java.util.Comparator;
-
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
-
-import catdata.AlphanumComparator;
 
 public class MyTableRowSorter extends TableRowSorter<TableModel> {
 
@@ -19,7 +17,8 @@ public class MyTableRowSorter extends TableRowSorter<TableModel> {
   }
 
   AlphanumComparator noc = new AlphanumComparator();
-//    NaturalOrderComparator noc = new NaturalOrderComparator();
+
+  //    NaturalOrderComparator noc = new NaturalOrderComparator();
 
   @Override
   public Comparator<?> getComparator(int c) {

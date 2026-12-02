@@ -1,5 +1,8 @@
 package catdata.ide;
 
+import catdata.Pair;
+import catdata.Unit;
+import catdata.Util;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
@@ -14,22 +17,15 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Properties;
 import java.util.function.Function;
-
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 
-import catdata.Pair;
-import catdata.Unit;
-import catdata.Util;
-
 /**
- * 
  * @author ryan
- * 
- *         Contains global constants for debugging.
+ *     <p>Contains global constants for debugging.
  */
 public class DefunctGlobalOptions implements Serializable {
 
@@ -51,7 +47,11 @@ public class DefunctGlobalOptions implements Serializable {
   // private final AqlOptionsDefunct aql = new AqlOptionsDefunct();
 
   private static Options[] options() {
-    return new Options[] { /* general, */ /* fpql, opl */ /* ,aql */ };
+    return new Options[] {
+      /* general, */
+      /* fpql, opl */
+      /* ,aql */
+    };
   }
 
   {
@@ -104,7 +104,6 @@ public class DefunctGlobalOptions implements Serializable {
       JOptionPane.showMessageDialog(null, "Cannot restore options - deleting");
       delete();
     }
-
   }
 
   public static void showOptions() {
@@ -118,55 +117,61 @@ public class DefunctGlobalOptions implements Serializable {
     }
     jtb.setSelectedIndex(selected_tab);
 
-    JOptionPane pane = new JOptionPane(new JScrollPane(jtb), JOptionPane.PLAIN_MESSAGE,
-        JOptionPane.OK_CANCEL_OPTION, null, new String[] { "OK", "Cancel", "Reset", "Save", "Load", "Delete" },
-        "OK");
+    JOptionPane pane =
+        new JOptionPane(
+            new JScrollPane(jtb),
+            JOptionPane.PLAIN_MESSAGE,
+            JOptionPane.OK_CANCEL_OPTION,
+            null,
+            new String[] {"OK", "Cancel", "Reset", "Save", "Load", "Delete"},
+            "OK");
 
     JDialog dialog = pane.createDialog(null, "Options");
     dialog.setModal(false);
     dialog.setResizable(true);
-    dialog.addWindowListener(new WindowAdapter() {
+    dialog.addWindowListener(
+        new WindowAdapter() {
 
-      @Override
-      public void windowDeactivated(WindowEvent e) {
-        Object ret = pane.getValue();
+          @Override
+          public void windowDeactivated(WindowEvent e) {
+            Object ret = pane.getValue();
 
-        selected_tab = jtb.getSelectedIndex();
+            selected_tab = jtb.getSelectedIndex();
 
-        if (ret == "OK") {
-          for (Function<Unit, Unit> callback : callbacks) {
-            callback.apply(Unit.unit);
+            if (ret == "OK") {
+              for (Function<Unit, Unit> callback : callbacks) {
+                callback.apply(Unit.unit);
+              }
+            } else if (ret == "Reset") {
+              debug = new DefunctGlobalOptions();
+              showOptions();
+            } else if (ret == "Save") { // save
+              for (Function<Unit, Unit> callback : callbacks) {
+                callback.apply(Unit.unit);
+              }
+              save();
+              showOptions();
+            } else if (ret == "Load") { // load
+              load();
+              showOptions();
+            } else if (ret == "Delete") {
+              delete();
+              showOptions();
+            }
           }
-        } else if (ret == "Reset") {
-          debug = new DefunctGlobalOptions();
-          showOptions();
-        } else if (ret == "Save") { // save
-          for (Function<Unit, Unit> callback : callbacks) {
-            callback.apply(Unit.unit);
-          }
-          save();
-          showOptions();
-        } else if (ret == "Load") { // load
-          load();
-          showOptions();
-        } else if (ret == "Delete") {
-          delete();
-          showOptions();
-        }
-      }
-
-    });
+        });
 
     dialog.pack();
     dialog.setVisible(true);
-
   }
 
   public static void showAbout() {
-    JOptionPane.showMessageDialog(null, new CodeTextPanel("", about()), "About", JOptionPane.PLAIN_MESSAGE, null);
+    JOptionPane.showMessageDialog(
+        null, new CodeTextPanel("", about()), "About", JOptionPane.PLAIN_MESSAGE, null);
   }
 
-  private static final String aboutErr = "No cdide.properties found.  If you are building from source, make sure cdide.properties is on the classpath.";
+  private static final String aboutErr =
+      "No cdide.properties found.  If you are building from source, make sure cdide.properties is on the classpath.";
 
   private static String aboutString = null;
 
@@ -185,5 +190,4 @@ public class DefunctGlobalOptions implements Serializable {
     }
     return aboutString;
   }
-
 }

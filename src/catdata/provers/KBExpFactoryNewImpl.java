@@ -1,24 +1,23 @@
 package catdata.provers;
 
-import java.util.List;
-
 import catdata.Chc;
 import catdata.cql.Head;
 import catdata.cql.Term;
-
+import java.util.List;
 
 public class KBExpFactoryNewImpl<Ty, En, Sym, Fk, Att, Gen, Sk>
     implements KBExpFactory<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> {
 
-  public final static KBExpFactory factory = new KBExpFactoryNewImpl();
+  public static final KBExpFactory factory = new KBExpFactoryNewImpl();
 
-  private KBExpFactoryNewImpl() {
-  }
+  private KBExpFactoryNewImpl() {}
 
   @Override
-  public KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> KBApp(Head<Ty, En, Sym, Fk, Att, Gen, Sk> c,
+  public KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> KBApp(
+      Head<Ty, En, Sym, Fk, Att, Gen, Sk> c,
       List<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> in) {
-    List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l = (List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>) (Object) in;
+    List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l =
+        (List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>) (Object) in;
     return Term.Head(c, l);
   }
 
@@ -59,5 +58,4 @@ public class KBExpFactoryNewImpl<Ty, En, Sym, Fk, Att, Gen, Sk>
       return i == ((CC) o).i;
     }
   }
-
 }

@@ -12,5 +12,4 @@ public class IntRef {
   public String toString() {
     return "?" + i;
   }
-
 }

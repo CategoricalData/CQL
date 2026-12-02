@@ -1,21 +1,20 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.Schema;
+import catdata.cql.Term;
+import gnu.trove.map.hash.THashMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.Schema;
-import catdata.cql.Term;
-import catdata.cql.AqlOptions.AqlOption;
-import gnu.trove.map.hash.THashMap;
 
 public class MapExpFromPrefix extends MapExp {
 
@@ -24,14 +23,13 @@ public class MapExpFromPrefix extends MapExp {
   }
 
   @Override
-  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitMapExpFromPrefix(params, r);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -62,12 +60,9 @@ public class MapExpFromPrefix extends MapExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     MapExpFromPrefix other = (MapExpFromPrefix) obj;
     return sch.equals(other.sch) && prefix.equals(other.prefix);
   }
@@ -75,25 +70,29 @@ public class MapExpFromPrefix extends MapExp {
   @Override
   public String toString() {
     return "from_prefix " + sch + " " + prefix;
-
   }
-  
-  public static Mapping<String, String, Sym, Fk, Att, String, Fk, Att> fromPrefix(Schema<String, String, Sym, Fk, Att> s,
-      Schema<String, String, Sym, Fk, Att> t, String prefix) {
+
+  public static Mapping<String, String, Sym, Fk, Att, String, Fk, Att> fromPrefix(
+      Schema<String, String, Sym, Fk, Att> s,
+      Schema<String, String, Sym, Fk, Att> t,
+      String prefix) {
     Map<String, String> ens = new THashMap<>(s.size() * 2);
     for (String en : s.ens) {
       ens.put(prefix + en, en);
     }
     Map<Fk, Pair<String, List<Fk>>> fks = Util.mk();
     for (Fk fk : s.fks.keySet()) {
-      fks.put(Fk.Fk(prefix + s.fks.get(fk).first,fk.str), new Pair<>(s.fks.get(fk).first,
-          Collections.singletonList(fk)));
+      fks.put(
+          Fk.Fk(prefix + s.fks.get(fk).first, fk.str),
+          new Pair<>(s.fks.get(fk).first, Collections.singletonList(fk)));
     }
-    Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts = Util.mk();
+    Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts =
+        Util.mk();
     String v = ("v");
     for (Att att : s.atts.keySet()) {
-      atts.put(Att.Att((prefix + s.atts.get(att).first), att.str), new Triple<>(v, s.atts.get(att).first,
-          Term.Att(att, Term.Var(v))));
+      atts.put(
+          Att.Att((prefix + s.atts.get(att).first), att.str),
+          new Triple<>(v, s.atts.get(att).first, Term.Att(att, Term.Var(v))));
     }
     return new Mapping<>(ens, atts, fks, t, s, true);
   }
@@ -115,5 +114,4 @@ public class MapExpFromPrefix extends MapExp {
   public void mapSubExps(Consumer<Exp<?>> f) {
     sch.map(f);
   }
-
 }

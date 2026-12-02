@@ -1,5 +1,10 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Program;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -7,16 +12,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Pair;
-import catdata.Program;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
-
 public final class SchExpRdf extends SchExp {
 
-private final	TyExp ty;
-	
+  private final TyExp ty;
+
   @Override
   public Collection<Pair<String, Kind>> deps() {
     return ty.deps();
@@ -27,7 +26,8 @@ private final	TyExp ty;
   }
 
   @Override
-  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitSchExpRdf(params, r);
   }
 
@@ -37,7 +37,7 @@ private final	TyExp ty;
   }
 
   public SchExpRdf(TyExp ty) {
-	  this.ty = ty;
+    this.ty = ty;
   }
 
   @Override
@@ -45,7 +45,6 @@ private final	TyExp ty;
     return InstExpRdfAll.makeSch(ty).eval(env, isC);
   }
 
- 
   @Override
   public String toString() {
     return "rdf : " + ty;
@@ -58,35 +57,29 @@ private final	TyExp ty;
 
   @Override
   public TyExp type(AqlTyping G) {
-	  ty.type(G);
-	  return ty;
+    ty.type(G);
+    return ty;
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
-	  ty.mapSubExps(f);
+    ty.mapSubExps(f);
   }
 
   @Override
   public int hashCode() {
-	return Objects.hash(ty);
+    return Objects.hash(ty);
   }
 
   @Override
   public boolean equals(Object obj) {
-	if (this == obj)
-		return true;
-	if (obj == null)
-		return false;
-	if (getClass() != obj.getClass())
-		return false;
-	SchExpRdf other = (SchExpRdf) obj;
-	return Objects.equals(ty, other.ty);
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
+    SchExpRdf other = (SchExpRdf) obj;
+    return Objects.equals(ty, other.ty);
   }
-  
-  
 }

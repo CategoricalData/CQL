@@ -1,26 +1,5 @@
 package catdata.mpl;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import org.jparsec.Parser;
-import org.jparsec.Parser.Reference;
-import org.jparsec.Parsers;
-import org.jparsec.Scanners;
-import org.jparsec.Terminals;
-import org.jparsec.Terminals.Identifier;
-import org.jparsec.Terminals.IntegerLiteral;
-import org.jparsec.Terminals.StringLiteral;
-import org.jparsec.Token;
-import org.jparsec.functors.Tuple3;
-import org.jparsec.functors.Tuple4;
-import org.jparsec.functors.Tuple5;
-
 import catdata.Pair;
 import catdata.Program;
 import catdata.Quad;
@@ -42,25 +21,67 @@ import catdata.mpl.Mpl.MplType;
 import catdata.mpl.Mpl.MplType.MplBase;
 import catdata.mpl.Mpl.MplType.MplProd;
 import catdata.mpl.Mpl.MplType.MplUnit;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.jparsec.Parser;
+import org.jparsec.Parser.Reference;
+import org.jparsec.Parsers;
+import org.jparsec.Scanners;
+import org.jparsec.Terminals;
+import org.jparsec.Terminals.Identifier;
+import org.jparsec.Terminals.IntegerLiteral;
+import org.jparsec.Terminals.StringLiteral;
+import org.jparsec.Token;
+import org.jparsec.functors.Tuple3;
+import org.jparsec.functors.Tuple4;
+import org.jparsec.functors.Tuple5;
 
-@SuppressWarnings({ "rawtypes", "unchecked", "deprecation" })
+@SuppressWarnings({"rawtypes", "unchecked", "deprecation"})
 class MplParser {
 
   static final Parser<Integer> NUMBER = IntegerLiteral.PARSER.map(Integer::valueOf);
 
-  private static final String[] ops = new String[] { ",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^",
-      "|", "?", "@" };
+  private static final String[] ops =
+      new String[] {
+        ",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^", "|", "?", "@"
+      };
 
-  private static final String[] res = new String[] { "sym", "tr", "id", "I", "theory", "eval", "sorts", "symbols",
-      "equations", "lambda1", "lambda2", "rho1", "rho2", "alpha1", "alpha2" };
+  private static final String[] res =
+      new String[] {
+        "sym",
+        "tr",
+        "id",
+        "I",
+        "theory",
+        "eval",
+        "sorts",
+        "symbols",
+        "equations",
+        "lambda1",
+        "lambda2",
+        "rho1",
+        "rho2",
+        "alpha1",
+        "alpha2"
+      };
 
   private static final Terminals RESERVED = Terminals.caseSensitive(ops, res);
 
-  private static final Parser<Void> IGNORED = Parsers
-      .or(Scanners.JAVA_LINE_COMMENT, Scanners.JAVA_BLOCK_COMMENT, Scanners.WHITESPACES).skipMany();
+  private static final Parser<Void> IGNORED =
+      Parsers.or(Scanners.JAVA_LINE_COMMENT, Scanners.JAVA_BLOCK_COMMENT, Scanners.WHITESPACES)
+          .skipMany();
 
-  private static final Parser<?> TOKENIZER = Parsers.or((Parser<?>) StringLiteral.DOUBLE_QUOTE_TOKENIZER,
-      RESERVED.tokenizer(), (Parser<?>) Identifier.TOKENIZER, (Parser<?>) IntegerLiteral.TOKENIZER);
+  private static final Parser<?> TOKENIZER =
+      Parsers.or(
+          (Parser<?>) StringLiteral.DOUBLE_QUOTE_TOKENIZER,
+          RESERVED.tokenizer(),
+          (Parser<?>) Identifier.TOKENIZER,
+          (Parser<?>) IntegerLiteral.TOKENIZER);
 
   private static Parser<?> term(String... names) {
     return RESERVED.token(names);
@@ -81,7 +102,7 @@ class MplParser {
 
     Parser<?> eval = Parsers.tuple(term("eval"), ident(), term());
 
-    Parser<?> a = Parsers.or(new Parser[] { theory(), eval });
+    Parser<?> a = Parsers.or(new Parser[] {theory(), eval});
 
     ref.set(a);
 
@@ -107,14 +128,14 @@ class MplParser {
     Parser<?> tr = Parsers.tuple(term("tr"), ref.lazy());
     Parser<?> sym = Parsers.tuple(term("sym"), type(), type());
 
-//    Parser<?> rho = Parsers.tuple(term("("), ref.lazy(), term("*"), ref.lazy(), term(")"));
+    //    Parser<?> rho = Parsers.tuple(term("("), ref.lazy(), term("*"), ref.lazy(), term(")"));
 
-    Parser<?> a = Parsers.or(sym, tr, id, ident(), prod, comp, alpha1, alpha2, lambda1, lambda2, rho1, rho2);
+    Parser<?> a =
+        Parsers.or(sym, tr, id, ident(), prod, comp, alpha1, alpha2, lambda1, lambda2, rho1, rho2);
 
     ref.set(a);
 
     return a;
-
   }
 
   private static Parser<?> type() {
@@ -122,7 +143,7 @@ class MplParser {
 
     Parser<?> prod = Parsers.tuple(term("("), ref.lazy(), term("*"), ref.lazy(), term(")"));
 
-    Parser<?> a = Parsers.or(new Parser[] { term("I"), ident(), prod });
+    Parser<?> a = Parsers.or(new Parser[] {term("I"), ident(), prod});
 
     ref.set(a);
 
@@ -133,8 +154,10 @@ class MplParser {
     Parser<?> z1 = Parsers.tuple(type(), term("->"), type());
 
     Parser<?> p = Parsers.tuple(ident().sepBy1(term(",")), term(":"), z1);
-    Parser<?> foo = Parsers.tuple(section("sorts", ident()), section("symbols", p), section("equations", eq()));
-    return Parsers.tuple(Parsers.constant("theory"),
+    Parser<?> foo =
+        Parsers.tuple(section("sorts", ident()), section("symbols", p), section("equations", eq()));
+    return Parsers.tuple(
+        Parsers.constant("theory"),
         Parsers.between(term("theory").followedBy(term("{")), foo, term("}")));
   }
 
@@ -181,7 +204,10 @@ class MplParser {
     return toTheory(o);
   }
 
-  private static void toProgHelper(String txt, String s, List<Quad<String, Integer, MplExp<String, String>, Integer>> ret,
+  private static void toProgHelper(
+      String txt,
+      String s,
+      List<Quad<String, Integer, MplExp<String, String>, Integer>> ret,
       Tuple3 decl) {
     int idx = s.indexOf(txt);
     if (idx < 0) {
@@ -243,7 +269,6 @@ class MplParser {
     }
 
     throw new RuntimeException(o.toString());
-
   }
 
   private static MplType<String> toType(Object o) {
@@ -303,7 +328,6 @@ class MplParser {
     public DoNotIgnore(String string) {
       super(string);
     }
-
   }
 
   private static Parser<?> section(String s, Parser<?> p) {

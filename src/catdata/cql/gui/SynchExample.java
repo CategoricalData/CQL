@@ -4,14 +4,14 @@ import catdata.cql.gui.WarehouseUI.Example;
 
 public class SynchExample extends Example {
 
-		@Override
-		public String getName() {
-			return "Finance 1";
-		}
+  @Override
+  public String getName() {
+    return "Finance 1";
+  }
 
-		@Override
-		public String getSources() {
-			return """
+  @Override
+  public String getSources() {
+    return """
 					schema Client = literal : sql {
 						entities
 							client
@@ -200,11 +200,11 @@ public class SynchExample extends Example {
 					}
 
 										""";
-		}
+  }
 
-		@Override
-		public String getLinks() {
-			return """
+  @Override
+  public String getLinks() {
+    return """
 					entity_isomorphisms
 						client_Client_to_HoldPos : Client.client -> HoldPos.client
 						asset_Ref_to_Trans : Ref.asset     -> Trans.asset
@@ -227,11 +227,12 @@ public class SynchExample extends Example {
 						e11: forall x:Ref.currency, x.code = x.currency_Ref_to_Trans.code
 						e12: forall x:Ref.currency, x.name = x.currency_Ref_to_Trans.name
 					constraints												""";
-		}
+  }
 
-		@Override
-		public String getTargets() {
-			return """
+  @Override
+  public String getTargets() {
+    return
+"""
 										schema Denormalized = literal : sql {
 											entities
 												asset client country currency portfolio portfolioholding position strategy transaction
@@ -412,7 +413,7 @@ public class SynchExample extends Example {
 								end_date -> h.end_date
 						}
 					}
-					
+
 #####################
 
 schema Agg = literal : sql {
@@ -420,13 +421,13 @@ schema Agg = literal : sql {
 		Sum
 	attributes
 		c_name : Sum -> Varchar
-		value : Sum -> Real	
+		value : Sum -> Real
 }
 constraints AggConstraints = literal : Agg {
 }
 query AggQuery = literal : getSchema Warehouse -> Agg {
 	entity Sum -> {from t1:Trans_currency
-  			attributes 
+  			attributes
   			c_name -> t1.name
   			value -> from t2:Trans_transaction
 				where t2.currency_id = t1.id
@@ -435,6 +436,5 @@ query AggQuery = literal : getSchema Warehouse -> Agg {
 	}
 }
 										""";
-		}
-
-	}
+  }
+}

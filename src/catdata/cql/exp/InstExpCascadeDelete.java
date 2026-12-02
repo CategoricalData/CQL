@@ -1,18 +1,17 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.FilterAlgebra;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.FilterAlgebra;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
 
 public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
 
@@ -52,8 +51,7 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -86,23 +84,16 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpCascadeDelete<?, ?, ?, ?> other = (InstExpCascadeDelete<?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (sch == null) {
-      if (other.sch != null)
-        return false;
-    } else if (!sch.equals(other.sch))
-      return false;
+      if (other.sch != null) return false;
+    } else if (!sch.equals(other.sch)) return false;
     return true;
   }
 
@@ -110,5 +101,4 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   public String toString() {
     return "cascade_delete " + I + " : " + sch;
   }
-
 }

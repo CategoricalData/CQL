@@ -1,5 +1,3 @@
 package catdata;
 
-public class ChcNc {
-
-}
+public class ChcNc {}

@@ -1,18 +1,17 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Comment;
+import catdata.cql.Kind;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Comment;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
 
 public class CommentExp extends Exp<Comment> {
 
@@ -52,20 +51,14 @@ public class CommentExp extends Exp<Comment> {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     CommentExp other = (CommentExp) obj;
-    if (isM != other.isM)
-      return false;
+    if (isM != other.isM) return false;
     if (s == null) {
-      if (other.s != null)
-        return false;
-    } else if (!s.equals(other.s))
-      return false;
+      if (other.s != null) return false;
+    } else if (!s.equals(other.s)) return false;
     return true;
   }
 
@@ -100,12 +93,8 @@ public class CommentExp extends Exp<Comment> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-
-  }
-
+  public void mapSubExps(Consumer<Exp<?>> f) {}
 }

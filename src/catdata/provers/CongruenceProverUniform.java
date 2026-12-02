@@ -1,19 +1,17 @@
 package catdata.provers;
 
+import catdata.Pair;
+import catdata.Triple;
+import catdata.graph.UnionFind;
+import gnu.trove.map.hash.THashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import org.apache.commons.collections4.iterators.IteratorChain;
 import org.apache.commons.collections4.iterators.IteratorIterable;
-
-import catdata.Pair;
-import catdata.Triple;
-import catdata.graph.UnionFind;
-import gnu.trove.map.hash.THashMap;
 
 public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
 
@@ -92,7 +90,8 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
     }
     for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : kb.eqs) {
       if (!eq.first.isEmpty()) {
-        throw new RuntimeException("Congruence closure does not work with universal quantification.");
+        throw new RuntimeException(
+            "Congruence closure does not work with universal quantification.");
       }
       T t = eq.second.type(th.syms, eq.first);
       eq.second.allSubExps0(th.syms, t, pred);
@@ -122,12 +121,9 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
         KBExp<C, V> dd = th.factory.KBApp(d, Collections.emptyList());
         KBExp<C, V> zz = th.factory.KBApp(c, Collections.singletonList(dd));
         zz.allSubExps0(th.syms, t.second, pred);
-
       }
-
     }
     doCong();
-
   }
 
   private void doCong() {
@@ -196,7 +192,6 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
     boolean b = l.equals(r);
 
     return b;
-
   }
 
   @Override
@@ -209,5 +204,4 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
   public boolean supportsTrivialityCheck() {
     return false;
   }
-
 }

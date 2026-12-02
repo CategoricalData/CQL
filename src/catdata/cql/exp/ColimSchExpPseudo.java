@@ -1,5 +1,19 @@
 package catdata.cql.exp;
 
+import catdata.InteriorLabel;
+import catdata.LocStr;
+import catdata.Pair;
+import catdata.Quad;
+import catdata.Raw;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.ColimitSchema;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
+import catdata.cql.exp.SchExp.SchExpVar;
+import gnu.trove.map.hash.THashMap;
+import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -8,23 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-
 import org.apache.commons.collections4.list.TreeList;
-
-import catdata.InteriorLabel;
-import catdata.LocStr;
-import catdata.Pair;
-import catdata.Quad;
-import catdata.Raw;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.ColimitSchema;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.exp.SchExp.SchExpVar;
-import gnu.trove.map.hash.THashMap;
-import gnu.trove.set.hash.THashSet;
 
 public class ColimSchExpPseudo extends ColimSchExp implements Raw {
 
@@ -53,7 +51,6 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
 
   public final Set<Quad<String, Pair<String, String>, RawTerm, RawTerm>> eqTerms;
 
-
   @Override
   public Map<String, String> options() {
     return options;
@@ -61,38 +58,50 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
 
   public Map<String, String> options;
 
-  public ColimSchExpPseudo(TyExp ty, List<LocStr> nodes,
+  public ColimSchExpPseudo(
+      TyExp ty,
+      List<LocStr> nodes,
       List<Pair<Integer, Pair<String, Quad<String, String, String, String>>>> eqEn,
-      List<Pair<Integer, Quad<String, Pair<String,String>, RawTerm, RawTerm>>> eqTerms,
+      List<Pair<Integer, Quad<String, Pair<String, String>, RawTerm, RawTerm>>> eqTerms,
       List<Pair<String, String>> options) {
     this.ty = ty;
     this.nodes = new LinkedHashMap<>(nodes.size());
-    
+
     this.eqEn = Util.toMapSafely(LocStr.proj2(eqEn));
-    
+
     this.eqTerms = LocStr.proj2(eqTerms);
     this.options = Util.toMapSafely(options);
     for (LocStr n : nodes) {
       if (this.nodes.containsKey(n.str)) {
-        throw new RuntimeException("In schema colimit " + this + " duplicate schema " + n
-            + " - please create new schema variable if necessary.");
+        throw new RuntimeException(
+            "In schema colimit "
+                + this
+                + " duplicate schema "
+                + n
+                + " - please create new schema variable if necessary.");
       }
       this.nodes.put(n.str, new SchExpVar(n.str));
     }
 
     List<InteriorLabel<Object>> f = new TreeList<>();
     for (Pair<Integer, Pair<String, Quad<String, String, String, String>>> p : eqEn) {
-      f.add(new InteriorLabel<>("entities", p.second.second, p.first,
-          x -> x.first + "." + x.second + " = " + x.third + "." + x.fourth).conv());
+      f.add(
+          new InteriorLabel<>(
+                  "entities",
+                  p.second.second,
+                  p.first,
+                  x -> x.first + "." + x.second + " = " + x.third + "." + x.fourth)
+              .conv());
     }
     raw.put("entities", f);
 
     f = new TreeList<>();
     for (Pair<Integer, Quad<String, Pair<String, String>, RawTerm, RawTerm>> p : eqTerms) {
-      f.add(new InteriorLabel<>("path eqs", p.second, p.first, x -> x.third + " = " + x.fourth).conv());
+      f.add(
+          new InteriorLabel<>("path eqs", p.second, p.first, x -> x.third + " = " + x.fourth)
+              .conv());
     }
     raw.put("eqs", f);
-
   }
 
   @Override
@@ -106,32 +115,45 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
       ens.addAll(nodes0.get(n).ens.stream().map(x -> (n + "_" + x)).collect(Collectors.toSet()));
     }
 
-    return new ColimitSchema<>(ty.eval(env, isC), nodes0, eqEn, eqTerms, 
-        new AqlOptions(options, env.defaults));
+    return new ColimitSchema<>(
+        ty.eval(env, isC), nodes0, eqEn, eqTerms, new AqlOptions(options, env.defaults));
   }
 
   @Override
   public String toString() {
     final StringBuilder sb = new StringBuilder();
 
-      sb.append("pseudo_quotient ").append(Util.sep(nodes.keySet(), " + ")).append(" : ").append(this.ty).append(" ")
+    sb.append("pseudo_quotient ")
+        .append(Util.sep(nodes.keySet(), " + "))
+        .append(" : ")
+        .append(this.ty)
+        .append(" ")
         .append(" {\n");
 
     if (!eqEn.isEmpty()) {
       sb.append("\tentity_isomorphisms");
-  		sb.append(Util.sep(eqEn, "\n", " : ", x -> x.first + "." + x.second + " -> " + x.third + "." + x.fourth));
+      sb.append(
+          Util.sep(
+              eqEn,
+              "\n",
+              " : ",
+              x -> x.first + "." + x.second + " -> " + x.third + "." + x.fourth));
     }
 
     if (!eqTerms.isEmpty()) {
       sb.append("\tequations")
-          .append(this.eqTerms.stream().map(x -> "forall " + x.first + ". " + x.third + " = " + x.fourth)
-              .collect(Collectors.joining("\n\t\t", "\n\t\t", "\n")));
+          .append(
+              this.eqTerms.stream()
+                  .map(x -> "forall " + x.first + ". " + x.third + " = " + x.fourth)
+                  .collect(Collectors.joining("\n\t\t", "\n\t\t", "\n")));
     }
 
     if (!options.isEmpty()) {
       sb.append("\toptions")
-          .append(this.options.entrySet().stream().map(sym -> sym.getKey() + " = " + sym.getValue())
-              .collect(Collectors.joining("\n\t\t", "\n\t\t", "\n")));
+          .append(
+              this.options.entrySet().stream()
+                  .map(sym -> sym.getKey() + " = " + sym.getValue())
+                  .collect(Collectors.joining("\n\t\t", "\n\t\t", "\n")));
     }
     return sb.append("\n}").toString();
   }
@@ -160,38 +182,25 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     ColimSchExpPseudo other = (ColimSchExpPseudo) obj;
     if (eqEn == null) {
-      if (other.eqEn != null)
-        return false;
-    } else if (!eqEn.equals(other.eqEn))
-      return false;
+      if (other.eqEn != null) return false;
+    } else if (!eqEn.equals(other.eqEn)) return false;
     if (eqTerms == null) {
-      if (other.eqTerms != null)
-        return false;
-    } else if (!eqTerms.equals(other.eqTerms))
-      return false;
+      if (other.eqTerms != null) return false;
+    } else if (!eqTerms.equals(other.eqTerms)) return false;
     if (nodes == null) {
-      if (other.nodes != null)
-        return false;
-    } else if (!nodes.equals(other.nodes))
-      return false;
+      if (other.nodes != null) return false;
+    } else if (!nodes.equals(other.nodes)) return false;
     if (options == null) {
-      if (other.options != null)
-        return false;
-    } else if (!options.equals(other.options))
-      return false;
+      if (other.options != null) return false;
+    } else if (!options.equals(other.options)) return false;
     if (ty == null) {
-      if (other.ty != null)
-        return false;
-    } else if (!ty.equals(other.ty))
-      return false;
+      if (other.ty != null) return false;
+    } else if (!ty.equals(other.ty)) return false;
     return true;
   }
 
@@ -206,7 +215,8 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
     for (String n : nodes.keySet()) {
       TyExp w = nodes.get(n).type(G);
       if (!w.equals(ty)) {
-        throw new RuntimeException("Schema for " + n + " is on typeside " + w + " and not on " + ty);
+        throw new RuntimeException(
+            "Schema for " + n + " is on typeside " + w + " and not on " + ty);
       }
     }
     return nodes.keySet();
@@ -228,7 +238,8 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
     for (String n : nodes.keySet()) {
       TyExp w = nodes.get(n).type(G);
       if (!w.equals(ty)) {
-        throw new RuntimeException("Schema for " + n + " is on typeside " + w + " and not on " + ty);
+        throw new RuntimeException(
+            "Schema for " + n + " is on typeside " + w + " and not on " + ty);
       }
     }
     return ty;
@@ -241,5 +252,4 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
       x.map(f);
     }
   }
-
 }

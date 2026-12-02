@@ -1,20 +1,20 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Transform;
+import catdata.cql.fdm.DeltaTransform;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Kind;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.DeltaTransform;
-
 public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
-    extends TransExp<Pair<String, X1>, Y1, Pair<String, X2>, Y2, Pair<String, X1>, Y1, Pair<String, X2>, Y2> {
+    extends TransExp<
+        Pair<String, X1>, Y1, Pair<String, X2>, Y2, Pair<String, X1>, Y1, Pair<String, X2>, Y2> {
 
   public final MapExp F;
   public final TransExp<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t;
@@ -50,33 +50,33 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpDelta<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpDelta<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (t == null) {
-      if (other.t != null)
-        return false;
-    } else if (!t.equals(other.t))
-      return false;
+      if (other.t != null) return false;
+    } else if (!t.equals(other.t)) return false;
     return true;
   }
 
   @Override
-  public synchronized Pair<InstExp<Pair<String, X1>, Y1, Pair<String, X1>, Y1>, InstExp<Pair<String, X2>, Y2, Pair<String, X2>, Y2>> type(
-      AqlTyping G) {
+  public synchronized Pair<
+          InstExp<Pair<String, X1>, Y1, Pair<String, X1>, Y1>,
+          InstExp<Pair<String, X2>, Y2, Pair<String, X2>, Y2>>
+      type(AqlTyping G) {
     Pair<InstExp<Gen, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).second)) {
-      throw new RuntimeException("In " + this + ", mapping codomain is " + F.type(G).second
-          + " but transform domain schema is " + x.first.type(G));
+      throw new RuntimeException(
+          "In "
+              + this
+              + ", mapping codomain is "
+              + F.type(G).second
+              + " but transform domain schema is "
+              + x.first.type(G));
     }
     InstExp<Pair<String, X1>, Y1, Pair<String, X1>, Y1> a = new InstExpDelta<>(F, x.first);
     InstExp<Pair<String, X2>, Y2, Pair<String, X2>, Y2> b = new InstExpDelta<>(F, x.second);
@@ -84,8 +84,21 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  public Transform<String, String, Sym, Fk, Att, Pair<String, X1>, Y1, Pair<String, X2>, Y2, Pair<String, X1>, Y1, Pair<String, X2>, Y2> eval0(
-      AqlEnv env, boolean isC) {
+  public Transform<
+          String,
+          String,
+          Sym,
+          Fk,
+          Att,
+          Pair<String, X1>,
+          Y1,
+          Pair<String, X2>,
+          Y2,
+          Pair<String, X1>,
+          Y1,
+          Pair<String, X2>,
+          Y2>
+      eval0(AqlEnv env, boolean isC) {
     if (isC) {
       F.eval(env, true);
       t.eval(env, true);
@@ -105,7 +118,5 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

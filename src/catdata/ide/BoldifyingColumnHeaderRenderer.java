@@ -3,7 +3,6 @@ package catdata.ide;
 import java.awt.Component;
 import java.awt.Font;
 import java.util.Collection;
-
 import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.UIManager;
@@ -23,9 +22,10 @@ public class BoldifyingColumnHeaderRenderer extends JLabel implements TableCellR
   }
 
   @Override
-  public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
-      int row, int column) {
-    JLabel ret = (JLabel) r.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+  public Component getTableCellRendererComponent(
+      JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+    JLabel ret =
+        (JLabel) r.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
     if (boldify.contains(value)) {
       ret.setFont(bold);
     } else {
@@ -33,5 +33,4 @@ public class BoldifyingColumnHeaderRenderer extends JLabel implements TableCellR
     }
     return ret;
   }
-
 }

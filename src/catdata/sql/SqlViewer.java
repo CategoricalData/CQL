@@ -1,5 +1,16 @@
 package catdata.sql;
 
+import catdata.Chc;
+import catdata.ide.GuiUtil;
+import com.google.common.base.Function;
+import edu.uci.ics.jung.algorithms.layout.FRLayout;
+import edu.uci.ics.jung.algorithms.layout.Layout;
+import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
+import edu.uci.ics.jung.graph.Graph;
+import edu.uci.ics.jung.visualization.GraphZoomScrollPane;
+import edu.uci.ics.jung.visualization.VisualizationViewer;
+import edu.uci.ics.jung.visualization.control.DefaultModalGraphMouse;
+import edu.uci.ics.jung.visualization.control.ModalGraphMouse.Mode;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -10,31 +21,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.UIManager;
 
-import com.google.common.base.Function;
-
-import catdata.Chc;
-import catdata.ide.GuiUtil;
-import edu.uci.ics.jung.algorithms.layout.FRLayout;
-import edu.uci.ics.jung.algorithms.layout.Layout;
-import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
-import edu.uci.ics.jung.graph.Graph;
-import edu.uci.ics.jung.visualization.GraphZoomScrollPane;
-import edu.uci.ics.jung.visualization.VisualizationViewer;
-import edu.uci.ics.jung.visualization.control.DefaultModalGraphMouse;
-import edu.uci.ics.jung.visualization.control.ModalGraphMouse.Mode;
-
 class SqlViewer extends JPanel {
 
   private static final long serialVersionUID = 1L;
 
-  private final Graph<Chc<SqlType, SqlTable>, Chc<SqlColumn, SqlForeignKey>> graph = new DirectedSparseMultigraph<>();
+  private final Graph<Chc<SqlType, SqlTable>, Chc<SqlColumn, SqlForeignKey>> graph =
+      new DirectedSparseMultigraph<>();
   private final SqlSchema info;
   private final SqlInstance inst;
   private final Color color;
@@ -92,11 +90,15 @@ class SqlViewer extends JPanel {
         r++;
       }
 
-      JPanel panel = GuiUtil.makeTable(BorderFactory.createEmptyBorder(),
-          table.name + " (" + inst.get(table).size() + ")", rowData, JLabel.CENTER, colNames.toArray());
+      JPanel panel =
+          GuiUtil.makeTable(
+              BorderFactory.createEmptyBorder(),
+              table.name + " (" + inst.get(table).size() + ")",
+              rowData,
+              JLabel.CENTER,
+              colNames.toArray());
       bottom.add(panel, table.name);
     }
-
   }
 
   private void makeGraph() {
@@ -109,9 +111,9 @@ class SqlViewer extends JPanel {
         graph.addEdge(Chc.inLeftNC(column), Chc.inRightNC(table), Chc.inLeftNC(column.type));
       }
     }
-   // for (SqlForeignKey fk : info.fks) {
-   //   graph.addEdge(Chc.inRightNC(fk), Chc.inRightNC(fk.source), Chc.inRightNC(fk.target));
-   // }
+    // for (SqlForeignKey fk : info.fks) {
+    //   graph.addEdge(Chc.inRightNC(fk), Chc.inRightNC(fk.source), Chc.inRightNC(fk.target));
+    // }
   }
 
   private void makeUI() {
@@ -121,10 +123,10 @@ class SqlViewer extends JPanel {
     }
     Layout<Chc<SqlType, SqlTable>, Chc<SqlColumn, SqlForeignKey>> layout = new FRLayout<>(graph);
     layout.setSize(new Dimension(600, 400));
-    VisualizationViewer<Chc<SqlType, SqlTable>, Chc<SqlColumn, SqlForeignKey>> vv = new VisualizationViewer<>(
-        layout);
-    Function<Chc<SqlType, SqlTable>, Paint> vertexPaint = x -> x.left ? UIManager.getColor("Panel.background")
-        : color;
+    VisualizationViewer<Chc<SqlType, SqlTable>, Chc<SqlColumn, SqlForeignKey>> vv =
+        new VisualizationViewer<>(layout);
+    Function<Chc<SqlType, SqlTable>, Paint> vertexPaint =
+        x -> x.left ? UIManager.getColor("Panel.background") : color;
     DefaultModalGraphMouse<String, String> gm = new DefaultModalGraphMouse<>();
     gm.setMode(Mode.TRANSFORMING);
     vv.setGraphMouse(gm);
@@ -144,19 +146,19 @@ class SqlViewer extends JPanel {
       return;
     }
 
-    vv.getPickedVertexState().addItemListener((ItemEvent e) -> {
-      if (e.getStateChange() != ItemEvent.SELECTED) {
-        return;
-      }
-      vv.getPickedEdgeState().clear();
-      @SuppressWarnings("unchecked")
-      Chc<SqlType, SqlTable> x1 = (Chc<SqlType, SqlTable>) e.getItem();
-      if (x1.left) {
-        return;
-      }
-      cards.show(bottom, x1.r.name.first + "." + x1.r.name.second);
-    });
-
+    vv.getPickedVertexState()
+        .addItemListener(
+            (ItemEvent e) -> {
+              if (e.getStateChange() != ItemEvent.SELECTED) {
+                return;
+              }
+              vv.getPickedEdgeState().clear();
+              @SuppressWarnings("unchecked")
+              Chc<SqlType, SqlTable> x1 = (Chc<SqlType, SqlTable>) e.getItem();
+              if (x1.left) {
+                return;
+              }
+              cards.show(bottom, x1.r.name.first + "." + x1.r.name.second);
+            });
   }
-
 }

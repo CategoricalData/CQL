@@ -1,5 +1,12 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Transform;
+import catdata.cql.exp.InstExp.InstExpVar;
+import catdata.cql.fdm.IdentityTransform;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -7,20 +14,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Kind;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.exp.InstExp.InstExpVar;
-import catdata.cql.fdm.IdentityTransform;
-
 public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, X, Y, X, Y> {
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public Collection<Pair<String, Kind>> deps() {
@@ -59,12 +56,9 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     TransExpId<?, ?, ?, ?> other = (TransExpId<?, ?, ?, ?>) obj;
     return inst.equals(other.inst) && inst2.equals(other.inst2);
   }
@@ -78,7 +72,8 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
   }
 
   @Override
-  public synchronized Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y> eval0(AqlEnv env, boolean isC) {
+  public synchronized Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y> eval0(
+      AqlEnv env, boolean isC) {
     if (inst2.isEmpty()) {
       return new IdentityTransform<>(inst.eval(env, isC), Optional.empty());
     }
@@ -96,16 +91,19 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
       throw new RuntimeException("Schema mismatch: " + sch + " and " + sch2);
     }
     if (inst instanceof InstExpVar && inst2.get() instanceof InstExpVar) {
-      if (!((G.prog.exps.get(((InstExpVar)inst).var) instanceof InstExpSigma) || (G.prog.exps.get(((InstExpVar)inst).var) instanceof InstExpRaw))) {
-        throw new RuntimeException(inst + " not bound to a literal or sigma instance, as required for inclusion.");
+      if (!((G.prog.exps.get(((InstExpVar) inst).var) instanceof InstExpSigma)
+          || (G.prog.exps.get(((InstExpVar) inst).var) instanceof InstExpRaw))) {
+        throw new RuntimeException(
+            inst + " not bound to a literal or sigma instance, as required for inclusion.");
       }
-      if (!((G.prog.exps.get(((InstExpVar)inst2.get()).var) instanceof InstExpSigma) || (G.prog.exps.get(((InstExpVar)inst2.get()).var) instanceof InstExpRaw))) {
-        throw new RuntimeException(inst2.get() + " not bound to a literal instance, as required for inclusion.");
+      if (!((G.prog.exps.get(((InstExpVar) inst2.get()).var) instanceof InstExpSigma)
+          || (G.prog.exps.get(((InstExpVar) inst2.get()).var) instanceof InstExpRaw))) {
+        throw new RuntimeException(
+            inst2.get() + " not bound to a literal instance, as required for inclusion.");
       }
       return new Pair<>(inst, inst2.get());
     }
     throw new RuntimeException("Inclusion not of form include var var, as required.");
-    
   }
 
   public <R, P, E extends Exception> R accept(P params, TransExpVisitor<R, P, E> v) throws E {
@@ -119,5 +117,4 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
       inst2.get().map(f);
     }
   }
-
 }

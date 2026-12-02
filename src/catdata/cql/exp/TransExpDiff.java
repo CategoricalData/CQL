@@ -1,21 +1,20 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Term;
+import catdata.cql.Transform;
+import catdata.cql.fdm.DiffInstance;
+import catdata.cql.fdm.LiteralTransform;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Term;
-import catdata.cql.Transform;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.DiffInstance;
-import catdata.cql.fdm.LiteralTransform;
 
 public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
     extends TransExp<X1, Y, X2, Y, X1, Y, X2, Y> {
@@ -46,23 +45,17 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
-    TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
+    TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other =
+        (TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (h == null) {
-      if (other.h != null)
-        return false;
-    } else if (!h.equals(other.h))
-      return false;
+      if (other.h != null) return false;
+    } else if (!h.equals(other.h)) return false;
     return true;
   }
 
@@ -87,20 +80,24 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
   }
 
   @Override
-  public Transform<String, String, Sym, Fk, Att, X1, Y, X2, Y, X1, Y, X2, Y> eval0(AqlEnv env, boolean isC) {
+  public Transform<String, String, Sym, Fk, Att, X1, Y, X2, Y, X1, Y, X2, Y> eval0(
+      AqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
-    Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y, X2, Y> H = h.eval(env, isC);
+    Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y, X2, Y> H =
+        h.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    DiffInstance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y> a = new DiffInstance<>(H.src(), i, true, false);
-    DiffInstance<String, String, Sym, Fk, Att, Gen2, Sk2, X2, Y> b = new DiffInstance<>(H.dst(), i, true, false);
+    DiffInstance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y> a =
+        new DiffInstance<>(H.src(), i, true, false);
+    DiffInstance<String, String, Sym, Fk, Att, Gen2, Sk2, X2, Y> b =
+        new DiffInstance<>(H.dst(), i, true, false);
 
-    BiFunction<X1, String, Term<Void, String, Void, Fk, Void, X2, Void>> m; 
-    BiFunction<Y, String, Term<String, String, Sym, Fk, Att, X2, Y>> n; 
+    BiFunction<X1, String, Term<Void, String, Void, Fk, Void, X2, Void>> m;
+    BiFunction<Y, String, Term<String, String, Sym, Fk, Att, X2, Y>> n;
 
-    m = (x1,t) -> Term.Gen(H.repr(t, x1));
-    n = (y,t) -> Term.Sk(y);
+    m = (x1, t) -> Term.Gen(H.repr(t, x1));
+    n = (y, t) -> Term.Sk(y);
 
     return new LiteralTransform<>(m, n, a, b, true);
   }
@@ -116,8 +113,5 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

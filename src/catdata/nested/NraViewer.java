@@ -1,5 +1,11 @@
 package catdata.nested;
 
+import catdata.Pair;
+import catdata.Triple;
+import catdata.ide.CodeTextPanel;
+import catdata.ide.Example;
+import catdata.ide.GuiUtil;
+import catdata.ide.Language;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -13,7 +19,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
-
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -30,7 +35,6 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumnModel;
-
 import org.jparsec.Parser;
 import org.jparsec.Parser.Reference;
 import org.jparsec.Parsers;
@@ -42,24 +46,19 @@ import org.jparsec.Terminals.StringLiteral;
 import org.jparsec.functors.Tuple3;
 import org.jparsec.functors.Tuple4;
 
-import catdata.Pair;
-import catdata.Triple;
-import catdata.ide.CodeTextPanel;
-import catdata.ide.Example;
-import catdata.ide.GuiUtil;
-import catdata.ide.Language;
-
-@SuppressWarnings({ "unchecked", "rawtypes", "deprecation" })
+@SuppressWarnings({"unchecked", "rawtypes", "deprecation"})
 public class NraViewer {
 
-  private final Example[] examples = { new PeopleExample() };
+  private final Example[] examples = {new PeopleExample()};
 
-  private static final String help = ""; // "SQL schemas and instances in categorical normal form (CNF) can be treated
-                      // as FQL instances directly. To be in CNF, every table must have a primary
-                      // key column called id. This column will be treated as a meaningless ID.
-                      // Every column in a table must either be a string, an integer, or a foreign
-                      // key to another table. Inserted values must be quoted. See the People
-                      // example for details.";
+  private static final String help =
+      ""; // "SQL schemas and instances in categorical normal form (CNF) can be treated
+
+  // as FQL instances directly. To be in CNF, every table must have a primary
+  // key column called id. This column will be treated as a meaningless ID.
+  // Every column in a table must either be a string, an integer, or a foreign
+  // key to another table. Inserted values must be quoted. See the People
+  // example for details.";
 
   protected static String kind() {
     return "NR Schema";
@@ -82,70 +81,71 @@ public class NraViewer {
       return extext1;
     }
   }
+
   /*
    * public abstract static class Inst {
-   * 
+   *
    * }
-   * 
+   *
    * public abstract static class Ty {
-   * 
+   *
    * }
-   * 
+   *
    * public static class Const extends Inst {
-   * 
+   *
    * String s;
-   * 
+   *
    * public Const(String s) { this.s = s; }
-   * 
+   *
    * @Override public String toString() { return s; } }
-   * 
+   *
    * public static class Dom extends Ty {
-   * 
+   *
    * @Override public String toString() { return "string"; } }
-   * 
+   *
    * public static class Rcd extends Ty { Map<String, Ty> row;
-   * 
+   *
    * public Rcd(Map<String, Ty> row) { this.row = row; }
-   * 
+   *
    * @Override public String toString() { boolean first = false; String ret = "";
    * for (Entry<String, Ty> e : row.entrySet()) { if (first) { ret += ", "; } ret
    * += e.getKey() + ": " + e.getValue(); first = true; } return "(" + ret + ")";
    * } }
-   * 
+   *
    * public static class Tpl extends Inst { Map<String, Inst> row;
-   * 
+   *
    * public Tpl(Map<String, Inst> row) { this.row = row; }
-   * 
+   *
    * @Override public String toString() { boolean first = false; String ret = "";
    * for (Entry<String, Inst> e : row.entrySet()) { if (first) { ret += ", "; }
    * ret += e.getKey() + ": " + e.getValue(); first = true; } return "(" + ret +
    * ")"; } }
-   * 
+   *
    * public static class St extends Inst { Set<Tpl> row;
-   * 
+   *
    * public St(Set<Tpl> row) { this.row = row; }
-   * 
+   *
    * @Override public String toString() { boolean first = false; String ret = "";
    * for (Tpl e : row) { if (first) { ret += ", "; } ret += e; first = true; }
    * return "{" + ret + "}"; } }
-   * 
+   *
    * public static class Pow extends Ty { Rcd row;
-   * 
+   *
    * public Pow(Rcd row) { this.row = row; }
-   * 
+   *
    * @Override public String toString() { return "set " + row; } }
    */
 
-  private static final TableCellRenderer jTableCellRenderer = (JTable table, Object value, boolean isSelected,
-      boolean hasFocus, int row, int column) -> {
-    Component c = (Component) value;
-    int h = table.getRowHeight(row);
-    int j = 20 + c.getPreferredSize().height;
-    if (j > h) {
-      table.setRowHeight(row, j);
-    }
-    return c;
-  };
+  private static final TableCellRenderer jTableCellRenderer =
+      (JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) -> {
+        Component c = (Component) value;
+        int h = table.getRowHeight(row);
+        int j = 20 + c.getPreferredSize().height;
+        if (j > h) {
+          table.setRowHeight(row, j);
+        }
+        return c;
+      };
 
   public static class NRel {
     private final Map<String, Optional<NRel>> t;
@@ -163,7 +163,10 @@ public class NraViewer {
           ret += ", ";
         }
         first = false;
-        ret += e.getKey() + ": " + (e.getValue().isPresent() ? e.getValue().get().toString() : "string");
+        ret +=
+            e.getKey()
+                + ": "
+                + (e.getValue().isPresent() ? e.getValue().get().toString() : "string");
       }
       return "set (" + ret + ")"; // t.toString();
     }
@@ -175,7 +178,7 @@ public class NraViewer {
     return new Triple<>("OK", conv(p.first, p.second), disp(shred(p.first, (Set<Map>) p.second)));
   }
 
-  private  Component disp(Map<NRel, Set<Map>> O) {
+  private Component disp(Map<NRel, Set<Map>> O) {
     int n = (int) Math.ceil(Math.sqrt(O.size()));
 
     JPanel ret = new JPanel(new GridLayout(n, n));
@@ -199,12 +202,16 @@ public class NraViewer {
             throw new RuntimeException("Not totally shredded");
           }
           rowData[r][col++] = o.get(k.getKey());
-
         }
         r++;
       }
-      JPanel tbl = GuiUtil.makeTable(BorderFactory.createEtchedBorder(), e.getKey().toString(), rowData,
-          JLabel.CENTER, colNames);
+      JPanel tbl =
+          GuiUtil.makeTable(
+              BorderFactory.createEtchedBorder(),
+              e.getKey().toString(),
+              rowData,
+              JLabel.CENTER,
+              colNames);
       ret.add(tbl);
     }
 
@@ -215,7 +222,7 @@ public class NraViewer {
     Map<NRel, Set<Map>> ret = new HashMap<>();
     ret.put(t, s);
 
-    int[] ref = new int[] { 0 };
+    int[] ref = new int[] {0};
     while (true) {
       Map<NRel, Set<Map>> ret2 = new HashMap<>();
       for (Entry<NRel, Set<Map>> e : ret.entrySet()) {
@@ -248,7 +255,8 @@ public class NraViewer {
       Map n = new HashMap<>();
       for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
         if (k.getValue().isPresent()) {
-          Map<Integer, Set<Map>> u = temp.computeIfAbsent(k.getValue().get(), k1 -> new HashMap<>());
+          Map<Integer, Set<Map>> u =
+              temp.computeIfAbsent(k.getValue().get(), k1 -> new HashMap<>());
           int z = ref[0]++;
           // tempX.put(m, z);
           u.put(z, (Set<Map>) m.get(k.getKey()));
@@ -305,27 +313,30 @@ public class NraViewer {
     for (Map<String, Object> o : s) {
       col = 0;
       for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
-        rowData[r][col++] = !k.getValue().isPresent() ? new JLabel((String) o.get(k.getKey()))
-            : conv(k.getValue().get(), o.get(k.getKey()));
+        rowData[r][col++] =
+            !k.getValue().isPresent()
+                ? new JLabel((String) o.get(k.getKey()))
+                : conv(k.getValue().get(), o.get(k.getKey()));
       }
       r++;
     }
 
     @SuppressWarnings("serial")
-    JTable tbl = new JTable(rowData, colNames) {
-      @Override
-      public boolean isCellEditable(int row, int column) {
-        return false;
-      }
+    JTable tbl =
+        new JTable(rowData, colNames) {
+          @Override
+          public boolean isCellEditable(int row, int column) {
+            return false;
+          }
 
-      @Override
-      public Dimension getPreferredScrollableViewportSize() {
-        Dimension d = getPreferredSize();
-        return new Dimension(d.width, d.height);
-      }
-    };
+          @Override
+          public Dimension getPreferredScrollableViewportSize() {
+            Dimension d = getPreferredSize();
+            return new Dimension(d.width, d.height);
+          }
+        };
 
-//    JTable tbl = new JTable(rowData, colNames);
+    //    JTable tbl = new JTable(rowData, colNames);
     // tbl.set
     // tbl.setDefaultRenderer(JLabel.class, jTableCellRenderer);
     // tbl.setDefaultRenderer(JTable.class, jTableCellRenderer);
@@ -342,7 +353,8 @@ public class NraViewer {
   }
 
   public NraViewer() {
-    CodeTextPanel input = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Input schema and instance", "");
+    CodeTextPanel input =
+        new CodeTextPanel(BorderFactory.createEtchedBorder(), "Input schema and instance", "");
     CodeTextPanel output = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Response", "");
 
     // JButton jdbcButton = new JButton("Load using JDBC");
@@ -359,53 +371,59 @@ public class NraViewer {
 
     JComboBox<Example> box = new JComboBox<>(examples);
     box.setSelectedIndex(-1);
-    box.addActionListener((ActionEvent e) -> input.setText(((Example) box.getSelectedItem()).getText()));
+    box.addActionListener(
+        (ActionEvent e) -> input.setText(((Example) box.getSelectedItem()).getText()));
 
-    transButton.addActionListener((ActionEvent e) -> {
-      try {
-        Triple<String, Component, Component> p = translate(input.getText());
-        output.setText(p.first);
+    transButton.addActionListener(
+        (ActionEvent e) -> {
+          try {
+            Triple<String, Component, Component> p = translate(input.getText());
+            output.setText(p.first);
 
-        JPanel pan = new JPanel(new GridLayout(1, 1));
-        pan.add(p.second);
-        JFrame f = new JFrame("NR Shredder Input");
-        f.setContentPane(pan);
-        f.pack();
-        f.setSize(new Dimension(600, 500));
-        f.setLocationRelativeTo(null);
-        f.setVisible(true);
+            JPanel pan = new JPanel(new GridLayout(1, 1));
+            pan.add(p.second);
+            JFrame f = new JFrame("NR Shredder Input");
+            f.setContentPane(pan);
+            f.pack();
+            f.setSize(new Dimension(600, 500));
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
 
-        pan = new JPanel(new GridLayout(1, 1));
-        pan.add(p.third);
-        f = new JFrame("NR Shredder Output");
-        f.setContentPane(pan);
-        f.pack();
-        f.setSize(new Dimension(650, 450));
-        f.setLocationRelativeTo(null);
-        f.setVisible(true);
+            pan = new JPanel(new GridLayout(1, 1));
+            pan.add(p.third);
+            f = new JFrame("NR Shredder Output");
+            f.setContentPane(pan);
+            f.pack();
+            f.setSize(new Dimension(650, 450));
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
 
-      } catch (HeadlessException ex) {
-        ex.printStackTrace();
-        output.setText(ex.getLocalizedMessage());
-      }
-    });
+          } catch (HeadlessException ex) {
+            ex.printStackTrace();
+            output.setText(ex.getLocalizedMessage());
+          }
+        });
 
-    helpButton.addActionListener((ActionEvent e) -> {
-      JTextArea jta = new JTextArea(help);
-      jta.setWrapStyleWord(true);
-      // jta.setEditable(false);
-      jta.setLineWrap(true);
-      JScrollPane p = new JScrollPane(jta, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
-          ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-      p.setPreferredSize(new Dimension(300, 200));
+    helpButton.addActionListener(
+        (ActionEvent e) -> {
+          JTextArea jta = new JTextArea(help);
+          jta.setWrapStyleWord(true);
+          // jta.setEditable(false);
+          jta.setLineWrap(true);
+          JScrollPane p =
+              new JScrollPane(
+                  jta,
+                  ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                  ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+          p.setPreferredSize(new Dimension(300, 200));
 
-      JOptionPane pane = new JOptionPane(p);
-      // Configure via set methods
-      JDialog dialog = pane.createDialog(null, "Help on NR shredder");
-      dialog.setModal(false);
-      dialog.setVisible(true);
-      dialog.setResizable(true);
-    });
+          JOptionPane pane = new JOptionPane(p);
+          // Configure via set methods
+          JDialog dialog = pane.createDialog(null, "Help on NR shredder");
+          dialog.setModal(false);
+          dialog.setVisible(true);
+          dialog.setResizable(true);
+        });
 
     JPanel p = new JPanel(new BorderLayout());
 
@@ -446,29 +464,36 @@ public class NraViewer {
     f.setVisible(true);
   }
 
-  private static final String extext1 = "set (name:string, age:string, kids:set (name:string, gender:string, friends: set (name:string)))"
-      + "\n"
-      + "\n{(name:bill, age:30, kids:{(name:alice, gender:F, friends: {(name: kid1), (name: kid2), (name: kid3)}),"
-      + "\n                           (name:sue,   gender:F, friends: {(name: kid1), (name: kid3)}),"
-      + "\n                           (name:joe,   gender:M, friends: {(name: kid3)})}),"
-      + "\n (name:bob , age:40, kids:{(name:chuck, gender:M, friends: {}),  "
-      + "\n                           (name:kim,   gender:F, friends: {(name: kid1), (name: kid2), (name: kid3)})})"
-      + "\n}" + "\n";
+  private static final String extext1 =
+      "set (name:string, age:string, kids:set (name:string, gender:string, friends: set (name:string)))"
+          + "\n"
+          + "\n{(name:bill, age:30, kids:{(name:alice, gender:F, friends: {(name: kid1), (name: kid2), (name: kid3)}),"
+          + "\n                           (name:sue,   gender:F, friends: {(name: kid1), (name: kid3)}),"
+          + "\n                           (name:joe,   gender:M, friends: {(name: kid3)})}),"
+          + "\n (name:bob , age:40, kids:{(name:chuck, gender:M, friends: {}),  "
+          + "\n                           (name:kim,   gender:F, friends: {(name: kid1), (name: kid2), (name: kid3)})})"
+          + "\n}"
+          + "\n";
 
   static final Parser<Integer> NUMBER = IntegerLiteral.PARSER.map(Integer::valueOf);
 
-  private static final String[] ops = new String[] { ",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^",
-      "|" };
+  private static final String[] ops =
+      new String[] {",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^", "|"};
 
-  private static final String[] res = new String[] { "set", "string" };
+  private static final String[] res = new String[] {"set", "string"};
 
   private static final Terminals RESERVED = Terminals.caseSensitive(ops, res);
 
-  private static final Parser<Void> IGNORED = Parsers
-      .or(Scanners.JAVA_LINE_COMMENT, Scanners.JAVA_BLOCK_COMMENT, Scanners.WHITESPACES).skipMany();
+  private static final Parser<Void> IGNORED =
+      Parsers.or(Scanners.JAVA_LINE_COMMENT, Scanners.JAVA_BLOCK_COMMENT, Scanners.WHITESPACES)
+          .skipMany();
 
-  private static final Parser<?> TOKENIZER = Parsers.or((Parser<?>) StringLiteral.DOUBLE_QUOTE_TOKENIZER,
-      RESERVED.tokenizer(), (Parser<?>) Identifier.TOKENIZER, (Parser<?>) IntegerLiteral.TOKENIZER);
+  private static final Parser<?> TOKENIZER =
+      Parsers.or(
+          (Parser<?>) StringLiteral.DOUBLE_QUOTE_TOKENIZER,
+          RESERVED.tokenizer(),
+          (Parser<?>) Identifier.TOKENIZER,
+          (Parser<?>) IntegerLiteral.TOKENIZER);
 
   private static Parser<?> term(String... names) {
     return RESERVED.token(names);
@@ -529,14 +554,14 @@ public class NraViewer {
       m.add(toInst(lx));
     }
     return m;
-
   }
 
   private static Parser<?> inst() {
     Reference ref = Parser.newReference();
 
-    Parser rcd = Parsers.tuple(term("("), Parsers.tuple(ident(), term(":"), ref.lazy()).sepBy(term(",")),
-        term(")"));
+    Parser rcd =
+        Parsers.tuple(
+            term("("), Parsers.tuple(ident(), term(":"), ref.lazy()).sepBy(term(",")), term(")"));
     Parser set = Parsers.tuple(term("{"), rcd.sepBy(term(",")), term("}"));
     Parser p = Parsers.or(string(), rcd, set);
 
@@ -548,8 +573,12 @@ public class NraViewer {
   private static Parser<?> ty() {
     Reference ref = Parser.newReference();
 
-    Parser p = Parsers.tuple(term("set"), term("("),
-        Parsers.tuple(ident(), term(":"), ref.lazy().or(term("string"))).sepBy(term(",")), term(")"));
+    Parser p =
+        Parsers.tuple(
+            term("set"),
+            term("("),
+            Parsers.tuple(ident(), term(":"), ref.lazy().or(term("string"))).sepBy(term(",")),
+            term(")"));
 
     ref.set(p);
 
@@ -559,5 +588,4 @@ public class NraViewer {
   private static Parser<?> string() {
     return Parsers.or(StringLiteral.PARSER, IntegerLiteral.PARSER, Identifier.PARSER);
   }
-
 }

@@ -1,20 +1,20 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.fdm.DeltaInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.DeltaInstance;
-
-public final class InstExpDelta<Gen, Sk, X, Y> extends InstExp<Pair<String, X>, Y, Pair<String, X>, Y> {
+public final class InstExpDelta<Gen, Sk, X, Y>
+    extends InstExp<Pair<String, X>, Y, Pair<String, X>, Y> {
 
   public <R, P, E extends Exception> R accept(P param, InstExpVisitor<R, P, E> v) throws E {
     return v.visit(param, this);
@@ -60,23 +60,16 @@ public final class InstExpDelta<Gen, Sk, X, Y> extends InstExp<Pair<String, X>, 
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpDelta<?, ?, ?, ?> other = (InstExpDelta<?, ?, ?, ?>) obj;
     if (F == null) {
-      if (other.F != null)
-        return false;
-    } else if (!F.equals(other.F))
-      return false;
+      if (other.F != null) return false;
+    } else if (!F.equals(other.F)) return false;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     return true;
   }
 
@@ -86,8 +79,13 @@ public final class InstExpDelta<Gen, Sk, X, Y> extends InstExp<Pair<String, X>, 
     Pair<SchExp, SchExp> t1 = F.type(G);
 
     if (!G.eq(t1.second, t0)) {
-      throw new RuntimeException("Type error: In " + this + " codomain of mapping is " + t1.first
-          + " but instance has schema " + t0);
+      throw new RuntimeException(
+          "Type error: In "
+              + this
+              + " codomain of mapping is "
+              + t1.first
+              + " but instance has schema "
+              + t0);
     }
 
     return t1.first;
@@ -99,7 +97,8 @@ public final class InstExpDelta<Gen, Sk, X, Y> extends InstExp<Pair<String, X>, 
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, Fk, Att, Pair<String, X>, Y, Pair<String, X>, Y> eval0(AqlEnv env, boolean isC) {
+  public synchronized Instance<String, String, Sym, Fk, Att, Pair<String, X>, Y, Pair<String, X>, Y>
+      eval0(AqlEnv env, boolean isC) {
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> f = F.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
     if (isC) {
@@ -109,8 +108,5 @@ public final class InstExpDelta<Gen, Sk, X, Y> extends InstExp<Pair<String, X>, 
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
-
+  protected void allowedOptions(Set<AqlOption> set) {}
 }

@@ -1,8 +1,5 @@
 package catdata.mpl;
 
-import java.util.LinkedList;
-import java.util.List;
-
 import catdata.Triple;
 import catdata.Unit;
 import catdata.mpl.Mpl.MplExp.MplSch;
@@ -20,8 +17,11 @@ import catdata.mpl.Mpl.MplTermVisitor;
 import catdata.mpl.MplStrict.Node;
 import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
 import edu.uci.ics.jung.graph.Graph;
+import java.util.LinkedList;
+import java.util.List;
 
-public class MplStrict<O, A> implements MplTermVisitor<O, A, Triple<List<Node<O, A>>, List<Node<O, A>>, String>, Unit> {
+public class MplStrict<O, A>
+    implements MplTermVisitor<O, A, Triple<List<Node<O, A>>, List<Node<O, A>>, String>, Unit> {
 
   static class Node<O, A> {
 
@@ -116,7 +116,8 @@ public class MplStrict<O, A> implements MplTermVisitor<O, A, Triple<List<Node<O,
     Triple<List<Node<O, A>>, List<Node<O, A>>, String> l = e.l.accept(env, this);
     Triple<List<Node<O, A>>, List<Node<O, A>>, String> r = e.r.accept(env, this);
 
-    String ret = "subgraph cluster" + fresh() + " { label=\"" + e + "\"; " + l.third + " " + r.third;
+    String ret =
+        "subgraph cluster" + fresh() + " { label=\"" + e + "\"; " + l.third + " " + r.third;
 
     int i = 0;
     for (O o : s) {
@@ -141,8 +142,7 @@ public class MplStrict<O, A> implements MplTermVisitor<O, A, Triple<List<Node<O,
     }
 
     i = 0;
-    for (@SuppressWarnings("unused")
-    O o : m) {
+    for (@SuppressWarnings("unused") O o : m) {
       g.addEdge(fresh(), l.second.get(i), r.first.get(i));
       ret += l.second.get(i) + " -> " + r.first.get(i) + ";";
       i++;
@@ -188,7 +188,6 @@ public class MplStrict<O, A> implements MplTermVisitor<O, A, Triple<List<Node<O,
     ret += n2 + " -> " + m1 + " ;";
 
     return new Triple<>(ret1, ret2, ret + " }");
-
   }
 
   @Override
@@ -289,7 +288,7 @@ public class MplStrict<O, A> implements MplTermVisitor<O, A, Triple<List<Node<O,
   public Triple<List<Node<O, A>>, List<Node<O, A>>, String> visit(Unit env, MplTr<O, A> e) {
     Triple<List<Node<O, A>>, List<Node<O, A>>, String> xs = e.t.accept(env, this);
 
-//    List<O> ft = e.t.type(ctx).first.accept(env, this);
+    //    List<O> ft = e.t.type(ctx).first.accept(env, this);
     List<O> et = e.typeStrict(ctx).first;
 
     List<Node<O, A>> ret1 = new LinkedList<>();

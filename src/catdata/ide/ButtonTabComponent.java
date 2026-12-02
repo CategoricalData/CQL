@@ -1,5 +1,6 @@
 package catdata.ide;
 
+import catdata.Unit;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
@@ -13,7 +14,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.function.Function;
-
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -22,11 +22,9 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.plaf.basic.BasicButtonUI;
 
-import catdata.Unit;
-
 /**
- * Component to be used as tabComponent; Contains a JLabel to show the text and
- * a JButton to close the tab it belongs to
+ * Component to be used as tabComponent; Contains a JLabel to show the text and a JButton to close
+ * the tab it belongs to
  */
 @SuppressWarnings("serial")
 class ButtonTabComponent extends JPanel {
@@ -45,16 +43,17 @@ class ButtonTabComponent extends JPanel {
     setOpaque(false);
 
     // make JLabel read titles from JTabbedPane
-    JLabel label = new JLabel() {
-      @Override
-      public String getText() {
-        int i = pane.indexOfTabComponent(ButtonTabComponent.this);
-        if (i != -1) {
-          return pane.getTitleAt(i);
-        }
-        return null;
-      }
-    };
+    JLabel label =
+        new JLabel() {
+          @Override
+          public String getText() {
+            int i = pane.indexOfTabComponent(ButtonTabComponent.this);
+            if (i != -1) {
+              return pane.getTitleAt(i);
+            }
+            return null;
+          }
+        };
 
     add(label);
     // add more space between the label and the button
@@ -103,8 +102,7 @@ class ButtonTabComponent extends JPanel {
 
     // we don't want to update UI for this button
     @Override
-    public void updateUI() {
-    }
+    public void updateUI() {}
 
     // paint the cross
     @Override
@@ -127,23 +125,24 @@ class ButtonTabComponent extends JPanel {
     }
   }
 
-  private static final MouseListener buttonMouseListener = new MouseAdapter() {
-    @Override
-    public void mouseEntered(MouseEvent e) {
-      Component component = e.getComponent();
-      if (component instanceof AbstractButton) {
-        AbstractButton button = (AbstractButton) component;
-        button.setBorderPainted(true);
-      }
-    }
+  private static final MouseListener buttonMouseListener =
+      new MouseAdapter() {
+        @Override
+        public void mouseEntered(MouseEvent e) {
+          Component component = e.getComponent();
+          if (component instanceof AbstractButton) {
+            AbstractButton button = (AbstractButton) component;
+            button.setBorderPainted(true);
+          }
+        }
 
-    @Override
-    public void mouseExited(MouseEvent e) {
-      Component component = e.getComponent();
-      if (component instanceof AbstractButton) {
-        AbstractButton button = (AbstractButton) component;
-        button.setBorderPainted(false);
-      }
-    }
-  };
+        @Override
+        public void mouseExited(MouseEvent e) {
+          Component component = e.getComponent();
+          if (component instanceof AbstractButton) {
+            AbstractButton button = (AbstractButton) component;
+            button.setBorderPainted(false);
+          }
+        }
+      };
 }

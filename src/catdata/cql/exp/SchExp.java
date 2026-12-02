@@ -1,28 +1,29 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Program;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.Schema;
+import catdata.cql.exp.TyExp.TyExpLit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Pair;
-import catdata.Program;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.exp.TyExp.TyExpLit;
-
 public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
   public static interface SchExpCoVisitor<R, P, E extends Exception> {
     public abstract SchExpEmpty visitSchExpEmpty(P params, R exp) throws E;
 
-    public abstract <Gen, Sk, X, Y> SchExpInst<Gen, Sk, X, Y> visitSchExpInst(P params, R exp) throws E;
+    public abstract <Gen, Sk, X, Y> SchExpInst<Gen, Sk, X, Y> visitSchExpInst(P params, R exp)
+        throws E;
 
     public abstract SchExpLit visitSchExpLit(P params, R exp) throws E;
 
-    public abstract <Gen, Sk, X, Y> SchExpPivot<Gen, Sk, X, Y> visitSchExpPivot(P params, R exp) throws E;
+    public abstract <Gen, Sk, X, Y> SchExpPivot<Gen, Sk, X, Y> visitSchExpPivot(P params, R exp)
+        throws E;
 
     public abstract SchExpVar visitSchExpVar(P params, R exp) throws E;
 
@@ -31,9 +32,9 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     public abstract SchExpRdf visitSchExpRdf(P params, R exp) throws E;
 
     public abstract SchExpTinkerpop visitSchExpTinkerpop(P params, R exp) throws E;
-    
+
     public abstract SchExpColim visitSchExpColim(P params, R exp) throws E;
-    
+
     public abstract SchExpFront visitSchExpFront(P params, R exp) throws E;
 
     public abstract SchExpDom visitSchExpDom(P params, R exp) throws E;
@@ -61,11 +62,12 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     public abstract SchExpCsv visitSchExpCsv(P params, R r) throws E;
 
     public abstract SchExpFromMsCatalog visitSchExpFromMsCatalog(P params, R r) throws E;
-    
+
     public abstract SchExpUnit visitSchExpUnit(P params, R r) throws E;
   }
 
-  public abstract <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E;
+  public abstract <R, P, E extends Exception> SchExp coaccept(
+      P params, SchExpCoVisitor<R, P, E> v, R r) throws E;
 
   public static interface SchExpVisitor<R, P, E extends Exception> {
     public abstract R visit(P params, SchExpEmpty exp) throws E;
@@ -97,7 +99,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     public abstract R visit(P params, SchExpCod exp) throws E;
 
     public abstract R visit(P param, SchExpRdf exp) throws E;
-    
+
     public abstract R visit(P param, SchExpTinkerpop exp) throws E;
 
     public abstract R visit(P param, SchExpSrc schExpDom) throws E;
@@ -111,15 +113,14 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     public abstract R visit(P param, SchExpCsv exp) throws E;
 
     public abstract R visit(P param, SchExpFromMsCatalog exp) throws E;
-    
+
     public abstract R visit(P param, SchExpFront exp) throws E;
 
-	public abstract R visit(P param, SchExpPseudo exp) throws E;
+    public abstract R visit(P param, SchExpPseudo exp) throws E;
 
-	public abstract R visit(P param, SchExpUnit schExpUnit) throws E;
+    public abstract R visit(P param, SchExpUnit schExpUnit) throws E;
 
-	public abstract R visit(P param, SchExpDiff schExpDiff) throws E;
-    
+    public abstract R visit(P param, SchExpDiff schExpDiff) throws E;
   }
 
   public abstract <R, P, E extends Exception> R accept(P param, SchExpVisitor<R, P, E> v) throws E;
@@ -139,9 +140,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     return ret;
   }
 
-    
-
-////////////////////////////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
 
   public static final class SchExpVar extends SchExp {
     @Override
@@ -159,13 +158,13 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+    public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+        throws E {
       return v.visitSchExpVar(params, r);
     }
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-    }
+    public void mapSubExps(Consumer<Exp<?>> f) {}
 
     @Override
     public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
@@ -212,12 +211,9 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       SchExpVar other = (SchExpVar) obj;
       return var.equals(other.var);
     }
@@ -237,7 +233,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
   }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
 
   public static final class SchExpLit extends SchExp {
 
@@ -251,7 +247,8 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+    public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+        throws E {
       return v.visitSchExpLit(params, r);
     }
 
@@ -278,12 +275,9 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
     @Override
     public boolean equals(Object obj) {
-      if (this == obj)
-        return true;
-      if (obj == null)
-        return false;
-      if (getClass() != obj.getClass())
-        return false;
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
       SchExpLit other = (SchExpLit) obj;
       return schema.equals(other.schema);
     }
@@ -304,14 +298,9 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-    }
+    protected void allowedOptions(Set<AqlOption> set) {}
 
     @Override
-    public void mapSubExps(Consumer<Exp<?>> f) {
-
-    }
-  }  
-
-
+    public void mapSubExps(Consumer<Exp<?>> f) {}
+  }
 }

@@ -14,7 +14,6 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.ActionMap;
@@ -45,47 +44,53 @@ import javax.swing.text.JTextComponent;
 import javax.swing.text.Position;
 
 /************************************************************
- * Copyright 2004-2005,2007-2008 Masahiko SAWAI All Rights Reserved. 
+ * Copyright 2004-2005,2007-2008 Masahiko SAWAI All Rights Reserved.
  ************************************************************/
 
 /**
  * The <code>JFontChooser</code> class is a swing component for font selection.
  * This class has <code>JFileChooser</code> like APIs. The following code pops
  * up a font chooser dialog.
- * 
+ *
  * <pre>
  * JFontChooser fontChooser = new JFontChooser(); int result =
  * fontChooser.showDialog(parent); if (result == JFontChooser.OK_OPTION) { Font
  * font = fontChooser.getSelectedFont(); }
- * 
+ *
  * <pre>
  **/
-@SuppressWarnings({ "rawtypes", "serial", "unchecked", "static-method" })
+@SuppressWarnings({"rawtypes", "serial", "unchecked", "static-method"})
 public class JFontChooser extends JComponent {
   // class variables
   /**
    * Return value from <code>showDialog()</code>.
-   * 
+   *
    * @see #showDialog
-   **/
+   */
   public static final int OK_OPTION = 0;
+
   /**
    * Return value from <code>showDialog()</code>.
-   * 
+   *
    * @see #showDialog
-   **/
+   */
   public static final int CANCEL_OPTION = 1;
+
   /**
    * Return value from <code>showDialog()</code>.
-   * 
+   *
    * @see #showDialog
-   **/
+   */
   public static final int ERROR_OPTION = -1;
+
   private static final Font DEFAULT_SELECTED_FONT = new Font("Serif", Font.PLAIN, 12);
   private static final Font DEFAULT_FONT = new Font("Dialog", Font.PLAIN, 10);
-  private static final int[] FONT_STYLE_CODES = { Font.PLAIN, Font.BOLD, Font.ITALIC, Font.BOLD | Font.ITALIC };
-  private static final String[] DEFAULT_FONT_SIZE_STRINGS = { "8", "9", "10", "11", "12", "14", "16", "18", "20",
-      "22", "24", "26", "28", "36", "48", "72", };
+  private static final int[] FONT_STYLE_CODES = {
+    Font.PLAIN, Font.BOLD, Font.ITALIC, Font.BOLD | Font.ITALIC
+  };
+  private static final String[] DEFAULT_FONT_SIZE_STRINGS = {
+    "8", "9", "10", "11", "12", "14", "16", "18", "20", "22", "24", "26", "28", "36", "48", "72",
+  };
 
   // instance variables
   protected int dialogResultValue = ERROR_OPTION;
@@ -105,19 +110,16 @@ public class JFontChooser extends JComponent {
   private JPanel samplePanel = null;
   private JTextField sampleText = null;
 
-  /**
-   * Constructs a <code>JFontChooser</code> object.
-   **/
+  /** Constructs a <code>JFontChooser</code> object. */
   public JFontChooser() {
     this(DEFAULT_FONT_SIZE_STRINGS);
   }
 
   /**
-   * Constructs a <code>JFontChooser</code> object using the given font size
-   * array.
-   * 
+   * Constructs a <code>JFontChooser</code> object using the given font size array.
+   *
    * @param fontSizeStrings the array of font size string.
-   **/
+   */
   public JFontChooser(String[] fontSizeStrings) {
     if (fontSizeStrings == null) {
       fontSizeStrings = DEFAULT_FONT_SIZE_STRINGS;
@@ -144,12 +146,14 @@ public class JFontChooser extends JComponent {
   public JTextField getFontFamilyTextField() {
     if (fontFamilyTextField == null) {
       fontFamilyTextField = new JTextField();
-      fontFamilyTextField.addFocusListener(new TextFieldFocusHandlerForTextSelection(fontFamilyTextField));
-      fontFamilyTextField.addKeyListener(new TextFieldKeyHandlerForListSelectionUpDown(getFontFamilyList()));
-      fontFamilyTextField.getDocument()
+      fontFamilyTextField.addFocusListener(
+          new TextFieldFocusHandlerForTextSelection(fontFamilyTextField));
+      fontFamilyTextField.addKeyListener(
+          new TextFieldKeyHandlerForListSelectionUpDown(getFontFamilyList()));
+      fontFamilyTextField
+          .getDocument()
           .addDocumentListener(new ListSearchTextFieldDocumentHandler(getFontFamilyList()));
       fontFamilyTextField.setFont(DEFAULT_FONT);
-
     }
     return fontFamilyTextField;
   }
@@ -157,9 +161,12 @@ public class JFontChooser extends JComponent {
   public JTextField getFontStyleTextField() {
     if (fontStyleTextField == null) {
       fontStyleTextField = new JTextField();
-      fontStyleTextField.addFocusListener(new TextFieldFocusHandlerForTextSelection(fontStyleTextField));
-      fontStyleTextField.addKeyListener(new TextFieldKeyHandlerForListSelectionUpDown(getFontStyleList()));
-      fontStyleTextField.getDocument()
+      fontStyleTextField.addFocusListener(
+          new TextFieldFocusHandlerForTextSelection(fontStyleTextField));
+      fontStyleTextField.addKeyListener(
+          new TextFieldKeyHandlerForListSelectionUpDown(getFontStyleList()));
+      fontStyleTextField
+          .getDocument()
           .addDocumentListener(new ListSearchTextFieldDocumentHandler(getFontStyleList()));
       fontStyleTextField.setFont(DEFAULT_FONT);
     }
@@ -169,9 +176,12 @@ public class JFontChooser extends JComponent {
   public JTextField getFontSizeTextField() {
     if (fontSizeTextField == null) {
       fontSizeTextField = new JTextField();
-      fontSizeTextField.addFocusListener(new TextFieldFocusHandlerForTextSelection(fontSizeTextField));
-      fontSizeTextField.addKeyListener(new TextFieldKeyHandlerForListSelectionUpDown(getFontSizeList()));
-      fontSizeTextField.getDocument()
+      fontSizeTextField.addFocusListener(
+          new TextFieldFocusHandlerForTextSelection(fontSizeTextField));
+      fontSizeTextField.addKeyListener(
+          new TextFieldKeyHandlerForListSelectionUpDown(getFontSizeList()));
+      fontSizeTextField
+          .getDocument()
           .addDocumentListener(new ListSearchTextFieldDocumentHandler(getFontSizeList()));
       fontSizeTextField.setFont(DEFAULT_FONT);
     }
@@ -216,11 +226,10 @@ public class JFontChooser extends JComponent {
 
   /**
    * Get the family name of the selected font.
-   * 
-   * @return the font family of the selected font.
    *
+   * @return the font family of the selected font.
    * @see #setSelectedFontFamily
-   **/
+   */
   public String getSelectedFontFamily() {
     String fontName = (String) getFontFamilyList().getSelectedValue();
     return fontName;
@@ -228,16 +237,14 @@ public class JFontChooser extends JComponent {
 
   /**
    * Get the style of the selected font.
-   * 
-   * @return the style of the selected font. <code>Font.PLAIN</code>,
-   *         <code>Font.BOLD</code>, <code>Font.ITALIC</code>,
-   *         <code>Font.BOLD|Font.ITALIC</code>
    *
+   * @return the style of the selected font. <code>Font.PLAIN</code>, <code>Font.BOLD</code>, <code>
+   *     Font.ITALIC</code>, <code>Font.BOLD|Font.ITALIC</code>
    * @see java.awt.Font#PLAIN
    * @see java.awt.Font#BOLD
    * @see java.awt.Font#ITALIC
    * @see #setSelectedFontStyle
-   **/
+   */
   public int getSelectedFontStyle() {
     int index = getFontStyleList().getSelectedIndex();
     return FONT_STYLE_CODES[index];
@@ -245,11 +252,10 @@ public class JFontChooser extends JComponent {
 
   /**
    * Get the size of the selected font.
-   * 
-   * @return the size of the selected font
    *
+   * @return the size of the selected font
    * @see #setSelectedFontSize
-   **/
+   */
   public int getSelectedFontSize() {
     int fontSize = 1;
     String fontSizeString = getFontSizeTextField().getText();
@@ -268,12 +274,11 @@ public class JFontChooser extends JComponent {
 
   /**
    * Get the selected font.
-   * 
-   * @return the selected font
    *
+   * @return the selected font
    * @see #setSelectedFont
    * @see java.awt.Font
-   **/
+   */
   public Font getSelectedFont() {
     Font font = new Font(getSelectedFontFamily(), getSelectedFontStyle(), getSelectedFontSize());
     return font;
@@ -281,11 +286,10 @@ public class JFontChooser extends JComponent {
 
   /**
    * Set the family name of the selected font.
-   * 
-   * @param name the family name of the selected font.
    *
+   * @param name the family name of the selected font.
    * @see getSelectedFontFamily
-   **/
+   */
   public void setSelectedFontFamily(String name) {
     String[] names = getFontFamilies();
     for (int i = 0; i < names.length; i++) {
@@ -299,16 +303,14 @@ public class JFontChooser extends JComponent {
 
   /**
    * Set the style of the selected font.
-   * 
-   * @param style the size of the selected font. <code>Font.PLAIN</code>,
-   *              <code>Font.BOLD</code>, <code>Font.ITALIC</code>, or
-   *              <code>Font.BOLD|Font.ITALIC</code>.
    *
+   * @param style the size of the selected font. <code>Font.PLAIN</code>, <code>Font.BOLD</code>,
+   *     <code>Font.ITALIC</code>, or <code>Font.BOLD|Font.ITALIC</code>.
    * @see java.awt.Font#PLAIN
    * @see java.awt.Font#BOLD
    * @see java.awt.Font#ITALIC
    * @see #getSelectedFontStyle
-   **/
+   */
   public void setSelectedFontStyle(int style) {
     for (int i = 0; i < FONT_STYLE_CODES.length; i++) {
       if (FONT_STYLE_CODES[i] == style) {
@@ -321,11 +323,10 @@ public class JFontChooser extends JComponent {
 
   /**
    * Set the size of the selected font.
-   * 
-   * @param size the size of the selected font
    *
+   * @param size the size of the selected font
    * @see #getSelectedFontSize
-   **/
+   */
   public void setSelectedFontSize(int size) {
     String sizeString = String.valueOf(size);
     for (int i = 0; i < this.fontSizeStrings.length; i++) {
@@ -340,12 +341,11 @@ public class JFontChooser extends JComponent {
 
   /**
    * Set the selected font.
-   * 
-   * @param font the selected font
    *
+   * @param font the selected font
    * @see #getSelectedFont
    * @see java.awt.Font
-   **/
+   */
   public void setSelectedFont(Font font) {
     setSelectedFontFamily(font.getFamily());
     setSelectedFontStyle(font.getStyle());
@@ -358,23 +358,23 @@ public class JFontChooser extends JComponent {
 
   /**
    * Show font selection dialog.
-   * 
+   *
    * @param parent Dialog's Parent component.
    * @return OK_OPTION, CANCEL_OPTION or ERROR_OPTION
-   *
    * @see #OK_OPTION
    * @see #CANCEL_OPTION
    * @see #ERROR_OPTION
-   **/
+   */
   public int showDialog(Component parent) {
     dialogResultValue = ERROR_OPTION;
     JDialog dialog = createDialog(parent);
-    dialog.addWindowListener(new WindowAdapter() {
-      @Override
-      public void windowClosing(WindowEvent e) {
-        dialogResultValue = CANCEL_OPTION;
-      }
-    });
+    dialog.addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosing(WindowEvent e) {
+            dialogResultValue = CANCEL_OPTION;
+          }
+        });
 
     dialog.setVisible(true);
     dialog.dispose();
@@ -438,23 +438,23 @@ public class JFontChooser extends JComponent {
     public void keyPressed(KeyEvent e) {
       int i = targetList.getSelectedIndex();
       switch (e.getKeyCode()) {
-      case KeyEvent.VK_UP:
-        i = targetList.getSelectedIndex() - 1;
-        if (i < 0) {
-          i = 0;
-        }
-        targetList.setSelectedIndex(i);
-        break;
-      case KeyEvent.VK_DOWN:
-        int listSize = targetList.getModel().getSize();
-        i = targetList.getSelectedIndex() + 1;
-        if (i >= listSize) {
-          i = listSize - 1;
-        }
-        targetList.setSelectedIndex(i);
-        break;
-      default:
-        break;
+        case KeyEvent.VK_UP:
+          i = targetList.getSelectedIndex() - 1;
+          if (i < 0) {
+            i = 0;
+          }
+          targetList.setSelectedIndex(i);
+          break;
+        case KeyEvent.VK_DOWN:
+          int listSize = targetList.getModel().getSize();
+          i = targetList.getSelectedIndex() + 1;
+          if (i >= listSize) {
+            i = listSize - 1;
+          }
+          targetList.setSelectedIndex(i);
+          break;
+        default:
+          break;
       }
     }
   }
@@ -557,8 +557,10 @@ public class JFontChooser extends JComponent {
   }
 
   protected JDialog createDialog(Component parent) {
-    Frame frame = parent instanceof Frame ? (Frame) parent
-        : (Frame) SwingUtilities.getAncestorOfClass(Frame.class, parent);
+    Frame frame =
+        parent instanceof Frame
+            ? (Frame) parent
+            : (Frame) SwingUtilities.getAncestorOfClass(Frame.class, parent);
     JDialog dialog = new JDialog(frame, ("Select Font"), true);
 
     Action okAction = new DialogOKAction(dialog);
@@ -622,7 +624,6 @@ public class JFontChooser extends JComponent {
 
       fontNamePanel.add(label, BorderLayout.NORTH);
       fontNamePanel.add(p, BorderLayout.CENTER);
-
     }
     return fontNamePanel;
   }
@@ -685,7 +686,8 @@ public class JFontChooser extends JComponent {
 
   protected JPanel getSamplePanel() {
     if (samplePanel == null) {
-      Border titledBorder = BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), ("Sample"));
+      Border titledBorder =
+          BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), ("Sample"));
       Border empty = BorderFactory.createEmptyBorder(5, 10, 10, 10);
       Border border = BorderFactory.createCompoundBorder(titledBorder, empty);
 

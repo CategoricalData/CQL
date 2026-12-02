@@ -1,5 +1,19 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Eq;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.Query;
+import catdata.cql.Query.Agg;
+import catdata.cql.Schema;
+import catdata.cql.Term;
+import gnu.trove.map.hash.THashMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -9,21 +23,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Eq;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.Query;
-import catdata.cql.Schema;
-import catdata.cql.Term;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.Query.Agg;
-import gnu.trove.map.hash.THashMap;
 
 public class QueryExpMapToSpanQuery extends QueryExp {
 
@@ -50,8 +49,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -59,7 +57,8 @@ public class QueryExpMapToSpanQuery extends QueryExp {
   }
 
   @Override
-  protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isCompileTime) {
+  protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
+      AqlEnv env, boolean isCompileTime) {
     if (isCompileTime) {
       throw new IgnoreException();
     }
@@ -68,22 +67,39 @@ public class QueryExpMapToSpanQuery extends QueryExp {
     Schema<String, String, Sym, Fk, Att> srcR = relMap.src;
     Schema<String, String, Sym, Fk, Att> dstR = relMap.dst;
 
-    Schema<String, String, Sym, Fk, Att> src = new SchExpSpan(new SchExpSrc(map)).eval(env, isCompileTime);
-    Schema<String, String, Sym, Fk, Att> dst = new SchExpSpan(new SchExpDst(map)).eval(env, isCompileTime);
+    Schema<String, String, Sym, Fk, Att> src =
+        new SchExpSpan(new SchExpSrc(map)).eval(env, isCompileTime);
+    Schema<String, String, Sym, Fk, Att> dst =
+        new SchExpSpan(new SchExpDst(map)).eval(env, isCompileTime);
 
-    Map<String, Triple<LinkedHashMap<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, AqlOptions>> ens = new THashMap<>();
-    Map<Att, Chc<Term<String, String, Sym, Fk, Att, String, String>, Agg<String, String, Sym, Fk, Att>>> atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks = new THashMap<>();
-    Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 = new THashMap<>();
+    Map<
+            String,
+            Triple<
+                LinkedHashMap<String, Chc<String, String>>,
+                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
+                AqlOptions>>
+        ens = new THashMap<>();
+    Map<
+            Att,
+            Chc<
+                Term<String, String, Sym, Fk, Att, String, String>,
+                Agg<String, String, Sym, Fk, Att>>>
+        atts = new THashMap<>();
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+        new THashMap<>();
+    Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 =
+        new THashMap<>();
 
     for (String en : srcR.ens) {
       Att subatt = Att.Att(en, "subject");
 
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      LinkedHashMap<String, Chc<String, String>> xxx = new LinkedHashMap<String, Chc<String, String>>();
+      LinkedHashMap<String, Chc<String, String>> xxx =
+          new LinkedHashMap<String, Chc<String, String>>();
       xxx.put("c", Chc.inLeft(relMap.ens.get(en)));
-      ens.put(en, new Triple<>(xxx , eqs, ops));
-      atts.put(subatt, Chc.inLeft(Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen(("c")))));
+      ens.put(en, new Triple<>(xxx, eqs, ops));
+      atts.put(
+          subatt, Chc.inLeft(Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen(("c")))));
     }
     for (Entry<Fk, Pair<String, String>> fk : srcR.fks.entrySet()) {
       String enX = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
@@ -108,8 +124,10 @@ public class QueryExpMapToSpanQuery extends QueryExp {
         Fk subfk1 = Fk.Fk(en2, "subject");
         Fk subfk2 = Fk.Fk(en2, "object");
 
-        Term<String, String, Sym, Fk, Att, String, String> newterm = Term.Fk(subfk1, Term.Gen(("r" + i)));
-        Term<String, String, Sym, Fk, Att, String, String> newterm2 = Term.Fk(subfk2, Term.Gen(("r" + i)));
+        Term<String, String, Sym, Fk, Att, String, String> newterm =
+            Term.Fk(subfk1, Term.Gen(("r" + i)));
+        Term<String, String, Sym, Fk, Att, String, String> newterm2 =
+            Term.Fk(subfk2, Term.Gen(("r" + i)));
 
         if (term != null) {
           eqs.add(new Eq<>(null, term2, newterm));
@@ -121,19 +139,20 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       }
 
       if (p.second.size() > 0) {
-        eqs.add(new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen(("r0"))),
-            Term.Gen(("rs"))));
+        eqs.add(
+            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen(("r0"))), Term.Gen(("rs"))));
 
         eqs.add(new Eq<>(null, term2, Term.Gen(("rt"))));
       }
 
       ens.put(enX, new Triple<>(ctx, eqs, ops));
 
-      fks.put(Fk.Fk(enX, "subject"),
+      fks.put(
+          Fk.Fk(enX, "subject"),
           new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
 
-      fks.put(Fk.Fk(enX, "object"),
-          new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rt"))), ops));
+      fks.put(
+          Fk.Fk(enX, "object"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rt"))), ops));
 
       fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
       fks2.put(Fk.Fk(enX, "object"), Collections.emptyMap());
@@ -145,7 +164,8 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       ctx.put(("rs"), Chc.inLeft(relMap.ens.get(att.getValue().first)));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
-      Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>> p = relMap.atts.get(att.getKey());
+      Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>> p =
+          relMap.atts.get(att.getKey());
 
       int i = 0;
 
@@ -166,8 +186,10 @@ public class QueryExpMapToSpanQuery extends QueryExp {
         Fk subfk1 = Fk.Fk(en2, "subject");
         Fk subfk2 = Fk.Fk(en2, "object");
 
-        Term<String, String, Sym, Fk, Att, String, String> newterm = Term.Fk(subfk1, Term.Gen(("r" + i)));
-        Term<String, String, Sym, Fk, Att, String, String> newterm2 = Term.Fk(subfk2, Term.Gen(("r" + i)));
+        Term<String, String, Sym, Fk, Att, String, String> newterm =
+            Term.Fk(subfk1, Term.Gen(("r" + i)));
+        Term<String, String, Sym, Fk, Att, String, String> newterm2 =
+            Term.Fk(subfk2, Term.Gen(("r" + i)));
 
         if (term != null) {
           eqs.add(new Eq<>(null, term2, newterm));
@@ -179,8 +201,8 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       }
 
       if (xxx.size() > 0) {
-        eqs.add(new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen(("r0"))),
-            Term.Gen(("rs"))));
+        eqs.add(
+            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen(("r0"))), Term.Gen(("rs"))));
 
         eqs.add(new Eq<>(null, term2, Term.Gen(("rt"))));
       }
@@ -193,15 +215,16 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
       ens.put(enX, new Triple<>(ctx, eqs, ops));
 
-      fks.put(Fk.Fk(enX, "subject"),
+      fks.put(
+          Fk.Fk(enX, "subject"),
           new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
 
       fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
       atts.put(Att.Att(enX, "object"), Chc.inLeft(Term.Att(att2, Term.Gen(("rt")))));
     }
 
-    return new Query<String, String, Sym, Fk, Att, String, Fk, Att>(Collections.emptyMap(), Collections.emptyMap(), ens, atts,
-        fks, fks2, dst, src, ops);
+    return new Query<String, String, Sym, Fk, Att, String, Fk, Att>(
+        Collections.emptyMap(), Collections.emptyMap(), ens, atts, fks, fks2, dst, src, ops);
   }
 
   @Override
@@ -214,18 +237,13 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     QueryExpMapToSpanQuery other = (QueryExpMapToSpanQuery) obj;
     if (map == null) {
-      if (other.map != null)
-        return false;
-    } else if (!map.equals(other.map))
-      return false;
+      if (other.map != null) return false;
+    } else if (!map.equals(other.map)) return false;
     return true;
   }
 
@@ -238,5 +256,4 @@ public class QueryExpMapToSpanQuery extends QueryExp {
   public String toString() {
     return "spanify_mapping " + map;
   }
-
 }

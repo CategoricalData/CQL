@@ -1,17 +1,16 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.fdm.DiffInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.Util;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.fdm.DiffInstance;
 
 public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, Y, X, Y> {
 
@@ -46,23 +45,16 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpDiff<?, ?, ?, ?, ?, ?, ?> other = (InstExpDiff<?, ?, ?, ?, ?, ?, ?>) obj;
     if (I == null) {
-      if (other.I != null)
-        return false;
-    } else if (!I.equals(other.I))
-      return false;
+      if (other.I != null) return false;
+    } else if (!I.equals(other.I)) return false;
     if (J == null) {
-      if (other.J != null)
-        return false;
-    } else if (!J.equals(other.J))
-      return false;
+      if (other.J != null) return false;
+    } else if (!J.equals(other.J)) return false;
     return true;
   }
 
@@ -85,9 +77,7 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -95,12 +85,31 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
   }
 
   @Override
-  public synchronized Instance<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y> eval0(
-      AqlEnv env, boolean isC) {
-    Instance<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, Gen, Sk, X, Y> a = I
-        .eval(env, isC);
-    Instance<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, Gen1, Sk1, X1, Y> b = J
-        .eval(env, isC);
+  public synchronized Instance<
+          String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y>
+      eval0(AqlEnv env, boolean isC) {
+    Instance<
+            String,
+            String,
+            catdata.cql.exp.Sym,
+            catdata.cql.exp.Fk,
+            catdata.cql.exp.Att,
+            Gen,
+            Sk,
+            X,
+            Y>
+        a = I.eval(env, isC);
+    Instance<
+            String,
+            String,
+            catdata.cql.exp.Sym,
+            catdata.cql.exp.Fk,
+            catdata.cql.exp.Att,
+            Gen1,
+            Sk1,
+            X1,
+            Y>
+        b = J.eval(env, isC);
     if (!a.schema().fks.isEmpty()) {
       throw new RuntimeException("Cannot difference when there are foreign keys.");
     } else if (!a.algebra().talg().equals(b.algebra().talg())) {
@@ -116,5 +125,4 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
   public Collection<Pair<String, Kind>> deps() {
     return Util.union(I.deps(), J.deps());
   }
-
 }

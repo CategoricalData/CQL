@@ -1,15 +1,14 @@
 package catdata.cql.exp;
 
+import catdata.Pair;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
-import catdata.Pair;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.AqlOptions.AqlOption;
 
 public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Gen1, Sk1, X1, Y1> {
 
@@ -30,9 +29,7 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
@@ -55,18 +52,16 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     InstExpDom<?, ?, ?, ?, ?, ?, ?, ?> other = (InstExpDom<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     return t.equals(other.t);
   }
 
   @Override
-  public synchronized Instance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y1> eval0(AqlEnv env, boolean isC) {
+  public synchronized Instance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y1> eval0(
+      AqlEnv env, boolean isC) {
     return t.eval(env, isC).src();
   }
 
@@ -79,5 +74,4 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   public SchExp type(AqlTyping G) {
     return t.type(G).first.type(G);
   }
-
 }

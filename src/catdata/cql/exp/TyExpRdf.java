@@ -1,5 +1,11 @@
 package catdata.cql.exp;
 
+import catdata.LocStr;
+import catdata.Pair;
+import catdata.Unit;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Kind;
+import catdata.cql.TypeSide;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -7,17 +13,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.LocStr;
-import catdata.Pair;
-import catdata.Unit;
-import catdata.cql.Kind;
-import catdata.cql.TypeSide;
-import catdata.cql.AqlOptions.AqlOption;
-
 public final class TyExpRdf extends TyExp {
 
   @Override
-  public <R, P, E extends Exception> TyExp coaccept(P params, TyExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> TyExp coaccept(P params, TyExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitTyExpSql(params, r);
   }
 
@@ -32,9 +32,7 @@ public final class TyExpRdf extends TyExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -44,9 +42,20 @@ public final class TyExpRdf extends TyExp {
   @Override
   public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
     List<LocStr> tys = Collections.singletonList(new LocStr(0, "Dom"));
-    List<Pair<LocStr, String>> jtys = Collections.singletonList(new Pair<>(new LocStr(0, "Dom"), "java.lang.Object"));
-    List<Pair<LocStr, String>> jps = Collections.singletonList(new Pair<>(new LocStr(0, "Dom"), "x => x"));
-    return new TyExpRaw(Collections.emptyList(), tys, Collections.emptyList(), Collections.emptyList(), jtys, jps, Collections.emptyList(), Collections.emptyList()).eval(env, isC);
+    List<Pair<LocStr, String>> jtys =
+        Collections.singletonList(new Pair<>(new LocStr(0, "Dom"), "java.lang.Object"));
+    List<Pair<LocStr, String>> jps =
+        Collections.singletonList(new Pair<>(new LocStr(0, "Dom"), "x => x"));
+    return new TyExpRaw(
+            Collections.emptyList(),
+            tys,
+            Collections.emptyList(),
+            Collections.emptyList(),
+            jtys,
+            jps,
+            Collections.emptyList(),
+            Collections.emptyList())
+        .eval(env, isC);
   }
 
   @Override
@@ -70,8 +79,5 @@ public final class TyExpRdf extends TyExp {
   }
 
   @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-
-  }
-
+  public void mapSubExps(Consumer<Exp<?>> f) {}
 }

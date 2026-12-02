@@ -2,7 +2,6 @@ package catdata.ide;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
 import javax.swing.ProgressMonitor;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -22,11 +21,13 @@ public class ProgressMonitorWrapper implements ActionListener {
     timer = new Timer(500, this);
     timer.start();
 
-    thread = new Thread(() -> {
-      task.run();
-      timer.stop();
-      pbar.close();
-    });
+    thread =
+        new Thread(
+            () -> {
+              task.run();
+              timer.stop();
+              pbar.close();
+            });
     thread.start();
   }
 
@@ -55,7 +56,8 @@ public class ProgressMonitorWrapper implements ActionListener {
       }
       pbar.setProgress(counter % 4);
       pbar.setNote(
-          "Elapsed: " + ((double) (System.currentTimeMillis() - start_time) / ((double) 1000) + " secs"));
+          "Elapsed: "
+              + ((double) (System.currentTimeMillis() - start_time) / ((double) 1000) + " secs"));
       counter++;
     }
   }

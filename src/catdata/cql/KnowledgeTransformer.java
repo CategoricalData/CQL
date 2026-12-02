@@ -1,19 +1,5 @@
 package catdata.cql;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.GridLayout;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
-
 import catdata.ParseException;
 import catdata.Program;
 import catdata.cql.exp.AqlEnv;
@@ -23,6 +9,18 @@ import catdata.cql.exp.AqlTyping;
 import catdata.cql.exp.Exp;
 import catdata.cql.gui.CqlDisplay;
 import catdata.ide.CodeTextPanel;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 
 @SuppressWarnings("serial")
 public class KnowledgeTransformer extends JPanel {
@@ -53,11 +51,10 @@ public class KnowledgeTransformer extends JPanel {
       merge.p.setText(getMergeQuery());
       query.p.setText(getFinalQuery());
       typeside.p.setText(getTypeside());
-
     }
 
     public abstract String getTypeside();
-    
+
     public abstract String getLinkQuery();
 
     public abstract String getSrcSchema1();
@@ -93,28 +90,48 @@ public class KnowledgeTransformer extends JPanel {
 
     @Override
     public String getLinkQuery() {
-      return "schema_colimit Colim = quotient Source1 + Source2 : T {\n" + "  entity_equations\n"
-          + "    Source1.Observation = Source2.Observation\n" + "    Source1.Person = Source2.Patient\n"
-          + "    Source1.ObsType = Source2.Type\n" + "  path_equations\n"
+      return "schema_colimit Colim = quotient Source1 + Source2 : T {\n"
+          + "  entity_equations\n"
+          + "    Source1.Observation = Source2.Observation\n"
+          + "    Source1.Person = Source2.Patient\n"
+          + "    Source1.ObsType = Source2.Type\n"
+          + "  path_equations\n"
           + "    Observation.Source1_Observation_f = Observation.Source2_Observation_f\n"
-          + "    Observation.g = Observation.g1.g2\n" + "  options\n" + "    simplify_names = true  \n"
+          + "    Observation.g = Observation.g1.g2\n"
+          + "  options\n"
+          + "    simplify_names = true  \n"
           + "}";
     }
 
     @Override
     public String getSrcSchema1() {
-      return "schema Source1 = literal : T {\n" + "  entities \n" + "    Observation Person Gender ObsType\n"
-          + "  foreign_keys \n" + "    f: Observation -> Person\n" + "    h: Person -> Gender\n"
-          + "    g: Observation -> ObsType\n" + "  attributes  \n" + "      att: Person -> String\n"
-          + "      att: Gender -> String\n" + "      att: ObsType -> String\n" + "} ";
+      return "schema Source1 = literal : T {\n"
+          + "  entities \n"
+          + "    Observation Person Gender ObsType\n"
+          + "  foreign_keys \n"
+          + "    f: Observation -> Person\n"
+          + "    h: Person -> Gender\n"
+          + "    g: Observation -> ObsType\n"
+          + "  attributes  \n"
+          + "      att: Person -> String\n"
+          + "      att: Gender -> String\n"
+          + "      att: ObsType -> String\n"
+          + "} ";
     }
 
     @Override
     public String getSrcSchema2() {
-      return "schema Source2 = literal : T {\n" + "  entities \n" + "    Observation Patient Method Type\n"
-          + "  foreign_keys \n" + "    f : Observation -> Patient\n" + "    g1: Observation -> Method\n"
-          + "    g2: Method -> Type\n" + "  attributes\n" + "      att: Patient -> String\n"
-          + "      att: Type -> String\n" + "}";
+      return "schema Source2 = literal : T {\n"
+          + "  entities \n"
+          + "    Observation Patient Method Type\n"
+          + "  foreign_keys \n"
+          + "    f : Observation -> Patient\n"
+          + "    g1: Observation -> Method\n"
+          + "    g2: Method -> Type\n"
+          + "  attributes\n"
+          + "      att: Patient -> String\n"
+          + "      att: Type -> String\n"
+          + "}";
     }
 
     @Override
@@ -124,31 +141,44 @@ public class KnowledgeTransformer extends JPanel {
 
     @Override
     public String getSrcInst1() {
-      return "instance I1 = literal : Source1 {\n" + "  generators\n" + "    one two three : Observation\n"
-          + "    Peter Paul : Person\n" + "      M F :Gender\n"
-          + "      BloodPressure BodyWeight HeartRate: ObsType\n" + "  equations\n"
+      return "instance I1 = literal : Source1 {\n"
+          + "  generators\n"
+          + "    one two three : Observation\n"
+          + "    Peter Paul : Person\n"
+          + "      M F :Gender\n"
+          + "      BloodPressure BodyWeight HeartRate: ObsType\n"
+          + "  equations\n"
           + "    Peter.att = Peter@String Paul.att = Paul@String\n"
-          + "    M.att = M@String F.att = F@String\n" + "    BloodPressure.att = BloodPressure@String\n"
-          + "    BodyWeight.att = BodyWeight@String\n" + "    HeartRate.att = HeartRate@String\n"
-          + "    one.f = Peter two.f = Peter three.f = Paul\n" + "    Peter.h = M Paul.h = M\n"
-          + "    one.g = BloodPressure two.g = BodyWeight three.g = HeartRate\n" + "} ";
+          + "    M.att = M@String F.att = F@String\n"
+          + "    BloodPressure.att = BloodPressure@String\n"
+          + "    BodyWeight.att = BodyWeight@String\n"
+          + "    HeartRate.att = HeartRate@String\n"
+          + "    one.f = Peter two.f = Peter three.f = Paul\n"
+          + "    Peter.h = M Paul.h = M\n"
+          + "    one.g = BloodPressure two.g = BodyWeight three.g = HeartRate\n"
+          + "} ";
     }
 
     @Override
     public String getSrcInst2() {
-      return "instance I2 = literal : Source2 {\n" + "  generators\n" + "    o1 o2 o3 o4 : Observation\n"
-          + "    Pete Jane : Patient\n" + "    m1 m2 m3 m4 : Method\n" + "    BP Wt : Type\n"
-          + "  equations\n" + "       Pete.att = Pete@String Jane.att = Jane@String\n"
+      return "instance I2 = literal : Source2 {\n"
+          + "  generators\n"
+          + "    o1 o2 o3 o4 : Observation\n"
+          + "    Pete Jane : Patient\n"
+          + "    m1 m2 m3 m4 : Method\n"
+          + "    BP Wt : Type\n"
+          + "  equations\n"
+          + "       Pete.att = Pete@String Jane.att = Jane@String\n"
           + "       BP.att = BloodPressure@String Wt.att = BodyWeight@String\n"
           + "       o1.f = Pete o2.f = Pete o3.f = Jane o4.f = Jane\n"
           + "       o1.g1 = m1 o2.g1 = m2 o3.g1 = m3 o4.g1 = m1\n"
-          + "       m1.g2 = BP m2.g2 = BP m3.g2 = Wt m4.g2 = Wt\n" + "} ";
+          + "       m1.g2 = BP m2.g2 = BP m3.g2 = Wt m4.g2 = Wt\n"
+          + "} ";
     }
 
     @Override
     public String toString() {
       return "Pharma1";
-
     }
 
     @Override
@@ -163,28 +193,30 @@ public class KnowledgeTransformer extends JPanel {
 
     @Override
     public String getTypeside() {
-      return "typeside T = literal {\n" + 
-          "  imports sql\n" + 
-          "  java_functions\n" + 
-          "    similar : String,String->Boolean = \"return (input[0].startsWith(input[1]) || input[1].startsWith(input[0]));\"" + 
-          "}";
+      return "typeside T = literal {\n"
+          + "  imports sql\n"
+          + "  java_functions\n"
+          + "    similar : String,String->Boolean = \"return (input[0].startsWith(input[1]) || input[1].startsWith(input[0]));\""
+          + "}";
     }
-
   }
 
   private TypesideViewer typeside = new TypesideViewer(false);
-  private SchemaViewer srcSchema1 = new SchemaViewer("Source1", false), 
-      srcSchema2 = new SchemaViewer("Source2", false), // linkSchema = new SchemaViewer("Link", false),
-      resultSchema = new SchemaViewer("Merged", true), targetSchema = new SchemaViewer("Target", false);
-
-  private SchemaMappingViewer src1ToResultMapping = new SchemaMappingViewer("G1 : Source1 -> Merged", true),
+  private SchemaViewer srcSchema1 = new SchemaViewer("Source1", false),
+      srcSchema2 =
+          new SchemaViewer("Source2", false), // linkSchema = new SchemaViewer("Link", false),
+      resultSchema = new SchemaViewer("Merged", true),
+      targetSchema = new SchemaViewer("Target", false);
+  private SchemaMappingViewer
+      src1ToResultMapping = new SchemaMappingViewer("G1 : Source1 -> Merged", true),
       src2ToResultMapping = new SchemaMappingViewer("G2 : Source2 -> Merged", true);
-
-  private DataViewer srcInst1 = new DataViewer("Source1", false), srcInst2 = new DataViewer("Source2", false),
-      linkInst = new DataViewer("Link", false), resultInst = new DataViewer("Merged", true),
+  private DataViewer srcInst1 = new DataViewer("Source1", false),
+      srcInst2 = new DataViewer("Source2", false),
+      linkInst = new DataViewer("Link", false),
+      resultInst = new DataViewer("Merged", true),
       targetInst = new DataViewer("Target", true);
-
-  private DataMappingViewer src1ToResultTransform = new DataMappingViewer("Sigma_G1(Source1) -> Merged", true),
+  private DataMappingViewer
+      src1ToResultTransform = new DataMappingViewer("Sigma_G1(Source1) -> Merged", true),
       src2ToResultTransform = new DataMappingViewer("Sigma_G2(Source2) -> Merged", true),
       resultToTempTransform = new DataMappingViewer("Merged <- Coeval_Q(Frozen)", true);
 
@@ -192,9 +224,9 @@ public class KnowledgeTransformer extends JPanel {
   private QueryViewer merge = new QueryViewer("Row Merges", false);
   private QueryViewer overlap = new QueryViewer("Column Merges", false);
 
-//  private SchemaCuratorTab curateSchema;
-//  private DataCuratorTab curateData;
-//  private AnalyzerTab analyze;
+  //  private SchemaCuratorTab curateSchema;
+  //  private DataCuratorTab curateData;
+  //  private AnalyzerTab analyze;
 
   public class SchemaIntegratorTab extends JPanel {
     public SchemaIntegratorTab() {
@@ -226,7 +258,7 @@ public class KnowledgeTransformer extends JPanel {
 
       add(src2ToResultMapping);
 
-//      add(deltaMapping);
+      //      add(deltaMapping);
       add(resultSchema);
       add(query);
       add(targetSchema);
@@ -238,9 +270,9 @@ public class KnowledgeTransformer extends JPanel {
       super(new GridLayout(3, 5));
 
       add(merge);
-//      add(linkInst);
+      //      add(linkInst);
       add(new JPanel());
-//      add(transform1);
+      //      add(transform1);
       add(srcInst1);
       add(new JPanel());
       add(new JPanel());
@@ -256,12 +288,12 @@ public class KnowledgeTransformer extends JPanel {
       }
 
       add(new JPanel());
-//      add(transform2);
+      //      add(transform2);
       add(p);
       add(src1ToResultTransform);
       add(q);
       add(new JPanel());
-//      add(finalToTempTransform);
+      //      add(finalToTempTransform);
 
       add(srcInst2);
       add(src2ToResultTransform);
@@ -275,8 +307,10 @@ public class KnowledgeTransformer extends JPanel {
   public class CleanTab extends JPanel {
     public CleanTab() {
       super(new GridLayout(1, 1));
-      CodeTextPanel ret = new CodeTextPanel("Key Points",
-          "Scan for and/or impose the data integrity previously assumed/desired , by removing and/or cleaning violating tuples.");
+      CodeTextPanel ret =
+          new CodeTextPanel(
+              "Key Points",
+              "Scan for and/or impose the data integrity previously assumed/desired , by removing and/or cleaning violating tuples.");
       add(ret);
     }
   }
@@ -284,8 +318,10 @@ public class KnowledgeTransformer extends JPanel {
   public class StructureTab extends JPanel {
     public StructureTab() {
       super(new GridLayout(1, 1));
-      CodeTextPanel ret = new CodeTextPanel("Key Points",
-          "(Optional) Convert English texts or other unstructued data into data on the knowledge graph schemas just defined.");
+      CodeTextPanel ret =
+          new CodeTextPanel(
+              "Key Points",
+              "(Optional) Convert English texts or other unstructued data into data on the knowledge graph schemas just defined.");
       add(ret);
     }
   }
@@ -293,8 +329,10 @@ public class KnowledgeTransformer extends JPanel {
   public class SchemaCuratorTab extends JPanel {
     public SchemaCuratorTab() {
       super(new GridLayout(1, 1));
-      CodeTextPanel ret = new CodeTextPanel("Key Points",
-          "(Optional) Name the equivalence classes of entities and paths that arise in the merged schema, and remove redundant edges.");
+      CodeTextPanel ret =
+          new CodeTextPanel(
+              "Key Points",
+              "(Optional) Name the equivalence classes of entities and paths that arise in the merged schema, and remove redundant edges.");
       add(ret);
     }
   }
@@ -302,8 +340,10 @@ public class KnowledgeTransformer extends JPanel {
   public class DataCuratorTab extends JPanel {
     public DataCuratorTab() {
       super(new GridLayout(1, 1));
-      CodeTextPanel ret = new CodeTextPanel("Key Points",
-          "Deal with conflicts that occur during integration, such as when Pete and Peter are age 15 and 16, respectively.");
+      CodeTextPanel ret =
+          new CodeTextPanel(
+              "Key Points",
+              "Deal with conflicts that occur during integration, such as when Pete and Peter are age 15 and 16, respectively.");
       add(ret);
     }
   }
@@ -311,14 +351,17 @@ public class KnowledgeTransformer extends JPanel {
   public class AnalyzerTab extends JPanel {
     public AnalyzerTab() {
       super(new GridLayout(1, 1));
-      CodeTextPanel ret = new CodeTextPanel("Key Points",
-          "(Optional) Demonstrate machine learning directly on the output knowledge graph, ideally using the symbolic information about cones etc.");
+      CodeTextPanel ret =
+          new CodeTextPanel(
+              "Key Points",
+              "(Optional) Demonstrate machine learning directly on the output knowledge graph, ideally using the symbolic information about cones etc.");
       add(ret);
     }
   }
 
   public class GraphViewer extends JPanel {
     CodeTextPanel panel;
+
     // CodeTextPanel visual;
 
     public GraphViewer() {
@@ -361,7 +404,9 @@ public class KnowledgeTransformer extends JPanel {
 
   public class TypesideViewer extends JPanel {
     GraphViewer graphv = new GraphViewer();
-    ConeViewer diagv = new ConeViewer(null), conev = new ConeViewer(true), coconev = new ConeViewer(false);
+    ConeViewer diagv = new ConeViewer(null),
+        conev = new ConeViewer(true),
+        coconev = new ConeViewer(false);
 
     public TypesideViewer(boolean disable) {
       super(new BorderLayout());
@@ -369,8 +414,9 @@ public class KnowledgeTransformer extends JPanel {
       if (!disable) {
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), s));
       } else {
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f),
-            s));
+        setBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f), s));
         p.area.setBackground(color);
         p.area.setEditable(false);
         graphv.panel.setBackground(color);
@@ -398,10 +444,12 @@ public class KnowledgeTransformer extends JPanel {
       p.setText(m);
     }
   }
-  
+
   public class SchemaViewer extends JPanel {
     GraphViewer graphv = new GraphViewer();
-    ConeViewer diagv = new ConeViewer(null), conev = new ConeViewer(true), coconev = new ConeViewer(false);
+    ConeViewer diagv = new ConeViewer(null),
+        conev = new ConeViewer(true),
+        coconev = new ConeViewer(false);
 
     public SchemaViewer(String s, boolean disable) {
       super(new BorderLayout());
@@ -409,8 +457,9 @@ public class KnowledgeTransformer extends JPanel {
       if (!disable) {
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), s));
       } else {
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f),
-            s));
+        setBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f), s));
         p.area.setBackground(color);
         p.area.setEditable(false);
         graphv.panel.setBackground(color);
@@ -447,11 +496,11 @@ public class KnowledgeTransformer extends JPanel {
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), s));
       } else {
         p.area.setEditable(false);
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f),
-            s));
+        setBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f), s));
         p.area.setBackground(color);
         p.area.setEditable(false);
-
       }
 
       // JTabbedPane jtb = new JTabbedPane();
@@ -474,11 +523,11 @@ public class KnowledgeTransformer extends JPanel {
       if (!disable) {
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), s));
       } else {
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f),
-            s));
+        setBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f), s));
         p.area.setBackground(color);
         p.area.setEditable(false);
-
       }
       // JTabbedPane jtb = new JTabbedPane();
       // jtb.add(p, "Text");
@@ -492,7 +541,6 @@ public class KnowledgeTransformer extends JPanel {
     public void set(String m) {
       p.setText(m);
     }
-
   }
 
   public class DataMappingViewer extends JPanel {
@@ -501,11 +549,11 @@ public class KnowledgeTransformer extends JPanel {
       if (!disable) {
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), s));
       } else {
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f),
-            s));
+        setBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f), s));
         p.area.setBackground(color);
         p.area.setEditable(false);
-
       }
       // JTabbedPane jtb = new JTabbedPane();
       // jtb.add(p, "Text");
@@ -519,7 +567,6 @@ public class KnowledgeTransformer extends JPanel {
     public void set(String m) {
       p.setText(m);
     }
-
   }
 
   public class QueryViewer extends JPanel {
@@ -528,8 +575,9 @@ public class KnowledgeTransformer extends JPanel {
       if (!disable) {
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), s));
       } else {
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f),
-            s));
+        setBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createDashedBorder(Color.DARK_GRAY, 5f, 10f), s));
         p.area.setBackground(color);
         p.area.setEditable(false);
       }
@@ -543,19 +591,19 @@ public class KnowledgeTransformer extends JPanel {
     public void set(String m) {
       p.setText(m);
     }
-
   }
 
   public KnowledgeTransformer() {
     super(new BorderLayout());
-    JComboBox<Example> examples = new JComboBox<>(new Example[] { null, new Pharm1() });
-    examples.addActionListener(x -> {
-      Example e = (Example) examples.getSelectedItem();
-      if (e == null) {
-        return;
-      }
-      e.apply();
-    });
+    JComboBox<Example> examples = new JComboBox<>(new Example[] {null, new Pharm1()});
+    examples.addActionListener(
+        x -> {
+          Example e = (Example) examples.getSelectedItem();
+          if (e == null) {
+            return;
+          }
+          e.apply();
+        });
     JPanel topPanel = new JPanel(new GridLayout(1, 10));
     JButton b = new JButton("Run");
     topPanel.add(b);
@@ -569,7 +617,7 @@ public class KnowledgeTransformer extends JPanel {
     topPanel.add(new JLabel());
     topPanel.add(new JLabel());
 
-//    topPanel.add(new JLabel("Example:"));
+    //    topPanel.add(new JLabel("Example:"));
     topPanel.add(examples);
     add(topPanel, BorderLayout.NORTH);
 
@@ -586,40 +634,50 @@ public class KnowledgeTransformer extends JPanel {
   }
 
   private void doIt() {
-    
-    
-    String s = typeside.p.getText() + "\n\n" + srcSchema1.p.getText() + "\n\n" + srcSchema2.p.getText() + "\n\n" + overlap.p.getText() + "\n\n"
-        + "schema Merged = getSchema Colim\n\nmapping G1 = getMapping Colim Source1\n\nmapping G2 = getMapping Colim Source2\n\n"
-        + targetSchema.p.getText() + "\n\n";
+
+    String s =
+        typeside.p.getText()
+            + "\n\n"
+            + srcSchema1.p.getText()
+            + "\n\n"
+            + srcSchema2.p.getText()
+            + "\n\n"
+            + overlap.p.getText()
+            + "\n\n"
+            + "schema Merged = getSchema Colim\n\nmapping G1 = getMapping Colim Source1\n\nmapping G2 = getMapping Colim Source2\n\n"
+            + targetSchema.p.getText()
+            + "\n\n";
     if (!srcInst1.p.getText().isBlank()) {
-      s += srcInst1.p.getText() + "\n\n" + srcInst2.p.getText() + "\n\n"    
-        + "instance J1 = sigma G1 I1\n\ninstance J2 = sigma G2 I2\n\n" 
-        + "instance J = coproduct J1 + J2 : Merged \n\n";
+      s +=
+          srcInst1.p.getText()
+              + "\n\n"
+              + srcInst2.p.getText()
+              + "\n\n"
+              + "instance J1 = sigma G1 I1\n\ninstance J2 = sigma G2 I2\n\n"
+              + "instance J = coproduct J1 + J2 : Merged \n\n";
       if (!merge.p.getText().isBlank()) {
-         s += merge.p.getText() + "\n\n";
+        s += merge.p.getText() + "\n\n";
       }
       if (!query.p.getText().isBlank()) {
-         s += query.p.getText() + "\n\ninstance Result = eval Q M";
+        s += query.p.getText() + "\n\ninstance Result = eval Q M";
       }
-
     }
-    
+
     Program<Exp<?>> program;
     try {
       long start = System.currentTimeMillis();
       program = AqlParserFactory.getParser().parseProgram(s);
       AqlEnv env = new AqlEnv(program);
-    //  System.out.println(s);
+      //  System.out.println(s);
       AqlMultiDriver d = new AqlMultiDriver(program, env);
       d.start();
       env.typing = new AqlTyping(program, false);
-      new CqlDisplay("foo", program, d.env, start, System.currentTimeMillis()); 
-    } catch (ParseException e) {      System.out.println(s);
+      new CqlDisplay("foo", program, d.env, start, System.currentTimeMillis());
+    } catch (ParseException e) {
+      System.out.println(s);
       JOptionPane.showMessageDialog(null, e.getMessage());
       e.printStackTrace();
     }
-  
-    
   }
 
   public static void main(String[] args) {
@@ -631,5 +689,4 @@ public class KnowledgeTransformer extends JPanel {
     f.pack();
     f.setLocationRelativeTo(null);
   }
-
 }

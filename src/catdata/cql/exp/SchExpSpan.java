@@ -1,5 +1,19 @@
 package catdata.cql.exp;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Program;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.AqlOptions;
+import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.Collage;
+import catdata.cql.Collage.CCollage;
+import catdata.cql.Eq;
+import catdata.cql.Kind;
+import catdata.cql.Query.Agg;
+import catdata.cql.Schema;
+import catdata.cql.Term;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -9,22 +23,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Program;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.Collage;
-import catdata.cql.Eq;
-import catdata.cql.Kind;
-import catdata.cql.Schema;
-import catdata.cql.Term;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.Collage.CCollage;
-import catdata.cql.Query.Agg;
-import gnu.trove.map.hash.THashMap;
-
 public class SchExpSpan extends SchExp {
 
   private final SchExp rel;
@@ -33,11 +31,11 @@ public class SchExpSpan extends SchExp {
   public String toString() {
     return "spanify " + rel;
   }
-  
+
   public SchExpSpan(SchExp rel) {
     this.rel = rel;
   }
-  
+
   @Override
   public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
     return this;
@@ -54,38 +52,50 @@ public class SchExpSpan extends SchExp {
   }
 
   @Override
-  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
+      throws E {
     return v.visitSchExpSpan(params, r);
   }
-  
+
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     rel.map(f);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-  }
+  protected void allowedOptions(Set<AqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
     return Collections.emptyMap();
   }
 
-
   @Override
   protected Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isCompileTime) {
     AqlOptions ops = env.defaults;
-    Schema<String, String, Sym, Fk, Att> src = InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
+    Schema<String, String, Sym, Fk, Att> src =
+        InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
     Schema<String, String, Sym, Fk, Att> relOlog = rel.eval(env, isCompileTime);
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(src.typeSide.collage());
     if (!relOlog.eqs.isEmpty()) {
       throw new RuntimeException("RelOlog equations not supported yet");
     }
 
-    Map<String, Triple<Map<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, AqlOptions>> ens = Util.mk();
-    Map<Att, Chc<Term<String, String, Sym, Fk, Att, String, String>, Agg<String, String, Sym, Fk, Att>>> atts = Util.mk();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks = Util.mk();
+    Map<
+            String,
+            Triple<
+                Map<String, Chc<String, String>>,
+                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
+                AqlOptions>>
+        ens = Util.mk();
+    Map<
+            Att,
+            Chc<
+                Term<String, String, Sym, Fk, Att, String, String>,
+                Agg<String, String, Sym, Fk, Att>>>
+        atts = Util.mk();
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+        Util.mk();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 = Util.mk();
 
     Att subatt = Att.Att(("R"), "subject");
@@ -94,8 +104,11 @@ public class SchExpSpan extends SchExp {
     for (String en : relOlog.ens) {
       col.getEns().add(en);
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen(("c"))),
-          Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null,
+              Term.Att(predatt, Term.Gen(("c"))),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
       eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("c"))), Term.Obj(en, ("Dom"))));
 
       ens.put(en, new Triple<>(Collections.singletonMap(("c"), Chc.inLeft(("R"))), eqs, ops));
@@ -113,27 +126,35 @@ public class SchExpSpan extends SchExp {
       ctx.put(("rs"), Chc.inLeft(("R")));
       ctx.put(("rt"), Chc.inLeft(("R")));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen(("r"))), Term.Obj(fk.getKey().str, ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen(("rs"))),
-          Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen(("rt"))),
-          Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("rs"))),
-          Term.Obj(fk.getValue().first, ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("rt"))),
-          Term.Obj(fk.getValue().second, ("Dom"))));
+      eqs.add(
+          new Eq<>(null, Term.Att(predatt, Term.Gen(("r"))), Term.Obj(fk.getKey().str, ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null,
+              Term.Att(predatt, Term.Gen(("rs"))),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null,
+              Term.Att(predatt, Term.Gen(("rt"))),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null, Term.Att(obatt, Term.Gen(("rs"))), Term.Obj(fk.getValue().first, ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null, Term.Att(obatt, Term.Gen(("rt"))), Term.Obj(fk.getValue().second, ("Dom"))));
       eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("r"))), Term.Att(subatt, Term.Gen(("rt")))));
-      eqs.add(new Eq<>(null, Term.Att(subatt, Term.Gen(("r"))),
-          Term.Att(subatt, Term.Gen(("rs")))));
+      eqs.add(
+          new Eq<>(null, Term.Att(subatt, Term.Gen(("r"))), Term.Att(subatt, Term.Gen(("rs")))));
 
       ens.put(en, new Triple<>(ctx, eqs, ops));
-      fks.put(Fk.Fk(en, "subject"),
-          new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
-      fks.put(Fk.Fk(en, "object"),
-          new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rt"))), ops));
+      fks.put(
+          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
+      fks.put(
+          Fk.Fk(en, "object"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rt"))), ops));
       fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
       fks2.put(Fk.Fk(en, "object"), Collections.emptyMap());
-
     }
     for (Entry<Att, Pair<String, String>> att : relOlog.atts.entrySet()) {
       String en = (att.getKey().str + "_" + att.getValue().first);
@@ -145,21 +166,24 @@ public class SchExpSpan extends SchExp {
       ctx.put(("r"), Chc.inLeft(("R")));
       ctx.put(("rs"), Chc.inLeft(("R")));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen(("r"))),
-          Term.Obj(att.getKey().str, ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen(("rs"))),
-          Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("rs"))),
-          Term.Obj(att.getValue().first, ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(subatt, Term.Gen(("r"))),
-          Term.Att(subatt, Term.Gen(("rs")))));
+      eqs.add(
+          new Eq<>(null, Term.Att(predatt, Term.Gen(("r"))), Term.Obj(att.getKey().str, ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null,
+              Term.Att(predatt, Term.Gen(("rs"))),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+      eqs.add(
+          new Eq<>(
+              null, Term.Att(obatt, Term.Gen(("rs"))), Term.Obj(att.getValue().first, ("Dom"))));
+      eqs.add(
+          new Eq<>(null, Term.Att(subatt, Term.Gen(("r"))), Term.Att(subatt, Term.Gen(("rs")))));
 
       ens.put(en, new Triple<>(ctx, eqs, ops));
-      fks.put(Fk.Fk(en, "subject"),
-          new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
+      fks.put(
+          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
       atts.put(Att.Att(en, "object"), Chc.inLeft(Term.Att(obatt, Term.Gen(("r")))));
       fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
-
     }
 
     return new Schema<String, String, Sym, Fk, Att>(src.typeSide, col, ops);
@@ -180,19 +204,13 @@ public class SchExpSpan extends SchExp {
 
   @Override
   public boolean equals(Object obj) {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
+    if (this == obj) return true;
+    if (obj == null) return false;
+    if (getClass() != obj.getClass()) return false;
     SchExpSpan other = (SchExpSpan) obj;
     if (rel == null) {
-      if (other.rel != null)
-        return false;
-    } else if (!rel.equals(other.rel))
-      return false;
+      if (other.rel != null) return false;
+    } else if (!rel.equals(other.rel)) return false;
     return true;
   }
-
 }
