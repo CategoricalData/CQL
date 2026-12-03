@@ -242,7 +242,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * of its own by the time it reaches this method, the result is that of CQL's own chase, up to the
    * names of its rows. With {@code exists} alone the result satisfies the constraints, and it and
    * the result of CQL's own chase map into each other, but it can have rows that CQL's own chase
-   * does not add, and egglog can go on without end where CQL's own chase ends.
+   * does not add, and egglog can go on without end where CQL's own chase ends. So a constraint
+   * written with {@code exists} and without {@code unique} is refused, unless the option {@code
+   * egglog_allow_exists_without_unique} is true.
    *
    * <p><b>Contradictions.</b> egglog itself does not stop when a constraint makes two constants of
    * the type side one value, such as 1 = 2: it merges them and goes on. So CQL asks the result, as
@@ -298,6 +300,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I,
               AqlOptions ops) {
     Session.requireFile(exePath);
+    if (!(Boolean) ops.getOrDefault(AqlOption.egglog_allow_exists_without_unique)) {
+      refuseExistsWithoutUnique(eds, ops);
+    }
     Schema<String, String, Sym, Fk, Att> schema = I.schema();
     Program program = chaseProgram(eds, I.collage().toKB());
     Model model;
@@ -335,6 +340,29 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               + " limit.");
     }
     return result;
+  }
+
+  /**
+   * Refuses a constraint written with {@code exists} and without {@code unique}. egglog gives every
+   * row that matches the premise of an existential constraint a witness of its own, a function of
+   * that row. That is the chase when any two witnesses are one row, which the second half of {@code
+   * exists unique} says; with {@code exists} alone CQL's own chase adds a witness only where none
+   * is there, and egglog's result can have rows that it does not add.
+   */
+  private static void refuseExistsWithoutUnique(Constraints eds, AqlOptions ops) {
+    for (ED ed : eds.eds) {
+      if (!ed.Es.isEmpty() && !eds.eds.contains(Constraints.uniqueness(ed, ops))) {
+        throw new RuntimeException(
+            "A constraint is written with exists and without unique:\n\n"
+                + ed
+                + "\n\negglog gives every row that matches such a constraint a witness of its"
+                + " own, whether one is there already or not. Its result and that of CQL's own"
+                + " chase map into each other, but it can have rows that CQL's own chase does not"
+                + " add, and egglog can run without end where CQL's own chase ends. Write exists"
+                + " unique, or set egglog_allow_exists_without_unique = true to chase it with"
+                + " egglog as it is written.");
+      }
+    }
   }
 
   /**

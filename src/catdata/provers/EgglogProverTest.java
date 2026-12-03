@@ -717,7 +717,9 @@ class EgglogProverTest {
           constraints C = literal : S {
             forall p q : Person where p.name = q.name -> where p = q
             forall p : Person -> exists q : Person where q.name = p.name }
-          instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" %s }
+          instance J = chase C I {
+            options use_egglog_for_chase = true egglog_path = "%s"
+              egglog_allow_exists_without_unique = true %s }
           """
               .formatted(inCqlString(path), options);
       AqlMultiDriver d =
@@ -1065,6 +1067,29 @@ class EgglogProverTest {
     }
 
     /**
+     * A constraint written with exists and without unique is refused before egglog starts, unless
+     * the option that allows it is set: egglog would give every row that matches it a witness of
+     * its own, where CQL's own chase adds one only if none is there.
+     */
+    @Test
+    void refusesAConstraintWrittenWithExistsAndWithoutUnique() throws Exception {
+      String msg =
+          refusedBeforeEgglogStarts(
+              "alone",
+              """
+              typeside Ty = literal { types String constants Alice Bob : String }
+              schema S = literal : Ty { entities Person attributes name : Person -> String }
+              instance I = literal : S {
+                generators a b : Person equations a.name = Alice b.name = Bob }
+              constraints C = literal : S {
+                forall p : Person -> exists q : Person where q.name = p.name }
+              instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+              """);
+      assertTrue(msg.contains("A constraint is written with exists and without unique"), msg);
+      assertTrue(msg.contains("set egglog_allow_exists_without_unique = true"), msg);
+    }
+
+    /**
      * A chase that egglog does not finish ends with the definition's timeout, and so does egglog.
      */
     @Test
@@ -1117,11 +1142,16 @@ class EgglogProverTest {
         typeside Ty = literal { types Name constants Alice Bob Sales Ops : Name }
         """;
 
-    /** CQL's own chase, and egglog's. */
+    /**
+     * CQL's own chase, and egglog's, which is let chase the constraints that the programs below
+     * write with exists alone: what egglog makes of them is what several tests look at.
+     */
     private static final String CHASES =
         """
         instance Native = chase C I
-        instance Egg = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+        instance Egg = chase C I {
+          options use_egglog_for_chase = true egglog_path = "%s"
+            egglog_allow_exists_without_unique = true }
         """;
 
     /** Two people with distinct names, and a constraint whose witness every person already is. */
@@ -1417,9 +1447,10 @@ class EgglogProverTest {
     }
 
     /**
-     * egglog fires an existential constraint on every row, whether a witness exists or not, so
-     * Sales gets a nameless member that the native chase does not add. The two results are
-     * homomorphically equivalent but not isomorphic.
+     * egglog fires an existential constraint on every row, whether a witness exists or not, so with
+     * exists alone, which it chases only when the option allows it, Sales gets a nameless member
+     * that the native chase does not add. The two results are homomorphically equivalent but not
+     * isomorphic.
      */
     @Test
     void addsAWitnessThatTheNativeChaseDoesNotNeed() throws Exception {
@@ -1437,6 +1468,36 @@ class EgglogProverTest {
               "name = Bob, works -> (dname = Sales)",
               "name = null, works -> (dname = Ops)",
               "name = null, works -> (dname = Sales)"),
+          rows(d, "Egg", "Person"));
+    }
+
+    /**
+     * With exists unique the egglog chase needs no option, and its result is that of CQL's own
+     * chase: the witness that egglog gives Sales is made one row with the member Sales has, by the
+     * second half of the constraint, and Ops gets a member.
+     */
+    @Test
+    void chasesExistsUniqueAsTheNativeChaseDoes() throws Exception {
+      AqlMultiDriver d =
+          run(
+              NAMES
+                  + """
+                  schema S = literal : Ty {
+                    entities Person Dept
+                    foreign_keys works : Person -> Dept
+                    attributes name : Person -> Name dname : Dept -> Name }
+                  instance I = literal : S {
+                    generators a : Person d e : Dept
+                    equations a.name = Alice a.works = d d.dname = Sales e.dname = Ops }
+                  constraints C = literal : S {
+                    forall x : Dept -> exists unique m : Person where m.works = x }
+                  instance Native = chase C I
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" }
+                  """);
+      assertSameRows(d);
+      assertEquals(
+          List.of("name = Alice, works -> (dname = Sales)", "name = null, works -> (dname = Ops)"),
           rows(d, "Egg", "Person"));
     }
 

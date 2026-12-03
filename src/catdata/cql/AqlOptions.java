@@ -41,6 +41,7 @@ public final class AqlOptions {
     proverOptionNames.add(AqlOption.use_egglog_for_chase);
     proverOptionNames.add(AqlOption.egglog_bound);
     proverOptionNames.add(AqlOption.egglog_path);
+    proverOptionNames.add(AqlOption.egglog_allow_exists_without_unique);
 
     return proverOptionNames;
   }
@@ -167,6 +168,7 @@ public final class AqlOptions {
     csv_utf8_bom,
     egglog_path,
     egglog_bound,
+    egglog_allow_exists_without_unique,
     emit_nulls,
     jdbc_is_hive,
     center_gui_cells;
@@ -268,6 +270,7 @@ public final class AqlOptions {
       case use_egglog_for_chase -> false;
       case egglog_path -> "/usr/local/bin/egglog";
       case egglog_bound -> 8;
+      case egglog_allow_exists_without_unique -> false;
       case csv_row_sort_order -> "";
       case csv_utf8_bom -> false;
       case oracle_schema_mode -> false;
@@ -411,6 +414,7 @@ public final class AqlOptions {
       case use_egglog_for_chase -> op.getBoolean(map);
       case egglog_path -> op.getString(map);
       case egglog_bound -> op.getInteger(map);
+      case egglog_allow_exists_without_unique -> op.getBoolean(map);
       case csv_row_sort_order -> op.getString(map);
       case csv_utf8_bom -> op.getBoolean(map);
       case oracle_schema_mode -> op.getBoolean(map);
