@@ -1005,6 +1005,64 @@ class EgglogProverTest {
       assertFalse(Files.exists(dir.resolve("computed.input")));
     }
 
+    /** What a chase says that is refused before egglog starts: the stand-in reads nothing. */
+    private String refusedBeforeEgglogStarts(String name, String program) throws Exception {
+      AqlMultiDriver d =
+          new AqlMultiDriver(
+              AqlParserFactory.getParser()
+                  .parseProgram(program.formatted(inCqlString(stub(name, "(done)")))),
+              null);
+      d.start();
+      assertFalse(Files.exists(dir.resolve(name + ".input")));
+      return d.env.exn.getMessage();
+    }
+
+    /**
+     * So is an instance that applies such a function, and one whose schema applies it in an
+     * equation: egglog would take plus(29, 1) and 30 for two values, and leave apart two rows that
+     * the chase makes one.
+     */
+    @Test
+    void refusesAnInstanceOrASchemaThatAppliesAFunctionComputedInJava() throws Exception {
+      String typeside =
+          """
+          typeside Ty = literal {
+            external_types Int -> "java.lang.Integer"
+            external_parsers Int -> "x => java.lang.Integer.parseInt(x)"
+            external_functions plus : Int, Int -> Int = "(x, y) => x + y" }
+          """;
+      String msg =
+          refusedBeforeEgglogStarts(
+              "applied",
+              typeside
+                  + """
+                  schema S = literal : Ty { entities Person attributes age : Person -> Int }
+                  instance I = literal : S {
+                    generators a b : Person equations a.age = plus(29, 1) b.age = 30 }
+                  constraints C = literal : S {
+                    forall p q : Person where p.age = q.age -> where p = q }
+                  instance J = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" }
+                  """);
+      assertTrue(msg.contains("applies plus, which the type side computes in Java"), msg);
+      msg =
+          refusedBeforeEgglogStarts(
+              "law",
+              typeside
+                  + """
+                  schema S = literal : Ty {
+                    entities Person attributes age next : Person -> Int
+                    observation_equations forall p. p.next = plus(p.age, 1) }
+                  instance I = literal : S {
+                    generators a b : Person equations a.age = 30 b.age = 30 }
+                  constraints C = literal : S {
+                    forall p q : Person where p.next = q.next -> where p = q }
+                  instance J = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" }
+                  """);
+      assertTrue(msg.contains("applies plus, which the type side computes in Java"), msg);
+    }
+
     /**
      * A chase that egglog does not finish ends with the definition's timeout, and so does egglog.
      */
@@ -1573,6 +1631,95 @@ class EgglogProverTest {
       d = run(program.replace("SECOND", ""));
       String msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Cannot automatically"), msg);
+    }
+
+    /**
+     * egglog applies an equation of the type side to the terms that it holds. With a variable on
+     * one side only, that can leave apart two values that the type side proves equal: here c and d,
+     * by way of g(h(z)), which egglog never holds. Where the type side has such an equation, CQL
+     * asks the result whether it satisfies the constraints, and refuses this one, which has two
+     * rows where the chase has one.
+     */
+    @Test
+    void refusesAResultThatAOneSidedEquationLeftShortOfTheChase() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal {
+                types D constants c d : D functions g m h k : D -> D
+                equations forall x. g(x) = c forall y. m(y) = d forall z. g(h(z)) = m(k(z)) }
+              schema S = literal : Ty { entities P attributes v : P -> D }
+              instance I = literal : S { generators p q : P equations p.v = c q.v = d }
+              constraints C = literal : S { forall x y : P where x.v = y.v -> where x = y }
+              instance Egg = chase C I {
+                options use_egglog_for_chase = true egglog_path = "%s"
+                  require_consistency = false }
+              """);
+      String msg = d.env.exn.getMessage();
+      assertTrue(
+          msg.contains("egglog ended, and its result does not satisfy the constraints"), msg);
+      assertTrue(msg.contains("whose variables are not all on both of its sides"), msg);
+    }
+
+    /**
+     * A result that does satisfy the constraints is the chase, and is returned: with f(x) = c, the
+     * rows whose values are f(d) and c are one row, as in CQL's own chase.
+     */
+    @Test
+    void chasesWithAOneSidedEquationWhereTheResultSatisfiesTheConstraints() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal {
+                types D constants c d : D functions f : D -> D equations forall x. f(x) = c }
+              schema S = literal : Ty { entities P attributes v : P -> D }
+              instance I = literal : S {
+                generators p q r : P equations p.v = f(d) q.v = c r.v = d
+                options require_consistency = false }
+              constraints C = literal : S { forall x y : P where x.v = y.v -> where x = y }
+              instance Native = chase C I { options require_consistency = false }
+              instance Egg = chase C I {
+                options use_egglog_for_chase = true egglog_path = "%s"
+                  require_consistency = false }
+              """);
+      assertNull(d.env.exn);
+      assertEquals(2, rows(d, "Native", "P").size());
+      assertEquals(2, rows(d, "Egg", "P").size());
+      assertTrue(satisfies(d, "Egg", "C"));
+    }
+
+    /**
+     * Arithmetic given by equations in which each variable is on both sides: egglog then finds
+     * every equation between the values that it holds, so the rows whose values are 1 + 1 and 2 are
+     * one row, and so are those of 2 + 1, 1 + 2 and 3 + 0. The result satisfies the constraint by
+     * CQL's own check. CQL's own chase is not run: its provers stop on the instances that it makes
+     * on this type side.
+     */
+    @Test
+    void chasesArithmeticGivenByEquations() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              options prover = completion second_prover = completion
+              typeside Ty = literal {
+                types Nat constants zero : Nat
+                functions succ : Nat -> Nat plus : Nat, Nat -> Nat
+                equations forall x. plus(zero, x) = x
+                  forall x, y. plus(succ(x), y) = succ(plus(x, y)) }
+              schema S = literal : Ty { entities P attributes v : P -> Nat }
+              instance I = literal : S {
+                generators a b c d e : P
+                equations a.v = plus(succ(zero), succ(zero)) b.v = succ(succ(zero))
+                  c.v = plus(succ(succ(zero)), succ(zero))
+                  d.v = plus(succ(zero), succ(succ(zero)))
+                  e.v = plus(succ(succ(succ(zero))), zero) }
+              constraints C = literal : S { forall p q : P where p.v = q.v -> where p = q }
+              instance Egg = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+              """);
+      assertNull(d.env.exn);
+      assertEquals(
+          List.of("v = succ(succ(succ(zero)))", "v = succ(succ(zero))"), rows(d, "Egg", "P"));
+      assertTrue(satisfies(d, "Egg", "C"));
     }
 
     /** The row of an instance that its generator names. */

@@ -221,10 +221,28 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * one by their numbers, and whether two values are equal by the prover that the option {@code
    * second_prover} names, as for any instance.
    *
+   * <p><b>What the result is.</b> Each step of egglog's is a step of a chase, so the result maps
+   * into every instance that satisfies the constraints and that the given instance maps into. It is
+   * the chase as soon as it satisfies the constraints itself, and it does when egglog has found
+   * every equation between the values that it holds. egglog applies an equation of the type side,
+   * either way, to the terms that it holds. When each variable of the equation is on both of its
+   * sides, that finds those equations once egglog ends (Suciu, Wang and Zhang, Semantic foundations
+   * of equality saturation, ICDT 2025, Corollary 25); a type side without equations is the plain
+   * case, congruence closure. Two things are outside that. egglog computes no function that the
+   * type side computes in Java, so an instance, a schema, a type side or a constraint that applies
+   * one is refused ({@link #chaseProgram}). And with a variable on one side only, egglog can end
+   * with two values apart that the type side proves equal: where the type side has such an
+   * equation, CQL asks the result whether it satisfies the constraints, as its {@code check}
+   * command does, and refuses one that does not; one that does is the chase. With equations in the
+   * type side egglog can also go on without end where the chase is finite: one such as {@code
+   * pred(succ(x)) = x} gives every value that egglog holds a successor.
+   *
    * <p>egglog applies an existential constraint to every row that matches its premise, whether a
-   * witness is there already or not. The result satisfies the constraints, and it and the result of
-   * CQL's own chase map into each other, but it can have rows that CQL's own chase does not add,
-   * and egglog can go on without end where CQL's own chase ends.
+   * witness is there already or not. With {@code exists unique}, whose second half is a constraint
+   * of its own by the time it reaches this method, the result is that of CQL's own chase, up to the
+   * names of its rows. With {@code exists} alone the result satisfies the constraints, and it and
+   * the result of CQL's own chase map into each other, but it can have rows that CQL's own chase
+   * does not add, and egglog can go on without end where CQL's own chase ends.
    */
   @SuppressWarnings("unchecked")
   public static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
@@ -282,7 +300,20 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       model = new Model(egglog, program.names, schema);
     }
     Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(AqlOption.second_prover));
-    return new SaturatedInstance<>(ret, ret, false, false, true, new HashMap<>());
+    var result = new SaturatedInstance<>(ret, ret, false, false, true, new HashMap<>());
+    // egglog's result maps into every instance that satisfies the constraints, so it is the chase
+    // if it satisfies them itself. Only with an equation that egglog may not have applied wherever
+    // it holds can it fail to, and then CQL asks it, as the check command does.
+    if (program.oneSided != null && !eds.triggers(result, ops).isEmpty()) {
+      throw new RuntimeException(
+          "egglog ended, and its result does not satisfy the constraints. The type side has the"
+              + " equation "
+              + program.oneSided
+              + ", whose variables are not all on both of its sides, and egglog applies an"
+              + " equation only to the terms that it holds. CQL's own chase does not have this"
+              + " limit.");
+    }
+    return result;
   }
 
   /**
@@ -298,6 +329,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     final Map<List<String>, List<int[]>> facts = new LinkedHashMap<>();
 
     final List<String> later = new ArrayList<>();
+
+    /**
+     * An equation of the type side with a variable that is not on both of its sides, if the theory
+     * has one, and otherwise null. With one, egglog can end before the chase is done.
+     */
+    String oneSided;
 
     void add(Fact fact) {
       facts.computeIfAbsent(fact.shape(), s -> new ArrayList<>()).add(fact.numbers());
@@ -568,8 +605,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * its own, to every row the premise speaks of: egglog matches a premise against the terms it
    * holds, and would otherwise hold none of these.
    *
-   * <p>A constraint that uses a function which the type side computes in Java is refused: egglog
-   * knows a function by its name and the theory's equations, and does not compute it.
+   * <p>A function that the type side computes in Java is refused wherever a constraint, the
+   * instance, its schema or its type side applies it: egglog knows a function by its name and the
+   * theory's equations, and does not compute it, so its chase could end with an instance that is
+   * not the chase. An equation of the type side with a variable that is not on both of its sides is
+   * noted in the program: egglog applies an equation to the terms that it holds, which finds every
+   * equation between them when each variable is on both sides, and not always otherwise.
    */
   private static <Gen, Sk> Program chaseProgram(
       Constraints eds,
@@ -607,7 +648,35 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         }
       }
     }
+    String oneSided = null;
+    for (Triple<
+            Map<String, Chc<String, String>>,
+            KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String>,
+            KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String>>
+        eq : kb.eqs) {
+      for (KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String> side :
+          List.of(eq.second, eq.third)) {
+        Sym f = computedIn(side, computed);
+        if (f != null) {
+          throw new RuntimeException(
+              "The instance, its schema or its type side applies "
+                  + f
+                  + ", which the type side computes in Java. egglog does not compute it, so"
+                  + " egglog cannot chase this instance; CQL's own chase can.");
+        }
+      }
+      if (eq.first == null || oneSided != null) {
+        continue;
+      }
+      for (Map.Entry<String, Chc<String, String>> v : eq.first.entrySet()) {
+        if (!isEntity(v.getValue())
+            && !(eq.second.occurs(v.getKey()) && eq.third.occurs(v.getKey()))) {
+          oneSided = eq.second + " = " + eq.third;
+        }
+      }
+    }
     Program program = program(kb);
+    program.oneSided = oneSided;
     Names names = program.names;
     // egglog refuses a rule that it has already: two constraints whose premises apply one function
     // to one attribute make the same rule for it, and a constraint can be given twice.
@@ -693,6 +762,25 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
     return program;
+  }
+
+  /** A function that the type side computes in Java and that a term applies, or null. */
+  private static <C, V> Sym computedIn(KBExp<C, V> term, Map<Sym, String> computed) {
+    if (term.isVar()) {
+      return null;
+    }
+    if (term.f() instanceof Head<?, ?, ?, ?, ?, ?, ?> h
+        && h.sym() instanceof Sym f
+        && computed.containsKey(f)) {
+      return f;
+    }
+    for (KBExp<C, V> arg : term.getArgs()) {
+      Sym f = computedIn(arg, computed);
+      if (f != null) {
+        return f;
+      }
+    }
+    return null;
   }
 
   /** The largest parts of a term that apply a function of the type side to arguments. */
