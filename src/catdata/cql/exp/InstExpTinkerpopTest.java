@@ -14,6 +14,7 @@ import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVisitor;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link InstExpTinkerpop}, {@code import_tinkerpop_all}, which imports every
@@ -35,9 +37,11 @@ class InstExpTinkerpopTest {
 
   private static TinkerpopTestHelpers server;
 
+  @TempDir static Path dir;
+
   @BeforeAll
   static void startServer() throws Exception {
-    server = TinkerpopTestHelpers.start();
+    server = TinkerpopTestHelpers.start(dir);
   }
 
   @AfterAll

@@ -13,6 +13,7 @@ import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.exp.PragmaExp.PragmaExpVisitor;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link PragmaExpTinkerpop}, {@code command c = exec_tinkerpop { "..." }}, which
@@ -30,9 +32,11 @@ class PragmaExpTinkerpopTest {
 
   private static TinkerpopTestHelpers server;
 
+  @TempDir static Path dir;
+
   @BeforeAll
   static void startServer() throws Exception {
-    server = TinkerpopTestHelpers.start();
+    server = TinkerpopTestHelpers.start(dir);
   }
 
   @AfterAll

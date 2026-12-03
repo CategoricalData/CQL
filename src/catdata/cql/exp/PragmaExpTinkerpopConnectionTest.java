@@ -17,6 +17,7 @@ import org.apache.tinkerpop.gremlin.process.traversal.dsl.graph.GraphTraversal;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests that {@link PragmaExpTinkerpop#execGremlin}, which every TinkerPop instance and command
@@ -27,9 +28,11 @@ class PragmaExpTinkerpopConnectionTest {
 
   private static TinkerpopTestHelpers server;
 
+  @TempDir static Path dir;
+
   @BeforeAll
   static void startServer() throws Exception {
-    server = TinkerpopTestHelpers.start();
+    server = TinkerpopTestHelpers.start(dir);
   }
 
   @AfterAll
