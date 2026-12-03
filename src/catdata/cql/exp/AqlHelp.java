@@ -72,6 +72,8 @@ public class AqlHelp {
       /* END CLOSED SOURCE */
       case monoidal:
         return "Applies to theories where all equations are monadic (unary) or ground.  Applies Knuth-Bendix completion specialized to semi-Thue systems.";
+      case monoidal_fixed:
+        return "Applies to the theories that monoidal applies to, and decides them by the same completion.  A question that applies a symbol of two or more arguments, which no equation of such a theory mentions, is decided as well: monoidal answers some of these wrongly (issue 141).  The auto method does not choose it.";
       case program:
         return "Applies only to weakly orthogonal theories.  Interprets all equations p = q as rewrite rules p -> q if p is syntactically smaller than q and q -> p if q is syntactically smaller than p and symbolically evaluates terms to normal forms.  Fails if an equation cannot be oriented.";
       case vampire:

@@ -34,6 +34,7 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
   public enum ProverName {
     auto,
     monoidal,
+    monoidal_fixed,
     program,
     completion,
     congruence,
@@ -166,6 +167,9 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         break;
       case monoidal:
         dpkb = new catdata.cql.MonoidalFreeDP<>(col_simpl.toKB());
+        break;
+      case monoidal_fixed:
+        dpkb = new catdata.cql.MonoidalFreeDPFixed<>(col_simpl.toKB());
         break;
       case e:
         String exePath = (String) ops.getOrDefault(AqlOption.e_path);
