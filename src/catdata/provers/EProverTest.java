@@ -39,6 +39,25 @@ class EProverTest {
     return p.toString();
   }
 
+  /**
+   * An executable that writes to {@code seen} the last argument it is given, the file of the
+   * problem, and "there" if that file is there, and then prints the given line.
+   */
+  private String recorder(Path folder, String line, Path seen) throws Exception {
+    assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in prover is a POSIX shell script");
+    Path p = folder.resolve("recorder");
+    Files.writeString(
+        p,
+        "#!/bin/sh\nfor last; do :; done\n"
+            + "{ echo \"$last\"; if [ -f \"$last\" ]; then echo there; fi; } > '"
+            + seen
+            + "'\necho '"
+            + line
+            + "'\n");
+    assertTrue(p.toFile().setExecutable(true));
+    return p.toString();
+  }
+
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
@@ -99,5 +118,44 @@ class EProverTest {
     String missing = dir.resolve("none").toString();
     e = assertThrows(RuntimeException.class, () -> EProver.check(missing, 1, "", false));
     assertEquals("File does not exist: " + missing, e.getMessage());
+  }
+
+  /** The problem is written to a file for E, and the file is gone once E has answered. */
+  @Test
+  void deletesTheProblemOnceTheProverHasAnswered() throws Exception {
+    Path seen = dir.resolve("seen.txt");
+    String e = recorder(dir, "# Proof found!", seen);
+    assertTrue(new EProver<>(e, kb(), 1, false).eq(Map.of(), c("a"), c("b")));
+    List<String> lines = Files.readAllLines(seen);
+    assertEquals("there", lines.get(1));
+    Path problem = Path.of(lines.get(0));
+    assertTrue(problem.getFileName().toString().endsWith(".tptp"), problem.toString());
+    assertFalse(Files.exists(problem));
+    assertEquals(Optional.of(true), EProver.check(e, 1, "", false).first);
+    lines = Files.readAllLines(seen);
+    assertEquals("there", lines.get(1));
+    assertFalse(Files.exists(Path.of(lines.get(0))));
+  }
+
+  /** The command line goes to E as a list, so a path with a space in it reaches E whole. */
+  @Test
+  void reachesAProverWhosePathHasASpace() throws Exception {
+    Path folder = Files.createDirectory(dir.resolve("e prover"));
+    Path seen = dir.resolve("seen.txt");
+    String e = recorder(folder, "# No proof found!", seen);
+    assertFalse(new EProver<>(e, kb(), 1, true).eq(Map.of(), c("a"), c("b")));
+    assertEquals("there", Files.readAllLines(seen).get(1));
+    assertEquals(Optional.of(false), EProver.check(e, 1, "", true).first);
+  }
+
+  @Test
+  void writesTheCommandLineAsAList() {
+    Path p = Path.of("a b", "c.tptp");
+    assertEquals(
+        List.of("e prover", "--auto", "--silent", "--cpu-limit=5", p.toString()),
+        EProver.command("e prover", true, "--silent", 5, p));
+    assertEquals(
+        List.of("eprover", "--proof-object", "--cpu-limit=1", p.toString()),
+        EProver.command("eprover", false, "--proof-object", 1, p));
   }
 }

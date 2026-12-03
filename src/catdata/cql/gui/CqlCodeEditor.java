@@ -4,6 +4,7 @@ import catdata.InteriorLabel;
 import catdata.ParseException;
 import catdata.Program;
 import catdata.Raw;
+import catdata.TemporaryFiles;
 import catdata.Unit;
 import catdata.Util;
 import catdata.cql.Kind;
@@ -26,8 +27,7 @@ import java.awt.Desktop;
 import java.awt.GridLayout;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.io.File;
-import java.io.FileWriter;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -137,10 +137,8 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
       }
       String html = AqlDoc.doc(last_env, last_prog);
 
-      File file = File.createTempFile("catdata" + title, ".html");
-      FileWriter w = new FileWriter(file);
-      w.write(html);
-      w.close();
+      // the browser reads the file after browse() returns, so it stays until Java ends
+      Path file = TemporaryFiles.file("catdata" + title, ".html", html);
 
       JTabbedPane p = new JTabbedPane();
       JEditorPane pane = new JEditorPane("text/html", html);
@@ -158,7 +156,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
       f.setVisible(true);
       f.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
-      Desktop.getDesktop().browse(file.toURI());
+      Desktop.getDesktop().browse(file.toUri());
 
     } catch (Exception ex) {
       ex.printStackTrace();
@@ -212,14 +210,32 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
         new ShorthandCompletion(
             provider,
             "typeside",
-            "typeside ? = literal {\n\timports\n\ttypes\n\tconstants\n\tfunctions\n\tjava_types\n\tjava_constants\n\tjava_functions\n\tequations\n\toptions\n} ",
+            "typeside ? = literal {\n"
+                + "\timports\n"
+                + "\ttypes\n"
+                + "\tconstants\n"
+                + "\tfunctions\n"
+                + "\tjava_types\n"
+                + "\tjava_constants\n"
+                + "\tjava_functions\n"
+                + "\tequations\n"
+                + "\toptions\n"
+                + "} ",
             ""));
 
     provider.addCompletion(
         new ShorthandCompletion(
             provider,
             "schema",
-            "schema ? = literal : ? {\n\timports\n\tentities\n\tforeign_keys\n\tpath_equations\n\tattributes\n\tobservation_equations\n\toptions\n} ",
+            "schema ? = literal : ? {\n"
+                + "\timports\n"
+                + "\tentities\n"
+                + "\tforeign_keys\n"
+                + "\tpath_equations\n"
+                + "\tattributes\n"
+                + "\tobservation_equations\n"
+                + "\toptions\n"
+                + "} ",
             ""));
 
     provider.addCompletion(
@@ -237,7 +253,13 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
         new ShorthandCompletion(
             provider,
             "mapping",
-            "mapping ? = literal : ? -> ? {\n\timports\n\tentities\n\tforeign_keys\n\tattributes\n\toptions\n} ",
+            "mapping ? = literal : ? -> ? {\n"
+                + "\timports\n"
+                + "\tentities\n"
+                + "\tforeign_keys\n"
+                + "\tattributes\n"
+                + "\toptions\n"
+                + "} ",
             ""));
 
     provider.addCompletion(
@@ -285,7 +307,8 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
         new ShorthandCompletion(
             provider,
             "import_csv",
-            "import_jdbc classname url prefix : schema (resp. inst -> inst) {\nen -> sql ty -> sql (resp + att -> sql fk -> sql) ...}",
+            "import_jdbc classname url prefix : schema (resp. inst -> inst) {\n"
+                + "en -> sql ty -> sql (resp + att -> sql fk -> sql) ...}",
             ""));
 
     provider.addCompletion(

@@ -1,6 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
+import catdata.TemporaryFiles;
 import catdata.Unit;
 import catdata.Util;
 import catdata.cql.AqlOptions;
@@ -8,7 +9,7 @@ import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import java.io.File;
-import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -101,14 +102,16 @@ public final class PragmaExpBitsy extends PragmaExp {
     String path = (String) ops.getOrDefault(AqlOption.bitsy_db_path);
     String gname = (String) ops.getOrDefault(AqlOption.tinkerpop_graph_name);
 
+    // The server reads the graph's properties and its script when it starts, and runs until Java
+    // ends: those two files, and a folder made for the database, are deleted when Java ends. Its
+    // settings are deleted once they have been read.
     if (path.isEmpty()) {
-      path = Files.createTempDirectory("bitsyDB").toFile().getAbsolutePath();
+      path = TemporaryFiles.folder("bitsyDB").toString();
     }
 
-    File h = File.createTempFile("bitsySrc", ".properties");
     String toH =
         "gremlin.graph=com.lambdazen.bitsy.BitsyGraph\n" + "dbPath=" + Util.escapeProperty(path);
-    Util.writeFile(toH, h.getAbsolutePath());
+    Path h = TemporaryFiles.file("bitsySrc", ".properties", toH);
 
     File ff = new File(path);
     if (!ff.exists()) {
@@ -125,47 +128,52 @@ public final class PragmaExpBitsy extends PragmaExp {
             + " \nevaluationTimeout: "
             + timeout
             + "\ngraphs: {\n  graph: "
-            + h.getAbsolutePath()
+            + h
             + " }\n";
 
     String grvy = "def addItUp(x, y) { x + y }\ndef globals = [:]\nglobals << [";
     String grvy2 =
         gname + " : traversal().withEmbedded(graph).withStrategies(ReferenceElementStrategy)]";
-    File g = File.createTempFile("tempfile3", ".groovy");
-    Util.writeFile(grvy + grvy2, g.getAbsolutePath());
+    Path g = TemporaryFiles.file("tempfile3", ".groovy", grvy + grvy2);
 
     String a2 =
         """
-				scriptEngines: {
-				  gremlin-groovy: {
-				    plugins: { org.apache.tinkerpop.gremlin.server.jsr223.GremlinServerGremlinPlugin: {},
-				               com.lambdazen.bitsy.jsr223.BitsyGremlinPlugin: {},
-				               org.apache.tinkerpop.gremlin.jsr223.ScriptFileGremlinPlugin: {files: [""";
+        scriptEngines: {
+          gremlin-groovy: {
+            plugins: { org.apache.tinkerpop.gremlin.server.jsr223.GremlinServerGremlinPlugin: {},
+                       com.lambdazen.bitsy.jsr223.BitsyGremlinPlugin: {},
+                       org.apache.tinkerpop.gremlin.jsr223.ScriptFileGremlinPlugin: {files: [\
+        """;
     String a3 =
         """
-				]},
-				               org.apache.tinkerpop.gremlin.jsr223.ImportGremlinPlugin: {classImports: [java.lang.Math], methodImports: [java.lang.Math#*]}}}}
-				serializers:
-				  - { className: org.apache.tinkerpop.gremlin.driver.ser.GryoMessageSerializerV3d0, config: { ioRegistries: [com.lambdazen.bitsy.BitsyIoRegistryV3d0] }}
-				  - { className: org.apache.tinkerpop.gremlin.driver.ser.GryoMessageSerializerV3d0, config: { serializeResultToString: true }}
-				  - { className: org.apache.tinkerpop.gremlin.driver.ser.GraphSONMessageSerializerV3d0, config: { ioRegistries: [com.lambdazen.bitsy.BitsyIoRegistryV3d0] }}
-				processors:
-				  - { className: org.apache.tinkerpop.gremlin.server.op.session.SessionOpProcessor, config: { sessionTimeout: 28800000 }}
-				  - { className: org.apache.tinkerpop.gremlin.server.op.traversal.TraversalOpProcessor, config: { cacheExpirationTime: 600000, cacheMaxSize: 1000 }}
-				strictTransactionManagement: false
-				maxInitialLineLength: 4096
-				maxHeaderSize: 8192
-				maxChunkSize: 8192
-				graphManager: org.apache.tinkerpop.gremlin.server.util.CheckedGraphManager
-				maxContentLength: 65536
-				maxAccumulationBufferComponents: 1024
-				resultIterationBatchSize: 64
-				""";
+        ]},
+                       org.apache.tinkerpop.gremlin.jsr223.ImportGremlinPlugin: {classImports: [java.lang.Math], methodImports: [java.lang.Math#*]}}}}
+        serializers:
+          - { className: org.apache.tinkerpop.gremlin.driver.ser.GryoMessageSerializerV3d0, config: { ioRegistries: [com.lambdazen.bitsy.BitsyIoRegistryV3d0] }}
+          - { className: org.apache.tinkerpop.gremlin.driver.ser.GryoMessageSerializerV3d0, config: { serializeResultToString: true }}
+          - { className: org.apache.tinkerpop.gremlin.driver.ser.GraphSONMessageSerializerV3d0, config: { ioRegistries: [com.lambdazen.bitsy.BitsyIoRegistryV3d0] }}
+        processors:
+          - { className: org.apache.tinkerpop.gremlin.server.op.session.SessionOpProcessor, config: { sessionTimeout: 28800000 }}
+          - { className: org.apache.tinkerpop.gremlin.server.op.traversal.TraversalOpProcessor, config: { cacheExpirationTime: 600000, cacheMaxSize: 1000 }}
+        strictTransactionManagement: false
+        maxInitialLineLength: 4096
+        maxHeaderSize: 8192
+        maxChunkSize: 8192
+        graphManager: org.apache.tinkerpop.gremlin.server.util.CheckedGraphManager
+        maxContentLength: 65536
+        maxAccumulationBufferComponents: 1024
+        resultIterationBatchSize: 64
+        """;
 
-    File f = File.createTempFile("tempfile", ".yaml");
-    String www = aa + a2 + g.getAbsolutePath() + a3;
-    Util.writeFile(www, f.getAbsolutePath());
-    GremlinServer server = new GremlinServer(Settings.read(f.getAbsolutePath()));
+    String www = aa + a2 + g + a3;
+    Path f = TemporaryFiles.file("tempfile", ".yaml", www);
+    Settings settings;
+    try {
+      settings = Settings.read(f.toString());
+    } finally {
+      TemporaryFiles.delete(f);
+    }
+    GremlinServer server = new GremlinServer(settings);
     server.start();
     return server;
   }

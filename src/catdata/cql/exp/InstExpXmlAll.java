@@ -2,14 +2,15 @@ package catdata.cql.exp;
 
 import catdata.Null;
 import catdata.Pair;
+import catdata.TemporaryFiles;
 import catdata.Util;
 import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import java.io.File;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -68,20 +69,21 @@ public class InstExpXmlAll extends InstExp<String, Null<?>, String, Null<?>> {
       throw new IgnoreException();
     }
 
+    Path f = null;
     try {
       String in = Util.readFile(new FileReader(new File(jdbcString)));
       JSONObject json = XML.toJSONObject(in); // converts xml to json
       String s = json.toString(4); // json pretty print
 
-      File f = File.createTempFile("xml_cql_import", ".json");
-      FileWriter w = new FileWriter(f);
-      w.write(s);
-      w.close();
-      return new InstExpJsonAll(f.getAbsolutePath(), o2, ty).eval(env, isC);
+      // a temporary file, deleted once it has been read
+      f = TemporaryFiles.file("xml_cql_import", ".json", s);
+      return new InstExpJsonAll(f.toString(), o2, ty).eval(env, isC);
 
     } catch (IOException e) {
       e.printStackTrace();
       throw new RuntimeException(e);
+    } finally {
+      TemporaryFiles.delete(f);
     }
   }
 
