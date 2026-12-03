@@ -89,8 +89,11 @@ import org.apache.commons.csv.CSVRecord;
  * its sort, and so is every term that egglog comes to hold. A symbol that takes a row of an entity
  * (a foreign key, an attribute) is applied to every row; a function of the type side is applied
  * only where the theory, a constraint or a question applies it, since a universe closed under, say,
- * addition has no end. An equation without variables is a {@code union}; one with variables is a
- * {@code birewrite} over the universes of its variables. A constraint is a {@code rule}.
+ * addition has no end. An equation without variables is a {@code union}. One whose variables are
+ * rows of entities, as a schema's are, is a {@code rule} that unites its two sides on every row.
+ * One with a variable of a type, as a type side's are, is a {@code birewrite} over the universes of
+ * its variables, which egglog applies, either way, to the terms that it holds. A constraint is a
+ * {@code rule}.
  */
 public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
@@ -535,8 +538,16 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       String lhs = term(names, eq.second, vars);
       String rhs = term(names, eq.third, vars);
-      rewrites.add(
-          "(birewrite " + lhs + " " + rhs + " :when (" + String.join(" ", universes) + "))");
+      if (eq.first.values().stream().allMatch(EgglogProver::isEntity)) {
+        // An equation of a schema holds of every row. A birewrite reaches a row only where
+        // egglog holds one of its sides, and egglog holds neither side of f(x.a) = g(x.b) unless
+        // something else applied f or g to that row.
+        rewrites.add(
+            "(rule (" + String.join(" ", universes) + ") ((union " + lhs + " " + rhs + ")))");
+      } else {
+        rewrites.add(
+            "(birewrite " + lhs + " " + rhs + " :when (" + String.join(" ", universes) + "))");
+      }
     }
     Collections.sort(rewrites);
     lines.addAll(rewrites);
@@ -598,6 +609,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
     Program program = program(kb);
     Names names = program.names;
+    // egglog refuses a rule that it has already: two constraints whose premises apply one function
+    // to one attribute make the same rule for it, and a constraint can be given twice.
+    Set<String> sent = new HashSet<>(program.lines);
     int constraint = 0;
     for (ED ed : eds.eds) {
       constraint++;
@@ -632,7 +646,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         String text = term(names, application, vars);
         made.add(rows.isEmpty() ? text : "(rule (" + String.join(" ", rows) + ") (" + text + "))");
       }
-      program.lines.addAll(made);
+      for (String line : made) {
+        if (sent.add(line)) {
+          program.lines.add(line);
+        }
+      }
       List<String> witnesses = new ArrayList<>();
       for (Map.Entry<String, Chc<String, String>> v : ed.Es.entrySet()) {
         String witness = names.declareWitness(constraint, v.getKey(), v.getValue());
@@ -667,8 +685,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (premise.isEmpty()) {
         program.lines.addAll(conclusion);
       } else {
-        program.lines.add(
-            "(rule (" + String.join(" ", premise) + ") (" + String.join(" ", conclusion) + "))");
+        String rule =
+            "(rule (" + String.join(" ", premise) + ") (" + String.join(" ", conclusion) + "))";
+        if (sent.add(rule)) {
+          program.lines.add(rule);
+        }
       }
     }
     return program;
@@ -1318,6 +1339,18 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         for (int v : model.cells.get(Head.AttHead(att.getKey()))) {
           if (done.get(v) == null) {
             done.set(v, value(model, terms.get(v)));
+          }
+        }
+      }
+
+      // A labelled null of the instance that is the value of no attribute is a value of the result
+      // all the same, as in CQL's own chase, and so is the witness of a constraint: every row of a
+      // type that egglog prints as one or the other.
+      for (String ty : schema.typeSide.tys) {
+        for (Sexp term : model.rows.get(Chc.inLeft(ty))) {
+          Object head = model.names.cql(term);
+          if (head == null || (head instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.sk() != null)) {
+            value(model, term);
           }
         }
       }

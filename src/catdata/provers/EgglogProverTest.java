@@ -187,6 +187,86 @@ class EgglogProverTest {
         forall p q : Person where initial(p.name) = initial(q.name) -> where p = q }
       """;
 
+  /** Every row has f(a) = g(b), by an equation of the schema. Nothing else applies f or g. */
+  private static final String LAW =
+      """
+      typeside Ty = literal { types D constants c : D functions f g : D -> D }
+      schema S = literal : Ty {
+        entities P attributes a b : P -> D observation_equations forall x. f(x.a) = g(x.b) }
+      instance I = literal : S { generators p q : P options require_consistency = false }
+      constraints C = literal : S { forall x y : P where x.a = y.a -> where x = y }
+      constraints E = literal : S { forall x : P -> where f(x.a) = g(x.b) }
+      """;
+
+  /**
+   * An equation of a schema holds of every row, so CQL writes it as a rule over the rows. egglog
+   * applies a rewrite only where it holds one of the two sides, and it holds neither f(x.a) nor
+   * g(x.b) unless something else applied f or g to that row.
+   */
+  @Test
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  void appliesAnEquationOfTheSchemaToEveryRow() throws Exception {
+    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(LAW), null);
+    d.start();
+    assertNull(d.env.exn);
+    String text =
+        EgglogProver.toEgglog(
+            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+    assertTrue(
+        text.contains("(rule ((U1_P V0_x)) ((union (F2_f (F0_a V0_x)) (F3_g (F1_b V0_x)))))\n"),
+        text);
+    assertFalse(text.contains("birewrite"), text);
+  }
+
+  /**
+   * Two constraints whose premises apply succ to the age of a row, and the second of them given
+   * twice.
+   */
+  private static final String SUCCESSORS =
+      """
+      typeside Ty = literal { types Int constants one two : Int functions succ : Int -> Int }
+      schema S = literal : Ty { entities P attributes age next : P -> Int }
+      instance I = literal : S {
+        generators a b : P equations a.age = one b.next = succ(one) b.age = two }
+      constraints C = literal : S {
+        forall p q : P where succ(p.age) = q.next -> where p.next = q.age
+        forall p q : P where succ(p.age) = q.age -> where p = q
+        forall p q : P where succ(p.age) = q.age -> where p = q }
+      """;
+
+  /**
+   * egglog refuses a rule that it has already. Two premises that apply one function to one
+   * attribute need the same rule for it, and a constraint can be given twice, so CQL sends each
+   * rule once.
+   */
+  @Test
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  void sendsEachRuleOnce() throws Exception {
+    AqlMultiDriver d =
+        new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
+    d.start();
+    assertNull(d.env.exn);
+    String text =
+        EgglogProver.toEgglog(
+            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+    List<String> rules = text.lines().filter(line -> line.startsWith("(rule ")).toList();
+    assertEquals(rules.stream().distinct().count(), rules.size(), text);
+    assertEquals(
+        1,
+        rules.stream()
+            .filter(
+                r ->
+                    r.matches(
+                        "\\(rule \\(\\(U1_P (V[01]_p)\\)\\) "
+                            + "\\(\\(F2_succ \\(F0_age \\1\\)\\)\\)\\)"))
+            .count(),
+        text);
+    assertEquals(
+        1,
+        rules.stream().filter(r -> r.matches(".* \\(\\(union V[01]_p V[01]_q\\)\\)\\)")).count(),
+        text);
+  }
+
   /** The typeside has the constants a b : T, f : T -> T, a = b and f(x) = x. */
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
@@ -1170,6 +1250,13 @@ class EgglogProverTest {
       }
     }
 
+    /** Whether an instance satisfies constraints, found as CQL's check command finds it. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private boolean satisfies(AqlMultiDriver d, String instance, String constraints) {
+      Constraints c = (Constraints) d.env.defs.eds.get(constraints);
+      return c.triggers((Instance) d.env.defs.insts.get(instance), d.env.defaults).isEmpty();
+    }
+
     /** The answer of the prover; a question that egglog has not answered within 30 s fails. */
     private static <T, C, V> boolean answer(
         EgglogProver<T, C, V> prover, Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
@@ -1374,6 +1461,71 @@ class EgglogProverTest {
       AqlMultiDriver d = run(program);
       assertSameRows(d);
       assertEquals(List.of("name = Alice", "name = Bob"), rows(d, "Egg", "Person"));
+    }
+
+    /**
+     * An equation of the schema holds of every row of the result, as in CQL's own chase, though no
+     * fact and no constraint applies the functions that it is about.
+     */
+    @Test
+    void appliesAnEquationOfTheSchemaThatNothingElseApplies() throws Exception {
+      AqlMultiDriver d =
+          run(
+              LAW
+                  + """
+                  instance Native = chase C I { options require_consistency = false }
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s"
+                      require_consistency = false }
+                  """);
+      assertSameRows(d);
+      for (String chase : List.of("Native", "Egg")) {
+        assertEquals(2, rows(d, chase, "P").size(), chase);
+        assertTrue(satisfies(d, chase, "E"), chase);
+        assertEquals(2, instance(d, chase).algebra().talg().eqsNoDefns().size(), chase);
+      }
+    }
+
+    /** Two premises that apply one function to one attribute, and a constraint given twice. */
+    @Test
+    void chasesPremisesThatApplyOneFunctionToOneAttribute() throws Exception {
+      AqlMultiDriver d =
+          run(
+              SUCCESSORS
+                  + """
+                  instance Native = chase C I { options require_consistency = false }
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s"
+                      require_consistency = false }
+                  """);
+      assertSameRows(d);
+      assertEquals(
+          List.of("age = one, next = two", "age = two, next = succ(one)"), rows(d, "Egg", "P"));
+      assertTrue(satisfies(d, "Egg", "C"));
+    }
+
+    /**
+     * A labelled null of the instance that is the value of no attribute is a value of the result
+     * all the same, as in CQL's own chase: n, beside m and the name of q.
+     */
+    @Test
+    void keepsALabelledNullThatNoAttributeHas() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types Name constants Alice : Name }
+              schema S = literal : Ty { entities P attributes name : P -> Name }
+              instance I = literal : S { generators p q : P n m : Name equations p.name = m }
+              constraints C = literal : S { forall x y : P where x.name = y.name -> where x = y }
+              """
+                  + CHASES);
+      assertSameRows(d);
+      for (String chase : List.of("Native", "Egg")) {
+        assertEquals(3, instance(d, chase).algebra().talg().sks.size(), chase);
+      }
+      assertTrue(
+          instance(d, "Egg").algebra().talg().sks.keySet().toString().matches(".*\\bn\\b.*"),
+          instance(d, "Egg").algebra().talg().sks.keySet().toString());
     }
 
     /** A premise that applies a function of the type side holds of the rows it should. */
