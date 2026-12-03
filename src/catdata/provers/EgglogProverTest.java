@@ -885,7 +885,8 @@ class EgglogProverTest {
 
     /**
      * Where egglog holds two constants as one value, which it prints as the first, the result keeps
-     * the equation, as CQL's own chase does: the value of b's name is Bob, and Bob = Alice.
+     * the equation, as CQL's own chase does where {@code require_consistency = false} lets a chase
+     * end with one: the value of b's name is Bob, and Bob = Alice.
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -900,7 +901,7 @@ class EgglogProverTest {
           C0_String,0,(C0_String 0)
           C0_String,1,(C0_String 0)
           """;
-      AqlMultiDriver d = run(tables(PERSONS, names, constants));
+      AqlMultiDriver d = run(tables(PERSONS, names, constants), "require_consistency = false");
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
           (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
@@ -1774,6 +1775,113 @@ class EgglogProverTest {
       }
     }
 
+    /** A chase that makes the constants Alice and Bob one value. */
+    private static final String EQUATED =
+        """
+        typeside Ty = literal { types String constants Alice Bob : String }
+        schema S = literal : Ty { entities P attributes name : P -> String }
+        instance I = literal : S { generators a b : P equations a.name = Alice b.name = Bob }
+        constraints C = literal : S { forall p q : P -> where p.name = q.name }
+        """;
+
+    /** The egglog chase of C on I, with the options that a chase has by default. */
+    private static final String BY_EGGLOG =
+        """
+        instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+        """;
+
+    /**
+     * A chase that makes two constants of the type side one value is refused, by egglog's chase as
+     * by CQL's own, unless {@code require_consistency = false}: the type algebra of the result has
+     * an equation of its own. egglog itself merges the two and goes on, so it is CQL that asks the
+     * result, and it names the two constants.
+     */
+    @Test
+    void refusesTwoConstantsMadeOneValueAsTheNativeChaseDoes() throws Exception {
+      String own = run(EQUATED + "instance J = chase C I\n").env.exn.getMessage();
+      assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
+      String egg = run(EQUATED + BY_EGGLOG).env.exn.getMessage();
+      assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
+      assertTrue(
+          egg.contains("The chase makes Bob = Alice: two terms without labelled nulls")
+              || egg.contains("The chase makes Alice = Bob: two terms without labelled nulls"),
+          egg);
+    }
+
+    /**
+     * An instance is asked whether its type algebra has equations of its own only below 16,384
+     * cells, so the chase asks its result itself, whatever its size: here 130 rows of 128
+     * attributes, on one of which the chase makes 1 = 2.
+     */
+    @Test
+    void refusesTwoConstantsMadeOneValueAtAnySize() throws Exception {
+      StringBuilder attributes = new StringBuilder();
+      for (int i = 0; i < 128; i++) {
+        attributes.append(" a").append(i);
+      }
+      StringBuilder rows = new StringBuilder();
+      for (int i = 0; i < 130; i++) {
+        rows.append(" p").append(i);
+      }
+      String program =
+          """
+          typeside Ty = literal { types Nat constants 1 2 : Nat }
+          schema S = literal : Ty { entities P attributes%s : P -> Nat }
+          instance I = literal : S { generators%s : P equations p0.a0 = 1 p0.a1 = 2 }
+          constraints C = literal : S { forall p : P -> where p.a0 = p.a1 }
+          """
+              .formatted(attributes, rows);
+      String msg = run(program + BY_EGGLOG).env.exn.getMessage();
+      assertTrue(
+          msg.contains("The chase makes 2 = 1: two terms without labelled nulls")
+              || msg.contains("The chase makes 1 = 2: two terms without labelled nulls"),
+          msg);
+    }
+
+    /**
+     * A labelled null that the chase makes equal to a constant is that constant from then on, and
+     * no equation is left: x = 2 stops neither chase.
+     */
+    @Test
+    void solvesALabelledNullThatTheChaseMakesAConstant() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types Nat constants 1 2 : Nat }
+              schema S = literal : Ty { entities P attributes v : P -> Nat }
+              instance I = literal : S { generators a b : P x : Nat equations a.v = x b.v = 2 }
+              constraints C = literal : S { forall p q : P -> where p.v = q.v }
+              """
+                  + CHASES);
+      assertNull(d.env.exn);
+      for (String chase : List.of("Native", "Egg")) {
+        assertEquals(List.of("v = 2", "v = 2"), rows(d, chase, "P"), chase);
+        assertTrue(instance(d, chase).algebra().hasFreeTypeAlgebra(), chase);
+      }
+    }
+
+    /**
+     * An equation that is left between labelled nulls, here succ(a.age) = succ(b.age), is refused
+     * too, as CQL's own chase refuses it, and is told apart from one between two constants: it need
+     * not contradict anything.
+     */
+    @Test
+    void refusesAnEquationLeftBetweenLabelledNullsAsTheNativeChaseDoes() throws Exception {
+      String program =
+          """
+          typeside Ty = literal { types Int functions succ : Int -> Int }
+          schema S = literal : Ty { entities P attributes age next : P -> Int }
+          instance I = literal : S { generators a b : P equations a.next = b.next }
+          constraints C = literal : S { forall x : P -> where x.next = succ(x.age) }
+          """;
+      String own = run(program + "instance J = chase C I\n").env.exn.getMessage();
+      assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
+      String egg = run(program + BY_EGGLOG).env.exn.getMessage();
+      assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
+      assertTrue(egg.contains("none between two terms without labelled nulls"), egg);
+      assertFalse(egg.contains("The chase makes"), egg);
+    }
+
     /**
      * Two constants that the chase makes one value stay equal in the result, as in CQL's own chase,
      * though egglog prints one of them for both: Alice = Bob, in the type algebra.
@@ -1782,14 +1890,13 @@ class EgglogProverTest {
     void keepsTwoConstantsThatTheChaseEquates() throws Exception {
       AqlMultiDriver d =
           run(
-              """
-              typeside Ty = literal { types String constants Alice Bob : String }
-              schema S = literal : Ty { entities P attributes name : P -> String }
-              instance I = literal : S { generators a b : P equations a.name = Alice b.name = Bob }
-              constraints C = literal : S { forall p q : P -> where p.name = q.name }
-              instance Native = chase C I { options require_consistency = false }
-              instance Egg = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
-              """);
+              EQUATED
+                  + """
+                  instance Native = chase C I { options require_consistency = false }
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s"
+                      require_consistency = false }
+                  """);
       assertNull(d.env.exn);
       for (String chase : List.of("Native", "Egg")) {
         var i = instance(d, chase);

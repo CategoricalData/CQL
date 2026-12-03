@@ -243,6 +243,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * names of its rows. With {@code exists} alone the result satisfies the constraints, and it and
    * the result of CQL's own chase map into each other, but it can have rows that CQL's own chase
    * does not add, and egglog can go on without end where CQL's own chase ends.
+   *
+   * <p><b>Contradictions.</b> egglog itself does not stop when a constraint makes two constants of
+   * the type side one value, such as 1 = 2: it merges them and goes on. So CQL asks the result, as
+   * it asks each instance that its own chase makes: one whose type algebra has equations of its own
+   * is refused unless the option {@code require_consistency} is false, at any size, and an equation
+   * between two terms without labelled nulls is named as what the chase has made equal. An equation
+   * that defines a labelled null, such as x = 2, is solved and is not one of them.
    */
   @SuppressWarnings("unchecked")
   public static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
@@ -300,7 +307,21 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       model = new Model(egglog, program.names, schema);
     }
     Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(AqlOption.second_prover));
-    var result = new SaturatedInstance<>(ret, ret, false, false, true, new HashMap<>());
+    // As CQL's own chase makes each instance on its way: one whose type algebra has equations of
+    // its own, such as 1 = 2, is refused unless require_consistency = false. An instance checks
+    // this only below 16,384 cells, so the result is asked here, whatever its size.
+    boolean consistent = (Boolean) ops.getOrDefault(AqlOption.require_consistency);
+    if (consistent) {
+      ret.refuseEquationsOfItsOwn();
+    }
+    var result =
+        new SaturatedInstance<>(
+            ret,
+            ret,
+            consistent,
+            (Boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            true,
+            new HashMap<>());
     // egglog's result maps into every instance that satisfies the constraints, so it is the chase
     // if it satisfies them itself. Only with an equation that egglog may not have applied wherever
     // it holds can it fail to, and then CQL asks it, as the check command does.
@@ -1602,6 +1623,59 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         throw new RuntimeException("Contradictions: \n" + String.join("\n", contradictions));
       }
       return ret;
+    }
+
+    /**
+     * Refuses a result whose type algebra has equations of its own, as CQL refuses an instance that
+     * is not known to be conservative over its type side. An equation between two terms without
+     * labelled nulls is named first: the chase has made one value of two that the type side does
+     * not prove equal, such as 1 = 2. The others are between labelled nulls, such as succ(x) =
+     * succ(y), which need not contradict anything.
+     */
+    void refuseEquationsOfItsOwn() {
+      if (hasFreeTypeAlgebra()) {
+        return;
+      }
+      String closed = null;
+      String first = null;
+      int count = 0;
+      for (var equation : talg.eqsNoDefns()) {
+        count++;
+        if (closed != null) {
+          continue;
+        }
+        String text = shown(equation.first) + " = " + shown(equation.second);
+        if (first == null) {
+          first = text;
+        }
+        if (equation.first.sks().isEmpty() && equation.second.sks().isEmpty()) {
+          closed = text;
+        }
+      }
+      String size = count == 1 ? "1 equation" : count + " equations";
+      throw new RuntimeException(
+          (closed != null
+                  ? "The chase makes "
+                      + closed
+                      + ": two terms without labelled nulls, which the type side does not prove"
+                      + " equal. Not necessarily conservative over the typeside: the type algebra"
+                      + " of the result has "
+                      + size
+                      + " of its own."
+                  : "Not necessarily conservative over the typeside: the type algebra of the"
+                      + " result has "
+                      + size
+                      + " of its own, none between two terms without labelled nulls; the first"
+                      + " is "
+                      + first
+                      + ".")
+              + " Set require_consistency = false to proceed.");
+    }
+
+    /** A value as CQL shows it: a labelled null by its name, the attribute of a row as such. */
+    private String shown(
+        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> value) {
+      return value.toString(y -> String.valueOf(printY(null, y)), String::valueOf, false);
     }
 
     /** Whether two values are the same decimal number, written differently. */
