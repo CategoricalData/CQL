@@ -514,24 +514,26 @@ class QueryExpRawTest {
           .formatted(equations, v, w);
     }
 
-    /** Commutativity alone does not make plus associative, but the query passes. */
+    /** Commutativity alone does not make plus associative, so the query fails. */
     @Test
-    void acceptsAnEquationThatNeedsAssociativity() throws Exception {
-      AqlMultiDriver d =
-          ExpTestHelpers.run(program("", "plus(plus(a, b), c)", "plus(a, plus(b, c))"));
-      assertNull(d.env.exn);
-      String msg = ExpTestHelpers.error(program("", "plus(a, b)", "plus(b, c)"));
+    void rejectsAnEquationThatNeedsAssociativity() throws Exception {
+      String msg = ExpTestHelpers.error(program("", "plus(plus(a, b), c)", "plus(a, plus(b, c))"));
+      assertTrue(
+          msg.contains(
+              "transforms to ((a plus b) plus c) = (a plus (b plus c)), which is not provable"),
+          msg);
+      msg = ExpTestHelpers.error(program("", "plus(a, b)", "plus(b, c)"));
       assertTrue(
           msg.contains("Target equation f.v = f.w not respected: transforms to (a plus b) = (b"),
           msg);
     }
 
-    /** {@code plus(a, b) = plus(b, a)} is an instance of an axiom, but the query fails. */
+    /** {@code plus(a, b) = plus(b, a)} is an instance of an axiom, so the query passes. */
     @Test
-    void rejectsAnInstanceOfCommutativityGivenARightUnit() throws Exception {
-      String msg =
-          ExpTestHelpers.error(program("forall x. plus(x, a) = x", "plus(a, b)", "plus(b, a)"));
-      assertTrue(msg.contains("transforms to (a plus b) = (b plus a), which is not provable"), msg);
+    void acceptsAnInstanceOfCommutativityGivenARightUnit() throws Exception {
+      AqlMultiDriver d =
+          ExpTestHelpers.run(program("forall x. plus(x, a) = x", "plus(a, b)", "plus(b, a)"));
+      assertNull(d.env.exn);
     }
   }
 }

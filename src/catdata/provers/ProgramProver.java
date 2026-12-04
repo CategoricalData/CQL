@@ -3,6 +3,7 @@ package catdata.provers;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
+import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -149,9 +150,17 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
     KBExp<C, V> e = e0;
     for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> r0 : kb.eqs) {
       Pair<KBExp<C, V>, KBExp<C, V>> r = new Pair<>(r0.second, r0.third);
+      Map<V, T> ruleCtx = r0.first;
       if (!Collections.disjoint(r.first.getVars(), e.getVars())
           || !Collections.disjoint(r.second.getVars(), e.getVars())) {
-        r = LPOUKB.freshen(kb, fresh, r);
+        Map<V, KBExp<C, V>> renaming = new THashMap<>();
+        ruleCtx = new THashMap<>();
+        for (Map.Entry<V, T> v : r0.first.entrySet()) {
+          V fr = fresh.next();
+          renaming.put(v.getKey(), kb.factory.KBVar(fr));
+          ruleCtx.put(fr, v.getValue());
+        }
+        r = new Pair<>(r.first.substitute(renaming), r.second.substitute(renaming));
       }
 
       KBExp<C, V> lhs = r.first;
@@ -161,7 +170,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
         continue;
       }
       // System.out.println("s " + s + " applies " + applies(r0.first, s, g) + " g " + g);
-      if (!applies(s, r0.first, ctx)) {
+      if (!applies(s, ruleCtx, ctx)) {
         continue;
       }
       e = rhs.substitute(s);

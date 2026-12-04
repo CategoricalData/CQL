@@ -247,16 +247,21 @@ class AqlProverTest {
   @Nested
   class Triviality {
 
-    /** plus(x, y) = x and plus(x, y) = y prove x = y, so zero = s(zero) holds. */
+    /**
+     * plus(x, y) = x and plus(x, y) = y prove x = y, so zero = s(zero) holds. Completion keeps the
+     * equation x = y, which ordered rewriting cannot apply, so it does not say that they differ.
+     */
     @Test
-    void completionMissesThatTheTheoryEquatesEverything() {
+    void completionCannotSayThatTheTheorySeparatesAnything() {
       AqlOptions o = precedence("zero s plus");
       var dp =
           prover(
               o,
               eq(plus(v("x"), v("y")), v("x"), "x", "y"),
               eq(plus(v("x"), v("y")), v("y"), "x", "y"));
-      assertFalse(dp.eq(null, zero(), s(zero())));
+      RuntimeException e =
+          assertThrows(RuntimeException.class, () -> dp.eq(null, zero(), s(zero())));
+      assertTrue(e.getMessage().contains("has a variable on one side only"), e.getMessage());
       assertTrue(dp.eq(null, plus(zero(), s(zero())), zero()));
     }
   }
