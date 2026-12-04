@@ -145,40 +145,49 @@ public class Constraints implements Semantics {
       l.add(new ED(x.As, x.Es, x.Awh, x.Ewh, false, options));
 
       if (x.isUnique) {
-        Map<String, Chc<String, String>> es2 =
-            Util.map(x.Es, (v, t) -> new Pair<>((v + "_des_0"), t));
-        Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> subst = Util.mk();
-        Set<
-                Pair<
-                    Term<String, String, Sym, Fk, Att, Void, Void>,
-                    Term<String, String, Sym, Fk, Att, Void, Void>>>
-            ewh = (new THashSet<>());
-
-        for (String v : x.Es.keySet()) {
-          subst.put(v, Term.Var((v + "_des_0")));
-          ewh.add(new Pair<>(Term.Var(v), subst.get(v)));
-        }
-        Map<String, Chc<String, String>> as = new THashMap<>();
-        as.putAll(x.As);
-        as.putAll(x.Es);
-        as.putAll(es2);
-        Set<
-                Pair<
-                    Term<String, String, Sym, Fk, Att, Void, Void>,
-                    Term<String, String, Sym, Fk, Att, Void, Void>>>
-            awh = new THashSet<>(x.Ewh.size());
-        awh.addAll(x.Awh);
-        awh.addAll(x.Ewh);
-        for (Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>
-            p : x.Ewh) {
-          awh.add(new Pair<>(p.first.subst(subst), p.second.subst(subst)));
-        }
-        l.add(new ED(as, Collections.emptyMap(), awh, ewh, false, options));
+        l.add(uniqueness(x, options));
       }
     }
     return l;
+  }
+
+  /**
+   * The second half of {@code exists unique}: the constraint, without existential variables, by
+   * which any two witnesses of {@code x} are one. A list of constraints has it after each
+   * constraint that was written with {@code unique} ({@link #desugar}), so a constraint with
+   * existential variables whose second half is not in the list was written without.
+   */
+  public static ED uniqueness(ED x, AqlOptions options) {
+    Map<String, Chc<String, String>> es2 = Util.map(x.Es, (v, t) -> new Pair<>((v + "_des_0"), t));
+    Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> subst = Util.mk();
+    Set<
+            Pair<
+                Term<String, String, Sym, Fk, Att, Void, Void>,
+                Term<String, String, Sym, Fk, Att, Void, Void>>>
+        ewh = (new THashSet<>());
+
+    for (String v : x.Es.keySet()) {
+      subst.put(v, Term.Var((v + "_des_0")));
+      ewh.add(new Pair<>(Term.Var(v), subst.get(v)));
+    }
+    Map<String, Chc<String, String>> as = new THashMap<>();
+    as.putAll(x.As);
+    as.putAll(x.Es);
+    as.putAll(es2);
+    Set<
+            Pair<
+                Term<String, String, Sym, Fk, Att, Void, Void>,
+                Term<String, String, Sym, Fk, Att, Void, Void>>>
+        awh = new THashSet<>(x.Ewh.size());
+    awh.addAll(x.Awh);
+    awh.addAll(x.Ewh);
+    for (Pair<
+            Term<String, String, Sym, Fk, Att, Void, Void>,
+            Term<String, String, Sym, Fk, Att, Void, Void>>
+        p : x.Ewh) {
+      awh.add(new Pair<>(p.first.subst(subst), p.second.subst(subst)));
+    }
+    return new ED(as, Collections.emptyMap(), awh, ewh, false, options);
   }
 
   @Override

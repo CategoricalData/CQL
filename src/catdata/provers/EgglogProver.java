@@ -4,15 +4,14 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.RuntimeInterruptedException;
 import catdata.Triple;
+import catdata.cql.Algebra;
 import catdata.cql.AqlOptions;
 import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.AqlProver;
 import catdata.cql.AqlProver.ProverName;
-import catdata.cql.Collage;
-import catdata.cql.Collage.CCollage;
 import catdata.cql.Constraints;
 import catdata.cql.DP;
 import catdata.cql.ED;
-import catdata.cql.Eq;
 import catdata.cql.Head;
 import catdata.cql.Instance;
 import catdata.cql.Schema;
@@ -29,15 +28,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.io.Writer;
 import java.lang.ref.Cleaner;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.AbstractList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -46,6 +49,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.RandomAccess;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,6 +58,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVRecord;
 
 /**
  * CQL's use of egglog (https://github.com/egraphs-good/egglog), a program that CQL starts and talks
@@ -74,15 +81,19 @@ import java.util.function.IntFunction;
  * on standard output. CQL sends one command a line and reads standard output up to that mark. It
  * reads nothing from egglog's log; standard error is only kept to quote when a command is refused.
  * The facts of a program, which are most of an instance, go another way: CQL writes them to files
- * as rows of numbers, and egglog reads each file with {@code input} ({@link Session#load}).
+ * as rows of numbers, and egglog reads each file with {@code input} ({@link Session#load}). So do
+ * the tables that a chase reads back, the other way: egglog writes them to files ({@link Model}).
  *
  * <p><b>Program.</b> A theory becomes a sort for each sort, with a relation that holds its
  * universe, and a constructor for each symbol with arguments. Every constant is in the universe of
  * its sort, and so is every term that egglog comes to hold. A symbol that takes a row of an entity
  * (a foreign key, an attribute) is applied to every row; a function of the type side is applied
  * only where the theory, a constraint or a question applies it, since a universe closed under, say,
- * addition has no end. An equation without variables is a {@code union}; one with variables is a
- * {@code birewrite} over the universes of its variables. A constraint is a {@code rule}.
+ * addition has no end. An equation without variables is a {@code union}. One whose variables are
+ * rows of entities, as a schema's are, is a {@code rule} that unites its two sides on every row.
+ * One with a variable of a type, as a type side's are, is a {@code birewrite} over the universes of
+ * its variables, which egglog applies, either way, to the terms that it holds. A constraint is a
+ * {@code rule}.
  */
 public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
@@ -102,6 +113,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
   /** The ruleset of the rules that add the facts that egglog reads from files. */
   private static final String FACTS = "R1";
+
+  /** The ruleset of the rules that number the rows of {@link Model}, from files too. */
+  private static final String NUMBERS = "R2";
 
   private final Program program;
   private final Session egglog;
@@ -202,14 +216,42 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * The chase of an instance with constraints, computed by egglog. egglog runs the program of
    * {@link #toEgglog(Constraints, Instance)} to saturation, which does not end when the chase is
    * infinite; the rows of the result are then read back as tables of row numbers ({@link Model}),
-   * and egglog is ended before this method returns. What the result is asked after that, CQL
-   * answers without egglog: whether two rows are one by their numbers, and whether two values are
-   * equal by the prover that the option {@code second_prover} names, as for any instance.
+   * the result is made from those tables ({@link Result}), and egglog is ended before this method
+   * returns. What the result is asked after that, CQL answers without egglog: whether two rows are
+   * one by their numbers, and whether two values are equal by the prover that the option {@code
+   * second_prover} names, as for any instance.
+   *
+   * <p><b>What the result is.</b> Each step of egglog's is a step of a chase, so the result maps
+   * into every instance that satisfies the constraints and that the given instance maps into. It is
+   * the chase as soon as it satisfies the constraints itself, and it does when egglog has found
+   * every equation between the values that it holds. egglog applies an equation of the type side,
+   * either way, to the terms that it holds. When each variable of the equation is on both of its
+   * sides, that finds those equations once egglog ends (Suciu, Wang and Zhang, Semantic foundations
+   * of equality saturation, ICDT 2025, Corollary 25); a type side without equations is the plain
+   * case, congruence closure. Two things are outside that. egglog computes no function that the
+   * type side computes in Java, so an instance, a schema, a type side or a constraint that applies
+   * one is refused ({@link #chaseProgram}). And with a variable on one side only, egglog can end
+   * with two values apart that the type side proves equal: where the type side has such an
+   * equation, CQL asks the result whether it satisfies the constraints, as its {@code check}
+   * command does, and refuses one that does not; one that does is the chase. With equations in the
+   * type side egglog can also go on without end where the chase is finite: one such as {@code
+   * pred(succ(x)) = x} gives every value that egglog holds a successor.
    *
    * <p>egglog applies an existential constraint to every row that matches its premise, whether a
-   * witness is there already or not. The result satisfies the constraints, and it and the result of
-   * CQL's own chase map into each other, but it can have rows that CQL's own chase does not add,
-   * and egglog can go on without end where CQL's own chase ends.
+   * witness is there already or not. With {@code exists unique}, whose second half is a constraint
+   * of its own by the time it reaches this method, the result is that of CQL's own chase, up to the
+   * names of its rows. With {@code exists} alone the result satisfies the constraints, and it and
+   * the result of CQL's own chase map into each other, but it can have rows that CQL's own chase
+   * does not add, and egglog can go on without end where CQL's own chase ends. So a constraint
+   * written with {@code exists} and without {@code unique} is refused, unless the option {@code
+   * egglog_allow_exists_without_unique} is true.
+   *
+   * <p><b>Contradictions.</b> egglog itself does not stop when a constraint makes two constants of
+   * the type side one value, such as 1 = 2: it merges them and goes on. So CQL asks the result, as
+   * it asks each instance that its own chase makes: one whose type algebra has equations of its own
+   * is refused unless the option {@code require_consistency} is false, at any size, and an equation
+   * between two terms without labelled nulls is named as what the chase has made equal. An equation
+   * that defines a labelled null, such as x = 2, is solved and is not one of them.
    */
   @SuppressWarnings("unchecked")
   public static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
@@ -258,6 +300,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I,
               AqlOptions ops) {
     Session.requireFile(exePath);
+    if (!(Boolean) ops.getOrDefault(AqlOption.egglog_allow_exists_without_unique)) {
+      refuseExistsWithoutUnique(eds, ops);
+    }
     Schema<String, String, Sym, Fk, Att> schema = I.schema();
     Program program = chaseProgram(eds, I.collage().toKB());
     Model model;
@@ -266,47 +311,58 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       egglog.run(List.of("(run-schedule (saturate (run)))"));
       model = new Model(egglog, program.names, schema);
     }
+    Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(AqlOption.second_prover));
+    // As CQL's own chase makes each instance on its way: one whose type algebra has equations of
+    // its own, such as 1 = 2, is refused unless require_consistency = false. An instance checks
+    // this only below 16,384 cells, so the result is asked here, whatever its size.
+    boolean consistent = (Boolean) ops.getOrDefault(AqlOption.require_consistency);
+    if (consistent) {
+      ret.refuseEquationsOfItsOwn();
+    }
+    var result =
+        new SaturatedInstance<>(
+            ret,
+            ret,
+            consistent,
+            (Boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            true,
+            new HashMap<>());
+    // egglog's result maps into every instance that satisfies the constraints, so it is the chase
+    // if it satisfies them itself. Only with an equation that egglog may not have applied wherever
+    // it holds can it fail to, and then CQL asks it, as the check command does.
+    if (program.oneSided != null && !eds.triggers(result, ops).isEmpty()) {
+      throw new RuntimeException(
+          "egglog ended, and its result does not satisfy the constraints. The type side has the"
+              + " equation "
+              + program.oneSided
+              + ", whose variables are not all on both of its sides, and egglog applies an"
+              + " equation only to the terms that it holds. CQL's own chase does not have this"
+              + " limit.");
+    }
+    return result;
+  }
 
-    Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>();
-    col.addAll(schema.typeSide.collage());
-    col.addAll(schema.collage());
-    model.describe(col);
-
-    DP<String, String, Sym, Fk, Att, String, String> dp =
-        new DP<>() {
-
-          @Override
-          public String toStringProver() {
-            return "Egglog-chase";
-          }
-
-          @Override
-          public String toString() {
-            return toStringProver();
-          }
-
-          @Override
-          public boolean eq(
-              Map<String, Chc<String, String>> ctx,
-              Term<String, String, Sym, Fk, Att, String, String> lhs,
-              Term<String, String, Sym, Fk, Att, String, String> rhs) {
-            if (ctx != null && !ctx.isEmpty()) {
-              throw new RuntimeException("Cannot solve full word problem");
-            }
-            return model.row(lhs) == model.row(rhs);
-          }
-        };
-
-    var ret =
-        new InitialAlgebra<String, String, Sym, Fk, Att, String, String>(
-            ops,
-            schema,
-            col,
-            z -> z.toString(),
-            (z, zz) -> zz.toString(),
-            dp,
-            (ProverName) ops.getOrDefault(AqlOption.second_prover));
-    return new SaturatedInstance<>(ret, ret, false, false, true, new HashMap<>());
+  /**
+   * Refuses a constraint written with {@code exists} and without {@code unique}. egglog gives every
+   * row that matches the premise of an existential constraint a witness of its own, a function of
+   * that row. That is the chase when any two witnesses are one row, which the second half of {@code
+   * exists unique} says; with {@code exists} alone CQL's own chase adds a witness only where none
+   * is there, and egglog's result can have rows that it does not add.
+   */
+  private static void refuseExistsWithoutUnique(Constraints eds, AqlOptions ops) {
+    for (ED ed : eds.eds) {
+      if (!ed.Es.isEmpty() && !eds.eds.contains(Constraints.uniqueness(ed, ops))) {
+        throw new RuntimeException(
+            "A constraint is written with exists and without unique:\n\n"
+                + ed
+                + "\n\negglog gives every row that matches such a constraint a witness of its"
+                + " own, whether one is there already or not. Its result and that of CQL's own"
+                + " chase map into each other, but it can have rows that CQL's own chase does not"
+                + " add, and egglog can run without end where CQL's own chase ends. Write exists"
+                + " unique, or set egglog_allow_exists_without_unique = true to chase it with"
+                + " egglog as it is written.");
+      }
+    }
   }
 
   /**
@@ -322,6 +378,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     final Map<List<String>, List<int[]>> facts = new LinkedHashMap<>();
 
     final List<String> later = new ArrayList<>();
+
+    /**
+     * An equation of the type side with a variable that is not on both of its sides, if the theory
+     * has one, and otherwise null. With one, egglog can end before the chase is done.
+     */
+    String oneSided;
 
     void add(Fact fact) {
       facts.computeIfAbsent(fact.shape(), s -> new ArrayList<>()).add(fact.numbers());
@@ -344,18 +406,28 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return sb.toString();
     }
 
+    /** Writes the facts to temporary files, and returns the commands that have egglog read them. */
+    List<String> input(TempFiles files) throws IOException {
+      return input(facts, files, FACTS, Names::facts);
+    }
+
     /**
      * Writes the facts of each shape to a temporary file, a line of numbers separated by tabs for
-     * each fact, and returns the commands that have egglog read them: for each shape a relation,
-     * which {@code input} fills from the file, and a rule that adds the fact of each of its rows;
-     * then a single run of those rules.
+     * each fact, and returns the commands that have egglog read them: a ruleset; for each shape a
+     * relation, which {@code input} fills from the file, and a rule of the ruleset that adds the
+     * fact of each of its rows; then a single run of the ruleset.
      */
-    List<String> input(TempFiles files) throws IOException {
+    static List<String> input(
+        Map<List<String>, List<int[]>> facts,
+        TempFiles files,
+        String ruleset,
+        IntFunction<String> relations)
+        throws IOException {
       List<String> commands = new ArrayList<>();
-      commands.add("(ruleset " + FACTS + ")");
+      commands.add("(ruleset " + ruleset + ")");
       int n = 0;
       for (Map.Entry<List<String>, List<int[]>> shape : facts.entrySet()) {
-        String relation = Names.facts(n++);
+        String relation = relations.apply(n++);
         Path file = files.file(relation, ".tsv");
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.US_ASCII)) {
           for (int[] numbers : shape.getValue()) {
@@ -380,11 +452,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + ")) ("
                 + Fact.fill(shape.getKey(), i -> "V" + i)
                 + ") :ruleset "
-                + FACTS
+                + ruleset
                 + ")");
         commands.add("(input " + relation + " " + Session.quoted(file.toString()) + ")");
       }
-      commands.add("(run " + FACTS + " 1)");
+      commands.add("(run " + ruleset + " 1)");
       return commands;
     }
   }
@@ -433,11 +505,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       Names.Constant constant = names.constantOf(e.f());
       if (constant != null) {
         text.append('(').append(constant.constructor()).append(' ');
-        shape.add(text.toString());
-        text.setLength(0);
-        numbers.add(constant.number());
-        text.append(')');
-        return this;
+        return number(constant.number()).text(")");
       }
       text.append('(').append(names.symbol(e.f()));
       for (KBExp<C, V> arg : e.getArgs()) {
@@ -445,6 +513,33 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         term(arg);
       }
       text.append(')');
+      return this;
+    }
+
+    /** A term as egglog printed it. */
+    FactWriter term(Sexp term) {
+      if (term.bare) {
+        text.append(term.text());
+        return this;
+      }
+      text.append('(').append(term.head);
+      if (names.isConstant(term) && term.args.size() == 1) {
+        text.append(' ');
+        return number(term.args.get(0).number()).text(")");
+      }
+      for (Sexp arg : term.args) {
+        text.append(' ');
+        term(arg);
+      }
+      text.append(')');
+      return this;
+    }
+
+    /** A number, which is kept apart. */
+    FactWriter number(int n) {
+      shape.add(text.toString());
+      text.setLength(0);
+      numbers.add(n);
       return this;
     }
 
@@ -529,8 +624,16 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       String lhs = term(names, eq.second, vars);
       String rhs = term(names, eq.third, vars);
-      rewrites.add(
-          "(birewrite " + lhs + " " + rhs + " :when (" + String.join(" ", universes) + "))");
+      if (eq.first.values().stream().allMatch(EgglogProver::isEntity)) {
+        // An equation of a schema holds of every row. A birewrite reaches a row only where
+        // egglog holds one of its sides, and egglog holds neither side of f(x.a) = g(x.b) unless
+        // something else applied f or g to that row.
+        rewrites.add(
+            "(rule (" + String.join(" ", universes) + ") ((union " + lhs + " " + rhs + ")))");
+      } else {
+        rewrites.add(
+            "(birewrite " + lhs + " " + rhs + " :when (" + String.join(" ", universes) + "))");
+      }
     }
     Collections.sort(rewrites);
     lines.addAll(rewrites);
@@ -551,8 +654,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * its own, to every row the premise speaks of: egglog matches a premise against the terms it
    * holds, and would otherwise hold none of these.
    *
-   * <p>A constraint that uses a function which the type side computes in Java is refused: egglog
-   * knows a function by its name and the theory's equations, and does not compute it.
+   * <p>A function that the type side computes in Java is refused wherever a constraint, the
+   * instance, its schema or its type side applies it: egglog knows a function by its name and the
+   * theory's equations, and does not compute it, so its chase could end with an instance that is
+   * not the chase. An equation of the type side with a variable that is not on both of its sides is
+   * noted in the program: egglog applies an equation to the terms that it holds, which finds every
+   * equation between them when each variable is on both sides, and not always otherwise.
    */
   private static <Gen, Sk> Program chaseProgram(
       Constraints eds,
@@ -590,8 +697,39 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         }
       }
     }
+    String oneSided = null;
+    for (Triple<
+            Map<String, Chc<String, String>>,
+            KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String>,
+            KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String>>
+        eq : kb.eqs) {
+      for (KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String> side :
+          List.of(eq.second, eq.third)) {
+        Sym f = computedIn(side, computed);
+        if (f != null) {
+          throw new RuntimeException(
+              "The instance, its schema or its type side applies "
+                  + f
+                  + ", which the type side computes in Java. egglog does not compute it, so"
+                  + " egglog cannot chase this instance; CQL's own chase can.");
+        }
+      }
+      if (eq.first == null || oneSided != null) {
+        continue;
+      }
+      for (Map.Entry<String, Chc<String, String>> v : eq.first.entrySet()) {
+        if (!isEntity(v.getValue())
+            && !(eq.second.occurs(v.getKey()) && eq.third.occurs(v.getKey()))) {
+          oneSided = eq.second + " = " + eq.third;
+        }
+      }
+    }
     Program program = program(kb);
+    program.oneSided = oneSided;
     Names names = program.names;
+    // egglog refuses a rule that it has already: two constraints whose premises apply one function
+    // to one attribute make the same rule for it, and a constraint can be given twice.
+    Set<String> sent = new HashSet<>(program.lines);
     int constraint = 0;
     for (ED ed : eds.eds) {
       constraint++;
@@ -626,7 +764,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         String text = term(names, application, vars);
         made.add(rows.isEmpty() ? text : "(rule (" + String.join(" ", rows) + ") (" + text + "))");
       }
-      program.lines.addAll(made);
+      for (String line : made) {
+        if (sent.add(line)) {
+          program.lines.add(line);
+        }
+      }
       List<String> witnesses = new ArrayList<>();
       for (Map.Entry<String, Chc<String, String>> v : ed.Es.entrySet()) {
         String witness = names.declareWitness(constraint, v.getKey(), v.getValue());
@@ -661,11 +803,33 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (premise.isEmpty()) {
         program.lines.addAll(conclusion);
       } else {
-        program.lines.add(
-            "(rule (" + String.join(" ", premise) + ") (" + String.join(" ", conclusion) + "))");
+        String rule =
+            "(rule (" + String.join(" ", premise) + ") (" + String.join(" ", conclusion) + "))";
+        if (sent.add(rule)) {
+          program.lines.add(rule);
+        }
       }
     }
     return program;
+  }
+
+  /** A function that the type side computes in Java and that a term applies, or null. */
+  private static <C, V> Sym computedIn(KBExp<C, V> term, Map<Sym, String> computed) {
+    if (term.isVar()) {
+      return null;
+    }
+    if (term.f() instanceof Head<?, ?, ?, ?, ?, ?, ?> h
+        && h.sym() instanceof Sym f
+        && computed.containsKey(f)) {
+      return f;
+    }
+    for (KBExp<C, V> arg : term.getArgs()) {
+      Sym f = computedIn(arg, computed);
+      if (f != null) {
+        return f;
+      }
+    }
+    return null;
   }
 
   /** The largest parts of a term that apply a function of the type side to arguments. */
@@ -734,7 +898,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * the relation that holds its universe and I for the function that numbers its rows. F for a
    * symbol with arguments and T for the table of its values; K for the witness of an existential
    * variable of a constraint; V for a variable of a rule; L for the relation that egglog reads the
-   * facts of one shape into.
+   * facts of one shape into, and M for the one that it reads the numbers of rows of one shape into.
    */
   static final class Names {
 
@@ -825,6 +989,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return "L" + n;
     }
 
+    /** The relation that egglog reads the numbers of the rows of the n-th shape into. */
+    static String numbers(int n) {
+      return "M" + n;
+    }
+
     /** The witness of an existential variable of the n-th constraint, shown as CQL did: R2x. */
     String declareWitness(int constraint, String variable, Object result) {
       String name = "K" + witnesses.size() + kept(variable);
@@ -855,6 +1024,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     String rowNumber(Object sort) {
       return "I" + sort(sort).substring(1);
+    }
+
+    /** How many constants of a sort there are, labelled nulls apart. */
+    int constantsOf(Object sort) {
+      return numbered.get(constants(sort)).size();
     }
 
     /** The term of a constant, or null for a symbol that takes arguments. */
@@ -946,12 +1120,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   /**
-   * What egglog holds after saturation, as tables of row numbers. For each sort CQL prints its
-   * universe, which has one row for each element of the sort, numbers the rows, and tells egglog
-   * the numbers; egglog then fills, for each foreign key and attribute, a table from the number of
-   * a row to the number of the row it is sent to. Which row a row is sent to is therefore egglog's
-   * answer, and not a comparison of printed terms. A term is read only for the name of a row of an
-   * entity, and for the value of a row of a type.
+   * What egglog holds after saturation, as tables of row numbers. egglog writes the universe of
+   * each sort, which has one row for each element of the sort, to a file; CQL numbers the rows and
+   * has egglog read the numbers from files; egglog then fills, for each foreign key and attribute,
+   * a table from the number of a row to the number of the row it is sent to, and writes it to a
+   * file too. Which row a row is sent to is therefore egglog's answer, and not a comparison of
+   * printed terms. A term is read only for the name of a row of an entity, and for the value of a
+   * row of a type. The files are temporary files, deleted once they are read.
    */
   private static final class Model {
     private final Names names;
@@ -966,22 +1141,28 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     /** For each entity, the number of the row that a term stands for, by the term's text. */
     private final Map<String, Map<String, Integer>> rowOf = new HashMap<>();
 
-    /** For each entity, its generators by row number; and the entity and row of each generator. */
+    /** For each entity, its generators by row number. */
     private final Map<String, String[]> generators = new HashMap<>();
 
-    private final Map<String, Pair<String, Integer>> generated = new HashMap<>();
-
-    /** For each entity, the number of its first row when the rows of all entities are counted. */
-    private final Map<String, Integer> first = new HashMap<>();
-
-    /** The labelled null of the result that stands for a term, by the term's text. */
-    private final Map<String, String> nulls = new HashMap<>();
-
-    private final Set<String> nullsUsed = new HashSet<>();
+    /**
+     * The equations between values that the values as egglog prints them do not show: an
+     * application of a function of the type side, or a constant, and the term printed for its
+     * value.
+     */
+    private final List<Sexp[]> equations = new ArrayList<>();
 
     Model(Session egglog, Names names, Schema<String, String, Sym, Fk, Att> schema) {
       this.names = names;
       this.schema = schema;
+      try (TempFiles files = new TempFiles()) {
+        read(egglog, files);
+      } catch (IOException e) {
+        throw new RuntimeException("CQL cannot exchange files with egglog: " + e.getMessage(), e);
+      }
+    }
+
+    private void read(Session egglog, TempFiles files) throws IOException {
+      Map<String, Path> tableFiles = new HashMap<>();
       List<Chc<String, String>> sorts = new ArrayList<>();
       for (String ty : schema.typeSide.tys) {
         sorts.add(Chc.inLeft(ty));
@@ -993,14 +1174,14 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // The rows of each sort, and a number for each.
       List<String> commands = new ArrayList<>();
       for (Chc<String, String> sort : sorts) {
-        commands.add("(print-function " + names.universe(sort) + ")");
+        commands.add(write(names.universe(sort), files, tableFiles));
       }
-      List<List<String>> printed = egglog.ask(commands);
+      egglog.run(commands);
       commands = new ArrayList<>();
-      for (int s = 0; s < sorts.size(); s++) {
-        Chc<String, String> sort = sorts.get(s);
+      Map<List<String>, List<int[]>> numbered = new LinkedHashMap<>();
+      for (Chc<String, String> sort : sorts) {
         List<Sexp> terms = new ArrayList<>();
-        for (Sexp row : Sexp.rows(printed.get(s), names.universe(sort), 1)) {
+        for (Sexp row : Sexp.rows(tableFiles.get(names.universe(sort)), names.universe(sort), 1)) {
           if (row.args.get(0).bare) {
             throw new RuntimeException("egglog has no term for a row of " + sort + ".");
           }
@@ -1012,12 +1193,23 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         commands.add("(function " + number + " (" + names.sort(sort) + ") i64 :no-merge)");
         Map<String, Integer> numbers = new HashMap<>();
         for (int i = 0; i < terms.size(); i++) {
-          commands.add("(set (" + number + " " + terms.get(i).text() + ") " + i + ")");
+          Fact fact =
+              new FactWriter(names)
+                  .text("(set (" + number + " ")
+                  .term(terms.get(i))
+                  .text(") ")
+                  .number(i)
+                  .text(")")
+                  .fact();
+          numbered.computeIfAbsent(fact.shape(), s -> new ArrayList<>()).add(fact.numbers());
           numbers.put(terms.get(i).text(), i);
         }
         if (!sort.left) {
           rowOf.put(sort.r, numbers);
         }
+      }
+      if (!numbered.isEmpty()) {
+        commands.addAll(Program.input(numbered, files, NUMBERS, Names::numbers));
       }
       egglog.run(commands);
 
@@ -1053,19 +1245,17 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + ")");
       }
       commands.add("(run " + TABLES + " 1)");
-      egglog.run(commands);
-      commands = new ArrayList<>();
       for (Object f : functions.keySet()) {
-        commands.add("(print-function " + names.table(f) + ")");
+        commands.add(write(names.table(f), files, tableFiles));
       }
-      printed = egglog.ask(commands);
-      int n = 0;
+      egglog.run(commands);
       for (Map.Entry<Object, Pair<Chc<String, String>, Chc<String, String>>> f :
           functions.entrySet()) {
         int[] to = new int[rows.get(f.getValue().first).size()];
         Arrays.fill(to, -1);
         int targets = rows.get(f.getValue().second).size();
-        for (Sexp row : Sexp.rows(printed.get(n++), names.table(f.getKey()), 2)) {
+        String table = names.table(f.getKey());
+        for (Sexp row : Sexp.rows(tableFiles.get(table), table, 2)) {
           int from = row.args.get(0).number();
           int target = row.args.get(1).number();
           if (from < 0 || from >= to.length || target < 0 || target >= targets || to[from] != -1) {
@@ -1081,7 +1271,34 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         cells.put(f.getKey(), to);
       }
 
-      // The rows that the terms inside the values of attributes stand for.
+      // Each application of a function of the type side, and each constant of a type with two or
+      // more, whose value egglog prints as some other term: an equation between values.
+      Map<String, Integer> applied = new LinkedHashMap<>();
+      for (Map.Entry<Sym, Pair<List<String>, String>> sym : schema.typeSide.syms.entrySet()) {
+        if (!sym.getValue().first.isEmpty()) {
+          applied.put(names.symbol(Head.SymHead(sym.getKey())), sym.getValue().first.size());
+        }
+      }
+      for (String ty : schema.typeSide.tys) {
+        if (names.constantsOf(Chc.inLeft(ty)) > 1) {
+          applied.put(names.constants(Chc.inLeft(ty)), 1);
+        }
+      }
+      commands = new ArrayList<>();
+      for (String table : applied.keySet()) {
+        commands.add(write(table, files, tableFiles));
+      }
+      egglog.run(commands);
+      for (Map.Entry<String, Integer> table : applied.entrySet()) {
+        for (Sexp[] row :
+            Sexp.values(tableFiles.get(table.getKey()), table.getKey(), table.getValue())) {
+          if (!row[0].text().equals(row[1].text())) {
+            equations.add(row);
+          }
+        }
+      }
+
+      // The rows that the terms inside the values of attributes, and of those equations, stand for.
       Map<String, Set<String>> asked = new LinkedHashMap<>();
       for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
         List<Sexp> values = rows.get(Chc.inLeft(att.getValue().second));
@@ -1093,6 +1310,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           }
         }
       }
+      for (Sexp[] equation : equations) {
+        rowsInside(equation[0], asked);
+        rowsInside(equation[1], asked);
+      }
       commands = new ArrayList<>();
       for (Map.Entry<String, Set<String>> en : asked.entrySet()) {
         for (String term : en.getValue()) {
@@ -1100,8 +1321,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               "(extract (" + names.rowNumber(Chc.inRight(en.getKey())) + " " + term + "))");
         }
       }
-      printed = egglog.ask(commands);
-      n = 0;
+      List<List<String>> printed = egglog.ask(commands);
+      int n = 0;
       for (Map.Entry<String, Set<String>> en : asked.entrySet()) {
         for (String term : en.getValue()) {
           List<String> answer = printed.get(n++);
@@ -1114,18 +1335,29 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
       // A generator for each row of each entity, named by its term.
       Set<String> used = new HashSet<>();
-      int rowsBefore = 0;
       for (String en : schema.ens) {
         List<Sexp> terms = rows.get(Chc.inRight(en));
         String[] gens = new String[terms.size()];
         for (int i = 0; i < gens.length; i++) {
           gens[i] = unused(names.shown(terms.get(i)), used);
-          generated.put(gens[i], new Pair<>(en, i));
         }
         generators.put(en, gens);
-        first.put(en, rowsBefore);
-        rowsBefore += gens.length;
       }
+    }
+
+    /**
+     * The command that has egglog write the rows of a table, as CSV, to a temporary file, which is
+     * noted as the table's.
+     */
+    private static String write(String table, TempFiles files, Map<String, Path> tableFiles)
+        throws IOException {
+      Path file = files.file(table, ".csv");
+      tableFiles.put(table, file);
+      return "(print-function "
+          + table
+          + " :file "
+          + Session.quoted(file.toString())
+          + " :mode csv)";
     }
 
     /** Notes the terms for rows inside a value whose row numbers are not known yet. */
@@ -1145,91 +1377,6 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
 
-    /** The generators of the result, its labelled nulls, and the value of each attribute. */
-    void describe(Collage<String, String, Sym, Fk, Att, String, String> col) {
-      for (String en : schema.ens) {
-        for (String gen : generators.get(en)) {
-          col.gens().put(gen, en);
-        }
-      }
-      Map<String, List<Term<String, String, Sym, Fk, Att, String, String>>> terms = new HashMap<>();
-      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
-        String[] gens = generators.get(att.getValue().first);
-        List<Sexp> values = rows.get(Chc.inLeft(att.getValue().second));
-        List<Term<String, String, Sym, Fk, Att, String, String>> done =
-            terms.computeIfAbsent(
-                att.getValue().second,
-                type -> new ArrayList<>(Collections.nCopies(values.size(), null)));
-        int[] to = cells.get(Head.AttHead(att.getKey()));
-        for (int i = 0; i < gens.length; i++) {
-          if (done.get(to[i]) == null) {
-            done.set(to[i], value(values.get(to[i]), col));
-          }
-          Term<String, String, Sym, Fk, Att, String, String> lhs =
-              Term.Att(att.getKey(), Term.Gen(gens[i]));
-          if (!lhs.equals(done.get(to[i]))) {
-            col.eqs().add(new Eq<>(null, lhs, done.get(to[i])));
-          }
-        }
-      }
-      // What follows compares rows, for which the generators and the foreign keys are enough.
-      rows.clear();
-      rowOf.clear();
-      nulls.clear();
-      nullsUsed.clear();
-      for (Att att : schema.atts.keySet()) {
-        cells.remove(Head.AttHead(att));
-      }
-    }
-
-    /**
-     * A value as a term of the result. An attribute of a row stays one, on the generator of that
-     * row; a labelled null of the instance and the witness of a constraint are labelled nulls.
-     */
-    @SuppressWarnings("unchecked")
-    private Term<String, String, Sym, Fk, Att, String, String> value(
-        Sexp value, Collage<String, String, Sym, Fk, Att, String, String> col) {
-      Head<String, String, Sym, Fk, Att, ?, ?> h =
-          (Head<String, String, Sym, Fk, Att, ?, ?>) names.cql(value);
-      if (h == null || h.sk() != null) {
-        String sk = nulls.get(value.text());
-        if (sk == null) {
-          sk = unused(names.shown(value), nullsUsed);
-          nulls.put(value.text(), sk);
-          col.sks().put(sk, ((Chc<String, String>) names.result(value)).l);
-        }
-        return Term.Sk(sk);
-      } else if (h.obj() != null) {
-        return Term.Obj(h.obj(), h.ty());
-      } else if (h.sym() != null) {
-        List<Term<String, String, Sym, Fk, Att, String, String>> args = new ArrayList<>();
-        for (Sexp arg : names.isConstant(value) ? List.<Sexp>of() : value.args) {
-          args.add(value(arg, col));
-        }
-        return Term.Sym(h.sym(), args);
-      } else if (h.att() != null) {
-        String en = schema.atts.get(h.att()).first;
-        Integer row = rowOf.get(en).get(value.args.get(0).text());
-        return Term.Att(h.att(), Term.Gen(generators.get(en)[row]));
-      }
-      throw new RuntimeException("egglog printed, as a value, " + names.shown(value));
-    }
-
-    /** The number of the row, counted through all entities, that a term of an entity stands for. */
-    int row(Term<String, String, Sym, Fk, Att, String, String> term) {
-      if (term.gen() != null) {
-        Pair<String, Integer> row = generated.get(term.gen());
-        if (row != null) {
-          return first.get(row.first) + row.second;
-        }
-      } else if (term.fk() != null) {
-        Pair<String, String> fk = schema.fks.get(term.fk());
-        int from = row(term.arg) - first.get(fk.first);
-        return first.get(fk.second) + cells.get(Head.FkHead(term.fk()))[from];
-      }
-      throw new RuntimeException("Egglog-chase compares rows of the result only, and not " + term);
-    }
-
     private static String unused(String name, Set<String> used) {
       String ret = name;
       for (int i = 2; used.contains(ret); i++) {
@@ -1237,6 +1384,495 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       used.add(ret);
       return ret;
+    }
+  }
+
+  /**
+   * The result of a chase by egglog, made from the tables of a {@link Model} and nothing else. A
+   * row of an entity is its number, counted through the entities in the order of the schema, and is
+   * shown by the generator named after its term; a foreign key and an attribute give what their
+   * tables give. A value is a term of the type side over labelled nulls and over the attributes of
+   * the rows whose value is nothing else, so the values need no equations: those that CQL's {@link
+   * InitialAlgebra} would make of the same rows, it would solve, one value at a time. Whether two
+   * values are equal is answered, as for any instance, by the prover that the option {@code
+   * second_prover} names.
+   */
+  private static final class Result
+      extends Algebra<
+          String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
+      implements DP<String, String, Sym, Fk, Att, String, String> {
+
+    private final Schema<String, String, Sym, Fk, Att> schema;
+
+    /** For each entity, the number of its first row, and its generators by row. */
+    private final Map<String, Integer> first = new HashMap<>();
+
+    private final Map<String, String[]> generators;
+
+    private final Map<String, Integer> rowOfGenerator = new HashMap<>();
+
+    /** For each foreign key, the number of the row that each row is sent to. */
+    private final Map<Fk, int[]> fks = new HashMap<>();
+
+    /** For each attribute, the value of each row. */
+    private final Map<
+            Att, List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+        atts = new HashMap<>();
+
+    /** The labelled nulls of the result, by the text of the term that each stands for. */
+    private final Map<String, String> nulls = new HashMap<>();
+
+    private final Set<String> nullsUsed = new HashSet<>();
+
+    private final TAlg<String, Sym, Chc<String, Pair<Integer, Att>>> talg =
+        new TAlg<>(new LinkedHashMap<>(), new ArrayList<>());
+
+    /**
+     * The term that each value defined by an equation is ({@link #define}), and, once it is asked
+     * for, the same term with the values defined in it substituted.
+     */
+    private final Map<
+            Chc<String, Pair<Integer, Att>>,
+            Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>
+        defined = new HashMap<>();
+
+    private final Map<
+            Chc<String, Pair<Integer, Att>>,
+            Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>
+        substituted = new HashMap<>();
+
+    private final DP<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> values;
+
+    Result(Model model, AqlOptions ops, ProverName prover) {
+      schema = model.schema;
+      generators = model.generators;
+      int rowsBefore = 0;
+      for (String en : schema.ens) {
+        String[] gens = generators.get(en);
+        first.put(en, rowsBefore);
+        for (int i = 0; i < gens.length; i++) {
+          rowOfGenerator.put(gens[i], rowsBefore + i);
+        }
+        rowsBefore += gens.length;
+      }
+      for (Map.Entry<Fk, Pair<String, String>> fk : schema.fks.entrySet()) {
+        int[] to = model.cells.get(Head.FkHead(fk.getKey()));
+        int offset = first.get(fk.getValue().second);
+        int[] rows = new int[to.length];
+        for (int i = 0; i < to.length; i++) {
+          rows[i] = offset + to[i];
+        }
+        fks.put(fk.getKey(), rows);
+      }
+      // The value of each row of a type that is the value of an attribute, as a term.
+      Map<String, List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+          made = new HashMap<>();
+      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
+        List<Sexp> terms = model.rows.get(Chc.inLeft(att.getValue().second));
+        var done =
+            made.computeIfAbsent(
+                att.getValue().second,
+                type -> new ArrayList<>(Collections.nCopies(terms.size(), null)));
+        for (int v : model.cells.get(Head.AttHead(att.getKey()))) {
+          if (done.get(v) == null) {
+            done.set(v, value(model, terms.get(v)));
+          }
+        }
+      }
+
+      // A labelled null of the instance that is the value of no attribute is a value of the result
+      // all the same, as in CQL's own chase, and so is the witness of a constraint: every row of a
+      // type that egglog prints as one or the other.
+      for (String ty : schema.typeSide.tys) {
+        for (Sexp term : model.rows.get(Chc.inLeft(ty))) {
+          Object head = model.names.cql(term);
+          if (head == null || (head instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.sk() != null)) {
+            value(model, term);
+          }
+        }
+      }
+
+      // The equations that the values do not show, as CQL's own chase keeps them: one that defines
+      // a labelled null, or the attribute of a row, by a term without it puts that term in its
+      // place, as the type algebra of an instance does.
+      List<
+              Pair<
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+          equations = new ArrayList<>();
+      for (Sexp[] equation : model.equations) {
+        equations.add(new Pair<>(value(model, equation[0]), value(model, equation[1])));
+      }
+      define(equations);
+      for (var done : made.values()) {
+        for (int i = 0; i < done.size(); i++) {
+          if (done.get(i) != null) {
+            var t = substitute(done.get(i));
+            done.set(i, schema.typeSide.js.java_tys.isEmpty() ? t : schema.typeSide.js.reduce(t));
+          }
+        }
+      }
+      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
+        var done = made.get(att.getValue().second);
+        int[] to = model.cells.get(Head.AttHead(att.getKey()));
+        List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> column =
+            new ArrayList<>(to.length);
+        for (int v : to) {
+          column.add(done.get(v));
+        }
+        atts.put(att.getKey(), column);
+      }
+
+      // The other equations are the type algebra's, apart from those that the type side proves.
+      AqlOptions options =
+          new AqlOptions(
+              new AqlOptions(ops, AqlOption.prover, prover), AqlOption.completion_precedence, null);
+      var free =
+          AqlProver.createInstance(
+              options, talg.toCollage(schema.typeSide, true), Schema.terminal(schema.typeSide));
+      var left = remaining(equations, free);
+      if (left.isEmpty()) {
+        values = free;
+      } else {
+        talg.eqsNoDefns().addAll(left);
+        values =
+            AqlProver.createInstance(
+                options, talg.toCollage(schema.typeSide, true), Schema.terminal(schema.typeSide));
+      }
+    }
+
+    /**
+     * Solves the equations that define a labelled null or the attribute of a row by a term in which
+     * it does not occur, one at a time until none is left, as CQL's type algebras are simplified.
+     */
+    private void define(
+        List<
+                Pair<
+                    Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                    Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+            equations) {
+      for (boolean changed = true; changed; ) {
+        changed = false;
+        for (var equation : equations) {
+          var l = substitute(equation.first);
+          var r = substitute(equation.second);
+          if (l.sk() != null && talg.sks.containsKey(l.sk()) && !r.contains(Head.SkHead(l.sk()))) {
+            define(l.sk(), r);
+            changed = true;
+          } else if (r.sk() != null
+              && talg.sks.containsKey(r.sk())
+              && !l.contains(Head.SkHead(r.sk()))) {
+            define(r.sk(), l);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    private void define(
+        Chc<String, Pair<Integer, Att>> y,
+        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> term) {
+      talg.sks.remove(y);
+      defined.put(y, term);
+      substituted.clear();
+    }
+
+    /**
+     * A term with each value that an equation defines replaced by its definition, and so on in that
+     * definition. A definition is substituted once until the next value is defined, so that many
+     * definitions take time in proportion to their number.
+     */
+    private Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> substitute(
+        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> term) {
+      if (defined.isEmpty()) {
+        return term;
+      } else if (term.sk() != null) {
+        var definition = defined.get(term.sk());
+        if (definition == null) {
+          return term;
+        }
+        var ret = substituted.get(term.sk());
+        if (ret == null) {
+          ret = substitute(definition);
+          substituted.put(term.sk(), ret);
+        }
+        return ret;
+      } else if (term.sym() == null || term.args.isEmpty()) {
+        return term;
+      }
+      List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> args =
+          new ArrayList<>(term.args.size());
+      boolean changed = false;
+      for (var arg : term.args) {
+        var s = substitute(arg);
+        args.add(s);
+        changed = changed || s != arg;
+      }
+      return changed ? Term.Sym(term.sym(), args) : term;
+    }
+
+    /**
+     * The equations left once those that define a value are solved: those of the type algebra. An
+     * equation that holds once the values are substituted, or that the type side proves, is
+     * dropped; one between two different values computed in Java is refused, as CQL refuses it.
+     */
+    private List<
+            Pair<
+                Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+        remaining(
+            List<
+                    Pair<
+                        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+                equations,
+            DP<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> free) {
+      List<
+              Pair<
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
+                  Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
+          ret = new ArrayList<>();
+      Set<String> contradictions = new LinkedHashSet<>();
+      for (var equation : equations) {
+        var l = substitute(equation.first);
+        var r = substitute(equation.second);
+        var a = schema.typeSide.js.reduce(l);
+        var b = schema.typeSide.js.reduce(r);
+        if (l.equals(r) || a.equals(b) || equalNumbers(a, b)) {
+          continue;
+        }
+        if (a.obj() != null && b.obj() != null) {
+          contradictions.add(a + " = " + b);
+        } else if (!free.eq(null, l, r)) {
+          ret.add(new Pair<>(l, r));
+        }
+      }
+      if (!contradictions.isEmpty()) {
+        throw new RuntimeException("Contradictions: \n" + String.join("\n", contradictions));
+      }
+      return ret;
+    }
+
+    /**
+     * Refuses a result whose type algebra has equations of its own, as CQL refuses an instance that
+     * is not known to be conservative over its type side. An equation between two terms without
+     * labelled nulls is named first: the chase has made one value of two that the type side does
+     * not prove equal, such as 1 = 2. The others are between labelled nulls, such as succ(x) =
+     * succ(y), which need not contradict anything.
+     */
+    void refuseEquationsOfItsOwn() {
+      if (hasFreeTypeAlgebra()) {
+        return;
+      }
+      String closed = null;
+      String first = null;
+      int count = 0;
+      for (var equation : talg.eqsNoDefns()) {
+        count++;
+        if (closed != null) {
+          continue;
+        }
+        String text = shown(equation.first) + " = " + shown(equation.second);
+        if (first == null) {
+          first = text;
+        }
+        if (equation.first.sks().isEmpty() && equation.second.sks().isEmpty()) {
+          closed = text;
+        }
+      }
+      String size = count == 1 ? "1 equation" : count + " equations";
+      throw new RuntimeException(
+          (closed != null
+                  ? "The chase makes "
+                      + closed
+                      + ": two terms without labelled nulls, which the type side does not prove"
+                      + " equal. Not necessarily conservative over the typeside: the type algebra"
+                      + " of the result has "
+                      + size
+                      + " of its own."
+                  : "Not necessarily conservative over the typeside: the type algebra of the"
+                      + " result has "
+                      + size
+                      + " of its own, none between two terms without labelled nulls; the first"
+                      + " is "
+                      + first
+                      + ".")
+              + " Set require_consistency = false to proceed.");
+    }
+
+    /** A value as CQL shows it: a labelled null by its name, the attribute of a row as such. */
+    private String shown(
+        Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> value) {
+      return value.toString(y -> String.valueOf(printY(null, y)), String::valueOf, false);
+    }
+
+    /** Whether two values are the same decimal number, written differently. */
+    private static boolean equalNumbers(Term<?, ?, ?, ?, ?, ?, ?> a, Term<?, ?, ?, ?, ?, ?, ?> b) {
+      return a.obj() instanceof BigDecimal x
+          && b.obj() instanceof BigDecimal y
+          && x.compareTo(y) == 0;
+    }
+
+    /**
+     * A value as a term of the type side. A labelled null of the instance and the witness of a
+     * constraint are labelled nulls; an attribute of a row is that attribute of that row.
+     */
+    @SuppressWarnings("unchecked")
+    private Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> value(
+        Model model, Sexp value) {
+      Head<String, String, Sym, Fk, Att, ?, ?> h =
+          (Head<String, String, Sym, Fk, Att, ?, ?>) model.names.cql(value);
+      if (h == null || h.sk() != null) {
+        String sk = nulls.get(value.text());
+        if (sk == null) {
+          sk = Model.unused(model.names.shown(value), nullsUsed);
+          nulls.put(value.text(), sk);
+          talg.sks.put(Chc.inLeft(sk), ((Chc<String, String>) model.names.result(value)).l);
+        }
+        return Term.Sk(Chc.inLeft(sk));
+      } else if (h.obj() != null) {
+        return Term.Obj(h.obj(), h.ty());
+      } else if (h.sym() != null) {
+        List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> args =
+            new ArrayList<>();
+        for (Sexp arg : model.names.isConstant(value) ? List.<Sexp>of() : value.args) {
+          args.add(value(model, arg));
+        }
+        return Term.Sym(h.sym(), args);
+      } else if (h.att() != null) {
+        String en = schema.atts.get(h.att()).first;
+        Integer row = model.rowOf.get(en).get(value.args.get(0).text());
+        Chc<String, Pair<Integer, Att>> y = Chc.inRight(new Pair<>(first.get(en) + row, h.att()));
+        talg.sks.put(y, schema.atts.get(h.att()).second);
+        return Term.Sk(y);
+      }
+      throw new RuntimeException("egglog printed, as a value, " + model.names.shown(value));
+    }
+
+    @Override
+    public Schema<String, String, Sym, Fk, Att> schema() {
+      return schema;
+    }
+
+    /** As in CQL's {@link InitialAlgebra}. */
+    @Override
+    public boolean hasNulls() {
+      return talg().sks.isEmpty();
+    }
+
+    @Override
+    public Collection<Integer> en(String en) {
+      return new Numbers(first.get(en), generators.get(en).length);
+    }
+
+    @Override
+    public Integer gen(String gen) {
+      Integer x = rowOfGenerator.get(gen);
+      if (x == null) {
+        throw new RuntimeException("The result of the chase has no generator " + gen + ".");
+      }
+      return x;
+    }
+
+    @Override
+    public Integer fk(Fk fk, Integer x) {
+      return fks.get(fk)[x - first.get(schema.fks.get(fk).first)];
+    }
+
+    @Override
+    public Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> att(
+        Att att, Integer x) {
+      return atts.get(att).get(x - first.get(schema.atts.get(att).first));
+    }
+
+    @Override
+    public Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> sk(
+        String sk) {
+      return Term.Sk(Chc.inLeft(sk));
+    }
+
+    @Override
+    public Term<Void, String, Void, Fk, Void, String, Void> repr(String en, Integer x) {
+      return Term.Gen(generators.get(en)[x - first.get(en)]);
+    }
+
+    @Override
+    public int size(String en) {
+      return generators.get(en).length;
+    }
+
+    @Override
+    protected TAlg<String, Sym, Chc<String, Pair<Integer, Att>>> talg0() {
+      return talg;
+    }
+
+    @Override
+    public Chc<String, Pair<Integer, Att>> reprT_prot(Chc<String, Pair<Integer, Att>> y) {
+      return y;
+    }
+
+    @Override
+    public Object printX(String en, Integer x) {
+      return generators.get(en)[x - first.get(en)];
+    }
+
+    @Override
+    public Object printY(String ty, Chc<String, Pair<Integer, Att>> y) {
+      return y.left ? y.l : printX(schema.atts.get(y.r.second).first, y.r.first) + "." + y.r.second;
+    }
+
+    @Override
+    public synchronized boolean eq(
+        Map<String, Chc<String, String>> ctx,
+        Term<String, String, Sym, Fk, Att, String, String> lhs,
+        Term<String, String, Sym, Fk, Att, String, String> rhs) {
+      if (ctx != null && !ctx.isEmpty()) {
+        throw new RuntimeException("Cannot answer a non-ground equation");
+      } else if (lhs.hasTypeType()) {
+        return values.eq(null, intoY(lhs), intoY(rhs));
+      }
+      return intoX(lhs).equals(intoX(rhs));
+    }
+
+    @Override
+    public String toStringProver() {
+      return "Egglog-chase\n\n-------------\n\n" + values.toStringProver();
+    }
+  }
+
+  /** The numbers from one number on, which are the rows of an entity. */
+  private static final class Numbers extends AbstractList<Integer> implements RandomAccess {
+    private final int from;
+    private final int size;
+
+    Numbers(int from, int size) {
+      this.from = from;
+      this.size = size;
+    }
+
+    @Override
+    public Integer get(int i) {
+      return from + Objects.checkIndex(i, size);
+    }
+
+    @Override
+    public int size() {
+      return size;
+    }
+
+    @Override
+    public boolean contains(Object o) {
+      return o instanceof Integer i && i >= from && i < from + size;
+    }
+
+    @Override
+    public int indexOf(Object o) {
+      return contains(o) ? (Integer) o - from : -1;
+    }
+
+    @Override
+    public int lastIndexOf(Object o) {
+      return indexOf(o);
     }
   }
 
@@ -1284,22 +1920,58 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     /**
-     * The rows of a table as {@code print-function} prints them: a line with an opening bracket,
-     * for each row a line with the table applied to its columns, an arrow and what that makes, and
-     * a line with a closing bracket.
+     * The rows of a table as {@code print-function} writes them to a file with {@code :mode csv}: a
+     * record for each row, with the name of the table, a term for each column, and what the row
+     * makes, which for a relation is the row itself. Each row is read as the table applied to its
+     * columns, as in {@code (T0_name 3 1)}.
      */
-    static List<Sexp> rows(List<String> printed, String table, int columns) {
-      List<Sexp> ret = new ArrayList<>(printed.size());
-      for (String line : printed) {
-        String trimmed = line.trim();
-        if (trimmed.isEmpty() || trimmed.equals("(") || trimmed.equals(")")) {
-          continue;
+    static List<Sexp> rows(Path file, String table, int columns) throws IOException {
+      List<Sexp> ret = new ArrayList<>();
+      for (Sexp[] row : table(file, table, columns, false)) {
+        ret.add(row[0]);
+      }
+      return ret;
+    }
+
+    /**
+     * The rows of the table of a function, as {@link #rows} reads them, each with what egglog
+     * printed for its value: the function applied to its columns, as in {@code (F2_succ (F0_age
+     * (C1_P 0)))}, and that value, as in {@code (F1_next (C1_P 0))}.
+     */
+    static List<Sexp[]> values(Path file, String table, int columns) throws IOException {
+      return table(file, table, columns, true);
+    }
+
+    private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
+        throws IOException {
+      List<Sexp[]> ret = new ArrayList<>();
+      try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        for (CSVRecord record : CSVFormat.RFC4180.parse(in)) {
+          List<String> fields = record.toList();
+          List<String> row = fields.subList(0, Math.min(fields.size(), columns + 1));
+          String line = "(" + String.join(" ", row) + ")";
+          if (fields.size() != columns + 2 && (valued || fields.size() != columns + 1)) {
+            throw unreadable(line);
+          }
+          Sexp parsed = read(line);
+          if (!parsed.head.equals(table) || parsed.args.size() != columns) {
+            throw unreadable(line);
+          }
+          for (int i = 0; i < columns; i++) {
+            if (!parsed.args.get(i).text().equals(row.get(i + 1))) {
+              throw unreadable(line);
+            }
+          }
+          Sexp value = null;
+          if (valued) {
+            String column = fields.get(columns + 1);
+            value = read(column);
+            if (!value.text().equals(column)) {
+              throw unreadable(line + " -> " + column);
+            }
+          }
+          ret.add(new Sexp[] {parsed, value});
         }
-        Sexp row = read(line);
-        if (!row.head.equals(table) || row.args.size() != columns) {
-          throw unreadable(line);
-        }
-        ret.add(row);
       }
       return ret;
     }

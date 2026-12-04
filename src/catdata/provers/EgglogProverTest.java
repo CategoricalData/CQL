@@ -44,8 +44,9 @@ import org.junit.jupiter.api.io.TempDir;
  * AgainstEgglog}, against a real egglog. CQL starts egglog with {@code --mode interactive}, writes
  * one command a line, and reads its standard output up to the {@code (done)} or {@code (error)}
  * that ends each line; the facts of a program it writes to files, which egglog reads with {@code
- * input}. A stand-in is a shell script that records the lines it reads, and the files that a line
- * has it read, and ends each line with a mark.
+ * input}, and the tables that a chase reads back egglog writes to files. A stand-in is a shell
+ * script that records the lines it reads, and the files that a line has it read, writes the files
+ * that a line has it write, and ends each line with a mark.
  */
 class EgglogProverTest {
 
@@ -123,15 +124,21 @@ class EgglogProverTest {
     return Files.readString(dir.resolve(name + ".input"));
   }
 
-  /** What a stand-in read, with the path of each file that a line has it read shown as FILE. */
+  /**
+   * What a stand-in read, with the path of each file that a line has it read or write shown as
+   * FILE.
+   */
   private String sent(String name) throws Exception {
-    return input(name).replaceAll("\\(input (L[0-9]+) \"[^\"\n]*\"\\)", "(input $1 FILE)");
+    return input(name)
+        .replaceAll("\\(input ([LM][0-9]+) \"[^\"\n]*\"\\)", "(input $1 FILE)")
+        .replaceAll(" :file \"[^\"\n]*\"", " :file FILE");
   }
 
-  /** The files that a stand-in was told to read. */
+  /** The files that a stand-in was told to read or write. */
   private List<Path> files(String name) throws Exception {
     List<Path> files = new ArrayList<>();
-    Matcher m = Pattern.compile("\\(input L[0-9]+ \"([^\"\n]*)\"\\)").matcher(input(name));
+    Matcher m =
+        Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
     while (m.find()) {
       files.add(Path.of(m.group(1)));
     }
@@ -179,6 +186,86 @@ class EgglogProverTest {
       constraints C = literal : S {
         forall p q : Person where initial(p.name) = initial(q.name) -> where p = q }
       """;
+
+  /** Every row has f(a) = g(b), by an equation of the schema. Nothing else applies f or g. */
+  private static final String LAW =
+      """
+      typeside Ty = literal { types D constants c : D functions f g : D -> D }
+      schema S = literal : Ty {
+        entities P attributes a b : P -> D observation_equations forall x. f(x.a) = g(x.b) }
+      instance I = literal : S { generators p q : P options require_consistency = false }
+      constraints C = literal : S { forall x y : P where x.a = y.a -> where x = y }
+      constraints E = literal : S { forall x : P -> where f(x.a) = g(x.b) }
+      """;
+
+  /**
+   * An equation of a schema holds of every row, so CQL writes it as a rule over the rows. egglog
+   * applies a rewrite only where it holds one of the two sides, and it holds neither f(x.a) nor
+   * g(x.b) unless something else applied f or g to that row.
+   */
+  @Test
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  void appliesAnEquationOfTheSchemaToEveryRow() throws Exception {
+    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(LAW), null);
+    d.start();
+    assertNull(d.env.exn);
+    String text =
+        EgglogProver.toEgglog(
+            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+    assertTrue(
+        text.contains("(rule ((U1_P V0_x)) ((union (F2_f (F0_a V0_x)) (F3_g (F1_b V0_x)))))\n"),
+        text);
+    assertFalse(text.contains("birewrite"), text);
+  }
+
+  /**
+   * Two constraints whose premises apply succ to the age of a row, and the second of them given
+   * twice.
+   */
+  private static final String SUCCESSORS =
+      """
+      typeside Ty = literal { types Int constants one two : Int functions succ : Int -> Int }
+      schema S = literal : Ty { entities P attributes age next : P -> Int }
+      instance I = literal : S {
+        generators a b : P equations a.age = one b.next = succ(one) b.age = two }
+      constraints C = literal : S {
+        forall p q : P where succ(p.age) = q.next -> where p.next = q.age
+        forall p q : P where succ(p.age) = q.age -> where p = q
+        forall p q : P where succ(p.age) = q.age -> where p = q }
+      """;
+
+  /**
+   * egglog refuses a rule that it has already. Two premises that apply one function to one
+   * attribute need the same rule for it, and a constraint can be given twice, so CQL sends each
+   * rule once.
+   */
+  @Test
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  void sendsEachRuleOnce() throws Exception {
+    AqlMultiDriver d =
+        new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
+    d.start();
+    assertNull(d.env.exn);
+    String text =
+        EgglogProver.toEgglog(
+            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+    List<String> rules = text.lines().filter(line -> line.startsWith("(rule ")).toList();
+    assertEquals(rules.stream().distinct().count(), rules.size(), text);
+    assertEquals(
+        1,
+        rules.stream()
+            .filter(
+                r ->
+                    r.matches(
+                        "\\(rule \\(\\(U1_P (V[01]_p)\\)\\) "
+                            + "\\(\\(F2_succ \\(F0_age \\1\\)\\)\\)\\)"))
+            .count(),
+        text);
+    assertEquals(
+        1,
+        rules.stream().filter(r -> r.matches(".* \\(\\(union V[01]_p V[01]_q\\)\\)\\)")).count(),
+        text);
+  }
 
   /** The typeside has the constants a b : T, f : T -> T, a = b and f(x) = x. */
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
@@ -554,59 +641,66 @@ class EgglogProverTest {
   }
 
   /**
-   * The chase of {@code use_egglog_for_chase = true}, run against a stand-in that answers the
-   * commands that print a table with the lines that egglog 3.0.0 prints for it.
+   * The chase of {@code use_egglog_for_chase = true}, run against a stand-in that writes, for the
+   * commands that write a table to a file, the lines that egglog 3.0.0 writes for it.
    */
   @Nested
   class Chase {
 
     private int stubs = 0;
 
-    /** The two rows of Person, in the order egglog happens to print them. */
+    /** The two rows of Person, in the order egglog happens to write them. */
     private static final String PERSONS =
         """
-           (U1_Person (C1_Person 1)) -> (U1_Person (C1_Person 1))
-           (U1_Person (C1_Person 0)) -> (U1_Person (C1_Person 0))
+        U1_Person,(C1_Person 1),(U1_Person (C1_Person 1))
+        U1_Person,(C1_Person 0),(U1_Person (C1_Person 0))
         """;
 
     /** The table of name: the row of each person, and the row of its name. */
     private static final String NAMES =
         """
-           (T0_name 1 1) -> (T0_name 1 1)
-           (T0_name 0 0) -> (T0_name 0 0)
+        T0_name,1,1,(T0_name 1 1)
+        T0_name,0,0,(T0_name 0 0)
         """;
 
-    /**
-     * A stand-in that prints the two names, the rows of Person and the rows of the table of name as
-     * given, and that finds no check to hold. It is named chase1, chase2 and so on.
-     */
+    /** The two constants of String, Alice and Bob, each its own value. */
+    private static final String CONSTANTS =
+        """
+        C0_String,0,(C0_String 0)
+        C0_String,1,(C0_String 1)
+        """;
+
     private String tables(String persons, String names) throws Exception {
+      return tables(persons, names, CONSTANTS);
+    }
+
+    /**
+     * A stand-in that writes the two names, the rows of Person, the rows of the table of name and
+     * the values of the constants of String as given, each to the file that the line names, and
+     * that finds no check to hold. It is named chase1, chase2 and so on.
+     */
+    private String tables(String persons, String names, String constants) throws Exception {
       return script(
           "chase" + (++stubs),
           """
           while IFS= read -r line; do
             printf '%%s\\n' "$line" >> "$0.input"
           %s
+            file=${line#*\\"}
+            file=${file%%\\"*}
             case "$line" in
-              "(print-function U0_String)")
-                echo "("
-                echo "   (U0_String (C0_String 0)) -> (U0_String (C0_String 0))"
-                echo "   (U0_String (C0_String 1)) -> (U0_String (C0_String 1))"
-                echo ")" ;;
-              "(print-function U1_Person)")
-                echo "("
-                printf '%%s' '%s'
-                echo ")" ;;
-              "(print-function T0_name)")
-                echo "("
-                printf '%%s' '%s'
-                echo ")" ;;
+              "(print-function U0_String :file "*)
+                printf '%%s\\n' 'U0_String,(C0_String 0),(U0_String (C0_String 0))' \\
+                  'U0_String,(C0_String 1),(U0_String (C0_String 1))' > "$file" ;;
+              "(print-function U1_Person :file "*) printf '%%s' '%s' > "$file" ;;
+              "(print-function T0_name :file "*) printf '%%s' '%s' > "$file" ;;
+              "(print-function C0_String :file "*) printf '%%s' '%s' > "$file" ;;
               "(check"*) echo "(error)"; continue ;;
             esac
             echo "(done)"
           done
           """
-              .formatted(READ, persons, names));
+              .formatted(READ, persons, names, constants));
     }
 
     private AqlMultiDriver run(String path) throws Exception {
@@ -623,7 +717,9 @@ class EgglogProverTest {
           constraints C = literal : S {
             forall p q : Person where p.name = q.name -> where p = q
             forall p : Person -> exists q : Person where q.name = p.name }
-          instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" %s }
+          instance J = chase C I {
+            options use_egglog_for_chase = true egglog_path = "%s"
+              egglog_allow_exists_without_unique = true %s }
           """
               .formatted(inCqlString(path), options);
       AqlMultiDriver d =
@@ -646,9 +742,10 @@ class EgglogProverTest {
     }
 
     /**
-     * CQL writes the program, with its facts in files, has egglog run it, prints the rows of each
-     * sort, numbers them in the order of their terms, and prints the table that egglog fills for
-     * the attribute.
+     * CQL writes the program, with its facts in files, has egglog run it and write the rows of each
+     * sort to a file, numbers the rows in the order of their terms, has egglog read the numbers
+     * from files, and has it write the table that it fills for the attribute to a file. The files,
+     * temporary files of Java's, are gone afterwards.
      */
     @Test
     void readsTheRowsAndTheirAttributesFromEgglog() throws Exception {
@@ -704,22 +801,36 @@ class EgglogProverTest {
                   (input L2 FILE)
                   (run R1 1)
                   (run-schedule (saturate (run)))
-                  (print-function U0_String)
-                  (print-function U1_Person)
+                  (print-function U0_String :file FILE :mode csv)
+                  (print-function U1_Person :file FILE :mode csv)
                   (function I0_String (S0_String) i64 :no-merge)
-                  (set (I0_String (C0_String 0)) 0)
-                  (set (I0_String (C0_String 1)) 1)
                   (function I1_Person (S1_Person) i64 :no-merge)
-                  (set (I1_Person (C1_Person 0)) 0)
-                  (set (I1_Person (C1_Person 1)) 1)
+                  (ruleset R2)
+                  (relation M0 (i64 i64))
+                  (rule ((M0 V0 V1)) ((set (I0_String (C0_String V0)) V1)) :ruleset R2)
+                  (input M0 FILE)
+                  (relation M1 (i64 i64))
+                  (rule ((M1 V0 V1)) ((set (I1_Person (C1_Person V0)) V1)) :ruleset R2)
+                  (input M1 FILE)
+                  (run R2 1)
                   (ruleset R0)
                   (relation T0_name (i64 i64))
                   """
                   + table
-                  + "(run R0 1)\n(print-function T0_name)\n"),
+                  + "(run R0 1)\n(print-function T0_name :file FILE :mode csv)\n"
+                  + "(print-function C0_String :file FILE :mode csv)\n"),
           input);
       assertEquals(
-          "L0\n0\n1\nL1\n0\n1\nL2\n0\t0\n1\t1\n", Files.readString(dir.resolve("chase1.rows")));
+          "L0\n0\n1\nL1\n0\n1\nL2\n0\t0\n1\t1\nM0\n0\t0\n1\t1\nM1\n0\t0\n1\t1\n",
+          Files.readString(dir.resolve("chase1.rows")));
+      List<Path> files = files("chase1");
+      assertEquals(9, files.size(), files.toString());
+      Path tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
+      for (Path file : files) {
+        assertEquals(tmp, file.getParent(), file.toString());
+        assertTrue(file.getFileName().toString().startsWith("cql-egglog-"), file.toString());
+        assertFalse(Files.exists(file), file.toString());
+      }
     }
 
     /** A row that is the witness of a constraint is named as CQL named it before: R2q(a). */
@@ -727,8 +838,8 @@ class EgglogProverTest {
     void namesARowByItsTerm() throws Exception {
       String persons =
           """
-             (U1_Person (K0_q (C1_Person 0))) -> (U1_Person (K0_q (C1_Person 0)))
-             (U1_Person (C1_Person 0)) -> (U1_Person (C1_Person 0))
+          U1_Person,(K0_q (C1_Person 0)),(U1_Person (K0_q (C1_Person 0)))
+          U1_Person,(C1_Person 0),(U1_Person (C1_Person 0))
           """;
       AqlMultiDriver d = run(tables(persons, NAMES));
       assertNull(d.env.exn);
@@ -748,6 +859,63 @@ class EgglogProverTest {
       assertEquals(2, sent.split("\\(sort S0_String\\)", -1).length, sent);
       askAboutItsTwoRows(d);
       assertEquals(sent, input("chase1"));
+    }
+
+    /**
+     * The result is made from egglog's tables alone: a row is its number, in the order of the rows'
+     * terms, it is shown by its generator, and a value is what the table gives, with no equations.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void makesTheResultFromTheNumbersOfTheRows() throws Exception {
+      AqlMultiDriver d = run(tables(PERSONS, NAMES));
+      assertNull(d.env.exn);
+      Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
+          (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
+              (Object) d.env.defs.insts.get("J");
+      List<Integer> rows = new ArrayList<>();
+      j.algebra().en("Person").forEach(rows::add);
+      assertEquals(List.of(0, 1), rows);
+      assertEquals("a", j.algebra().printX("Person", 0));
+      assertEquals("b", j.algebra().printX("Person", 1));
+      Att name = Att.Att("Person", "name");
+      assertEquals("Alice", j.algebra().att(name, 0).toString());
+      assertEquals("Bob", j.algebra().att(name, 1).toString());
+      assertTrue(j.algebra().talg().sks.isEmpty());
+      assertTrue(j.algebra().talg().eqsNoDefns().isEmpty());
+    }
+
+    /**
+     * Where egglog holds two constants as one value, which it prints as the first, the result keeps
+     * the equation, as CQL's own chase does where {@code require_consistency = false} lets a chase
+     * end with one: the value of b's name is Bob, and Bob = Alice.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void keepsAnEquationThatTheValuesDoNotShow() throws Exception {
+      String names =
+          """
+          T0_name,1,0,(T0_name 1 0)
+          T0_name,0,0,(T0_name 0 0)
+          """;
+      String constants =
+          """
+          C0_String,0,(C0_String 0)
+          C0_String,1,(C0_String 0)
+          """;
+      AqlMultiDriver d = run(tables(PERSONS, names, constants), "require_consistency = false");
+      assertNull(d.env.exn);
+      Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
+          (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
+              (Object) d.env.defs.insts.get("J");
+      Att name = Att.Att("Person", "name");
+      assertEquals("Alice", j.algebra().att(name, 1).toString());
+      assertEquals(
+          "[(Bob, Alice)]", String.valueOf(new ArrayList<>(j.algebra().talg().eqsNoDefns())));
+      assertFalse(j.algebra().hasFreeTypeAlgebra());
+      Term<String, String, Sym, Fk, Att, Integer, Object> bob =
+          Term.Sym(Sym.Sym("Bob", new Pair<>(List.of(), "String")), List.of());
+      assertTrue(j.dp().eq(null, Term.Att(name, Term.Gen(1)), bob));
     }
 
     /** Asks J whether its two rows are equal, and whether their names are. */
@@ -780,21 +948,29 @@ class EgglogProverTest {
 
     @Test
     void refusesWhatItCannotRead() throws Exception {
-      String one = "   (T0_name 0 0)";
+      String one = "T0_name,0,0,(T0_name 0 0)";
       String msg = refusal(PERSONS, one);
       assertTrue(msg.contains("egglog gave no value for name on a row."), msg);
-      msg = refusal(PERSONS, "   (T0_name 0 7)");
+      msg = refusal(PERSONS, "T0_name,0,7,(T0_name 0 7)");
       assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0 7)"), msg);
-      msg = refusal(PERSONS, "   (T0_name zero 0)");
-      assertTrue(msg.contains("CQL cannot read what egglog printed:    (T0_name zero 0)"), msg);
-      msg = refusal("   (U1_Person Unextractable)", one);
+      msg = refusal(PERSONS, "T0_name,zero,0,(T0_name zero 0)");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name zero 0)"), msg);
+      msg = refusal(PERSONS, "T0_name,0,0");
+      assertTrue(msg.contains("egglog gave no value for name on a row."), msg);
+      msg = refusal(PERSONS, "T0_name,0");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0)"), msg);
+      msg = refusal(PERSONS, "T1_nick,0,0,(T1_nick 0 0)");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T1_nick 0 0)"), msg);
+      msg = refusal(PERSONS, "T0_name,0 0,0,(T0_name 0 0 0)");
+      assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0 0 0)"), msg);
+      msg = refusal("U1_Person,Unextractable,(U1_Person Unextractable)", one);
       assertTrue(msg.contains("egglog has no term for a row of inr Person."), msg);
-      msg = refusal("   (U1_Person (F9_z))", one);
+      msg = refusal("U1_Person,(F9_z),(U1_Person (F9_z))", one);
       assertTrue(msg.contains("egglog printed a name that CQL did not give it: (F9_z)"), msg);
-      msg = refusal("   (U1_Person (C1_Person 9))", one);
+      msg = refusal("U1_Person,(C1_Person 9),(U1_Person (C1_Person 9))", one);
       assertTrue(msg.contains("CQL did not give it: (C1_Person 9)"), msg);
-      msg = refusal("   (U1_Person (C1_Person 0)", one);
-      assertTrue(msg.contains("cannot read what egglog printed:    (U1_Person (C1_Person 0)"), msg);
+      msg = refusal("U1_Person,(C1_Person 0,(U1_Person (C1_Person 0)", one);
+      assertTrue(msg.contains("cannot read what egglog printed: (U1_Person (C1_Person 0)"), msg);
     }
 
     @Test
@@ -830,6 +1006,87 @@ class EgglogProverTest {
       String msg = d.env.exn.getMessage();
       assertTrue(msg.contains("A constraint uses plus, which the type side computes in Java"), msg);
       assertFalse(Files.exists(dir.resolve("computed.input")));
+    }
+
+    /** What a chase says that is refused before egglog starts: the stand-in reads nothing. */
+    private String refusedBeforeEgglogStarts(String name, String program) throws Exception {
+      AqlMultiDriver d =
+          new AqlMultiDriver(
+              AqlParserFactory.getParser()
+                  .parseProgram(program.formatted(inCqlString(stub(name, "(done)")))),
+              null);
+      d.start();
+      assertFalse(Files.exists(dir.resolve(name + ".input")));
+      return d.env.exn.getMessage();
+    }
+
+    /**
+     * So is an instance that applies such a function, and one whose schema applies it in an
+     * equation: egglog would take plus(29, 1) and 30 for two values, and leave apart two rows that
+     * the chase makes one.
+     */
+    @Test
+    void refusesAnInstanceOrASchemaThatAppliesAFunctionComputedInJava() throws Exception {
+      String typeside =
+          """
+          typeside Ty = literal {
+            external_types Int -> "java.lang.Integer"
+            external_parsers Int -> "x => java.lang.Integer.parseInt(x)"
+            external_functions plus : Int, Int -> Int = "(x, y) => x + y" }
+          """;
+      String msg =
+          refusedBeforeEgglogStarts(
+              "applied",
+              typeside
+                  + """
+                  schema S = literal : Ty { entities Person attributes age : Person -> Int }
+                  instance I = literal : S {
+                    generators a b : Person equations a.age = plus(29, 1) b.age = 30 }
+                  constraints C = literal : S {
+                    forall p q : Person where p.age = q.age -> where p = q }
+                  instance J = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" }
+                  """);
+      assertTrue(msg.contains("applies plus, which the type side computes in Java"), msg);
+      msg =
+          refusedBeforeEgglogStarts(
+              "law",
+              typeside
+                  + """
+                  schema S = literal : Ty {
+                    entities Person attributes age next : Person -> Int
+                    observation_equations forall p. p.next = plus(p.age, 1) }
+                  instance I = literal : S {
+                    generators a b : Person equations a.age = 30 b.age = 30 }
+                  constraints C = literal : S {
+                    forall p q : Person where p.next = q.next -> where p = q }
+                  instance J = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" }
+                  """);
+      assertTrue(msg.contains("applies plus, which the type side computes in Java"), msg);
+    }
+
+    /**
+     * A constraint written with exists and without unique is refused before egglog starts, unless
+     * the option that allows it is set: egglog would give every row that matches it a witness of
+     * its own, where CQL's own chase adds one only if none is there.
+     */
+    @Test
+    void refusesAConstraintWrittenWithExistsAndWithoutUnique() throws Exception {
+      String msg =
+          refusedBeforeEgglogStarts(
+              "alone",
+              """
+              typeside Ty = literal { types String constants Alice Bob : String }
+              schema S = literal : Ty { entities Person attributes name : Person -> String }
+              instance I = literal : S {
+                generators a b : Person equations a.name = Alice b.name = Bob }
+              constraints C = literal : S {
+                forall p : Person -> exists q : Person where q.name = p.name }
+              instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+              """);
+      assertTrue(msg.contains("A constraint is written with exists and without unique"), msg);
+      assertTrue(msg.contains("set egglog_allow_exists_without_unique = true"), msg);
     }
 
     /**
@@ -885,11 +1142,16 @@ class EgglogProverTest {
         typeside Ty = literal { types Name constants Alice Bob Sales Ops : Name }
         """;
 
-    /** CQL's own chase, and egglog's. */
+    /**
+     * CQL's own chase, and egglog's, which is let chase the constraints that the programs below
+     * write with exists alone: what egglog makes of them is what several tests look at.
+     */
     private static final String CHASES =
         """
         instance Native = chase C I
-        instance Egg = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+        instance Egg = chase C I {
+          options use_egglog_for_chase = true egglog_path = "%s"
+            egglog_allow_exists_without_unique = true }
         """;
 
     /** Two people with distinct names, and a constraint whose witness every person already is. */
@@ -1077,6 +1339,13 @@ class EgglogProverTest {
       }
     }
 
+    /** Whether an instance satisfies constraints, found as CQL's check command finds it. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private boolean satisfies(AqlMultiDriver d, String instance, String constraints) {
+      Constraints c = (Constraints) d.env.defs.eds.get(constraints);
+      return c.triggers((Instance) d.env.defs.insts.get(instance), d.env.defaults).isEmpty();
+    }
+
     /** The answer of the prover; a question that egglog has not answered within 30 s fails. */
     private static <T, C, V> boolean answer(
         EgglogProver<T, C, V> prover, Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
@@ -1178,9 +1447,10 @@ class EgglogProverTest {
     }
 
     /**
-     * egglog fires an existential constraint on every row, whether a witness exists or not, so
-     * Sales gets a nameless member that the native chase does not add. The two results are
-     * homomorphically equivalent but not isomorphic.
+     * egglog fires an existential constraint on every row, whether a witness exists or not, so with
+     * exists alone, which it chases only when the option allows it, Sales gets a nameless member
+     * that the native chase does not add. The two results are homomorphically equivalent but not
+     * isomorphic.
      */
     @Test
     void addsAWitnessThatTheNativeChaseDoesNotNeed() throws Exception {
@@ -1198,6 +1468,36 @@ class EgglogProverTest {
               "name = Bob, works -> (dname = Sales)",
               "name = null, works -> (dname = Ops)",
               "name = null, works -> (dname = Sales)"),
+          rows(d, "Egg", "Person"));
+    }
+
+    /**
+     * With exists unique the egglog chase needs no option, and its result is that of CQL's own
+     * chase: the witness that egglog gives Sales is made one row with the member Sales has, by the
+     * second half of the constraint, and Ops gets a member.
+     */
+    @Test
+    void chasesExistsUniqueAsTheNativeChaseDoes() throws Exception {
+      AqlMultiDriver d =
+          run(
+              NAMES
+                  + """
+                  schema S = literal : Ty {
+                    entities Person Dept
+                    foreign_keys works : Person -> Dept
+                    attributes name : Person -> Name dname : Dept -> Name }
+                  instance I = literal : S {
+                    generators a : Person d e : Dept
+                    equations a.name = Alice a.works = d d.dname = Sales e.dname = Ops }
+                  constraints C = literal : S {
+                    forall x : Dept -> exists unique m : Person where m.works = x }
+                  instance Native = chase C I
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" }
+                  """);
+      assertSameRows(d);
+      assertEquals(
+          List.of("name = Alice, works -> (dname = Sales)", "name = null, works -> (dname = Ops)"),
           rows(d, "Egg", "Person"));
     }
 
@@ -1283,6 +1583,71 @@ class EgglogProverTest {
       assertEquals(List.of("name = Alice", "name = Bob"), rows(d, "Egg", "Person"));
     }
 
+    /**
+     * An equation of the schema holds of every row of the result, as in CQL's own chase, though no
+     * fact and no constraint applies the functions that it is about.
+     */
+    @Test
+    void appliesAnEquationOfTheSchemaThatNothingElseApplies() throws Exception {
+      AqlMultiDriver d =
+          run(
+              LAW
+                  + """
+                  instance Native = chase C I { options require_consistency = false }
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s"
+                      require_consistency = false }
+                  """);
+      assertSameRows(d);
+      for (String chase : List.of("Native", "Egg")) {
+        assertEquals(2, rows(d, chase, "P").size(), chase);
+        assertTrue(satisfies(d, chase, "E"), chase);
+        assertEquals(2, instance(d, chase).algebra().talg().eqsNoDefns().size(), chase);
+      }
+    }
+
+    /** Two premises that apply one function to one attribute, and a constraint given twice. */
+    @Test
+    void chasesPremisesThatApplyOneFunctionToOneAttribute() throws Exception {
+      AqlMultiDriver d =
+          run(
+              SUCCESSORS
+                  + """
+                  instance Native = chase C I { options require_consistency = false }
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s"
+                      require_consistency = false }
+                  """);
+      assertSameRows(d);
+      assertEquals(
+          List.of("age = one, next = two", "age = two, next = succ(one)"), rows(d, "Egg", "P"));
+      assertTrue(satisfies(d, "Egg", "C"));
+    }
+
+    /**
+     * A labelled null of the instance that is the value of no attribute is a value of the result
+     * all the same, as in CQL's own chase: n, beside m and the name of q.
+     */
+    @Test
+    void keepsALabelledNullThatNoAttributeHas() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types Name constants Alice : Name }
+              schema S = literal : Ty { entities P attributes name : P -> Name }
+              instance I = literal : S { generators p q : P n m : Name equations p.name = m }
+              constraints C = literal : S { forall x y : P where x.name = y.name -> where x = y }
+              """
+                  + CHASES);
+      assertSameRows(d);
+      for (String chase : List.of("Native", "Egg")) {
+        assertEquals(3, instance(d, chase).algebra().talg().sks.size(), chase);
+      }
+      assertTrue(
+          instance(d, "Egg").algebra().talg().sks.keySet().toString().matches(".*\\bn\\b.*"),
+          instance(d, "Egg").algebra().talg().sks.keySet().toString());
+    }
+
     /** A premise that applies a function of the type side holds of the rows it should. */
     @Test
     void chasesAPremiseThatAppliesAFunctionOfTheTypeSide() throws Exception {
@@ -1328,6 +1693,282 @@ class EgglogProverTest {
       d = run(program.replace("SECOND", ""));
       String msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Cannot automatically"), msg);
+    }
+
+    /**
+     * egglog applies an equation of the type side to the terms that it holds. With a variable on
+     * one side only, that can leave apart two values that the type side proves equal: here c and d,
+     * by way of g(h(z)), which egglog never holds. Where the type side has such an equation, CQL
+     * asks the result whether it satisfies the constraints, and refuses this one, which has two
+     * rows where the chase has one.
+     */
+    @Test
+    void refusesAResultThatAOneSidedEquationLeftShortOfTheChase() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal {
+                types D constants c d : D functions g m h k : D -> D
+                equations forall x. g(x) = c forall y. m(y) = d forall z. g(h(z)) = m(k(z)) }
+              schema S = literal : Ty { entities P attributes v : P -> D }
+              instance I = literal : S { generators p q : P equations p.v = c q.v = d }
+              constraints C = literal : S { forall x y : P where x.v = y.v -> where x = y }
+              instance Egg = chase C I {
+                options use_egglog_for_chase = true egglog_path = "%s"
+                  require_consistency = false }
+              """);
+      String msg = d.env.exn.getMessage();
+      assertTrue(
+          msg.contains("egglog ended, and its result does not satisfy the constraints"), msg);
+      assertTrue(msg.contains("whose variables are not all on both of its sides"), msg);
+    }
+
+    /**
+     * A result that does satisfy the constraints is the chase, and is returned: with f(x) = c, the
+     * rows whose values are f(d) and c are one row, as in CQL's own chase.
+     */
+    @Test
+    void chasesWithAOneSidedEquationWhereTheResultSatisfiesTheConstraints() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal {
+                types D constants c d : D functions f : D -> D equations forall x. f(x) = c }
+              schema S = literal : Ty { entities P attributes v : P -> D }
+              instance I = literal : S {
+                generators p q r : P equations p.v = f(d) q.v = c r.v = d
+                options require_consistency = false }
+              constraints C = literal : S { forall x y : P where x.v = y.v -> where x = y }
+              instance Native = chase C I { options require_consistency = false }
+              instance Egg = chase C I {
+                options use_egglog_for_chase = true egglog_path = "%s"
+                  require_consistency = false }
+              """);
+      assertNull(d.env.exn);
+      assertEquals(2, rows(d, "Native", "P").size());
+      assertEquals(2, rows(d, "Egg", "P").size());
+      assertTrue(satisfies(d, "Egg", "C"));
+    }
+
+    /**
+     * Arithmetic given by equations in which each variable is on both sides: egglog then finds
+     * every equation between the values that it holds, so the rows whose values are 1 + 1 and 2 are
+     * one row, and so are those of 2 + 1, 1 + 2 and 3 + 0. The result satisfies the constraint by
+     * CQL's own check. CQL's own chase is not run: its provers stop on the instances that it makes
+     * on this type side.
+     */
+    @Test
+    void chasesArithmeticGivenByEquations() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              options prover = completion second_prover = completion
+              typeside Ty = literal {
+                types Nat constants zero : Nat
+                functions succ : Nat -> Nat plus : Nat, Nat -> Nat
+                equations forall x. plus(zero, x) = x
+                  forall x, y. plus(succ(x), y) = succ(plus(x, y)) }
+              schema S = literal : Ty { entities P attributes v : P -> Nat }
+              instance I = literal : S {
+                generators a b c d e : P
+                equations a.v = plus(succ(zero), succ(zero)) b.v = succ(succ(zero))
+                  c.v = plus(succ(succ(zero)), succ(zero))
+                  d.v = plus(succ(zero), succ(succ(zero)))
+                  e.v = plus(succ(succ(succ(zero))), zero) }
+              constraints C = literal : S { forall p q : P where p.v = q.v -> where p = q }
+              instance Egg = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+              """);
+      assertNull(d.env.exn);
+      assertEquals(
+          List.of("v = succ(succ(succ(zero)))", "v = succ(succ(zero))"), rows(d, "Egg", "P"));
+      assertTrue(satisfies(d, "Egg", "C"));
+    }
+
+    /** The row of an instance that its generator names. */
+    private <X, Y> X row(
+        Instance<String, String, Sym, Fk, Att, String, String, X, Y> i, String gen) {
+      for (String en : i.schema().ens) {
+        for (X x : i.algebra().en(en)) {
+          if (i.algebra().printX(en, x).toString().equals(gen)) {
+            return x;
+          }
+        }
+      }
+      throw new AssertionError("no row " + gen);
+    }
+
+    private static Sym symbol(Instance<?, ?, Sym, ?, ?, ?, ?, ?, ?> i, String name) {
+      for (Sym s : i.schema().typeSide.syms.keySet()) {
+        if (s.toString().equals(name)) {
+          return s;
+        }
+      }
+      throw new AssertionError("no symbol " + name);
+    }
+
+    /**
+     * A value that applies a function of the type side to another attribute of its row is that
+     * application, as in CQL's own chase, though egglog prints the attribute itself for it, which
+     * costs less: a.next is succ(a.age).
+     */
+    @Test
+    void keepsAValueThatAppliesAFunctionToAnotherAttribute() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types Int constants one : Int functions succ : Int -> Int }
+              schema S = literal : Ty { entities P attributes age next : P -> Int }
+              instance I = literal : S {
+                generators a b : P equations a.next = succ(a.age) b.age = one b.next = succ(one) }
+              constraints C = literal : S { forall p q : P where p.next = q.next -> where p = q }
+              """
+                  + CHASES);
+      assertNull(d.env.exn);
+      for (String chase : List.of("Native", "Egg")) {
+        var i = instance(d, chase);
+        var a = row(i, "a");
+        var age = i.algebra().att(Att.Att("P", "age"), a);
+        assertEquals(
+            Term.Sym(symbol(i, "succ"), List.of(age)),
+            i.algebra().att(Att.Att("P", "next"), a),
+            chase);
+        assertTrue(i.algebra().hasFreeTypeAlgebra(), chase);
+      }
+    }
+
+    /** A chase that makes the constants Alice and Bob one value. */
+    private static final String EQUATED =
+        """
+        typeside Ty = literal { types String constants Alice Bob : String }
+        schema S = literal : Ty { entities P attributes name : P -> String }
+        instance I = literal : S { generators a b : P equations a.name = Alice b.name = Bob }
+        constraints C = literal : S { forall p q : P -> where p.name = q.name }
+        """;
+
+    /** The egglog chase of C on I, with the options that a chase has by default. */
+    private static final String BY_EGGLOG =
+        """
+        instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
+        """;
+
+    /**
+     * A chase that makes two constants of the type side one value is refused, by egglog's chase as
+     * by CQL's own, unless {@code require_consistency = false}: the type algebra of the result has
+     * an equation of its own. egglog itself merges the two and goes on, so it is CQL that asks the
+     * result, and it names the two constants.
+     */
+    @Test
+    void refusesTwoConstantsMadeOneValueAsTheNativeChaseDoes() throws Exception {
+      String own = run(EQUATED + "instance J = chase C I\n").env.exn.getMessage();
+      assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
+      String egg = run(EQUATED + BY_EGGLOG).env.exn.getMessage();
+      assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
+      assertTrue(
+          egg.contains("The chase makes Bob = Alice: two terms without labelled nulls")
+              || egg.contains("The chase makes Alice = Bob: two terms without labelled nulls"),
+          egg);
+    }
+
+    /**
+     * An instance is asked whether its type algebra has equations of its own only below 16,384
+     * cells, so the chase asks its result itself, whatever its size: here 130 rows of 128
+     * attributes, on one of which the chase makes 1 = 2.
+     */
+    @Test
+    void refusesTwoConstantsMadeOneValueAtAnySize() throws Exception {
+      StringBuilder attributes = new StringBuilder();
+      for (int i = 0; i < 128; i++) {
+        attributes.append(" a").append(i);
+      }
+      StringBuilder rows = new StringBuilder();
+      for (int i = 0; i < 130; i++) {
+        rows.append(" p").append(i);
+      }
+      String program =
+          """
+          typeside Ty = literal { types Nat constants 1 2 : Nat }
+          schema S = literal : Ty { entities P attributes%s : P -> Nat }
+          instance I = literal : S { generators%s : P equations p0.a0 = 1 p0.a1 = 2 }
+          constraints C = literal : S { forall p : P -> where p.a0 = p.a1 }
+          """
+              .formatted(attributes, rows);
+      String msg = run(program + BY_EGGLOG).env.exn.getMessage();
+      assertTrue(
+          msg.contains("The chase makes 2 = 1: two terms without labelled nulls")
+              || msg.contains("The chase makes 1 = 2: two terms without labelled nulls"),
+          msg);
+    }
+
+    /**
+     * A labelled null that the chase makes equal to a constant is that constant from then on, and
+     * no equation is left: x = 2 stops neither chase.
+     */
+    @Test
+    void solvesALabelledNullThatTheChaseMakesAConstant() throws Exception {
+      AqlMultiDriver d =
+          run(
+              """
+              typeside Ty = literal { types Nat constants 1 2 : Nat }
+              schema S = literal : Ty { entities P attributes v : P -> Nat }
+              instance I = literal : S { generators a b : P x : Nat equations a.v = x b.v = 2 }
+              constraints C = literal : S { forall p q : P -> where p.v = q.v }
+              """
+                  + CHASES);
+      assertNull(d.env.exn);
+      for (String chase : List.of("Native", "Egg")) {
+        assertEquals(List.of("v = 2", "v = 2"), rows(d, chase, "P"), chase);
+        assertTrue(instance(d, chase).algebra().hasFreeTypeAlgebra(), chase);
+      }
+    }
+
+    /**
+     * An equation that is left between labelled nulls, here succ(a.age) = succ(b.age), is refused
+     * too, as CQL's own chase refuses it, and is told apart from one between two constants: it need
+     * not contradict anything.
+     */
+    @Test
+    void refusesAnEquationLeftBetweenLabelledNullsAsTheNativeChaseDoes() throws Exception {
+      String program =
+          """
+          typeside Ty = literal { types Int functions succ : Int -> Int }
+          schema S = literal : Ty { entities P attributes age next : P -> Int }
+          instance I = literal : S { generators a b : P equations a.next = b.next }
+          constraints C = literal : S { forall x : P -> where x.next = succ(x.age) }
+          """;
+      String own = run(program + "instance J = chase C I\n").env.exn.getMessage();
+      assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
+      String egg = run(program + BY_EGGLOG).env.exn.getMessage();
+      assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
+      assertTrue(egg.contains("none between two terms without labelled nulls"), egg);
+      assertFalse(egg.contains("The chase makes"), egg);
+    }
+
+    /**
+     * Two constants that the chase makes one value stay equal in the result, as in CQL's own chase,
+     * though egglog prints one of them for both: Alice = Bob, in the type algebra.
+     */
+    @Test
+    void keepsTwoConstantsThatTheChaseEquates() throws Exception {
+      AqlMultiDriver d =
+          run(
+              EQUATED
+                  + """
+                  instance Native = chase C I { options require_consistency = false }
+                  instance Egg = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s"
+                      require_consistency = false }
+                  """);
+      assertNull(d.env.exn);
+      for (String chase : List.of("Native", "Egg")) {
+        var i = instance(d, chase);
+        Term<String, String, Sym, Fk, Att, String, String> alice =
+            Term.Sym(symbol(i, "Alice"), List.of());
+        Term<String, String, Sym, Fk, Att, String, String> bob =
+            Term.Sym(symbol(i, "Bob"), List.of());
+        assertTrue(i.dp().eq(null, alice, bob), chase);
+        assertEquals(1, i.algebra().talg().eqsNoDefns().size(), chase);
+        assertFalse(i.algebra().hasFreeTypeAlgebra(), chase);
+      }
     }
   }
 }

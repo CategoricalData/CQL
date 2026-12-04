@@ -313,8 +313,8 @@ class AqlOptionsTest {
     @Test
     void proverOptionNamesListsTheEgglogOptionsTwice() {
       List<AqlOption> names = new ArrayList<>(AqlOptions.proverOptionNames());
-      assertEquals(23, names.size());
-      assertEquals(21, new HashSet<>(names).size());
+      assertEquals(24, names.size());
+      assertEquals(22, new HashSet<>(names).size());
       assertEquals(2, names.stream().filter(op -> op == AqlOption.egglog_bound).count());
       assertEquals(2, names.stream().filter(op -> op == AqlOption.egglog_path).count());
       assertTrue(names.contains(AqlOption.prover));
