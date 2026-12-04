@@ -305,17 +305,32 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
     Schema<String, String, Sym, Fk, Att> schema = I.schema();
     Program program = chaseProgram(eds, I.collage().toKB());
+    boolean consistent = (Boolean) ops.getOrDefault(AqlOption.require_consistency);
+    // Where the type side has no equations, two different terms without labelled nulls are never
+    // equal, so egglog can find a contradiction itself, in the round that makes it.
+    Stops stops = consistent ? Stops.of(program.names, schema) : null;
+    if (stops != null) {
+      program.lines.addAll(stops.lines);
+    }
     Model model;
     try (Session egglog = Session.start(exePath)) {
       egglog.load(program);
-      egglog.run(List.of("(run-schedule (saturate (run)))"));
+      egglog.run(
+          List.of(
+              stops == null
+                  ? "(run-schedule (saturate (run)))"
+                  : "(run-schedule (saturate (run :until (" + Stops.FLAG + "))))"));
+      if (stops != null) {
+        stops.refuse(egglog);
+      }
       model = new Model(egglog, program.names, schema);
     }
     Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(AqlOption.second_prover));
     // As CQL's own chase makes each instance on its way: one whose type algebra has equations of
     // its own, such as 1 = 2, is refused unless require_consistency = false. An instance checks
-    // this only below 16,384 cells, so the result is asked here, whatever its size.
-    boolean consistent = (Boolean) ops.getOrDefault(AqlOption.require_consistency);
+    // this only below 16,384 cells, so the result is asked here, whatever its size. Where egglog
+    // stopped the chase itself, this is not reached; it stays for what egglog does not see: an
+    // equation left between labelled nulls, and the cases that Stops leaves out.
     if (consistent) {
       ret.refuseEquationsOfItsOwn();
     }
@@ -811,6 +826,231 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
     return program;
+  }
+
+  /**
+   * What has egglog end a chase itself when the chase makes two terms without labelled nulls one
+   * value, such as 1 = 2. Where the type side has no equations, two different such terms are never
+   * equal, so a class of egglog's that holds two of them is a contradiction, and nothing else is
+   * one. A rule finds it in the round that makes it, notes the two terms, and sets a flag; the run
+   * goes on {@code :until} the flag holds, so it ends there even where the chase has no end.
+   *
+   * <p>With no function of the type side that takes arguments, such a term is a constant, and the
+   * rule compares the numbers of two constants of one class. With one, each such term has a tag: a
+   * term of a sort of its own, which nothing unites, built as the term is built; the rule compares
+   * the tags of one class. A labelled null has no tag, so an equation between labelled nulls, such
+   * as succ(x) = succ(y), stops nothing.
+   */
+  private static final class Stops {
+    /** The relation without columns that holds once egglog has found a contradiction. */
+    static final String FLAG = "Z";
+
+    /** The sort of the tags. */
+    private static final String TAGS = "Q";
+
+    final List<String> lines = new ArrayList<>();
+    private final Names names;
+
+    /** The relation of the pairs found in each type, with the constructor of its constants. */
+    private final Map<String, String> found = new LinkedHashMap<>();
+
+    /** The egglog name that the name of each tag stands for. */
+    private final Map<String, String> tagged = new HashMap<>();
+
+    private Stops(Names names) {
+      this.names = names;
+    }
+
+    /** The rules for a schema, or null where egglog cannot tell a contradiction: see the class. */
+    static Stops of(Names names, Schema<String, String, Sym, Fk, Att> schema) {
+      if (!schema.typeSide.eqs.isEmpty()) {
+        return null;
+      }
+      Stops stops = new Stops(names);
+      List<String> lines = stops.lines;
+      lines.add("(relation " + FLAG + " ())");
+      // A type in which two constants are one value once computed, or the same number written
+      // differently, such as 1.0 and 1.00, is left out: CQL's type algebra holds those as one value
+      // (TalgSimplifier), so the check once egglog has ended decides, as before.
+      Set<String> types = new LinkedHashSet<>();
+      for (String ty : schema.typeSide.tys) {
+        if (!twins(names, schema, ty)) {
+          types.add(ty);
+        }
+      }
+      boolean functions = false;
+      for (Map.Entry<Sym, Pair<List<String>, String>> f : schema.typeSide.syms.entrySet()) {
+        functions =
+            functions
+                || (!f.getValue().first.isEmpty()
+                    && !schema.typeSide.js.java_fns.containsKey(f.getKey()));
+      }
+      if (!functions) {
+        for (String ty : types) {
+          Chc<String, String> sort = Chc.inLeft(ty);
+          if (names.constantsOf(sort) < 2) {
+            continue;
+          }
+          String constants = names.constants(sort);
+          String pairs = "D" + constants.substring(1);
+          stops.found.put(pairs, constants);
+          lines.add("(relation " + pairs + " (i64 i64))");
+          lines.add(
+              "(rule ((= ("
+                  + constants
+                  + " V0) ("
+                  + constants
+                  + " V1)) (< V0 V1)) (("
+                  + pairs
+                  + " V0 V1) ("
+                  + FLAG
+                  + ")))");
+        }
+        return stops.found.isEmpty() ? null : stops;
+      }
+      lines.add("(sort " + TAGS + ")");
+      for (String ty : types) {
+        Chc<String, String> sort = Chc.inLeft(ty);
+        String constants = names.constants(sort);
+        String tag = TAGS + constants;
+        String has = "G" + constants.substring(1);
+        String pairs = "D" + constants.substring(1);
+        stops.found.put(pairs, constants);
+        stops.tagged.put(tag, constants);
+        lines.add("(constructor " + tag + " (i64) " + TAGS + ")");
+        lines.add("(relation " + has + " (" + names.sort(sort) + " " + TAGS + "))");
+        lines.add("(relation " + pairs + " (" + TAGS + " " + TAGS + "))");
+        lines.add("(rule ((= V0 (" + constants + " V1))) ((" + has + " V0 (" + tag + " V1))))");
+        lines.add(
+            "(rule (("
+                + has
+                + " V0 V1) ("
+                + has
+                + " V0 V2) (!= V1 V2)) (("
+                + pairs
+                + " V1 V2) ("
+                + FLAG
+                + ")))");
+      }
+      for (Map.Entry<Sym, Pair<List<String>, String>> f : schema.typeSide.syms.entrySet()) {
+        List<String> arguments = f.getValue().first;
+        if (arguments.isEmpty()
+            || schema.typeSide.js.java_fns.containsKey(f.getKey())
+            || !types.contains(f.getValue().second)
+            || !types.containsAll(arguments)) {
+          continue;
+        }
+        String name = names.symbol(Head.SymHead(f.getKey()));
+        String tag = TAGS + name;
+        stops.tagged.put(tag, name);
+        StringBuilder applied = new StringBuilder("(").append(name);
+        StringBuilder tags = new StringBuilder("(").append(tag);
+        StringBuilder premise = new StringBuilder();
+        for (int i = 0; i < arguments.size(); i++) {
+          String has = "G" + names.constants(Chc.inLeft(arguments.get(i))).substring(1);
+          applied.append(" V").append(2 * i + 1);
+          tags.append(" V").append(2 * i + 2);
+          premise.append(" (").append(has).append(" V").append(2 * i + 1);
+          premise.append(" V").append(2 * i + 2).append(")");
+        }
+        String has = "G" + names.constants(Chc.inLeft(f.getValue().second)).substring(1);
+        lines.add(
+            "(constructor "
+                + tag
+                + " ("
+                + (TAGS + " ").repeat(arguments.size()).trim()
+                + ") "
+                + TAGS
+                + ")");
+        lines.add(
+            "(rule ((= V0 " + applied + "))" + premise + ") ((" + has + " V0 " + tags + "))))");
+      }
+      return stops;
+    }
+
+    /**
+     * Whether two constants of a type are one value once CQL has computed them, or the same decimal
+     * number written differently.
+     */
+    private static boolean twins(
+        Names names, Schema<String, String, Sym, Fk, Att> schema, String ty) {
+      Set<Object> values = new HashSet<>();
+      for (Object constant : names.numbered.get(names.constants(Chc.inLeft(ty)))) {
+        Head<?, ?, ?, ?, ?, ?, ?> h = (Head<?, ?, ?, ?, ?, ?, ?>) constant;
+        Term<String, String, Sym, Fk, Att, Void, Void> term =
+            h.obj() != null
+                ? Term.Obj(h.obj(), ty)
+                : Term.Sym((Sym) h.sym(), Collections.emptyList());
+        term = schema.typeSide.js.reduce(term);
+        Object value = term.obj() instanceof BigDecimal d ? d.stripTrailingZeros() : term;
+        if (!values.add(value)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /** Refuses the chase if egglog has found a contradiction, naming the two terms. */
+    void refuse(Session egglog) {
+      if (!egglog.holds("(check (" + FLAG + "))")) {
+        return;
+      }
+      String first = null;
+      try (TempFiles files = new TempFiles()) {
+        for (Map.Entry<String, String> pairs : found.entrySet()) {
+          Path file = files.file(pairs.getKey(), ".csv");
+          egglog.run(
+              List.of(
+                  "(print-function "
+                      + pairs.getKey()
+                      + " :file "
+                      + Session.quoted(file.toString())
+                      + " :mode csv)"));
+          for (Sexp row : Sexp.rows(file, pairs.getKey(), 2)) {
+            String text =
+                shown(row.args.get(0), pairs.getValue())
+                    + " = "
+                    + shown(row.args.get(1), pairs.getValue());
+            if (first == null || text.compareTo(first) < 0) {
+              first = text;
+            }
+          }
+        }
+      } catch (IOException e) {
+        throw new RuntimeException("CQL cannot exchange files with egglog: " + e.getMessage(), e);
+      }
+      throw new RuntimeException(
+          "The chase makes "
+              + first
+              + ": two terms without labelled nulls, which the type side does not prove equal."
+              + " egglog stopped the chase when it found them. Set require_consistency = false to"
+              + " proceed.");
+    }
+
+    /**
+     * A term that egglog found, written as CQL's check once egglog has ended writes the values of a
+     * result: a constant of the type side by its name, a value of a Java type as CQL shows it.
+     */
+    private String shown(Sexp term, String constants) {
+      return term(term, constants).toString(false);
+    }
+
+    /** The CQL term of a constant, given by its number, or of a tag. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Term<?, ?, ?, ?, ?, ?, ?> term(Sexp term, String constants) {
+      if (term.bare) {
+        return Term.Head((Head) names.numbered.get(constants).get(term.number()), List.of());
+      }
+      String name = tagged.get(term.head);
+      if (names.numbered.containsKey(name)) {
+        return Term.Head((Head) names.numbered.get(name).get(term.args.get(0).number()), List.of());
+      }
+      List arguments = new ArrayList<>();
+      for (Sexp argument : term.args) {
+        arguments.add(term(argument, null));
+      }
+      return Term.Head((Head) names.named.get(name), arguments);
+    }
   }
 
   /** A function that the type side computes in Java and that a term applies, or null. */

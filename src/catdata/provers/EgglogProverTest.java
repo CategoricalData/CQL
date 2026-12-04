@@ -788,6 +788,9 @@ class EgglogProverTest {
               "(constructor K0_q (S1_Person) S1_Person)\n"
                   + witness
                   + """
+                  (relation Z ())
+                  (relation D0_String (i64 i64))
+                  (rule ((= (C0_String V0) (C0_String V1)) (< V0 V1)) ((D0_String V0 V1) (Z)))
                   (ruleset R1)
                   (relation L0 (i64))
                   (rule ((L0 V0)) ((U0_String (C0_String V0))) :ruleset R1)
@@ -800,7 +803,8 @@ class EgglogProverTest {
                   :ruleset R1)
                   (input L2 FILE)
                   (run R1 1)
-                  (run-schedule (saturate (run)))
+                  (run-schedule (saturate (run :until (Z))))
+                  (check (Z))
                   (print-function U0_String :file FILE :mode csv)
                   (print-function U1_Person :file FILE :mode csv)
                   (function I0_String (S0_String) i64 :no-merge)
@@ -1853,20 +1857,20 @@ class EgglogProverTest {
 
     /**
      * A chase that makes two constants of the type side one value is refused, by egglog's chase as
-     * by CQL's own, unless {@code require_consistency = false}: the type algebra of the result has
-     * an equation of its own. egglog itself merges the two and goes on, so it is CQL that asks the
-     * result, and it names the two constants.
+     * by CQL's own, unless {@code require_consistency = false}. Where the type side has no
+     * equations, egglog stops the chase itself, in the round that makes the two one value, and the
+     * message names them.
      */
     @Test
     void refusesTwoConstantsMadeOneValueAsTheNativeChaseDoes() throws Exception {
       String own = run(EQUATED + "instance J = chase C I\n").env.exn.getMessage();
       assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
       String egg = run(EQUATED + BY_EGGLOG).env.exn.getMessage();
-      assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
       assertTrue(
-          egg.contains("The chase makes Bob = Alice: two terms without labelled nulls")
-              || egg.contains("The chase makes Alice = Bob: two terms without labelled nulls"),
+          egg.contains("The chase makes Alice = Bob: two terms without labelled nulls")
+              || egg.contains("The chase makes Bob = Alice: two terms without labelled nulls"),
           egg);
+      assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
     }
 
     /**
@@ -1941,6 +1945,144 @@ class EgglogProverTest {
       assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
       assertTrue(egg.contains("none between two terms without labelled nulls"), egg);
       assertFalse(egg.contains("The chase makes"), egg);
+    }
+
+    /**
+     * A chase that has no end, and makes two constants one value in its first round: every
+     * department has one office sited in it, and an office that the chase adds has an owner of its
+     * own, which needs an office in turn. egglog stops it in that round, as CQL's own chase stops;
+     * without the stop egglog would run to the timeout.
+     */
+    @Test
+    void stopsAChaseWithoutEndThatMakesTwoConstantsOneValue() throws Exception {
+      String program =
+          """
+          typeside Ty = literal { types Name constants Sales Ops : Name }
+          schema S = literal : Ty {
+            entities Dept Office
+            foreign_keys owner : Office -> Dept site : Office -> Dept
+            attributes name : Dept -> Name }
+          instance I = literal : S {
+            generators a b : Dept u : Office equations u.site = a a.name = Sales b.name = Ops }
+          constraints C = literal : S {
+            forall x : Dept -> exists unique y : Office where y.site = x
+            forall x y : Dept -> where x.name = y.name }
+          """;
+      String own = run(program + "instance J = chase C I\n").env.exn.getMessage();
+      assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
+      String egg =
+          run(program
+                  + """
+                  instance J = chase C I {
+                    options use_egglog_for_chase = true egglog_path = "%s" timeout = 60 }
+                  """)
+              .env
+              .exn
+              .getMessage();
+      assertTrue(
+          egg.contains("The chase makes Ops = Sales: two terms without labelled nulls")
+              || egg.contains("The chase makes Sales = Ops: two terms without labelled nulls"),
+          egg);
+      assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
+    }
+
+    /**
+     * With a function in the type side, each term without labelled nulls has a tag, and a class
+     * that holds two different tags stops the chase: succ(1) = 2 does, succ(x) = y between labelled
+     * nulls does not.
+     */
+    @Test
+    void stopsAtTwoTermsWithoutLabelledNullsThatAFunctionMakesEqual() throws Exception {
+      String typeSide =
+          """
+          typeside Ty = literal { types Nat constants 1 2 : Nat functions succ : Nat -> Nat }
+          schema S = literal : Ty { entities P attributes v w : P -> Nat }
+          constraints C = literal : S { forall p : P -> where p.v = p.w }
+          """;
+      String egg =
+          run(typeSide
+                  + """
+                  instance I = literal : S {
+                    generators a b : P x y : Nat
+                    equations a.v = succ(1) a.w = 2 b.v = succ(x) b.w = y }
+                  """
+                  + BY_EGGLOG)
+              .env
+              .exn
+              .getMessage();
+      assertTrue(
+          egg.contains("The chase makes 2 = succ(1): two terms without labelled nulls")
+              || egg.contains("The chase makes succ(1) = 2: two terms without labelled nulls"),
+          egg);
+      assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
+      AqlMultiDriver d =
+          run(
+              typeSide
+                  + """
+              instance I = literal : S {
+                generators b : P x y : Nat equations b.v = succ(x) b.w = y }
+              """
+                  + BY_EGGLOG);
+      assertNull(d.env.exn);
+      assertEquals(1, instance(d, "J").algebra().size("P"));
+    }
+
+    /**
+     * Where the type side has equations, two different terms without labelled nulls can be equal by
+     * the type side, so egglog cannot tell a contradiction: the chase is checked once egglog has
+     * ended, as before.
+     */
+    @Test
+    void leavesATypeSideWithEquationsToTheCheckOnTheResult() throws Exception {
+      String egg =
+          run("""
+                  typeside Ty = literal {
+                    types Nat constants 1 2 : Nat functions succ : Nat -> Nat
+                    equations forall x. succ(succ(x)) = x }
+                  schema S = literal : Ty { entities P attributes v : P -> Nat }
+                  instance I = literal : S { generators a b : P equations a.v = 1 b.v = 2 }
+                  constraints C = literal : S { forall p q : P -> where p.v = q.v }
+                  """
+                  + BY_EGGLOG)
+              .env
+              .exn
+              .getMessage();
+      assertTrue(
+          egg.contains("The chase makes 2 = 1: two terms without labelled nulls")
+              || egg.contains("The chase makes 1 = 2: two terms without labelled nulls"),
+          egg);
+      assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
+      assertFalse(egg.contains("egglog stopped the chase"), egg);
+    }
+
+    /**
+     * A type computed in Java: two of its constants that are different values stop the chase, as
+     * 1.0 and 2.0 do. Two that CQL's type algebra holds as one value, the same number written
+     * differently such as 1.0 and 1.00, leave their type out of the stop, and the chase ends as it
+     * did without it.
+     */
+    @Test
+    void stopsAtTwoValuesOfAJavaTypeUnlessCqlHoldsThemAsOne() throws Exception {
+      String program =
+          """
+          typeside Ty = literal {
+            external_types Dec -> "java.math.BigDecimal"
+            external_parsers Dec -> "x => new java.math.BigDecimal(x)" }
+          schema S = literal : Ty { entities P attributes v : P -> Dec }
+          instance I = literal : S { generators a b : P equations a.v = "1.0" b.v = "OTHER" }
+          constraints C = literal : S { forall p q : P -> where p.v = q.v }
+          """
+              + BY_EGGLOG;
+      String egg = run(program.replace("OTHER", "2.0")).env.exn.getMessage();
+      assertTrue(
+          egg.contains("The chase makes 1.0 = 2.0: two terms without labelled nulls")
+              || egg.contains("The chase makes 2.0 = 1.0: two terms without labelled nulls"),
+          egg);
+      assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
+      AqlMultiDriver d = run(program.replace("OTHER", "1.00"));
+      assertNull(d.env.exn);
+      assertEquals(2, instance(d, "J").algebra().size("P"));
+      assertTrue(instance(d, "J").algebra().hasFreeTypeAlgebra());
     }
 
     /**
