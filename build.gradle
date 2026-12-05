@@ -96,6 +96,10 @@ test {
 
     // Timeout for the full test suite (CQL examples can be slow)
     timeout = java.time.Duration.ofMinutes(15)
+
+    // A new test JVM every 100 test classes: CQL's hash-consed terms are never collected (#4),
+    // so in one JVM the tests' live data comes near Gradle's default 512 MB heap (#166)
+    forkEvery = 100
 }
 
 // --- JaCoCo (Coverage) ---
