@@ -93,6 +93,13 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   private boolean isComplete = false;
   private boolean isCompleteGround = false;
 
+  /**
+   * An equation of the ground complete system with a variable on one side only, or null. Ordered
+   * rewriting cannot apply such an equation in both directions, so while one remains, terms with
+   * different normal forms may still be equal.
+   */
+  private Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> oneSided = null;
+
   // order matters
   private List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> E;
   private final List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> R, G;
@@ -396,41 +403,27 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     return (subsumes0(cand, other) != null);
   }
 
+  /**
+   * The substitution of the variables of {@code other} under which both of its sides are those of
+   * {@code cand}, or null. Both sides are matched at once, so the substitution is one; the
+   * variables of {@code cand} are terms to the matching and are never bound, whatever their names.
+   */
   private Map<V, KBExp<C, V>> subsumes0(
       Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> cand,
       Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> other) {
-    // if (Thread.interrupted()) {
-    // throw new InterruptedException();
-    // }
-    Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> candX = cand;
-
-    if (!Collections.disjoint(candX.first.getVars(), other.first.getVars())
-        || !Collections.disjoint(candX.first.getVars(), other.second.getVars())
-        || !Collections.disjoint(candX.second.getVars(), other.first.getVars())
-        || !Collections.disjoint(candX.second.getVars(), other.second.getVars())) {
-      // System.out.println(cand + " and " + other);
-      // Util.anomaly();
-      candX = freshen(fresh, cand);
-    }
-
-    Map<V, KBExp<C, V>> subst =
-        findSubst(
-            other.first, cand.first, other.third, Util.union(groundInhabited, cand.third.values()));
-    if (subst == null) {
+    Map<V, KBExp<C, V>> subst;
+    try {
+      subst =
+          KBUnifier.findSubst0(
+              List.of(new Pair<>(other.first, cand.first), new Pair<>(other.second, cand.second)),
+              new THashMap<>());
+    } catch (KBUnifier.OkExn e) {
       return null;
     }
-
-    Map<V, KBExp<C, V>> subst2 =
-        findSubst(
-            other.second.substitute(subst),
-            cand.second.substitute(subst),
-            other.third,
-            Util.union(groundInhabited, cand.third.values()));
-    if (subst2 == null) {
+    if (!applies(other.third, subst, Util.union(groundInhabited, cand.third.values()))) {
       return null;
     }
-
-    return KBUnifier.andThen(subst, subst2);
+    return subst;
   }
 
   private List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> filterSubsumed(
@@ -1111,6 +1104,17 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       return false;
     }
     if ((options.semantic_ac && allCpsConfluent(false, true)) || allCpsConfluent(false, false)) {
+      // Ordered rewriting applies an equation only in a direction that leaves no variable unbound.
+      // Where a variable is on one side only, as in u1(x) = u1(y), the instances that need the
+      // other direction, such as u1(u2(c)) -> u1(c), are never applied, so while such an equation
+      // remains, equal normal forms still prove an equation, and different ones prove nothing.
+      oneSided = null;
+      for (Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> e : E) {
+        if (!e.first.getVars().equals(e.second.getVars())) {
+          oneSided = e;
+          break;
+        }
+      }
       isComplete = false;
       isCompleteGround = true;
       return true;
@@ -1146,6 +1150,45 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     return true;
   }
 
+  /**
+   * The term with the arguments of each AC symbol flattened and sorted. Two terms have the same
+   * form exactly when they are equal by the associativity and commutativity of those symbols,
+   * variables and all.
+   */
+  private KBExp<C, V> acNorm(KBExp<C, V> e) {
+    if (e.isVar()) {
+      return e;
+    }
+    C f = e.f();
+    List<KBExp<C, V>> args = new ArrayList<>(e.getArgs().size());
+    for (KBExp<C, V> a : e.getArgs()) {
+      args.add(acNorm(a));
+    }
+    if (!AC_symbols.containsKey(f)) {
+      return kb.factory.KBApp(f, args);
+    }
+    List<KBExp<C, V>> flat = new ArrayList<>();
+    for (KBExp<C, V> a : args) {
+      acFlatten(f, a, flat);
+    }
+    flat.sort((x, y) -> x.toString().compareTo(y.toString()));
+    KBExp<C, V> r = flat.get(flat.size() - 1);
+    for (int i = flat.size() - 2; i >= 0; i--) {
+      r = kb.factory.KBApp(f, List.of(flat.get(i), r));
+    }
+    return r;
+  }
+
+  private void acFlatten(C f, KBExp<C, V> e, List<KBExp<C, V>> out) {
+    if (!e.isVar() && e.f().equals(f)) {
+      for (KBExp<C, V> a : e.getArgs()) {
+        acFlatten(f, a, out);
+      }
+    } else {
+      out.add(e);
+    }
+  }
+
   private boolean eqUpToSorting(KBExp<C, V> a, KBExp<C, V> b, Collection<T> inhab) {
     List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> R0 =
         new ArrayList<>(AC_symbols.keySet().size());
@@ -1178,6 +1221,9 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       if (!lhs.equals(rhs)) {
         if (!ground) {
           return false;
+        }
+        if (options.semantic_ac && !AC_symbols.isEmpty() && acNorm(lhs).equals(acNorm(rhs))) {
+          continue;
         }
         for (Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> ex : G) {
           if (subsumes(new Triple<>(lhs, rhs, e.third), ex)
@@ -1222,7 +1268,23 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
       throw new RuntimeException("System not complete, cannot decide non-ground equality");
     }
-    return qnf(lhs, ctx).equals(qnf(rhs, ctx));
+    if (qnf(lhs, ctx).equals(qnf(rhs, ctx))) {
+      return true;
+    }
+    if (!isComplete && oneSided != null) {
+      throw new RuntimeException(
+          "Cannot decide whether "
+              + lhs
+              + " = "
+              + rhs
+              + ": their normal forms differ, but the equation "
+              + oneSided.first
+              + " = "
+              + oneSided.second
+              + " has a variable on one side only, which ordered rewriting cannot apply in both"
+              + " directions.");
+    }
+    return false;
   }
 
   private KBExp<C, V> qnf(KBExp<C, V> e, Map<V, T> ctx) {
