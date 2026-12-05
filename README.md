@@ -33,6 +33,13 @@ Related projects:
 - [AlgebraicJulia](https://www.algebraicjulia.org)
 - [CQL in Haskell](https://github.com/statebox/cql)
 
+AI Use Policy:
+--------------
+Useful AI-generated contributions (issues or pull requests etc) are welcomed, but AI use must be disclosed
+so that a maintainer can make a decision about human review for every AI-generated contribution.  The human 
+users of AI bear all responsibility for generated content (such as ensuring license compliance).  New issues
+that are given the AI-friendly tag must also be given the needs-human-review tag.
+
 License
 -------
 
