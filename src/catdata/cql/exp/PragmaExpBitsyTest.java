@@ -117,8 +117,8 @@ class PragmaExpBitsyTest {
   }
 
   /**
-   * The server's settings are deleted once they have been read. What it reads as it starts, the
-   * graph's properties and its script, is its owner's only, and in use until Java ends.
+   * The server's settings are read from memory, so no file of them is left. What it reads as it
+   * starts, the graph's properties and its script, is its owner's only, and in use until Java ends.
    */
   @Test
   void keepsOnlyWhatTheServerReads() throws Exception {
