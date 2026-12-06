@@ -167,7 +167,7 @@ public class ColimitSchema<N> implements Semantics {
         };
     Schema<String, String, Sym, Fk, Att> schemaStr2 =
         new Schema<>(ty, ens, atts, fks, eqs, dp, checkJava); // TODO
-    // aql
+    // cql
     // java
     Map<String, String> ensM = (new LinkedHashMap<>(schemaStr.ens.size()));
     for (String k : schemaStr.ens) {
@@ -271,7 +271,7 @@ public class ColimitSchema<N> implements Semantics {
           }
         };
     Schema<String, String, Sym, Fk, Att> schemaStr2 =
-        new Schema<>(ty, schemaStr.ens, schemaStr.atts, fks, eqs, dp, true); // TODO aql java
+        new Schema<>(ty, schemaStr.ens, schemaStr.atts, fks, eqs, dp, true); // TODO cql java
     Map<Fk, Pair<String, List<Fk>>> fksM = new LinkedHashMap<>(schemaStr.fks.size());
     for (Fk k : schemaStr.fks.keySet()) {
       fksM.put(

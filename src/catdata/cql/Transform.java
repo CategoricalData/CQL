@@ -207,7 +207,7 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
     return true;
   }
 
-  // TODO aql alphabetical
+  // TODO cql alphabetical
   private String toString = null;
 
   @Override

@@ -2725,7 +2725,7 @@ public class CombinatorParser implements IAqlParser {
     return ret;
   }
 
-  // TODO: aql reverse order on arguments env
+  // TODO: cql reverse order on arguments env
   private static Parser<MapExpRaw> mapExpRaw() {
 
     Parser<List<String>> p1 = ident.sepBy1(token("."));
@@ -3135,6 +3135,6 @@ public class CombinatorParser implements IAqlParser {
   private static final Parser<catdata.Pair<List<catdata.Pair<String, String>>, RawTerm>> term2 =
       term().map(x -> new catdata.Pair<>(Collections.<catdata.Pair<String, String>>emptyList(), x));
 
-  // TODO: aql visitor for aql exps?
+  // TODO: cql visitor for cql exps?
 
 }

@@ -68,7 +68,7 @@ public class SqlLoader extends JPanel {
     output.setText("Error in " + name + ": " + msg);
   }
 
-  // TODO: aql print OK only
+  // TODO: cql print OK only
   private void populate() throws SQLException {
     schema = new SqlSchema(conn.getMetaData(), "\"");
     output.setText(schema.toString());

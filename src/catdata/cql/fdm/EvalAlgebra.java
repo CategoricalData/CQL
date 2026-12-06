@@ -226,7 +226,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     } else if (!q.consts.keySet().containsAll(q.params.keySet())) {
       throw new RuntimeException(
           "Missing bindings: "
-              + Util.sep(Util.diff(q.params.keySet(), q.consts.keySet()), ",")); // TODO aql
+              + Util.sep(Util.diff(q.params.keySet(), q.consts.keySet()), ",")); // TODO cql
     } else if (!q.consts.keySet().isEmpty()) {
       q = q.deParam();
     }

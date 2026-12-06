@@ -820,7 +820,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     // buttonPanel.add(nf);
     buttonPanel.add(print);
 
-    Split split = new Split(.5, JSplitPane.VERTICAL_SPLIT); // TODO: aql does not position correctly
+    Split split = new Split(.5, JSplitPane.VERTICAL_SPLIT); // TODO: cql does not position correctly
     split.add(input);
     split.add(output);
 
@@ -1418,7 +1418,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           Thread t = new Thread(runnable);
           try {
             t.start();
-            t.join(10000); // TODO aql
+            t.join(10000); // TODO cql
 
             t.stop();
             if (bot.getText().equals("")) {
@@ -1499,7 +1499,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           Thread t = new Thread(runnable);
           try {
             t.start();
-            t.join(10000); // TODO aql
+            t.join(10000); // TODO cql
 
             // t.stop();
             if (bot.getText().equals("")) {

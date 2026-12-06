@@ -234,7 +234,7 @@ public class Thue<X> {
       return f0.equals(ll);
     }
 
-    // TODO aql bottleneck
+    // TODO cql bottleneck
     private synchronized Optional<Set<ConsList<X>>> close1(Set<ConsList<X>> es, ConsList<X> f0) {
       Set<ConsList<X>> ret = new THashSet<>(es.size());
 
@@ -370,7 +370,7 @@ public class Thue<X> {
           marked.add(l0r0);
           unmarked.remove(l0r0);
         }
-        marked.add(lr); // TODO aql added, only in paper in some
+        marked.add(lr); // TODO cql added, only in paper in some
         unmarked.remove(lr);
       }
     }

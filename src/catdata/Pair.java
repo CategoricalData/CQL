@@ -5,7 +5,7 @@ package catdata;
  */
 public class Pair<T1, T2> /* Comparable<Pair<T1, T2>>, */ {
 
-  public T1 first; // TODO aql make these final. Same for Triple
+  public T1 first; // TODO cql make these final. Same for Triple
   public T2 second;
 
   public void setFirst(T1 x) {

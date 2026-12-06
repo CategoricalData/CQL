@@ -74,7 +74,7 @@ schema s3 = literal : ty4 {
 		prover = completion
 }
 schema ss = prefix s3 "hi"
-# getSchema - see Tutorial\ TSP.aql for an example
+# getSchema - see Tutorial\ TSP.cql for an example
 
 ###### Kind mapping
 

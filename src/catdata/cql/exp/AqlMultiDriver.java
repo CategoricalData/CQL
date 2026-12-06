@@ -37,8 +37,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import org.apache.commons.collections4.list.TreeList;
 
-// TODO aql does assume unique names
-// TODO aql make sure transforms validate
+// TODO cql does assume unique names
+// TODO cql make sure transforms validate
 public final class AqlMultiDriver implements Callable<Unit> {
   private JLabel mem = new JLabel("", JLabel.CENTER);
 

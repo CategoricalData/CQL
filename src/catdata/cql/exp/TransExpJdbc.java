@@ -74,7 +74,7 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
   @Override
   public int hashCode() {
     int prime = 31;
-    int result = super.hashCode(); // TODO aql note
+    int result = super.hashCode(); // TODO cql note
     // result = prime * result + ((clazz == null) ? 0 : clazz.hashCode());
     result = prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
     return result;
@@ -107,7 +107,7 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
     if (dst == null) {
       if (other.dst != null) return false;
     } else if (!dst.equals(other.dst)) return false;
-    return super.equals(obj); // TODO aql note
+    return super.equals(obj); // TODO cql note
   }
 
   @Override

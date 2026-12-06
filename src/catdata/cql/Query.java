@@ -265,7 +265,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
               (pp, qq) -> {
                 m.put(pp, w.gens().apply(pp, qq));
               });
-      ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2))); // TODO aql true is correct here?
+      ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2))); // TODO cql true is correct here?
     }
     return ret;
   }
@@ -298,7 +298,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
               (pp, qq) -> {
                 m.put(pp, w.sks().apply(pp, qq));
               });
-      ret.put(fk2, m); // TODO aql true is correct here?
+      ret.put(fk2, m); // TODO cql true is correct here?
     }
     return ret;
   }
@@ -577,7 +577,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
       }
     }
 
-    return new Blob<>(xens, xatts, xfks, b.sks, b.src, b.dst); // TODO aql no unfolding at type
+    return new Blob<>(xens, xatts, xfks, b.sks, b.src, b.dst); // TODO cql no unfolding at type
   }
 
   private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>
@@ -1447,7 +1447,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
         ret.put(en2, "Empty from clause doesn't work with sql");
         return ret;
       }
-      // TODO aql check name collision
+      // TODO cql check name collision
       String toString2 = " from ";
 
       List<String> temp = new ArrayList<>(gens.size());
@@ -1491,7 +1491,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
         ret.put(en2, "Empty from clause doesn't work with sql");
         return ret;
       }
-      // TODO aql check name collision
+      // TODO cql check name collision
       String toString2 = "\nfrom ";
 
       List<String> temp = new ArrayList<>(gens.size());

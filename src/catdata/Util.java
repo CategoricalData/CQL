@@ -1190,7 +1190,7 @@ public class Util {
   /**
    * Calculates a similarity (a number within 0 and 1) between two strings as 1 / 1 + editDistance
    */
-  public static double similarity(String s1, String s2) { // TODO aql
+  public static double similarity(String s1, String s2) { // TODO cql
     return (1) / ((double) 1 + editDistance(s1, s2));
   }
 

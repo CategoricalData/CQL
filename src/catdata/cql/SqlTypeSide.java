@@ -58,7 +58,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   }
 
   // bit tinyint real numeric date time timestamp
-  // TODO aql do this generically
+  // TODO cql do this generically
   public static int getSqlType(String s) {
     switch (s.toLowerCase()) {
       case "varbinary":
@@ -205,13 +205,13 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 
   public static Map<String, String> jts() {
     Map<String, String> m = new THashMap<>(32);
-    m.put(("Longvarbinary"), "java.util.Optional"); // TODO aql
-    m.put(("Varbinary"), "java.util.Optional"); // TODO aql
-    m.put(("Binary"), "java.util.Optional"); // TODO aql
+    m.put(("Longvarbinary"), "java.util.Optional"); // TODO cql
+    m.put(("Varbinary"), "java.util.Optional"); // TODO cql
+    m.put(("Binary"), "java.util.Optional"); // TODO cql
     m.put(("Bigint"), "java.util.Optional");
     m.put(("Boolean"), "java.util.Optional");
     m.put(("Bit"), "java.util.Optional");
-    m.put(("Char"), "java.util.Optional"); // TODO aql
+    m.put(("Char"), "java.util.Optional"); // TODO cql
     m.put(("Double"), "java.util.Optional");
     m.put(("Double precision"), "java.util.Optional");
     m.put(("Decimal"), "java.util.Optional");
@@ -276,7 +276,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     m.put(
         ("Boolean"),
         "x => { if (!(x.toLowerCase() === \"null\" )) { return java.util.Optional.of(new java.lang.Boolean(x.toLowerCase())) } else { return java.util.Optional.empty() } } ");
-    m.put(("Char"), ID); // TODO aql
+    m.put(("Char"), ID); // TODO cql
     m.put(
         ("Bit"),
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.lang.Boolean(x)) } else { return java.util.Optional.empty() } }");

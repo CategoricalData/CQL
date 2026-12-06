@@ -156,7 +156,7 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof TransExpImport)) // TODO aql note!!!!
+    if (!(obj instanceof TransExpImport)) // TODO cql note!!!!
     return false;
     TransExpImport<?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpImport<?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;

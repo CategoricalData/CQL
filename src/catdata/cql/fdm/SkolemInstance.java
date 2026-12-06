@@ -44,14 +44,14 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           public BiFunction<Pair<X, Att>, Ty, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> sks() {
 
             return (x, y) -> {
-              // catdata.aql.exp.Sym isNull = catdata.aql.exp.Sym.Sym("isNull", new Pair<>(
+              // catdata.cql.exp.Sym isNull = catdata.cql.exp.Sym.Sym("isNull", new Pair<>(
               // Collections.singletonList(y.toString()),"Boolean"));
               Term<Void, En, Void, Fk, Void, Gen, Void> u =
                   algebra().repr(schema().atts.get(x.second).first, x.first);
 
-              //	Term<Ty, En, catdata.aql.exp.Sym, Fk, Att, Gen, Pair<X,Att>> zzz =
+              //	Term<Ty, En, catdata.cql.exp.Sym, Fk, Att, Gen, Pair<X,Att>> zzz =
               // Term.Sym(isNull,Collections.singletonList(u.convert()));
-              //	Term<Ty, En, catdata.aql.exp.Sym, Fk, Att, Gen, Pair<X,Att>> www =
+              //	Term<Ty, En, catdata.cql.exp.Sym, Fk, Att, Gen, Pair<X,Att>> www =
               // Term.Sym(SqlTypeSide.t, Collections.emptyList());
               //	if (dp().eq(null,(Term)zzz,(Term)www)) {
               //		return Term.Obj(Optional.empty(), y);

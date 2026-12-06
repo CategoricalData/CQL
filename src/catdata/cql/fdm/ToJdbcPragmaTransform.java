@@ -35,7 +35,7 @@ public class ToJdbcPragmaTransform<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
   private final AqlOptions options1;
   private final AqlOptions options2;
 
-  // TODO aql column type mapping for jdbc instance export
+  // TODO cql column type mapping for jdbc instance export
   public ToJdbcPragmaTransform(
       String prefix,
       Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,

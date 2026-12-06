@@ -60,7 +60,7 @@ public final class InstExpCoEval<Gen, Sk, X, Y>
 
   @Override
   public SchExp type(AqlTyping G) {
-    if (!J.type(G).equals(Q.type(G).second)) { // TODO aql schema equality
+    if (!J.type(G).equals(Q.type(G).second)) { // TODO cql schema equality
       throw new RuntimeException(
           "Schema of instance is " + J.type(G) + " but target of query is " + Q.type(G).second);
     }

@@ -199,7 +199,7 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         x -> Term.Sk(x));
   }
 
-  // TODO aql note this can fail at runtime
+  // TODO cql note this can fail at runtime
   public Anonymized(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> i) {
     I = i;
     for (Att att : i.schema().atts.keySet()) {

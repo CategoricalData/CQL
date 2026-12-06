@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.function.Predicate;
 
-// TODO aql need compose at all?
+// TODO cql need compose at all?
 public class BinRelSet<X, Y> implements Iterable<Pair<X, Y>> {
 
   /*

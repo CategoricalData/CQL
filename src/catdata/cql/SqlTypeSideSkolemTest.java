@@ -14,6 +14,7 @@ import catdata.Pair;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.sql.Types;
 import java.util.HashMap;
@@ -22,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -34,6 +37,9 @@ class SqlTypeSideSkolemTest {
   private static final Optional<Boolean> T = Optional.of(true);
   private static final Optional<Boolean> F = Optional.of(false);
   private static final Optional<Boolean> U = Optional.empty();
+
+  /** The class names inside the javascript of a java function: Java.type('a.b.C'). */
+  private static final Pattern JAVA_TYPE = Pattern.compile("Java\\.type\\('([^']+)'\\)");
 
   @Nested
   class GetSqlType {
@@ -496,6 +502,33 @@ class SqlTypeSideSkolemTest {
       for (ED ed : c.eds) {
         assertTrue(ed.As.values().stream().allMatch(Chc.inLeft("Int")::equals));
       }
+    }
+  }
+
+  /**
+   * The java functions are javascript that names Java classes, and the javascript engine resolves
+   * those names only when an applied function is evaluated. A stale package therefore fails at run
+   * time rather than at compile time, so check every name up front (#148).
+   */
+  @Nested
+  class JavaFunctions {
+
+    @Test
+    void nameLoadableClasses() throws Exception {
+      Method jfs = SqlTypeSideSkolem.class.getDeclaredMethod("jfs");
+      jfs.setAccessible(true);
+      @SuppressWarnings("unchecked")
+      Map<Sym, String> fns = (Map<Sym, String>) jfs.invoke(null);
+      int found = 0;
+      for (Map.Entry<Sym, String> e : fns.entrySet()) {
+        Matcher m = JAVA_TYPE.matcher(e.getValue());
+        while (m.find()) {
+          found++;
+          String cls = m.group(1);
+          assertDoesNotThrow(() -> Class.forName(cls), e.getKey() + " -> " + cls);
+        }
+      }
+      assertTrue(found > 0, "no Java.type(...) in the java functions");
     }
   }
 }

@@ -10,8 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// TODO aql merge aqldoc with aqlinacan
-// TODO: aql have this execute pragmas?
+// TODO cql merge aqldoc with aqlinacan
+// TODO: cql have this execute pragmas?
 public class AqlInACan {
 
   public static void main(String... args) {

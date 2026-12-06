@@ -955,7 +955,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
       if (!GUI.getDirty(id)) {
         return false;
       }
-    } catch (NullPointerException npe) { // TODO aql weird
+    } catch (NullPointerException npe) { // TODO cql weird
       npe.printStackTrace();
       return true;
     }
@@ -1054,7 +1054,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     return false;
   }
 
-  // TODO aql pull these from options rather than cache here?
+  // TODO cql pull these from options rather than cache here?
   private volatile Boolean enable_outline = false;
   public volatile Boolean outline_alphabetical = false;
   private volatile Boolean outline_on_left = true;

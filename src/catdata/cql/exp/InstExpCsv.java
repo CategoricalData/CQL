@@ -38,7 +38,7 @@ import org.apache.commons.io.input.BOMInputStream;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-// TODO aql reflection uses == instead of equals
+// TODO cql reflection uses == instead of equals
 public class InstExpCsv
     extends InstExpImport<
         Map<String, List<String[]>>, Pair<List<Pair<String, String>>, List<Pair<String, String>>>> {

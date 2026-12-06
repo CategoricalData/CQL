@@ -147,7 +147,7 @@ class ShortestPath<N, E> {
     while (it.hasNext()) {
       ret.add(it.next());
     }
-    return Util.reverse(ret); // TODO aql apparently this is backwards
+    return Util.reverse(ret); // TODO cql apparently this is backwards
   }
 
   private void check(DMG<N, E> G, N s) {

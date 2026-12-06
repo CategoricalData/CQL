@@ -85,7 +85,7 @@ instance J = import_jdbc ""  : sql {
 	Department -> "SELECT id, secretary, name FROM Department"
 
 	options
-		#aql by default prepends the entity to each imported ID, to get uniqueness across entities.
+		#cql by default prepends the entity to each imported ID, to get uniqueness across entities.
 		#to import the IDs verbatim, set the option below to false
 		prepend_entity_on_ids = false
 }

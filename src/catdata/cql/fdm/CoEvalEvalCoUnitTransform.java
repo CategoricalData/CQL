@@ -57,7 +57,7 @@ public class CoEvalEvalCoUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
           Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>,
           Y>
       K; // TODO
-  // aql
+  // cql
   // recomputes
   private final BiFunction<
           Triple<

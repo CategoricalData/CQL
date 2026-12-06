@@ -33,7 +33,7 @@ public class SigmaDeltaCounitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
   private final SigmaInstance<
           Ty, En1, Sym, Fk1, Att1, Pair<En1, X>, Y, En2, Fk2, Att2, Pair<En1, X>, Y>
       K; // TODO
-  // aql
+  // cql
   private final BiFunction<Pair<En1, X>, En2, Term<Void, En2, Void, Fk2, Void, Gen, Void>>
       gens; // = new THashMap<>();
   private final BiFunction<Y, Ty, Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>>

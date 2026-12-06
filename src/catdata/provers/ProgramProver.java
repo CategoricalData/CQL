@@ -20,7 +20,7 @@ l -> r
 
 in worst case, must try all combinations of orientations, but maybe can do better.
 */
-// TODO aql merge constants and functions in typeside
+// TODO cql merge constants and functions in typeside
 public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
 
   private final Iterator<V> fresh;
@@ -38,7 +38,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
     inhabGen(groundInhabited);
   }
 
-  // TODO: aql find some way to cache the fact that something has been proved to
+  // TODO: cql find some way to cache the fact that something has been proved to
   // be a program
   public static <T, C, V> boolean isProgram(
       Iterator<V> fresh, KBTheory<T, C, V> theory, boolean throwerror) {

@@ -72,7 +72,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
       throw new RuntimeException(
           "Missing bindings: "
               + Util.sep(Util.diff(Q.params.keySet(), Q.consts.keySet()), ",")); // TODO
-      // aql
+      // cql
     } else if (!Q.consts.keySet().isEmpty()) {
       Q = Q.deParam();
     }

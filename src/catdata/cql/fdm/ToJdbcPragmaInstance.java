@@ -104,7 +104,7 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
     Statement stmt = conn.createStatement();
     for (En en : I.schema().ens) {
       for (String x : m.get(en).second) {
-        // TODO aql drop foreign keys here first
+        // TODO cql drop foreign keys here first
         //			 System.out.println(x);
         stmt.execute(x);
       }
@@ -141,9 +141,9 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
           hdrQ.add("?");
           Chc<Fk, Att> chc = aHeader;
           if (chc.left) {
-            hdr.add(tick + chc.l.toString() + tick); // TODO aql unsafe
+            hdr.add(tick + chc.l.toString() + tick); // TODO cql unsafe
           } else {
-            hdr.add(tick + chc.r.toString() + tick); // TODO aql unsafe
+            hdr.add(tick + chc.r.toString() + tick); // TODO cql unsafe
           }
         }
         for (X x : I.algebra().en(en)) {

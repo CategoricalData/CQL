@@ -152,7 +152,7 @@ public class ThueSlow<Y, Z> {
         t.add(l0r0);
         marked.add(l0r0);
       }
-      marked.add(lr); // TODO aql added, only in paper in some examples
+      marked.add(lr); // TODO cql added, only in paper in some examples
     }
   }
 
@@ -245,7 +245,7 @@ public class ThueSlow<Y, Z> {
     }
   }
 
-  // TODO aql bottleneck
+  // TODO cql bottleneck
   private static <X> List<List<X>> close1(List<List<X>> List, List<Pair<List<X>, List<X>>> t) {
     Set<List<X>> ret = new THashSet<>(List);
 
@@ -298,7 +298,7 @@ public class ThueSlow<Y, Z> {
   }
 
   // does not include 0 length lists
-  // TODO aql can be list
+  // TODO cql can be list
   private static <X> Collection<Pair<List<X>, List<X>>> split(List<X> l) {
     List<Pair<List<X>, List<X>>> ret = new LinkedList<>();
     for (int i = 1; i < l.size(); i++) {
