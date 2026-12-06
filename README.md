@@ -50,24 +50,9 @@ Copyright (c) 2015+ Conexus AI, Inc.  All rights reserved.
 BSD 3 license for non-commercial use and exploratory/evaluative commercial use; contact us for other licenses.
 https://opensource.org/license/bsd-3-clause
 
-Contains binary distributions of
-
-jparsec (Apache),
-JUNG (BSD),
-RSyntaxTextArea, autocomplete and rstaui (BSD),
-Commons CSV, Exec, and Collections4 (Apache),
-H2 (EPL),
-OpenCSV (Apache),
-JGraph (BSD),
-Javax JSON (CDDL) and json.org JSON (JSON),
-txtmark (Apache),
-GraalVM (MIT),
-Commonmark (BSD),
-commons-lang-3 (Apache),
-Google Guava (Apache),
-Gnu Trove (LGPL),
-Picocli (Apache),
-Apache HttpComponents and Jena (Apache)
+Contains binary distributions of the jars listed in [THIRD_PARTY.md](THIRD_PARTY.md). That
+inventory is generated from `lib/` and records the license metadata found in each jar manifest;
+see the note there about entries without a manifest license.
 
 And a source distribution of
 

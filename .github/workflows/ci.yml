@@ -131,6 +131,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check third-party inventory
+        run: python3 tools/generate_third_party.py --check
       - uses: actions/setup-java@v4
         with:
           java-version: "21"
