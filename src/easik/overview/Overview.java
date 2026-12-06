@@ -616,6 +616,20 @@ public class Overview extends JGraph {
   }
 
   /**
+   * Loads the overview from a copy that is not its own file, such as a temporary file that holds an
+   * example or a transfer from CQL. The overview is left with no file, so that saving it asks
+   * where, and the copy does not go on the list of recent files.
+   *
+   * @param copy The file from which the data will be drawn.
+   */
+  public void openOverviewCopy(File copy) {
+    loadFromXML(copy);
+    setFile(null);
+    setDirty(false);
+    refresh();
+  }
+
+  /**
    * Add a new sketch at point (x,y). Returns the new SketchNode.
    *
    * @param name The name of the new sketch being added

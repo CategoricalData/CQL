@@ -20,6 +20,7 @@ import java.awt.image.ImageProducer;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -43,6 +44,7 @@ import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 
 import catdata.Pair;
+import catdata.TemporaryFiles;
 import catdata.Util;
 import catdata.cql.exp.AqlEnv;
 import catdata.cql.exp.EasikAql;
@@ -249,10 +251,12 @@ public class ApplicationFrame extends EasikFrame {
       toAqlButton.setEnabled(false);
     }
     toAqlButton.addActionListener(x -> {
+      // the document is written to a temporary copy for CQL, deleted once it has been read
+      Path selFile = null;
       try {
-        File selFile = File.createTempFile("aql_easik", Language.CQL.fileExtension());
-        FileSaveAction.saveFileAql(getOverview(), selFile);
-        String str = GuiUtil.readFile(selFile);
+        selFile = TemporaryFiles.file("aql_easik", Language.CQL.fileExtension());
+        FileSaveAction.saveFileAql(getOverview(), selFile.toFile());
+        String str = GuiUtil.readFile(selFile.toFile());
         if (str == null) {
           return;
         }
@@ -262,6 +266,8 @@ public class ApplicationFrame extends EasikFrame {
       } catch (IOException e1) {
         e1.printStackTrace();
         JOptionPane.showMessageDialog(null, "Error, could not create temporary file to transfer to CQL");
+      } finally {
+        TemporaryFiles.delete(selFile);
       }
     });
 
@@ -270,6 +276,9 @@ public class ApplicationFrame extends EasikFrame {
       fromAqlButton.setEnabled(false);
     }
     fromAqlButton.addActionListener(x -> {
+      // the transfer goes through a temporary copy, deleted once it has been read; the document
+      // opened from it has no file of its own
+      Path selFile = null;
       try {
         Pair<AqlEnv, String> p = GUI.getCurrent();
         if (p == null) {
@@ -278,20 +287,19 @@ public class ApplicationFrame extends EasikFrame {
           JOptionPane.showMessageDialog(null, "Please run the CQL program first");
           return;
         }
-        File selFile = File.createTempFile("aql_easik", "easik");
-        FileWriter w = new FileWriter(selFile);
         Set<String> warnings = new HashSet<>();
         String str = EasikAql.aqlToEasik(p.first, p.second, warnings);
-        w.write(str);
-        w.close();
+        selFile = TemporaryFiles.file("aql_easik", "easik", str);
         if (!warnings.isEmpty()) {
           JOptionPane.showMessageDialog(null,
               new CodeTextPanel("CQL to EASIK warnings", Util.sep(warnings, "\n")));
         }
-        getOverview().openOverview(selFile);
+        getOverview().openOverviewCopy(selFile.toFile());
       } catch (IOException e1) {
         e1.printStackTrace();
         JOptionPane.showMessageDialog(null, "Error, could not create temporary file to transfer from CQL");
+      } finally {
+        TemporaryFiles.delete(selFile);
       }
     });
 
@@ -309,19 +317,21 @@ public class ApplicationFrame extends EasikFrame {
       if (!proceed) {
         return;
       }
+      // a temporary copy of the example, deleted once it has been read; a document opened from it has
+      // no file of its own
+      Path selFile = null;
       try {
-        File selFile = File.createTempFile("aql_easik", ex.lang().fileExtension());
-        FileWriter w = new FileWriter(selFile);
-        w.write(ex.getText());
-        w.close();
+        selFile = TemporaryFiles.file("aql_easik", ex.lang().fileExtension(), ex.getText());
         if (ex.lang().equals(Language.EASIK)) {
-          getOverview().openOverview(selFile);
+          getOverview().openOverviewCopy(selFile.toFile());
         } else if (ex.lang().equals(Language.SKETCH)) {
-          new ImportSketchAction(_popupPosition, _overview).actionPerformed0(selFile);
+          new ImportSketchAction(_popupPosition, _overview).actionPerformed0(selFile.toFile());
         }
       } catch (IOException e1) {
         e1.printStackTrace();
         JOptionPane.showMessageDialog(null, "Error, could not create temporary file for example");
+      } finally {
+        TemporaryFiles.delete(selFile);
       }
     });
 

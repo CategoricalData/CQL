@@ -1,11 +1,12 @@
 package catdata.provers;
 
 import catdata.Pair;
-import catdata.Util;
+import catdata.TemporaryFiles;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 
@@ -26,24 +27,30 @@ public class VampireProver<T, C, V> extends DPKB<T, C, V> {
     this.exePath = exePath;
   }
 
-  private static Process runProver(String exePath, long seconds, String tptp) throws IOException {
+  /** Checks that the prover is there, before a file is made for it. */
+  private static void exists(String exePath) {
     File f = new File(exePath);
     if (!f.exists()) {
       throw new RuntimeException("File does not exist: " + exePath);
     }
-    File g = File.createTempFile("CqlVampireProver" + System.currentTimeMillis(), ".tptp");
-    if (g == null) {
-      return Util.anomaly();
-    }
-    Util.writeFile(tptp, g.getAbsolutePath());
-    // System.out.println(g.getAbsolutePath());
-    String str = exePath + " --mode casc -t " + seconds + " " + g.getAbsolutePath();
-    return Runtime.getRuntime().exec(str);
+  }
+
+  /**
+   * Starts Vampire on a problem in a file. The arguments go as a list, so that no path in them is
+   * split at its spaces.
+   */
+  private static Process runProver(String exePath, long seconds, Path problem) throws IOException {
+    return new ProcessBuilder(
+            exePath, "--mode", "casc", "-t", Long.toString(seconds), problem.toString())
+        .start();
   }
 
   public static Pair<Optional<Boolean>, String> check(String exePath, long seconds, String s) {
+    exists(exePath);
+    Path problem = null;
     try {
-      Process proc = runProver(exePath, seconds, s);
+      problem = TemporaryFiles.file("CqlVampireProver", ".tptp", s);
+      Process proc = runProver(exePath, seconds, problem);
       BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
       String line;
@@ -71,13 +78,18 @@ public class VampireProver<T, C, V> extends DPKB<T, C, V> {
     } catch (IOException e) {
       e.printStackTrace();
       throw new RuntimeException("1Internal theorem prover anomaly: " + e.getLocalizedMessage());
+    } finally {
+      TemporaryFiles.delete(problem);
     }
   }
 
   @Override
   public synchronized boolean eq(Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
+    exists(exePath);
+    Path problem = null;
     try {
-      Process proc = runProver(exePath, seconds, kb.tff(ctx, lhs, rhs));
+      problem = TemporaryFiles.file("CqlVampireProver", ".tptp", kb.tff(ctx, lhs, rhs));
+      Process proc = runProver(exePath, seconds, problem);
       BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
       String line;
@@ -100,6 +112,8 @@ public class VampireProver<T, C, V> extends DPKB<T, C, V> {
       throw new RuntimeException("Theorem prover error: did not decide " + lhs + " = " + rhs);
     } catch (IOException e) {
       throw new RuntimeException(e);
+    } finally {
+      TemporaryFiles.delete(problem);
     }
   }
 

@@ -102,8 +102,8 @@ public class FileSaveAction extends AbstractAction {
   }
 
   public static void saveFileAql(Overview overview, File selFile) {
+    // a copy for CQL: the overview keeps its own file
     overview.getDocInfo().updateModificationDate();
     overview.saveToXML(selFile);
-    overview.setFile(selFile);
   }
 }

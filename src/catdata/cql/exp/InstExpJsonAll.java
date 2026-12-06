@@ -2,15 +2,17 @@ package catdata.cql.exp;
 
 import catdata.Null;
 import catdata.Pair;
+import catdata.TemporaryFiles;
 import catdata.Util;
 import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import com.atomgraph.etl.json.JSON2RDF;
-import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -63,25 +65,26 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
       throw new IgnoreException();
     }
 
-    // Open a valid json(-ld) input file
-    InputStream inputStream;
-    try {
-      inputStream = new FileInputStream(jdbcString);
+    // Open a valid json(-ld) input file, and write it as Turtle to a temporary file, which is
+    // deleted once it has been read
+    Path out = null;
+    try (InputStream inputStream = new FileInputStream(jdbcString)) {
+      out = TemporaryFiles.file("jsonload", ".ttl");
+      try (OutputStream outs = Files.newOutputStream(out)) {
+        JSON2RDF json2rdf = new JSON2RDF(inputStream, outs);
 
-      File out = File.createTempFile("jsonload", ".ttl");
-      FileOutputStream outs = new FileOutputStream(out);
-      JSON2RDF json2rdf = new JSON2RDF(inputStream, outs);
-
-      CommandLine.ParseResult parseResult =
-          new CommandLine(json2rdf).parseArgs(new String[] {"cql://json"});
-      if (!CommandLine.printHelpIfRequested(parseResult)) {
-        json2rdf.convert();
+        CommandLine.ParseResult parseResult =
+            new CommandLine(json2rdf).parseArgs(new String[] {"cql://json"});
+        if (!CommandLine.printHelpIfRequested(parseResult)) {
+          json2rdf.convert();
+        }
       }
-      outs.close();
-      return new InstExpRdfAll(out.getAbsolutePath(), Collections.emptyList(), ty).eval(env, isC);
+      return new InstExpRdfAll(out.toString(), Collections.emptyList(), ty).eval(env, isC);
     } catch (Exception e) {
       e.printStackTrace();
       throw new RuntimeException(e.getMessage());
+    } finally {
+      TemporaryFiles.delete(out);
     }
   }
 

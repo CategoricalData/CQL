@@ -25,6 +25,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link PragmaExpCheck2}, {@code command c = check_query Q C D}, which asks the E
@@ -33,6 +34,8 @@ import org.junit.jupiter.api.condition.OS;
  * script that prints one of the lines E ends with.
  */
 class PragmaExpCheck2Test {
+
+  @TempDir static Path dir;
 
   private static final String PROGRAM =
       """
@@ -51,7 +54,7 @@ class PragmaExpCheck2Test {
   /** A stand-in for E that prints the given line. */
   private static String prover(String line) throws Exception {
     assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in prover is a POSIX shell script");
-    Path p = Files.createTempFile("eprover", ".sh");
+    Path p = Files.createTempFile(dir, "eprover", ".sh");
     Files.writeString(p, "#!/bin/sh\necho '" + line + "'\n");
     Files.setPosixFilePermissions(p, PosixFilePermissions.fromString("rwx------"));
     return "e_path = \"" + p + "\"";

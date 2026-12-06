@@ -39,6 +39,25 @@ class VampireProverTest {
     return p.toString();
   }
 
+  /**
+   * An executable that writes to {@code seen} the last argument it is given, the file of the
+   * problem, and "there" if that file is there, and then prints the given line.
+   */
+  private String recorder(Path folder, String line, Path seen) throws Exception {
+    assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in prover is a POSIX shell script");
+    Path p = folder.resolve("recorder");
+    Files.writeString(
+        p,
+        "#!/bin/sh\nfor last; do :; done\n"
+            + "{ echo \"$last\"; if [ -f \"$last\" ]; then echo there; fi; } > '"
+            + seen
+            + "'\necho '"
+            + line
+            + "'\n");
+    assertTrue(p.toFile().setExecutable(true));
+    return p.toString();
+  }
+
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
@@ -100,5 +119,32 @@ class VampireProverTest {
         assertThrows(
             RuntimeException.class, () -> VampireProver.check(stub("n", "nothing"), 1, ""));
     assertEquals("0Internal theorem prover anomaly.", e.getMessage());
+  }
+
+  /** The problem is written to a file for Vampire, and the file is gone once it has answered. */
+  @Test
+  void deletesTheProblemOnceTheProverHasAnswered() throws Exception {
+    Path seen = dir.resolve("seen.txt");
+    String v = recorder(dir, "% SZS status Theorem", seen);
+    assertTrue(new VampireProver<>(v, kb(), 1).eq(Map.of(), c("a"), c("b")));
+    List<String> lines = Files.readAllLines(seen);
+    assertEquals("there", lines.get(1));
+    Path problem = Path.of(lines.get(0));
+    assertTrue(problem.getFileName().toString().endsWith(".tptp"), problem.toString());
+    assertFalse(Files.exists(problem));
+    assertEquals(Optional.of(true), VampireProver.check(v, 1, "fof(x,axiom,$true).").first);
+    lines = Files.readAllLines(seen);
+    assertEquals("there", lines.get(1));
+    assertFalse(Files.exists(Path.of(lines.get(0))));
+  }
+
+  /** The command line goes to Vampire as a list, so a path with a space in it reaches it whole. */
+  @Test
+  void reachesAProverWhosePathHasASpace() throws Exception {
+    Path folder = Files.createDirectory(dir.resolve("vampire prover"));
+    Path seen = dir.resolve("seen.txt");
+    String v = recorder(folder, "% SZS status CounterSatisfiable", seen);
+    assertFalse(new VampireProver<>(v, kb(), 1).eq(Map.of(), c("a"), c("b")));
+    assertEquals("there", Files.readAllLines(seen).get(1));
   }
 }

@@ -1,11 +1,14 @@
 package catdata.provers;
 
 import catdata.Pair;
-import catdata.Util;
+import catdata.TemporaryFiles;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -30,22 +33,10 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
       throw new RuntimeException("File does not exist: " + exePath);
     }
 
+    Path g = null;
     try {
-      File g = File.createTempFile("AqlEProver" + System.currentTimeMillis(), ".tptp");
-      if (g == null) {
-        return Util.anomaly();
-      }
-      Util.writeFile(s, g.getAbsolutePath());
-      //			 System.out.println("sent to E: " + s);
-      // --proof-object
-      String str =
-          exePath
-              + (auto ? " --auto" : "")
-              + " --proof-object --cpu-limit="
-              + seconds
-              + " "
-              + g.getAbsolutePath();
-      proc = Runtime.getRuntime().exec(str);
+      g = TemporaryFiles.file("AqlEProver", ".tptp", s);
+      proc = new ProcessBuilder(command(exePath, auto, "--proof-object", seconds, g)).start();
 
       reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
@@ -74,7 +65,26 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
     } catch (IOException e) {
       e.printStackTrace();
       throw new RuntimeException("1Internal theorem prover anomaly: " + e.getLocalizedMessage());
+    } finally {
+      TemporaryFiles.delete(g);
     }
+  }
+
+  /**
+   * E's command line for a problem in a file, as a list of arguments, so that no path in it is
+   * split at its spaces.
+   */
+  static List<String> command(
+      String exePath, boolean auto, String output, long seconds, Path problem) {
+    List<String> command = new ArrayList<>();
+    command.add(exePath);
+    if (auto) {
+      command.add("--auto");
+    }
+    command.add(output);
+    command.add("--cpu-limit=" + seconds);
+    command.add(problem.toString());
+    return command;
   }
 
   private long seconds;
@@ -92,28 +102,10 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
       throw new RuntimeException("File does not exist: " + exePath);
     }
 
+    Path g = null;
     try {
-      File g = File.createTempFile("AqlEProver" + System.currentTimeMillis(), ".tptp");
-      if (g == null) {
-        return Util.anomaly();
-      }
-      var zzz = kb.tff(ctx, lhs, rhs);
-      Util.writeFile(zzz, g.getAbsolutePath());
-
-      //	System.out.println("-------------");
-
-      //	System.out.println(zzz);
-
-      //	System.out.println("-------------");
-
-      String str =
-          exePath
-              + (auto ? " --auto" : "")
-              + " --silent --cpu-limit="
-              + seconds
-              + " "
-              + g.getAbsolutePath();
-      proc = Runtime.getRuntime().exec(str);
+      g = TemporaryFiles.file("AqlEProver", ".tptp", kb.tff(ctx, lhs, rhs));
+      proc = new ProcessBuilder(command(exePath, auto, "--silent", seconds, g)).start();
 
       reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
@@ -135,6 +127,8 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
       throw new RuntimeException("Theorem prover error: did not decide " + lhs + " = " + rhs);
     } catch (IOException e) {
       throw new RuntimeException(e);
+    } finally {
+      TemporaryFiles.delete(g);
     }
   }
 

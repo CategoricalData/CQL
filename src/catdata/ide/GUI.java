@@ -1,6 +1,7 @@
 package catdata.ide;
 
 import catdata.Pair;
+import catdata.TemporaryFiles;
 import catdata.Unit;
 import catdata.Util;
 import catdata.cql.AqlTester;
@@ -29,6 +30,7 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.FilenameFilter;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -609,15 +611,17 @@ public class GUI extends JPanel {
       return;
     }
     if (e.lang().equals(Language.EASIK)) {
+      // a temporary copy of the example, deleted once it has been read; the document opened from it
+      // has no file of its own
+      Path file = null;
       try {
-        File file = File.createTempFile("easik_", "");
-        FileWriter w = new FileWriter(file);
-        w.write(e.getText());
-        w.close();
-        Easik.getInstance().getFrame().getOverview().openOverview(file);
+        file = TemporaryFiles.file("easik_", "", e.getText());
+        Easik.getInstance().getFrame().getOverview().openOverviewCopy(file.toFile());
         return;
       } catch (Exception ex) {
         ex.printStackTrace();
+      } finally {
+        TemporaryFiles.delete(file);
       }
     }
 

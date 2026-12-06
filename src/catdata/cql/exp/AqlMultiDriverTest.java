@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link AqlMultiDriver}, which evaluates a program on worker threads, as the IDE's
@@ -38,8 +39,10 @@ class AqlMultiDriverTest {
   @Nested
   class Imports {
 
+    @TempDir Path dir;
+
     private Path file(String text) throws Exception {
-      Path p = Files.createTempFile("imported", ".cql");
+      Path p = Files.createTempFile(dir, "imported", ".cql");
       Files.writeString(p, text);
       return p;
     }
@@ -218,7 +221,8 @@ class AqlMultiDriverTest {
       AqlMultiDriver d = new AqlMultiDriver(ExpTestHelpers.parse(PROGRAM), null);
       d.abort();
       assertEquals(
-          "Execution interrupted while waiting.  If execution was not aborted manually, please report.",
+          "Execution interrupted while waiting.  If execution was not aborted manually, please"
+              + " report.",
           d.exn.get(0).getMessage());
     }
 

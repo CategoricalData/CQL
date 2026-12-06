@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link PragmaExpCheck}, {@code command c = check C I}, which fails with the
@@ -52,6 +53,8 @@ class PragmaExpCheckTest {
 
   @Nested
   class Evaluation {
+
+    @TempDir Path dir;
 
     @Test
     void reportsASatisfiedInstance() throws Exception {
@@ -81,7 +84,7 @@ class PragmaExpCheckTest {
 
     @Test
     void writesTheFailingRowsAsJson() throws Exception {
-      Path out = Files.createTempDirectory("check_test").resolve("failing.json");
+      Path out = dir.resolve("failing.json");
       String msg =
           ExpTestHelpers.error(
               program("y", "{ options check_command_export_file = \"" + inCqlString(out) + "\" }"));
@@ -93,7 +96,7 @@ class PragmaExpCheckTest {
 
     @Test
     void writesOnlyTheEntityVariablesOfAFailingRow() throws Exception {
-      Path out = Files.createTempDirectory("check_test").resolve("failing.json");
+      Path out = dir.resolve("failing.json");
       ExpTestHelpers.error(
           program("y", "{ options check_command_export_file = \"" + inCqlString(out) + "\" }")
               .replace(
@@ -105,7 +108,7 @@ class PragmaExpCheckTest {
 
     @Test
     void writesNothingForASatisfiedInstance() throws Exception {
-      Path out = Files.createTempDirectory("check_test").resolve("failing.json");
+      Path out = dir.resolve("failing.json");
       ExpTestHelpers.eval(
           program("x", "{ options check_command_export_file = \"" + inCqlString(out) + "\" }"),
           "chk",
@@ -115,7 +118,6 @@ class PragmaExpCheckTest {
 
     @Test
     void reportsAFileItCannotWrite() throws Exception {
-      Path dir = Files.createTempDirectory("check_test");
       String msg =
           ExpTestHelpers.error(
               program("y", "{ options check_command_export_file = \"" + inCqlString(dir) + "\" }"));
@@ -131,7 +133,8 @@ class PragmaExpCheckTest {
       String program =
           SCHEMA.replace("constraints C = literal : S", "constraints C0 = literal : S")
               + "instance I = literal : S { generators a : A b : B equations a.a1 = x b.b1 = x }\n"
-              + "schema S2 = literal : Ty { entities A B attributes a1 : A -> String c1 : B -> String }\n"
+              + "schema S2 = literal : Ty { entities A B attributes a1 : A -> String c1 : B ->"
+              + " String }\n"
               + "constraints C = literal : S2 { forall a:A -> exists b:B where a.a1 = b.c1 }\n"
               + "command chk = check C I\n";
       String msg = ExpTestHelpers.error(program);

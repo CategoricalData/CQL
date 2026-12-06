@@ -30,10 +30,9 @@ final class TinkerpopTestHelpers implements AutoCloseable {
     }
   }
 
-  /** Starts a server on a free port. */
-  static TinkerpopTestHelpers start() throws Exception {
+  /** Starts a server on a free port, with its files in the given folder. */
+  static TinkerpopTestHelpers start(Path dir) throws Exception {
     int port = freePort();
-    Path dir = Files.createTempDirectory("tinkerpop_test");
     Path graph = dir.resolve("graph.properties");
     Files.writeString(
         graph, "gremlin.graph=org.apache.tinkerpop.gremlin.tinkergraph.structure.TinkerGraph\n");

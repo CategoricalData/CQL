@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link SchExpCsv}, {@code schema S = import_csv "folder" : T}, which declares an
@@ -34,9 +35,11 @@ import org.junit.jupiter.api.Test;
  */
 class SchExpCsvTest {
 
+  @TempDir static Path root;
+
   /** A fresh folder with the given files, each a name and its contents. */
   private static Path folder(String... files) throws Exception {
-    Path dir = Files.createTempDirectory("schexpcsv");
+    Path dir = Files.createTempDirectory(root, "schexpcsv");
     for (int i = 0; i < files.length; i += 2) {
       Files.writeString(dir.resolve(files[i]), files[i + 1]);
     }
