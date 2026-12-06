@@ -1,7 +1,9 @@
 package catdata.cql.exp;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.tinkerpop.gremlin.server.GremlinServer;
@@ -55,9 +57,11 @@ final class TinkerpopTestHelpers implements AutoCloseable {
               config: { ioRegistries: [org.apache.tinkerpop.gremlin.tinkergraph.structure.TinkerIoRegistryV1d0] }}
         """
             .formatted(port, graph, init);
-    Path settings = dir.resolve("server.yaml");
-    Files.writeString(settings, yaml);
-    GremlinServer server = new GremlinServer(Settings.read(settings.toString()));
+    // read from memory: Settings.read(String) never closes the file it reads, and on Windows an
+    // open file would keep JUnit from deleting the folder
+    GremlinServer server =
+        new GremlinServer(
+            Settings.read(new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8))));
     server.start().join();
     return new TinkerpopTestHelpers(port, server);
   }

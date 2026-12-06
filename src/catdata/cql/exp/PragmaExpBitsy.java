@@ -8,7 +8,9 @@ import catdata.cql.AqlOptions;
 import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
@@ -104,7 +106,7 @@ public final class PragmaExpBitsy extends PragmaExp {
 
     // The server reads the graph's properties and its script when it starts, and runs until Java
     // ends: those two files, and a folder made for the database, are deleted when Java ends. Its
-    // settings are deleted once they have been read.
+    // settings are read from memory and have no file.
     if (path.isEmpty()) {
       path = TemporaryFiles.folder("bitsyDB").toString();
     }
@@ -166,13 +168,9 @@ public final class PragmaExpBitsy extends PragmaExp {
         """;
 
     String www = aa + a2 + g + a3;
-    Path f = TemporaryFiles.file("tempfile", ".yaml", www);
-    Settings settings;
-    try {
-      settings = Settings.read(f.toString());
-    } finally {
-      TemporaryFiles.delete(f);
-    }
+    // Settings.read(String) never closes the file it reads, and Windows cannot delete an open file
+    Settings settings =
+        Settings.read(new ByteArrayInputStream(www.getBytes(StandardCharsets.UTF_8)));
     GremlinServer server = new GremlinServer(settings);
     server.start();
     return server;
