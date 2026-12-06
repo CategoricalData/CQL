@@ -70,7 +70,7 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
   public SchExp type(AqlTyping G) {
     SchExp x = I.type(G);
     SchExp y = J.type(G);
-    if (!x.equals(y)) { // TODO aql schema equality
+    if (!x.equals(y)) { // TODO cql schema equality
       throw new RuntimeException("Instances have difference schemas");
     }
     return x;

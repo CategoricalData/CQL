@@ -55,7 +55,7 @@ public class CoEvalEvalUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2,
                     Chc<Triple<String, X, En2>, Y>>>,
             Chc<En1, Ty>>,
         Chc<Chc<Triple<String, X, En2>, Y>, Pair<Integer, Att1>>> {
-  // TODO aql recomputes
+  // TODO cql recomputes
   private final Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Q;
   private final Instance<Ty, En2, Sym, Fk2, Att2, Gen, Sk, X, Y> I;
   private final CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y> J;

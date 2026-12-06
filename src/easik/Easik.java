@@ -75,7 +75,7 @@ public class Easik {
     // if (EasikConstants.RUNNING_ON_MAC) {
     // System.setProperty("apple.laf.useScreenMenuBar", "true");
     // }
-    // this seems to throw lots of null pointer exceptions - ryan TODO aql easik
+    // this seems to throw lots of null pointer exceptions - ryan TODO cql easik
 
     final Easik e = Easik.getInstance();
     e._theFrame.toFront();

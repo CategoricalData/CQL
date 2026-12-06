@@ -23,7 +23,7 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
   public MonoidalProver(KBTheory<T, C, V> th) {
     super(th);
 
-    // !_1 = (might be superflous) TODO aql
+    // !_1 = (might be superflous) TODO cql
     List<Pair<List<Chc<Chc<Unit, T>, C>>, List<Chc<Chc<Unit, T>, C>>>> rules = new LinkedList<>();
     rules.add(
         new Pair<>(

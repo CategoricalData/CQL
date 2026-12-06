@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Vector;
 import java.util.stream.Stream;
 
-// TODO aql: lazy example load?
+// TODO cql: lazy example load?
 
 public class Examples {
 

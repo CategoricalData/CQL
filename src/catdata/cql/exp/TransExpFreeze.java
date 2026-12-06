@@ -3,9 +3,9 @@ package catdata.cql.exp;
 public class TransExpFreeze {
   /*
    * <Ty, En1, Sym, Fk1, Att1, Gen1, Sk1, En2, Fk2, Att2, Gen2, Sk2, X1, Y1, X2,
-   * Y2> extends TransExp<catdata.aql.Var, catdata.aql.Var, catdata.aql.Var,
-   * catdata.aql.Var, ID, Chc<catdata.aql.Var, Pair<ID, Att1>>, ID,
-   * Chc<catdata.aql.Var, Pair<ID, Att1>>> {
+   * Y2> extends TransExp<catdata.cql.Var, catdata.cql.Var, catdata.cql.Var,
+   * catdata.cql.Var, ID, Chc<catdata.cql.Var, Pair<ID, Att1>>, ID,
+   * Chc<catdata.cql.Var, Pair<ID, Att1>>> {
    *
    * public final QueryExp<Ty,En1,Sym,Fk1,Att1,En2,Fk2,Att2> Q; public Chc<Fk2,
    * Att2> t;
@@ -23,9 +23,9 @@ public class TransExpFreeze {
    * Pair<>(new InstExpFreeze<>(Q, t.type(G).first, Collections.emptyList()), new
    * InstExpEval<>(Q, t.type(G).second, Collections.emptyList())); }
    *
-   * @Override public Transform<Ty, En1, Sym, Fk1, Att1, catdata.aql.Var,
-   * catdata.aql.Var, catdata.aql.Var, catdata.aql.Var, ID, Chc<catdata.aql.Var,
-   * Pair<ID, Att1>>, ID, Chc<catdata.aql.Var, Pair<ID, Att1>>> eval0(AqlEnv env)
+   * @Override public Transform<Ty, En1, Sym, Fk1, Att1, catdata.cql.Var,
+   * catdata.cql.Var, catdata.cql.Var, catdata.cql.Var, ID, Chc<catdata.cql.Var,
+   * Pair<ID, Att1>>, ID, Chc<catdata.cql.Var, Pair<ID, Att1>>> eval0(AqlEnv env)
    * { if (t.left) { return Q.eval(env).fks.get(t.l); } else { return
    * Q.eval(env).atts.get(t.r); } }
    *

@@ -174,7 +174,7 @@ public class GUI extends JPanel {
     MenuShortcut s = new MenuShortcut(ctrlS.getKeyCode());
     saveItem.setShortcut(s);
 
-    // TODO aql why doesn't shift mask work? order?
+    // TODO cql why doesn't shift mask work? order?
     MenuShortcut sA = new MenuShortcut(ctrlS.getKeyCode(), true);
     saveAllItem.setShortcut(sA);
     saveAllItem.addActionListener(e -> saveAllAction());
@@ -556,7 +556,7 @@ public class GUI extends JPanel {
     ih.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> c = getSelectedEditor();
-          if (c == null) { // TODO aql refact these actions that depend on selected editor
+          if (c == null) { // TODO cql refact these actions that depend on selected editor
             return;
           }
           if (c instanceof CqlCodeEditor) {
@@ -787,7 +787,7 @@ public class GUI extends JPanel {
     }
   }
 
-  // TODO aql file chooser does not bold the selectable files on mac see
+  // TODO cql file chooser does not bold the selectable files on mac see
   // http://stackoverflow.com/questions/15016176/jfilechooser-showsavedialog-all-files-greyed-out
 
   private static synchronized void doOpen(File f, Language lang) {
@@ -847,7 +847,7 @@ public class GUI extends JPanel {
       for (Language l : Language.values()) {
         if (f.getAbsolutePath().endsWith("." + l.fileExtension())) {
           doOpen(f, l);
-          break; // bc of Fred, now two .aqls
+          break; // bc of Fred, now two .cqls
         }
       }
     }

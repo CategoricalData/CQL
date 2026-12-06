@@ -32,7 +32,7 @@ public class KBTheory<T, C, V> {
     this.tys.addAll(kb2.tys);
     this.syms.putAll(kb2.syms);
     this.eqs = kb2.eqs;
-    // validate(); // TODO aql disable for production
+    // validate(); // TODO cql disable for production
   }
 
   public void add(KBTheory<T, C, V> kb2) {

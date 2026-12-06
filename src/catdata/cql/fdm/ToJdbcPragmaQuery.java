@@ -144,7 +144,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       for (Fk2 fk2 : Q.dst.fksFrom(en2)) {
         select.add(sk(Q.fks.get(fk2), idCol, ty, tick, vlen) + " as " + tick + fk2 + tick);
       }
-      // TODO ADD FOREIGN KEYS aql
+      // TODO ADD FOREIGN KEYS cql
 
       String xxx =
           "  select "

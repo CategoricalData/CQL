@@ -271,7 +271,7 @@ public abstract class Algebra<
 
   public abstract Schema<Ty, En, Sym, Fk, Att> schema();
 
-  // TODO aql cant validate algebras bc are not dps
+  // TODO cql cant validate algebras bc are not dps
 
   public abstract boolean hasNulls();
 
@@ -374,7 +374,7 @@ public abstract class Algebra<
     List<X> ret = new LinkedList<>();
     for (X x : en(en)) {
       if (att(att, x)
-          .equals(Term.Obj(y, schema().atts.get(att).second))) { // TODO aql only works bc free
+          .equals(Term.Obj(y, schema().atts.get(att).second))) { // TODO cql only works bc free
         ret.add(x);
       }
     }
@@ -714,7 +714,7 @@ public abstract class Algebra<
           for (Chc<Fk, Att> aHeader : header) {
             hdrQ.add("?");
             Chc<Fk, Att> chc = aHeader;
-            hdr.add(tick + schema().truncate(chc, true) + tick); // TODO aql unsafe
+            hdr.add(tick + schema().truncate(chc, true) + tick); // TODO cql unsafe
           }
           for (X x : en(en1)) {
             storeMyRecord(

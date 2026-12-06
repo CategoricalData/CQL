@@ -516,7 +516,7 @@ public final class RawTerm {
         msg +=
             "\nAvailable symbols:\n\t"
                 + truncateHard(Util.sep(Util.closest(f.head, col.allSymbolsAsStrings()), "\n\t"));
-        // TODO aql merge this error message with the one above it
+        // TODO cql merge this error message with the one above it
       }
       if (expected != null) {
         String msg2 = expected.left ? "type" : "entity";
@@ -663,7 +663,7 @@ public final class RawTerm {
     }
   }
 
-  // only used for precedences with aql options
+  // only used for precedences with cql options
   public static Head<String, String, Sym, Fk, Att, String, String> toHeadNoPrim(
       String head, Collage<String, String, Sym, Fk, Att, String, String> col) {
     assertUnambig(head, col);
@@ -678,7 +678,7 @@ public final class RawTerm {
     } else if (col.sks().containsKey(head)) {
       return Head.SkHead(head);
     }
-    for (String en : col.getEns()) { // TODO aql won't work with ambig
+    for (String en : col.getEns()) { // TODO cql won't work with ambig
       if (col.fks().containsKey(Fk.Fk(en, head))) {
         return Head.FkHead(Fk.Fk(en, head));
       }
@@ -779,7 +779,7 @@ public final class RawTerm {
     return this;
   }
 
-  // TODO: aql use of toString here is ugly
+  // TODO: cql use of toString here is ugly
   public static RawTerm fold(Set<String> entities, List<String> l, String v) {
     String head = l.get(0);
     if (!entities.contains((head))) {

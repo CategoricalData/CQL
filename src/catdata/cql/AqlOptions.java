@@ -357,6 +357,7 @@ public final class AqlOptions {
       case jdbc_query_export_convert_type -> "varchar";
       case jdbc_default_string -> "jdbc:h2:mem:db1;DB_CLOSE_DELAY=-1";
       case interpret_as_algebra -> false;
+      // "aql_env" is the variable name that exec_js scripts already use; keep it for compatibility.
       case js_env_name -> "aql_env";
       case import_dont_check_closure_unsafe -> false;
       case gui_sample -> true;

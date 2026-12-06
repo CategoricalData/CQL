@@ -298,7 +298,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         if (l.size() != 1) {
           Util.anomaly();
         }
-        //				var ty = ((catdata.aql.exp.Sym)rhs.sym()).ty;
+        //				var ty = ((catdata.cql.exp.Sym)rhs.sym()).ty;
         if (l.get(0).sk() != null) {
           Pair<String, Object> sk = (Pair<String, Object>) l.get(0).sk();
           var w = insts.get(sk.first);

@@ -32,7 +32,7 @@ public class SigmaTransform<
   private final BiFunction<Gen1, En2, Term<Void, En2, Void, Fk2, Void, Gen2, Void>> gens;
   private final BiFunction<Sk1, Ty, Term<Ty, En2, Sym, Fk2, Att2, Gen2, Sk2>> sks;
 
-  // TODO: aql this recomputes the instances
+  // TODO: cql this recomputes the instances
   public SigmaTransform(
       Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> f,
       Transform<Ty, En1, Sym, Fk1, Att1, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,

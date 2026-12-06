@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
-// import catdata.aql.grammar.AqlLexerRules;
-// import catdata.aql.grammar.AqlParser;
+// import catdata.cql.grammar.AqlLexerRules;
+// import catdata.cql.grammar.AqlParser;
 
 /**
  * The real parsers are called with a CharStreams. Wrappers are provided for the interface methods:

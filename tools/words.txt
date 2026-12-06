@@ -19,7 +19,7 @@ adjoint
 mysql
 relvars
 cospan
-AQLs
+CQLs
 counits
 schema_colimit
 coproduct_sigma
@@ -91,7 +91,7 @@ schema
 schemas
 runtime
 sql
-aql
+cql
 fql
 fpql
 opl

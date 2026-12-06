@@ -53,7 +53,7 @@ public class Program<X> implements Prog {
       Collections.synchronizedMap(new THashMap<>());
   /*
    * 'expr' contains the expressions. There are many types of expressions, each
-   * one has its own data structure. see catadata.aql.exp
+   * one has its own data structure. see catdata.cql.exp
    */
   public final Map<String, X> exps = Collections.synchronizedMap(new THashMap<>());
   /*

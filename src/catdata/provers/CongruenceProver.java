@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 // Congruence closure a la Nelson Oppen
-// TODO aql better incremental computation for congruence closure
+// TODO cql better incremental computation for congruence closure
 public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
 
   @Override

@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-// TODO: aql can store these not as sets, but as maps from primary key
+// TODO: cql can store these not as sets, but as maps from primary key
 public class SqlInstance {
 
   private final Map<SqlTable, Set<Map<SqlColumn, Optional<Object>>>> db = new THashMap<>();

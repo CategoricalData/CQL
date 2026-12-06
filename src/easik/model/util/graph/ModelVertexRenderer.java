@@ -215,7 +215,7 @@ public class ModelVertexRenderer<F extends ModelFrame<F, GM, M, N, E>, GM extend
 
     EasikSettings s = Easik.getInstance().getSettings();
 
-    if (v != null) { // TODO aql easik
+    if (v != null) { // TODO cql easik
       _attributes.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, bordercolor));
       _uniqueKeys.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, bordercolor));
 

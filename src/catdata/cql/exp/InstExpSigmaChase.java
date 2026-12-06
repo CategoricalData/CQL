@@ -98,7 +98,7 @@ public final class InstExpSigmaChase<Gen, Sk, X, Y>
     SchExp t0 = I.type(G);
     Pair<SchExp, SchExp> t1 = F.type(G);
 
-    if (!G.eq(t1.first, t0)) { // TODO aql schema equality
+    if (!G.eq(t1.first, t0)) { // TODO cql schema equality
       throw new RuntimeException(
           "Type error: In "
               + this

@@ -9,7 +9,7 @@ import catdata.cql.Term;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-// TODO aql rename to constant?
+// TODO cql rename to constant?
 public class LiteralInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     extends Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 

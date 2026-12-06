@@ -875,7 +875,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
             if (qqq == null) {
               throw new RuntimeException("Not a foreign key: " + pp.first);
             }
-            // Map<String, Chc<String, catdata.aql.exp.Ty>> Map = (
+            // Map<String, Chc<String, catdata.cql.exp.Ty>> Map = (
             // ens0.get(qqq.first).first);
             // Map<String, Chc<Ty, String>> Map1 = Util.map(Map, (k, x) -> new Pair<>(k,
             // x.reverse()));
@@ -1126,8 +1126,8 @@ public class QueryExpRaw extends QueryExp implements Raw {
         // Term<Ty, En, Sym, Fk, Att, Gen, Sk>
         // eqX = RawTerm.infer1x(ens1x, eq.first, eq.second, required, col.convert(),
         // "", src0.typeSide.js).second;
-        // Term<catdata.aql.exp.Ty, catdata.aql.exp.En, catdata.aql.exp.Sym,
-        // catdata.aql.exp.Fk, catdata.aql.exp.Att, Var, Var>
+        // Term<catdata.cql.exp.Ty, catdata.cql.exp.En, catdata.cql.exp.Sym,
+        // catdata.cql.exp.Fk, catdata.cql.exp.Att, Var, Var>
         // eqY = Query.freeze(retX.convert(), params, set);
 
         Triple<

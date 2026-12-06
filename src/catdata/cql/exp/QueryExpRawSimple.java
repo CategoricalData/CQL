@@ -113,7 +113,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
     return src.deps();
   }
 
-  // TODO aql merge with queryexpraw
+  // TODO cql merge with queryexpraw
   @Override
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> src0 = src.eval(env, isC);

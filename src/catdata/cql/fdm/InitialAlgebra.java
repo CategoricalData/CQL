@@ -153,7 +153,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     col.addAll(schema.typeSide.collage());
     // System.out.println("col1 is " + col);
 
-    // TODO AQL performance
+    // TODO CQL performance
     if (!fast && !talg.talg.out.eqsNoDefns().isEmpty() && !schema().typeSide.eqs.isEmpty()) {
       boolean b = false;
       // Util.anomaly();
@@ -245,7 +245,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     col.addAll(schema.typeSide.collage());
     // System.out.println("col1 is " + col);
 
-    // TODO AQL performance
+    // TODO CQL performance
     if (!fast && !talg.talg.out.eqsNoDefns().isEmpty() && !schema().typeSide.eqs.isEmpty()) {
       boolean b = false;
       // Util.anomaly();

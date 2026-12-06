@@ -464,7 +464,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
           it.remove();
           break;
         }
-        // TODO: aql this one redundant?
+        // TODO: cql this one redundant?
         // if (subsumes(cand.reverse12(), e.reverse12())) {
         // it.remove();
         // break;
@@ -500,7 +500,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     } while (to_remove != null);
   }
 
-  // TODO: aql caching might be unsound here - reactivate if possible
+  // TODO: cql caching might be unsound here - reactivate if possible
   private KBExp<C, V> red(
       BiFunction<Chc<V, C>, Chc<V, C>, Boolean> gt,
       @SuppressWarnings("unused") Map<KBExp<C, V>, KBExp<C, V>> cache,
@@ -852,7 +852,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     outer:
     for (List<V> vars : allSubsetsOrderedBySize(ctx.keySet())) {
       if (vars.size()
-          > 3) { // TODO aql just use up to 3 vars for now. 4 takes almost 5 seconds to compute
+          > 3) { // TODO cql just use up to 3 vars for now. 4 takes almost 5 seconds to compute
         continue;
       }
       Collection<PreOrder<V>> cands = PreOrder.allTotal(vars);
@@ -907,7 +907,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     if (!t.equals(red(gt, null, G, R0, t, ctx.values()))) {
       return false;
     }
-    for (Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> e : E) { // TODO aql was E0 = empty
+    for (Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> e : E) { // TODO cql was E0 = empty
       Map<V, KBExp<C, V>> m = subsumes0(new Triple<>(s, t, ctx), e);
       if (m == null) {
         m = subsumes0(new Triple<>(t, s, ctx), e);
@@ -961,7 +961,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     return p;
   }
 
-  // TODO: aql when filtering for subsumed, can also take G into account
+  // TODO: cql when filtering for subsumed, can also take G into account
   int i = 0;
 
   private boolean step() {
@@ -1558,7 +1558,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     }
     rets.sort((x, y) -> Integer.compare(y.first, x.first));
     return Util.get0X(rets).second;
-    // TODO: aql just pick one randomly and make it total randomly.
+    // TODO: cql just pick one randomly and make it total randomly.
   }
 
   // arity-0 < arity-2 < arity-1 < arity-3 < arity-4

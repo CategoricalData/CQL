@@ -232,7 +232,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
     Set<Chc<En1, En2>> ens2 = Chc.or(src.ens, dst.ens);
     Map<Chc<Att1, Att2>, Pair<Chc<En1, En2>, Ty>> atts2 =
-        or(src.atts, dst.atts); // TODO aql these don't need to be
+        or(src.atts, dst.atts); // TODO cql these don't need to be
     // passed as params
     Map<Chc<Chc<Fk1, Fk2>, En1>, Pair<Chc<En1, En2>, Chc<En1, En2>>> fks2 = or2(src.fks, dst.fks);
     Set<
