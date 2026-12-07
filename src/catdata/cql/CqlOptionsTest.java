@@ -88,6 +88,7 @@ class CqlOptionsTest {
       assertEquals(ExternalCodeUtils.LANG_JS, dflt(CqlOption.graal_language));
       assertEquals("jdbc:h2:mem:db1;DB_CLOSE_DELAY=-1", dflt(CqlOption.jdbc_default_string));
       assertEquals(3, dflt(CqlOption.toCoQuery_max_term_size));
+      assertEquals("cql_env", dflt(CqlOption.js_env_name));
     }
 
     @Test

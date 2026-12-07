@@ -217,7 +217,7 @@ public class CqlHelp {
       case jdbc_query_export_convert_type:
         return "Defines the SQL quasi-type to be used with CONVERT statements when emitting SQL for CQL queries.  A good initial guess is VARCHAR for H2 and CHAR for MySQL.";
       case js_env_name:
-        return "Defines the name of the CQL environment being constructed for use with the exec_js command.";
+        return "Defines the name of the CQL environment being constructed for use with the exec_js command.  The default is cql_env; see MIGRATION.md for scripts written before the rename.";
       case maedmax_path:
         return "do not use";
       case map_nulls_arbitrarily_unsafe:
