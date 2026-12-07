@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Query;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
@@ -28,54 +28,54 @@ class EvalAlgebraTest {
     @Test
     void algebraSchemaMatchesQuery() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var eval = new EvalInstance<>(query, inst, AqlOptions.initialOptions);
+      var eval = new EvalInstance<>(query, inst, CqlOptions.initialOptions);
       assertEquals(schema.ens, eval.algebra().schema().ens);
     }
 
     @Test
     void algebraEnReturnsElements() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var eval = new EvalInstance<>(query, inst, AqlOptions.initialOptions);
+      var eval = new EvalInstance<>(query, inst, CqlOptions.initialOptions);
       assertTrue(eval.algebra().en("E").iterator().hasNext());
     }
 
     @Test
     void algebraSizeMatchesInput() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var eval = new EvalInstance<>(query, inst, AqlOptions.initialOptions);
+      var eval = new EvalInstance<>(query, inst, CqlOptions.initialOptions);
       assertEquals(1, eval.algebra().size("E"));
     }
 
     @Test
     void algebraToStringProverNotNull() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var eval = new EvalInstance<>(query, inst, AqlOptions.initialOptions);
+      var eval = new EvalInstance<>(query, inst, CqlOptions.initialOptions);
       assertNotNull(eval.algebra().toStringProver());
     }
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> instance(
-      AqlMultiDriver d, String name) {
+      CqlMultiDriver d, String name) {
     return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
         d.env.defs.insts.get(name);
   }
 
-  private static String error(AqlMultiDriver d) {
+  private static String error(CqlMultiDriver d) {
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
@@ -113,7 +113,7 @@ class EvalAlgebraTest {
           "eval_use_sql_above = 0 eval_sql_persistent_indices = true"
         })
     void findsTheRowsThatTheEvaluationWithoutSqlFinds(String options) throws Exception {
-      AqlMultiDriver d = run(withOptions(options));
+      CqlMultiDriver d = run(withOptions(options));
       assertEquals("", error(d));
       var j = instance(d, "J").algebra();
       var k = instance(d, "K").algebra();
@@ -221,7 +221,7 @@ class EvalAlgebraTest {
     /** Over a {@code sigma_chase} result, the row 2 of B is printed as a row of A. */
     @Test
     void failsToPrintARowOfTwoEntities() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal { types String }
@@ -242,7 +242,7 @@ class EvalAlgebraTest {
 
     @Test
     void delegatesItsTypeAlgebraToTheInstance() throws Exception {
-      AqlMultiDriver d = run(PROGRAM);
+      CqlMultiDriver d = run(PROGRAM);
       var i = instance(d, "I").algebra();
       var k = instance(d, "K").algebra();
       Object y = k.talg().sks.keySet().iterator().next();
@@ -254,7 +254,7 @@ class EvalAlgebraTest {
 
     @Test
     void rejectsAnInstanceOfAnotherSchema() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = sql
@@ -269,7 +269,7 @@ class EvalAlgebraTest {
       var i = instance(d, "I");
       RuntimeException e =
           assertThrows(
-              RuntimeException.class, () -> new EvalAlgebra<>(q, i, AqlOptions.initialOptions));
+              RuntimeException.class, () -> new EvalAlgebra<>(q, i, CqlOptions.initialOptions));
       assertEquals("Anomaly: please report", e.getMessage());
     }
   }

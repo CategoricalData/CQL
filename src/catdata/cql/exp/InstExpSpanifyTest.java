@@ -180,7 +180,7 @@ class InstExpSpanifyTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       InstExpSpanify<?, ?> e = ExpTestHelpers.exp(PROGRAM, "K");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -206,7 +206,7 @@ class InstExpSpanifyTest {
 
     @Test
     void isTypedByItsOwnSchema() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new SchExpInst<>(exp), exp.type(g));
       assertEquals(List.of(new Pair<>("I", Kind.INSTANCE)), new ArrayList<>(exp.deps()));
       assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(exp.direct(g)));
@@ -219,7 +219,7 @@ class InstExpSpanifyTest {
 
     @Test
     void makesTheSchemaOfItsValue() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       InstExpSpanify<?, ?> e = ExpTestHelpers.exp(PROGRAM, "K");
       assertEquals(Set.of("f", "g"), e.makeSchema(env, null).ens);
     }

@@ -21,9 +21,9 @@ import java.util.Set;
 // TODO CQL add dates
 public class SqlTypeSide extends TypeSide<String, Sym> {
 
-  private static Map<AqlOptions, SqlTypeSide> cache = new THashMap<>();
+  private static Map<CqlOptions, SqlTypeSide> cache = new THashMap<>();
 
-  public static synchronized SqlTypeSide SqlTypeSide(AqlOptions ops) {
+  public static synchronized SqlTypeSide SqlTypeSide(CqlOptions ops) {
     SqlTypeSide ret = cache.get(ops);
     if (ret != null) {
       return ret;
@@ -34,13 +34,13 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   }
 
   /** Force language to JavaScript to match hard-coded parsers and functions. */
-  private static AqlOptions modifyOps(AqlOptions ops) {
+  private static CqlOptions modifyOps(CqlOptions ops) {
     Map<String, String> opsMod = Util.mk();
     opsMod.put("graal_language", ExternalCodeUtils.LANG_JS);
-    return new AqlOptions(opsMod, ops);
+    return new CqlOptions(opsMod, ops);
   }
 
-  private SqlTypeSide(AqlOptions ops) {
+  private SqlTypeSide(CqlOptions ops) {
     super(tys(), syms(), eqs(), jts(), jps(), jfs(), modifyOps(ops));
   }
 
@@ -652,7 +652,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     return t;
   }
 
-  public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, AqlOptions op) {
+  public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
     String x = ("x");
     String y = ("y");

@@ -152,7 +152,7 @@ class EdsExpInferTest {
 
     @Test
     void isTypedByTheCombinedSchema() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(infer("A.a1 -> B.b1"));
+      CqlTyping g = ExpTestHelpers.typing(infer("A.a1 -> B.b1"));
       assertEquals(new SchExpVar("ST"), exp.type(g));
       assertEquals(new SchExpVar("ST"), g.defs.eds.get("C"));
     }

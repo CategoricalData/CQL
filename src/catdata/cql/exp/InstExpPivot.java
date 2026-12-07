@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.fdm.CqlPivot;
@@ -36,7 +36,7 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -44,7 +44,7 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   public final Map<String, String> ops;
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return new SchExpPivot<>(I, Collections.emptyList());
   }
 
@@ -54,19 +54,19 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
   }
 
   @Override
   public synchronized Instance<
           String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions strat = new AqlOptions(ops, env.defaults);
+    CqlOptions strat = new CqlOptions(ops, env.defaults);
     Instance<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y> l =
         new CqlPivot<>(I.eval(env, false), strat).J;
     return l;

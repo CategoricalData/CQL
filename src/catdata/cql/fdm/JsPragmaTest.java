@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import catdata.Program;
-import catdata.cql.exp.AqlEnv;
+import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.Exp;
 import java.util.Collections;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ class JsPragmaTest {
   @Test
   void constructorCreatesInstance() {
     Program<Exp<?>> prog = new Program<>(Collections.emptyList(), "");
-    AqlEnv env = new AqlEnv(prog);
+    CqlEnv env = new CqlEnv(prog);
     var pragma = new JsPragma(Collections.emptyList(), Collections.emptyMap(), env);
     assertNotNull(pragma);
   }
@@ -22,7 +22,7 @@ class JsPragmaTest {
   @Test
   void toStringReturnsEmptyBeforeExecute() {
     Program<Exp<?>> prog = new Program<>(Collections.emptyList(), "");
-    AqlEnv env = new AqlEnv(prog);
+    CqlEnv env = new CqlEnv(prog);
     var pragma = new JsPragma(Collections.emptyList(), Collections.emptyMap(), env);
     assertEquals("", pragma.toString());
   }

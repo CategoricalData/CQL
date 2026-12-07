@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Query;
 import catdata.cql.Term;
@@ -84,7 +84,7 @@ public class CoEvalEvalCoUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
   public CoEvalEvalCoUnitTransform(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i,
-      AqlOptions options) {
+      CqlOptions options) {
     if (!q.src.equals(i.schema())) {
       throw new RuntimeException(
           "Q has src schema " + q.src + " but instance has schema " + i.schema());
@@ -113,7 +113,7 @@ public class CoEvalEvalCoUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
           }
           return Util.anomaly();
         };
-    validate((Boolean) options.getOrDefault(AqlOption.dont_validate_unsafe));
+    validate((Boolean) options.getOrDefault(CqlOption.dont_validate_unsafe));
   }
 
   @Override

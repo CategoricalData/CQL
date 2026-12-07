@@ -1,8 +1,8 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import java.util.Collection;
 import java.util.Collections;
@@ -35,7 +35,7 @@ public class EdsExpTinkerpop extends EdsExp {
   public EdsExpTinkerpop() {}
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     return InstExpTinkerpop.makeEds().eval(env, isC);
   }
 
@@ -59,12 +59,12 @@ public class EdsExpTinkerpop extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return new SchExpTinkerpop();
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {}

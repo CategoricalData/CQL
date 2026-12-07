@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Comment;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import java.util.Collection;
 import java.util.Collections;
@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public class CommentExp extends Exp<Comment> {
 
   @Override
-  public Optional<Chc<String, Object>> type(AqlTyping G) {
+  public Optional<Chc<String, Object>> type(CqlTyping G) {
     return Optional.empty();
   }
 
@@ -73,7 +73,7 @@ public class CommentExp extends Exp<Comment> {
   }
 
   @Override
-  public synchronized Comment eval0(AqlEnv env, boolean isC) {
+  public synchronized Comment eval0(CqlEnv env, boolean isC) {
     return new Comment(s, isM);
   }
 
@@ -93,7 +93,7 @@ public class CommentExp extends Exp<Comment> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {}

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class AqlJs<Ty, Sym> {
+public class CqlJs<Ty, Sym> {
 
   private static final String postfix = "";
 
@@ -24,7 +24,7 @@ public class AqlJs<Ty, Sym> {
 
   private final String languageId, languageName;
 
-  public AqlJs(
+  public CqlJs(
       String languageId,
       Map<Sym, Pair<List<Ty>, Ty>> syms,
       Map<Ty, String> java_tys,
@@ -84,14 +84,14 @@ public class AqlJs<Ty, Sym> {
     }
   }
 
-  public AqlJs(
-      AqlOptions ops,
+  public CqlJs(
+      CqlOptions ops,
       Map<Sym, Pair<List<Ty>, Ty>> syms,
       Map<Ty, String> java_tys,
       Map<Ty, String> java_parsers,
       Map<Sym, String> java_fns) {
     this(
-        (String) ops.getOrDefault(AqlOptions.AqlOption.graal_language),
+        (String) ops.getOrDefault(CqlOptions.CqlOption.graal_language),
         syms,
         java_tys,
         java_parsers,
@@ -222,7 +222,7 @@ public class AqlJs<Ty, Sym> {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    AqlJs<?, ?> other = (AqlJs<?, ?>) obj;
+    CqlJs<?, ?> other = (CqlJs<?, ?>) obj;
     if (java_fns == null) {
       if (other.java_fns != null) return false;
     } else if (!java_fns.equals(other.java_fns)) return false;
@@ -237,7 +237,7 @@ public class AqlJs<Ty, Sym> {
 
   @Override
   public String toString() {
-    return "AqlJs [java_tys="
+    return "CqlJs [java_tys="
         + java_tys
         + ", java_parsers="
         + java_parsers

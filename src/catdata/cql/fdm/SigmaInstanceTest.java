@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertEquals(schema.ens, sigma.schema().ens);
     }
   }
@@ -31,7 +31,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(sigma.algebra());
     }
 
@@ -40,7 +40,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(sigma.dp());
     }
 
@@ -49,7 +49,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(sigma.gens());
     }
 
@@ -58,7 +58,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(sigma.sks());
     }
 
@@ -67,7 +67,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertTrue(sigma.requireConsistency());
     }
 
@@ -76,7 +76,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertTrue(sigma.allowUnsafeJava());
     }
 
@@ -85,7 +85,7 @@ class SigmaInstanceTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       sigma.eqs((l, r) -> {});
     }
   }

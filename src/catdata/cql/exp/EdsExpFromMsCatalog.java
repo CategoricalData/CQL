@@ -4,9 +4,9 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.ED;
 import catdata.cql.Kind;
@@ -87,11 +87,11 @@ public final class EdsExpFromMsCatalog extends EdsExp {
   }
 
   @Override
-  public Constraints eval0(AqlEnv env, boolean isC) {
+  public Constraints eval0(CqlEnv env, boolean isC) {
     var J = I.eval(env, isC);
     Schema S0 = S == null ? null : S.eval(env, isC);
-    var ops = new AqlOptions(options, env.defaults);
-    boolean useSimple = (boolean) ops.getOrDefault(AqlOption.sql_constraints_simple);
+    var ops = new CqlOptions(options, env.defaults);
+    boolean useSimple = (boolean) ops.getOrDefault(CqlOption.sql_constraints_simple);
 
     Att table_name = Att.Att("TABLES", "TABLE_NAME");
     Att table_schema = Att.Att("TABLES", "TABLE_SCHEMA");
@@ -108,7 +108,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
     Map<Att, Pair<String, String>> atts = new THashMap<>();
     Set<Att> notNull = new THashSet<>(J.algebra().size("COLUMNS"));
 
-    String sep = (String) ops.getOrDefault(AqlOption.import_col_seperator);
+    String sep = (String) ops.getOrDefault(CqlOption.import_col_seperator);
     // Map<Stromg, List<String>> keys = new THashMap<>(J.algebra().size("TABLES"));
     if (S0 == null) {
       for (String table0 : J.algebra().en("TABLES")) {
@@ -451,7 +451,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
     return ctr;
   }
 
-  private void processNullable(AqlEnv env, List<ED> eds, String ty, Att theAtt, boolean useSimple) {
+  private void processNullable(CqlEnv env, List<ED> eds, String ty, Att theAtt, boolean useSimple) {
     if (useSimple) {
       return;
     }
@@ -474,7 +474,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
   }
 
   private void processUniq(
-      AqlEnv env,
+      CqlEnv env,
       List<ED> eds,
       Map<Att, Pair<String, String>> atts,
       Entry<Pair<String, String>, List<Att>> entry,
@@ -549,7 +549,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
@@ -558,7 +558,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     S.type(G);
     I.type(G);
     return S;

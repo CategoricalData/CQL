@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Collections;
@@ -31,7 +31,7 @@ class DistinctInstanceParallelTest {
     @Test
     void constructorSetsSchema() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       assertEquals(inst.schema().ens, distinct.schema().ens);
     }
   }
@@ -42,35 +42,35 @@ class DistinctInstanceParallelTest {
     @Test
     void gensDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       assertNotNull(distinct.gens());
     }
 
     @Test
     void sksDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       assertNotNull(distinct.sks());
     }
 
     @Test
     void algebraSizePreservedOrReduced() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       assertTrue(distinct.algebra().size("E") <= inst.algebra().size("E"));
     }
 
     @Test
     void requireConsistencyDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       assertEquals(inst.requireConsistency(), distinct.requireConsistency());
     }
 
     @Test
     void allowUnsafeJavaDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       assertEquals(inst.allowUnsafeJava(), distinct.allowUnsafeJava());
     }
   }
@@ -81,7 +81,7 @@ class DistinctInstanceParallelTest {
     @Test
     void eqsDoesNotThrow() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstanceParallel<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstanceParallel<>(inst, CqlOptions.initialOptions);
       distinct.eqs((l, r) -> {});
     }
   }
@@ -114,8 +114,8 @@ class DistinctInstanceParallelTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
         String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
           d.env.defs.insts.get("I");
@@ -124,8 +124,8 @@ class DistinctInstanceParallelTest {
     @Test
     void mergesTheRowsThatAttributesCannotTellApart() throws Exception {
       var i = instance(ATTRIBUTES);
-      var parallel = new DistinctInstanceParallel<>(i, AqlOptions.initialOptions).algebra();
-      var sequential = new DistinctInstance<>(i, AqlOptions.initialOptions).algebra();
+      var parallel = new DistinctInstanceParallel<>(i, CqlOptions.initialOptions).algebra();
+      var sequential = new DistinctInstance<>(i, CqlOptions.initialOptions).algebra();
       assertEquals(2, parallel.size("A"));
       assertEquals(sequential.size("A"), parallel.size("A"));
       assertEquals(sequential.size("B"), parallel.size("B"));
@@ -136,17 +136,17 @@ class DistinctInstanceParallelTest {
     @Test
     void failsWhenAForeignKeyTellsRowsApart() throws Exception {
       var i = instance(ONE_STEP);
-      assertEquals(2, new DistinctInstance<>(i, AqlOptions.initialOptions).algebra().size("A"));
+      assertEquals(2, new DistinctInstance<>(i, CqlOptions.initialOptions).algebra().size("A"));
       RuntimeException e =
           assertThrows(
               RuntimeException.class,
-              () -> new DistinctInstanceParallel<>(i, AqlOptions.initialOptions));
+              () -> new DistinctInstanceParallel<>(i, CqlOptions.initialOptions));
       assertTrue(e.getMessage().endsWith(" not preserved in quotient (anomaly)."), e.getMessage());
     }
 
     @Test
     void decidesEquationsByTheMergedRows() throws Exception {
-      var d = new DistinctInstanceParallel<>(instance(ATTRIBUTES), AqlOptions.initialOptions);
+      var d = new DistinctInstanceParallel<>(instance(ATTRIBUTES), CqlOptions.initialOptions);
       Term<String, String, Sym, Fk, Att, String, String> a1 = Term.Gen("a1");
       assertTrue(d.dp().eq(null, a1, Term.Gen("a2")));
       assertFalse(d.dp().eq(null, a1, Term.Gen("a3")));
@@ -163,7 +163,7 @@ class DistinctInstanceParallelTest {
     @Test
     void wrapsTheAlgebraOfTheInstance() throws Exception {
       var i = instance(ATTRIBUTES);
-      var alg = new DistinctInstanceParallel<>(i, AqlOptions.initialOptions).algebra();
+      var alg = new DistinctInstanceParallel<>(i, CqlOptions.initialOptions).algebra();
       var ia = i.algebra();
       Object a3 = alg.gen("a3");
       assertEquals(ia.printX("A", a3), alg.printX("A", a3));

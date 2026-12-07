@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.fdm.CqlPivot;
@@ -17,9 +17,9 @@ import java.util.function.Consumer;
 public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
   }
 
   public <R, P, E extends Exception> R accept(P params, MapExpVisitor<R, P, E> v) throws E {
@@ -40,7 +40,7 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     return new Pair<>(new SchExpPivot<>(I, Collections.emptyList()), I.type(G));
   }
 
@@ -51,8 +51,8 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
 
   @Override
   public Mapping<String, String, Sym, Fk, catdata.cql.exp.Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isC) {
-    AqlOptions strat = new AqlOptions(ops, env.defaults);
+      CqlEnv env, boolean isC) {
+    CqlOptions strat = new CqlOptions(ops, env.defaults);
     Mapping<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, String, Fk, Att> l =
         new CqlPivot<>(I.eval(env, isC), strat).F;
     return l;

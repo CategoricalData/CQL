@@ -2,9 +2,9 @@ package catdata.cql;
 
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import catdata.ide.CodeTextPanel;
 import catdata.ide.Example;
@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 import javax.swing.JOptionPane;
 import javax.swing.JTabbedPane;
 
-public class AqlTester {
+public class CqlTester {
 
   static String message =
       "This self-test will run all the built-in CQL examples and check for exceptions.  This test cannot be interupted.  This window will disappear for a while. Continue?";
@@ -120,7 +120,7 @@ public class AqlTester {
 
   /**
    * Replaces {@code target} with a copy of the directory {@code source}, then deletes {@code
-   * source}. AqlHelp and AqlExamples generate into a temporary directory, outside the working
+   * source}. CqlHelp and CqlExamples generate into a temporary directory, outside the working
    * directory that deleteFilesCreatedDuring cleans, and that directory can be on another filesystem
    * (for example when /tmp is a tmpfs). File.renameTo then returns false and moves nothing, so this
    * copies instead, and every failure is thrown. The source is listed before the target is deleted,
@@ -163,10 +163,10 @@ public class AqlTester {
 
       try {
         System.out.println(k);
-        Program<Exp<?>> prog = AqlParserFactory.getParser().parseProgram(progs.get(k));
-        AqlMultiDriver driver = new AqlMultiDriver(prog, null);
+        Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(progs.get(k));
+        CqlMultiDriver driver = new CqlMultiDriver(prog, null);
         driver.start(); // blocks
-        AqlEnv env = driver.env;
+        CqlEnv env = driver.env;
         if (env.exn != null) {
           result.put(k, env.exn);
         }

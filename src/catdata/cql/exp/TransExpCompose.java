@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.fdm.ComposeTransform;
@@ -29,7 +29,7 @@ public class TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -69,7 +69,7 @@ public class TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3
   }
 
   @Override
-  public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen3, Sk3, X3, Y3>> type(AqlTyping G) {
+  public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen3, Sk3, X3, Y3>> type(CqlTyping G) {
     Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> l = t1.type(G);
     Pair<InstExp<Gen2, Sk2, X2, Y2>, InstExp<Gen3, Sk3, X3, Y3>> r = t2.type(G);
     if (!l.second.equals(r.first)) {
@@ -84,7 +84,7 @@ public class TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3
 
   @Override
   public Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen3, Sk3, X1, Y1, X3, Y3> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     if (isC) {
       t1.eval(env, true);
       t2.eval(env, true);

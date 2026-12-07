@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.exp.InstExp.InstExpLit;
@@ -19,7 +19,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     return Kind.TRANSFORM;
   }
 
-  public abstract Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(AqlTyping G);
+  public abstract Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(CqlTyping G);
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
@@ -72,7 +72,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
             Object,
             Object,
             Object>
-        eval0(AqlEnv env, boolean isC) {
+        eval0(CqlEnv env, boolean isC) {
       return env.defs.trans.get(var);
     }
 
@@ -104,7 +104,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     @SuppressWarnings("unchecked")
     @Override
     public Pair<InstExp<Object, Object, Object, Object>, InstExp<Object, Object, Object, Object>>
-        type(AqlTyping G) {
+        type(CqlTyping G) {
       if (!G.defs.trans.containsKey(var)) {
         throw new RuntimeException("Not a transform: " + var);
       }
@@ -118,7 +118,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -150,7 +150,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
 
     @Override
     public Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> eval0(
-        AqlEnv env, boolean isC) {
+        CqlEnv env, boolean isC) {
       return trans;
     }
 
@@ -174,12 +174,12 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     }
 
     @Override
-    public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(AqlTyping G) {
+    public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(CqlTyping G) {
       return new Pair<>(new InstExpLit<>(trans.src()), new InstExpLit<>(trans.dst()));
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}

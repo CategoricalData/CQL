@@ -46,7 +46,7 @@ class SchExpFromMsCatalogTest {
 
   @Test
   void isTypedByTheTypesideOfTheCatalog() throws Exception {
-    AqlTyping g = ExpTestHelpers.typing(CATALOG);
+    CqlTyping g = ExpTestHelpers.typing(CATALOG);
     assertEquals(new TyExpVar("Ty"), g.defs.schs.get("S"));
     assertEquals(new TyExpVar("Ty"), exp.type(g));
   }
@@ -71,7 +71,7 @@ class SchExpFromMsCatalogTest {
 
   @Test
   void resolvesToItself() {
-    assertSame(exp, exp.resolve(new AqlTyping(), null));
+    assertSame(exp, exp.resolve(new CqlTyping(), null));
   }
 
   @Test
@@ -119,7 +119,7 @@ class SchExpFromMsCatalogTest {
 
   @Test
   void coacceptBuildsACatalogVariable() {
-    AqlTyping g = new AqlTyping();
+    CqlTyping g = new CqlTyping();
     SchExp e = exp.coaccept(Unit.unit, new TypingInversion(), g);
     assertEquals(new SchExpFromMsCatalog(new InstExpVar("i"), List.of()), e);
     assertEquals(new SchExpMsQuery(new TyExpSql(), "Other"), g.defs.insts.get("i"));

@@ -1,8 +1,8 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.fdm.SubInstance;
@@ -23,7 +23,7 @@ public final class InstExpCore<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -41,18 +41,18 @@ public final class InstExpCore<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return I.type(G);
   }
 
   @Override
   public synchronized SubInstance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions ops = env.defaults;
+    CqlOptions ops = env.defaults;
 
     return SubInstance.subs(ii, ops).second;
   }
@@ -82,5 +82,5 @@ public final class InstExpCore<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

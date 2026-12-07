@@ -165,7 +165,7 @@ class QueryExpComposeTest {
       assertEquals(
           new Pair<>(new SchExpVar("S"), new SchExpVar("S")),
           e.type(ExpTestHelpers.typing(program)));
-      AqlEnv env = ExpTestHelpers.run(program).env;
+      CqlEnv env = ExpTestHelpers.run(program).env;
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
   }

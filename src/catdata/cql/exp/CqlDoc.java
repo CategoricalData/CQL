@@ -24,20 +24,20 @@ import catdata.cql.TypeSide;
 import catdata.graph.DMG;
 import com.github.rjeschke.txtmark.Processor;
 
-public final class AqlDoc implements SemanticsVisitor<String, Unit, RuntimeException> {
+public final class CqlDoc implements SemanticsVisitor<String, Unit, RuntimeException> {
 
-  private final AqlEnv env;
+  private final CqlEnv env;
 
-  public AqlDoc(AqlEnv env) {
+  public CqlDoc(CqlEnv env) {
     this.env = env;
   }
 
-  public static String doc(AqlEnv env, Program<Exp<?>> prog) {
+  public static String doc(CqlEnv env, Program<Exp<?>> prog) {
     if (prog == null || env == null) {
       throw new RuntimeException("Must compile before using HTML output");
     }
     StringBuffer sb = new StringBuffer();
-    AqlDoc doc = new AqlDoc(env);
+    CqlDoc doc = new CqlDoc(env);
     for (String k : prog.order) {
       Exp<?> e = prog.exps.get(k);
       if (e.kind() != Kind.COMMENT) {
@@ -65,7 +65,7 @@ public final class AqlDoc implements SemanticsVisitor<String, Unit, RuntimeExcep
   public <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> String visit(
       String k, Unit arg, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I) {
     return "\n"
-        + AqlInACan.toHtml(
+        + CqlInACan.toHtml(
             env,
             (Instance<
                     String,

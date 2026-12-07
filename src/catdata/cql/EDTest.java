@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.cql.Collage.CCollage;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Collections;
@@ -30,8 +30,8 @@ class EDTest {
   private static final String DEPT = "Department";
   private static final String TY = "Varchar";
 
-  private static AqlOptions ops() {
-    return AqlOptions.initialOptions;
+  private static CqlOptions ops() {
+    return CqlOptions.initialOptions;
   }
 
   /**
@@ -333,7 +333,7 @@ class EDTest {
     void ignoresOptions() {
       // options is deliberately absent from both equals and hashCode: two EDs asserting the same
       // sentence are the same constraint regardless of the prover settings used to check it.
-      ED a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, AqlOptions.initialOptions);
+      ED a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, CqlOptions.initialOptions);
       ED b =
           new ED(
               ctx("a", en()),
@@ -341,7 +341,7 @@ class EDTest {
               eqs(),
               eqs(),
               false,
-              new AqlOptions(Collections.emptyMap(), AqlOptions.initialOptions));
+              new CqlOptions(Collections.emptyMap(), CqlOptions.initialOptions));
       assertEquals(a, b);
       assertEquals(a.hashCode(), b.hashCode());
     }
@@ -603,8 +603,8 @@ class EDTest {
 
     @SuppressWarnings("rawtypes")
     private Transform transform(String name) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       return (Transform) d.env.defs.trans.get(name);
     }

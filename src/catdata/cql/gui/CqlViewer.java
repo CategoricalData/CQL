@@ -14,12 +14,12 @@ import catdata.apg.ApgTransform;
 import catdata.apg.ApgTy;
 import catdata.apg.ApgTypeside;
 import catdata.cql.Algebra;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
 import catdata.cql.Collage;
 import catdata.cql.Comment;
 import catdata.cql.Constraints;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
@@ -32,9 +32,9 @@ import catdata.cql.SemanticsVisitor;
 import catdata.cql.Term;
 import catdata.cql.Transform;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.RawTerm;
@@ -97,11 +97,11 @@ import javax.swing.JTextField;
 public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, RuntimeException> {
 
   private int maxrows;
-  private AqlEnv env;
+  private CqlEnv env;
 
   private boolean showAtts;
 
-  public CqlViewer(int maxrows, @SuppressWarnings("unused") AqlEnv env, boolean showAtts) {
+  public CqlViewer(int maxrows, @SuppressWarnings("unused") CqlEnv env, boolean showAtts) {
     this.maxrows = maxrows;
     this.showAtts = showAtts;
     this.env = env;
@@ -112,7 +112,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   public static JComponent view(
-      String k, Semantics s, int maxrows, Exp<?> exp, AqlEnv env, boolean showAtts) {
+      String k, Semantics s, int maxrows, Exp<?> exp, CqlEnv env, boolean showAtts) {
     JTabbedPane ret = new JTabbedPane();
 
     String l = "Compute time: " + env.performance.get(k) + " s.\n\nSize: " + s.size();
@@ -808,7 +808,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   @SuppressWarnings("rawtypes")
   private static <Ty, En, Sym, Fk, Att, Gen, Sk> JComponent viewDP(
-      DP<Ty, En, Sym, Fk, Att, Gen, Sk> dp, Function<Unit, Collage> col, AqlJs /* <Ty, Sym> */ js) {
+      DP<Ty, En, Sym, Fk, Att, Gen, Sk> dp, Function<Unit, Collage> col, CqlJs /* <Ty, Sym> */ js) {
     CodeTextPanel input = new CodeTextPanel("Input (either equation-in-ctx or term-in-ctx)", "");
     CodeTextPanel output = new CodeTextPanel("Output", "");
 
@@ -836,7 +836,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               return;
             }
             final Triple<List<Pair<String, String>>, RawTerm, RawTerm> y =
-                AqlParserFactory.getParser().parseEq(input.getText());
+                CqlParserFactory.getParser().parseEq(input.getText());
 
             @SuppressWarnings("unchecked")
             final Triple<
@@ -861,7 +861,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     List<JComponent> list = new LinkedList<>();
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     List<En> ens = Util.alphabetical(t.src().schema().ens);
@@ -1699,7 +1699,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     final float perf = env.performance.containsKey(k) ? env.performance.get(k) : 1;
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
 
@@ -1771,7 +1771,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     List<JComponent> list = new LinkedList<>();
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     List<En> ens = Util.alphabetical(t.src().schema().ens);
@@ -2002,7 +2002,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   public Unit visit(String k, JTabbedPane pane, ApgTypeside t) {
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     Object[][] rowData = new Object[t.Bs.size()][3];
@@ -2124,7 +2124,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     List<JComponent> list = new LinkedList<>();
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     Object[][] rowData;
@@ -2170,7 +2170,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     Map<L, Set<e>> map = Util.revS(Util.map(G.Es, (w, v) -> new Pair<>(w, v.first)));
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     for (Entry<L, ApgTy<L>> lt : G.Ls.entrySet()) {
@@ -2243,7 +2243,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     List<JComponent> list = new LinkedList<>();
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     Object[][] rowData = new Object[t.lMap.size()][2];
@@ -2296,7 +2296,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     List<JComponent> list = new LinkedList<>();
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     Object[][] rowData = new Object[Ls.size()][2];

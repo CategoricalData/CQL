@@ -12,7 +12,7 @@ import static org.mockito.Mockito.when;
 import catdata.LineException;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.exp.EdsExp.EdsExpVar;
@@ -140,7 +140,7 @@ class PragmaExpCheckTest {
       String msg = ExpTestHelpers.error(program);
       assertTrue(msg.startsWith("In eval instance, source of query is"), msg);
       PragmaExpCheck<?, ?> e = ExpTestHelpers.exp(program, "chk");
-      AqlTyping g = ExpTestHelpers.typing(program);
+      CqlTyping g = ExpTestHelpers.typing(program);
       RuntimeException t = assertThrows(RuntimeException.class, () -> e.type(g));
       assertEquals("Schema of instance: S does not match constraint schema S2", t.getMessage());
     }
@@ -175,7 +175,7 @@ class PragmaExpCheckTest {
 
     @Test
     void isSkippedAtCompileTime() throws Exception {
-      AqlEnv env = new AqlEnv(ExpTestHelpers.parse(""));
+      CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
       assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
     }
 
@@ -189,8 +189,8 @@ class PragmaExpCheckTest {
       assertEquals(
           Set.of(new Pair<>("C", Kind.CONSTRAINTS), new Pair<>("I", Kind.INSTANCE)),
           Set.copyOf(exp.deps()));
-      assertTrue(exp.allowedOptions().contains(AqlOption.check_command_export_file));
-      assertFalse(exp.allowedOptions().contains(AqlOption.check_warn_instead_of_fail));
+      assertTrue(exp.allowedOptions().contains(CqlOption.check_command_export_file));
+      assertFalse(exp.allowedOptions().contains(CqlOption.check_warn_instead_of_fail));
     }
 
     @Test

@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Query;
 import catdata.cql.Term;
@@ -76,8 +76,8 @@ public class CoEvalTransform<
   public CoEvalTransform(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Transform<Ty, En2, Sym, Fk2, Att2, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,
-      AqlOptions options1,
-      AqlOptions options2) {
+      CqlOptions options1,
+      CqlOptions options2) {
     if (!h.src().schema().equals(q.dst)) {
       throw new RuntimeException(
           "Target of query is " + q.dst + " but transform is on " + h.src().schema());

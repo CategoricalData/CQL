@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Program;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import java.util.Collection;
@@ -15,7 +15,7 @@ public final class SchExpUnit extends SchExp {
 
   public final TyExp typeSide;
 
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return new SchExpUnit(typeSide.resolve(prog));
   }
 
@@ -63,17 +63,17 @@ public final class SchExpUnit extends SchExp {
   }
 
   @Override
-  public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     return Schema.unit(typeSide.eval(env, isC));
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     return typeSide;
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

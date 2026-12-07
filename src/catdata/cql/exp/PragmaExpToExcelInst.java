@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.ToExcelPragmaInstance;
@@ -24,7 +24,7 @@ public final class PragmaExpToExcelInst<X, Y> extends PragmaExp {
   public final InstExp<String, String, X, Y> inst;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     inst.type(G);
     return Unit.unit;
   }
@@ -35,9 +35,9 @@ public final class PragmaExpToExcelInst<X, Y> extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    //		set.add(AqlOption.prepend_entity_on_ids);
-    //	set.add(AqlOption.id_column_name);
+  protected void allowedOptions(Set<CqlOption> set) {
+    //		set.add(CqlOption.prepend_entity_on_ids);
+    //	set.add(CqlOption.id_column_name);
 
   }
 
@@ -59,11 +59,11 @@ public final class PragmaExpToExcelInst<X, Y> extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions op = new AqlOptions(options, env.defaults);
+    CqlOptions op = new CqlOptions(options, env.defaults);
     return new ToExcelPragmaInstance<>(inst.eval(env, false), file, op);
   }
 

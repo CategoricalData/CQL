@@ -11,9 +11,9 @@ import catdata.Pair;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import catdata.cql.fdm.Chase.BST;
@@ -185,7 +185,7 @@ class ChaseTest {
   @SuppressWarnings("unchecked")
   private static Chase<
           String, String, Sym, Fk, Att, String, Fk, Att, String, String, Object, Object>
-      chase(AqlMultiDriver d, Map<String, Set<Pair<Object, Object>>> extra) {
+      chase(CqlMultiDriver d, Map<String, Set<Pair<Object, Object>>> extra) {
     return new Chase<>(
         (Mapping<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.maps.get("F"),
         instance(d),
@@ -198,15 +198,15 @@ class ChaseTest {
     return chase(run(program), Map.of());
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
-      AqlMultiDriver d) {
+      CqlMultiDriver d) {
     return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
         d.env.defs.insts.get("I");
   }
@@ -253,7 +253,7 @@ class ChaseTest {
 
     @Test
     void mergesThePairsOfRowsItIsGiven() throws Exception {
-      AqlMultiDriver d = run(SHARED_IMAGE);
+      CqlMultiDriver d = run(SHARED_IMAGE);
       List<Object> as = new ArrayList<>();
       instance(d).algebra().en("A").forEach(as::add);
       var c = chase(d, Map.of("A", Set.of(new Pair<>(as.get(0), as.get(1)))));

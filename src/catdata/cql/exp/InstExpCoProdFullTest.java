@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import catdata.Pair;
 import catdata.ParseException;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVar;
@@ -96,7 +96,7 @@ class InstExpCoProdFullTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
     }
   }
@@ -120,7 +120,7 @@ class InstExpCoProdFullTest {
       assertEquals(Set.of(new InstExpVar("I"), new InstExpVar("J")), Set.copyOf(exp.direct(null)));
       assertEquals(new SchExpVar("S"), exp.type(ExpTestHelpers.typing(PROGRAM)));
       assertTrue(exp.options().isEmpty());
-      assertTrue(exp.allowedOptions().contains(AqlOption.require_consistency));
+      assertTrue(exp.allowedOptions().contains(CqlOption.require_consistency));
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(List.of(exp, new SchExpVar("S")), seen);

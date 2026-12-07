@@ -7,10 +7,10 @@ import catdata.Pair;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -47,7 +47,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -98,7 +98,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     for (Block b : queries) {
       if (!b.atts.isEmpty()) {
         throw new RuntimeException("From should not have attributes");
@@ -123,7 +123,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   @Override
   public synchronized Instance<
           String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> sss = I.type(env.typing).eval(env, isC);
     Set<String> ensX = new THashSet<>();
     for (Block b : queries) {
@@ -135,7 +135,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new THashMap<>();
     Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols = new THashMap<>();
 
@@ -143,7 +143,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
       QueryExpRaw.processBlock(b.options, env, sss, ens, cols, b, Collections.emptyMap());
     }
 
-    AqlOptions op = new AqlOptions(options, env.defaults);
+    CqlOptions op = new CqlOptions(options, env.defaults);
     if (isC) {
       throw new IgnoreException();
     }
@@ -170,7 +170,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
         new EvalInstance<>(q, I0, op);
     //  System.out.println("J " + J);
 
-    boolean useChase = (boolean) op.getOrDefault(AqlOption.quotient_use_chase);
+    boolean useChase = (boolean) op.getOrDefault(CqlOption.quotient_use_chase);
 
     if (useChase) {
       Map<String, Set<Pair<X, X>>> mm = new THashMap<>(ens.size());
@@ -198,8 +198,8 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
       return new SaturatedInstance(
           alg,
           alg,
-          (Boolean) op.getOrDefault(AqlOption.require_consistency),
-          (Boolean) op.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+          (Boolean) op.getOrDefault(CqlOption.require_consistency),
+          (Boolean) op.getOrDefault(CqlOption.allow_java_eqs_unsafe),
           false,
           null);
     }
@@ -208,7 +208,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
 
   private Instance<String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>
       evalProver(
-          AqlEnv env,
+          CqlEnv env,
           Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I0,
           EvalInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Void, Void, X, Y> J) {
     Collage<String, String, Sym, Fk, Att, Gen, Sk> col = new CCollage<>(I0.collage());
@@ -219,7 +219,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
                 Term<String, String, Sym, Fk, Att, Gen, Sk>>>
         eqs0 = new LinkedList<>();
 
-    AqlOptions strat = new AqlOptions(options, env.defaults);
+    CqlOptions strat = new CqlOptions(options, env.defaults);
 
     I0.eqs(
         (a, b) -> {
@@ -256,8 +256,8 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
                 eqs0,
                 initial0.dp(),
                 initial0,
-                (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-                (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+                (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+                (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     return ret;
   }
@@ -328,31 +328,31 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.quotient_use_chase);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.quotient_use_chase);
   }
 
   /*
-   * public void validate(AqlEnv env) { SchExp sch0 = I.type(env.typing);
+   * public void validate(CqlEnv env) { SchExp sch0 = I.type(env.typing);
    * Schema<Ty, En, Sym, Fk, Att> sch = sch0.eval0(env, true); Set<En> ensX =
    * Collections.synchronizedSet(new THashSet<>()); for (Block b : queries) {
    * ensX.add(b.en); }
    *
    * Ctx<En, Triple<Ctx<Var, Chc<En, Ty>>, Collection<Eq<Ty, En, Sym, Fk, Att,
-   * Var, Var>>, AqlOptions>> ens = new Ctx<>(); Ctx<En, Collage<Ty, En, Sym, Fk,
+   * Var, Var>>, CqlOptions>> ens = new Ctx<>(); Ctx<En, Collage<Ty, En, Sym, Fk,
    * Att, Var, Var>> cols = new Ctx<>();
    *
    * for (Block b : queries) { QueryExpRaw.processBlock(b.options, env, sch, ens,
    * cols, b, new Ctx<>()); }
    *
-   * AqlOptions op = new AqlOptions(options, null, env.defaults); Schema<Ty, En,
+   * CqlOptions op = new CqlOptions(options, null, env.defaults); Schema<Ty, En,
    * Sym, Void, Void> dst = sch.discretize(ensX);
    *
    * Query<Ty, En, Sym, Fk, Att, En, Void, Void> q = Query.makeQuery(ens, new
    * Ctx<>(), new Ctx<>(), new Ctx<>(), sch, dst, op);
-   * q.validate((boolean)op.getOrDefault(AqlOption.dont_validate_unsafe));
+   * q.validate((boolean)op.getOrDefault(CqlOption.dont_validate_unsafe));
    *
    * }
    */

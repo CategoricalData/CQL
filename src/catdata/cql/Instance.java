@@ -701,8 +701,8 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   public synchronized Triple<
           LinkedHashMap<String, Chc<En, Ty>>,
           Collection<Eq<Ty, En, Sym, Fk, Att, String, String>>,
-          AqlOptions>
-      unfreeze(AqlOptions ops) {
+          CqlOptions>
+      unfreeze(CqlOptions ops) {
     if (unf != null) {
       return new Triple<>(unf, unfEq, ops);
     }

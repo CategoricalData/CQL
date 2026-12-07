@@ -164,7 +164,7 @@ class ColimSchExpModifyTest {
     @Test
     void isTypedAndDependsAsItsColimit() throws Exception {
       ColimSchExpModify e = exp(MODIFY);
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(Set.of("S"), e.type(g));
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("S"), e.getNode("S", g));

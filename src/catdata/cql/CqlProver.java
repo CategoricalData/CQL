@@ -2,8 +2,8 @@ package catdata.cql;
 
 import catdata.Chc;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.provers.CompletionProver;
 import catdata.provers.CongruenceProverUniform;
 import catdata.provers.DPKB;
@@ -27,7 +27,7 @@ import java.util.function.Function;
 // TODO: cql add abort functionality
 
 // no java here!
-public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk, Att, Gen, Sk> {
+public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   private final KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> dp;
 
@@ -55,16 +55,16 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
   // you may not have
   // x = y and y = z -> x = z when java is involved.
 
-  private AqlProver(
-      AqlOptions ops,
+  private CqlProver(
+      CqlOptions ops,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
-      AqlJs<Ty, Sym> js,
+      CqlJs<Ty, Sym> js,
       boolean doTrivialityCheck) {
-    ProverName name = (ProverName) ops.getOrDefault(AqlOption.prover);
-    long timeout = (Long) ops.getOrDefault(AqlOption.timeout);
-    Integer shouldSimplifyMax = (Integer) ops.getOrDefault(AqlOption.prover_simplify_max);
+    ProverName name = (ProverName) ops.getOrDefault(CqlOption.prover);
+    long timeout = (Long) ops.getOrDefault(CqlOption.timeout);
+    Integer shouldSimplifyMax = (Integer) ops.getOrDefault(CqlOption.prover_simplify_max);
     boolean shouldSimplify = col.eqs().size() < shouldSimplifyMax;
-    boolean allowNew = (boolean) ops.getOrDefault(AqlOption.prover_allow_fresh_constants);
+    boolean allowNew = (boolean) ops.getOrDefault(CqlOption.prover_allow_fresh_constants);
 
     Function<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> fn;
     Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col_simpl;
@@ -113,11 +113,11 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         break;
       case program:
         boolean check =
-            !(Boolean) ops.getOrDefault(AqlOption.dont_verify_is_appropriate_for_prover_unsafe);
-        boolean check2 = !(Boolean) ops.getOrDefault(AqlOption.program_allow_nonconfluence_unsafe);
+            !(Boolean) ops.getOrDefault(CqlOption.dont_verify_is_appropriate_for_prover_unsafe);
+        boolean check2 = !(Boolean) ops.getOrDefault(CqlOption.program_allow_nonconfluence_unsafe);
         check = check && check2;
         boolean allowNonTerm =
-            (Boolean) ops.getOrDefault(AqlOption.program_allow_nontermination_unsafe);
+            (Boolean) ops.getOrDefault(CqlOption.program_allow_nontermination_unsafe);
         try {
           if (!allowNonTerm) {
             col_simpl = reorient(col_simpl);
@@ -130,7 +130,7 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         dpkb = new ProgramProver<>(check, VarIt.it(), col_simpl.toKB());
         break;
       case completion:
-        String str = (String) ops.getOrDefault(AqlOption.completion_precedence);
+        String str = (String) ops.getOrDefault(CqlOption.completion_precedence);
 
         List<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> prec = null;
         if (str != null) {
@@ -172,17 +172,17 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         dpkb = new catdata.cql.MonoidalFreeDPFixed<>(col_simpl.toKB());
         break;
       case e:
-        String exePath = (String) ops.getOrDefault(AqlOption.e_path);
-        boolean auto = (boolean) ops.getOrDefault(AqlOption.e_use_auto);
+        String exePath = (String) ops.getOrDefault(CqlOption.e_path);
+        boolean auto = (boolean) ops.getOrDefault(CqlOption.e_use_auto);
         dpkb = new EProver<>(exePath, col_simpl.toKB(), timeout, auto);
         break;
       case vampire:
-        exePath = (String) ops.getOrDefault(AqlOption.vampire_path);
+        exePath = (String) ops.getOrDefault(CqlOption.vampire_path);
         dpkb = new VampireProver<>(exePath, col_simpl.toKB(), timeout);
         break;
       case egglog:
-        Integer bound = (Integer) ops.getOrDefault(AqlOption.egglog_bound);
-        exePath = (String) ops.getOrDefault(AqlOption.egglog_path);
+        Integer bound = (Integer) ops.getOrDefault(CqlOption.egglog_bound);
+        exePath = (String) ops.getOrDefault(CqlOption.egglog_path);
         dpkb = new EgglogProver<>(exePath, col_simpl.toKB(), bound);
         break;
 
@@ -192,7 +192,7 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
     ;
 
     if (doTrivialityCheck
-        && (boolean) ops.getOrDefault(AqlOption.triviality_check_best_effort)
+        && (boolean) ops.getOrDefault(CqlOption.triviality_check_best_effort)
         && dpkb.supportsTrivialityCheck()) {
       List<Chc<Ty, En>> trivial = Util.list();
       try {
@@ -224,17 +224,17 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
   }
 
   private static <Sk, En, Fk, Ty, Att, Sym, Gen> ProverName auto(
-      AqlOptions ops, Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col) {
+      CqlOptions ops, Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col) {
     if (col.eqs().isEmpty()) {
       return ProverName.free;
     } else if (col.isGround()) {
       return ProverName.congruence;
     } else if (MonoidalFreeDP.ok(col)) {
       return ProverName.monoidal;
-    } else if (!(Boolean) ops.getOrDefault(AqlOption.program_allow_nontermination_unsafe)
+    } else if (!(Boolean) ops.getOrDefault(CqlOption.program_allow_nontermination_unsafe)
             && reorientable(col)
             && ProgramProver.isProgram(VarIt.it(), reorient(col).toKB(), false)
-        || (Boolean) ops.getOrDefault(AqlOption.program_allow_nontermination_unsafe)
+        || (Boolean) ops.getOrDefault(CqlOption.program_allow_nontermination_unsafe)
             && ProgramProver.isProgram(VarIt.it(), col.toKB(), false)) {
       return ProverName.program;
     }
@@ -310,21 +310,21 @@ public class AqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
   }
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> DP<Ty, En, Sym, Fk, Att, Gen, Sk> createInstance(
-      AqlOptions options,
+      CqlOptions options,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Schema<Ty, En, Sym, Fk, Att> schema) {
-    return new AqlProver<>(options, col, schema.typeSide.js, false);
+    return new CqlProver<>(options, col, schema.typeSide.js, false);
   }
 
   public static <Ty, En, Sym, Fk, Att> DP<Ty, En, Sym, Fk, Att, Void, Void> createSchema(
-      AqlOptions options,
+      CqlOptions options,
       Collage<Ty, En, Sym, Fk, Att, Void, Void> col,
       TypeSide<Ty, Sym> typeSide) {
-    return new AqlProver<>(options, col, typeSide.js, true);
+    return new CqlProver<>(options, col, typeSide.js, true);
   }
 
   public static <Ty, Sym> DP<Ty, Void, Sym, Void, Void, Void, Void> createTypeSide(
-      AqlOptions options, Collage<Ty, Void, Sym, Void, Void, Void, Void> col, AqlJs<Ty, Sym> js) {
-    return new AqlProver<>(options, col, js, true);
+      CqlOptions options, Collage<Ty, Void, Sym, Void, Void, Void, Void> col, CqlJs<Ty, Sym> js) {
+    return new CqlProver<>(options, col, js, true);
   }
 }

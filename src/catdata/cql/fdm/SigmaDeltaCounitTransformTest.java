@@ -3,7 +3,7 @@ package catdata.cql.fdm;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ class SigmaDeltaCounitTransformTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var t = new SigmaDeltaCounitTransform<>(mapping, inst, AqlOptions.initialOptions);
+      var t = new SigmaDeltaCounitTransform<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(t.src());
       assertNotNull(t.dst());
     }
@@ -31,7 +31,7 @@ class SigmaDeltaCounitTransformTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var t = new SigmaDeltaCounitTransform<>(mapping, inst, AqlOptions.initialOptions);
+      var t = new SigmaDeltaCounitTransform<>(mapping, inst, CqlOptions.initialOptions);
       assertSame(inst, t.dst());
     }
 
@@ -40,7 +40,7 @@ class SigmaDeltaCounitTransformTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var t = new SigmaDeltaCounitTransform<>(mapping, inst, AqlOptions.initialOptions);
+      var t = new SigmaDeltaCounitTransform<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(t.gens());
     }
 
@@ -49,7 +49,7 @@ class SigmaDeltaCounitTransformTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var t = new SigmaDeltaCounitTransform<>(mapping, inst, AqlOptions.initialOptions);
+      var t = new SigmaDeltaCounitTransform<>(mapping, inst, CqlOptions.initialOptions);
       assertNotNull(t.sks());
     }
   }

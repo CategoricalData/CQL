@@ -5,8 +5,8 @@ import catdata.Pair;
 import catdata.RuntimeInterruptedException;
 import catdata.Unit;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
 import catdata.cql.Collage;
+import catdata.cql.CqlOptions;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Schema;
@@ -85,7 +85,7 @@ public class DistinctInstanceParallel<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   }
 
   public DistinctInstanceParallel(
-      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, AqlOptions ops) {
+      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, CqlOptions ops) {
     I = I0;
     Map<En, List<List<Fk>>> paths = new THashMap<>();
 

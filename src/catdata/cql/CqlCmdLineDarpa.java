@@ -4,9 +4,9 @@ import catdata.Chc;
 import catdata.Program;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import catdata.cql.fdm.ToJdbcPragmaQuery;
 import java.io.FileReader;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Program entry point for Fred. */
-public class AqlCmdLineDarpa {
+public class CqlCmdLineDarpa {
 
   public static <Ty, En, Sym, Fk, Att> String schemaToSql(Schema<Ty, En, Sym, Fk, Att> S) {
     // prefix, type of ID, ID col name , truncater, printer, varchar length
@@ -56,11 +56,11 @@ public class AqlCmdLineDarpa {
 
   public static void main(String[] args) {
     try (FileReader r = new FileReader(args[0])) {
-      Program<Exp<?>> prog = AqlParserFactory.getParser().parseProgram(r);
+      Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(r);
 
-      AqlMultiDriver driver = new AqlMultiDriver(prog, null);
+      CqlMultiDriver driver = new CqlMultiDriver(prog, null);
       driver.start();
-      AqlEnv last_env = driver.env;
+      CqlEnv last_env = driver.env;
       if (last_env.exn != null) {
         throw last_env.exn;
       }

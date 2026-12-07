@@ -1,7 +1,7 @@
 package catdata.cql.fdm;
 
 import catdata.Chc;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Query;
 import catdata.cql.Term;
@@ -62,7 +62,7 @@ public class EvalTransform<
   public EvalTransform(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Transform<Ty, En1, Sym, Fk1, Att1, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,
-      AqlOptions options) {
+      CqlOptions options) {
     if (!h.src().schema().equals(q.src)) {
       throw new RuntimeException(
           "Source of query is " + q.src + " but transform is on " + h.src().schema());

@@ -3,8 +3,8 @@ package catdata.cql.fdm;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -38,8 +38,8 @@ class ToJdbcPragmaInstanceTest {
   }
 
   /** Runs a program as the IDE does. */
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -118,7 +118,7 @@ class ToJdbcPragmaInstanceTest {
         stmt.execute("create table \"XE\"(\"kept\" int)");
         stmt.execute("insert into \"XE\" values (1)");
       }
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               "typeside Ty = sql\n"
                   + "schema S = literal : Ty { entities E attributes b : E -> Array a : E -> Other"

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.ParseException;
 import catdata.Program;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
@@ -25,16 +25,16 @@ final class ExpTestHelpers {
   private ExpTestHelpers() {}
 
   /** The options every expression allows, whatever its kind ({@link Exp#allowedOptions()}). */
-  static final Set<AqlOption> BASE_OPTIONS =
+  static final Set<CqlOption> BASE_OPTIONS =
       Set.of(
-          AqlOption.always_reload,
-          AqlOption.timeout,
-          AqlOption.num_threads,
-          AqlOption.talg_reduction);
+          CqlOption.always_reload,
+          CqlOption.timeout,
+          CqlOption.num_threads,
+          CqlOption.talg_reduction);
 
   /** Parses a program with the parser the IDE uses. */
   static Program<Exp<?>> parse(String program) throws ParseException {
-    return AqlParserFactory.getParser().parseProgram(program);
+    return CqlParserFactory.getParser().parseProgram(program);
   }
 
   /** The expression a program binds to a name, as parsed. */
@@ -47,7 +47,7 @@ final class ExpTestHelpers {
   private static final long WATCHDOG_MILLIS = 20_000;
 
   /** The threads that the watchdog of {@link #run} recorded, for the runs still going after it. */
-  private static final Map<AqlMultiDriver, String> SLOW_RUNS =
+  private static final Map<CqlMultiDriver, String> SLOW_RUNS =
       Collections.synchronizedMap(new WeakHashMap<>());
 
   /**
@@ -55,8 +55,8 @@ final class ExpTestHelpers {
    * because once the 30 s timeout fires it interrupts the thread it stops, which then leaves the
    * call where it was stuck.
    */
-  static AqlMultiDriver run(String program) throws ParseException {
-    AqlMultiDriver d = new AqlMultiDriver(parse(program), null);
+  static CqlMultiDriver run(String program) throws ParseException {
+    CqlMultiDriver d = new CqlMultiDriver(parse(program), null);
     Thread watchdog =
         new Thread(
             () -> {
@@ -80,7 +80,7 @@ final class ExpTestHelpers {
 
   /** The value a run bound to a name, after asserting the run had no errors. */
   @SuppressWarnings("unchecked")
-  static <X> X value(AqlMultiDriver d, String name, Kind kind) {
+  static <X> X value(CqlMultiDriver d, String name, Kind kind) {
     assertTrue(d.exn.isEmpty(), () -> d.exn + threadsOfATimeout(d));
     return (X) d.env.defs.get(name, kind);
   }
@@ -90,7 +90,7 @@ final class ExpTestHelpers {
    * threads now if it recorded none, so that the failure shows where the run was stuck. Empty after
    * any other run.
    */
-  private static String threadsOfATimeout(AqlMultiDriver d) {
+  private static String threadsOfATimeout(CqlMultiDriver d) {
     if (!d.exn.toString().contains("Timeout after")) {
       return "";
     }
@@ -140,7 +140,7 @@ final class ExpTestHelpers {
    * The message of the error the IDE reports for a run: the driver's {@code env.exn}, which skips
    * the interruptions of the definitions the driver stopped after the first failure.
    */
-  static String error(AqlMultiDriver d) {
+  static String error(CqlMultiDriver d) {
     assertNotNull(d.env.exn, "the run succeeded");
     return d.env.exn.getMessage();
   }
@@ -168,7 +168,7 @@ final class ExpTestHelpers {
   }
 
   /** The typing of a program, as the IDE computes it before a run. */
-  static AqlTyping typing(String program) throws ParseException {
-    return new AqlTyping(parse(program), false);
+  static CqlTyping typing(String program) throws ParseException {
+    return new CqlTyping(parse(program), false);
   }
 }

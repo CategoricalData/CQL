@@ -2,8 +2,8 @@ package catdata.cql.fdm;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Pragma;
 import catdata.cql.Transform;
 import catdata.cql.exp.Att;
@@ -32,23 +32,23 @@ public class ToJdbcPragmaTransform<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
   private final String colTy;
   private final int colTy0;
 
-  private final AqlOptions options1;
-  private final AqlOptions options2;
+  private final CqlOptions options1;
+  private final CqlOptions options2;
 
   // TODO cql column type mapping for jdbc instance export
   public ToJdbcPragmaTransform(
       String prefix,
       Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,
       String jdbcString,
-      AqlOptions options1,
-      AqlOptions options2) {
+      CqlOptions options1,
+      CqlOptions options2) {
 
     this.jdbcString = jdbcString;
     this.prefix = prefix;
     this.h = h;
     // s this.clazz = clazz;
-    idCol = (String) options1.getOrDefault(AqlOption.id_column_name);
-    colTy = "VARCHAR(" + options1.getOrDefault(AqlOption.varchar_length) + ")";
+    idCol = (String) options1.getOrDefault(CqlOption.id_column_name);
+    colTy = "VARCHAR(" + options1.getOrDefault(CqlOption.varchar_length) + ")";
     colTy0 = Types.VARCHAR;
     assertDisjoint();
     this.options1 = options1;
@@ -104,8 +104,8 @@ public class ToJdbcPragmaTransform<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends
     /*		try {
     	Connection conn = DriverManager.getConnection(jdbcString);
     	deleteThenCreate(conn);
-    	int s1 = (int) options1.getOrDefault(AqlOption.start_ids_at);
-    	int s2 = (int) options2.getOrDefault(AqlOption.start_ids_at);
+    	int s1 = (int) options1.getOrDefault(CqlOption.start_ids_at);
+    	int s2 = (int) options2.getOrDefault(CqlOption.start_ids_at);
     	Pair<TObjectIntMap<X1>, TIntObjectMap<X1>> I = h.src().algebra().intifyX(s1);
     	Pair<TObjectIntMap<X2>, TIntObjectMap<X2>> J = h.dst().algebra().intifyX(s2);
     	for (String en : h.src().schema().ens) {

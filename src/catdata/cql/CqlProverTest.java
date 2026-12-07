@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver.ProverName;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver.ProverName;
 import catdata.cql.exp.Sym;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-/** AqlProver over a typeside of one type N with zero : N, s : N -> N and plus : N, N -> N. */
-class AqlProverTest {
+/** CqlProver over a typeside of one type N with zero : N, s : N -> N and plus : N, N -> N. */
+class CqlProverTest {
 
   private static final String N = "N";
   private static final Sym ZERO = Sym.Sym("zero", new Pair<>(List.of(), N));
@@ -60,27 +60,27 @@ class AqlProverTest {
 
   @SafeVarargs
   private static DP<String, Void, Sym, Void, Void, Void, Void> prover(
-      AqlOptions options, Eq<String, Void, Sym, Void, Void, Void, Void>... eqs) {
+      CqlOptions options, Eq<String, Void, Sym, Void, Void, Void, Void>... eqs) {
     Collage<String, Void, Sym, Void, Void, Void, Void> col = new CCollage<>();
     col.tys().add(N);
     for (Sym f : List.of(ZERO, S, PLUS)) {
       col.syms().put(f, f.ty);
     }
     col.eqs().addAll(List.of(eqs));
-    AqlJs<String, Sym> js = new AqlJs<>(options, col.syms(), Map.of(), Map.of(), Map.of());
-    return AqlProver.createTypeSide(options, col, js);
+    CqlJs<String, Sym> js = new CqlJs<>(options, col.syms(), Map.of(), Map.of(), Map.of());
+    return CqlProver.createTypeSide(options, col, js);
   }
 
-  private static AqlOptions with(ProverName p) {
-    return new AqlOptions(ops(), AqlOption.prover, p);
+  private static CqlOptions with(ProverName p) {
+    return new CqlOptions(ops(), CqlOption.prover, p);
   }
 
-  private static AqlOptions precedence(String p) {
-    return new AqlOptions(with(ProverName.completion), AqlOption.completion_precedence, p);
+  private static CqlOptions precedence(String p) {
+    return new CqlOptions(with(ProverName.completion), CqlOption.completion_precedence, p);
   }
 
-  private static AqlOptions nonTerminating(AqlOptions o) {
-    return new AqlOptions(o, AqlOption.program_allow_nontermination_unsafe, true);
+  private static CqlOptions nonTerminating(CqlOptions o) {
+    return new CqlOptions(o, CqlOption.program_allow_nontermination_unsafe, true);
   }
 
   private static String message(Executable e) {
@@ -178,7 +178,7 @@ class AqlProverTest {
 
     @Test
     void completionTakesAPrecedence() {
-      AqlOptions o = precedence("zero s plus");
+      CqlOptions o = precedence("zero s plus");
       var dp = prover(o, eq(plus(zero(), v("x")), v("x"), "x"));
       assertTrue(name(dp).contains("CompletionProver"));
       assertTrue(dp.eq(null, plus(zero(), zero()), zero()));
@@ -187,7 +187,7 @@ class AqlProverTest {
     /** A name that is not a symbol is dropped, and the error names the symbols left out. */
     @Test
     void completionDropsANameItCannotRead() {
-      AqlOptions o = precedence("zero nosuch");
+      CqlOptions o = precedence("zero nosuch");
       String m = message(() -> prover(o, eq(plus(zero(), v("x")), v("x"), "x")));
       assertTrue(
           m.startsWith("Incorrect precedence. Symbols in signature but not precedence: "), m);
@@ -232,8 +232,8 @@ class AqlProverTest {
 
     @Test
     void withoutTheTrivialityCheckEFailsOnlyWhenAsked() {
-      AqlOptions o =
-          new AqlOptions(with(ProverName.e), AqlOption.triviality_check_best_effort, false);
+      CqlOptions o =
+          new CqlOptions(with(ProverName.e), CqlOption.triviality_check_best_effort, false);
       var dp = prover(o, eq(s(zero()), zero()));
       assertTrue(name(dp).contains("EProver"));
       assertTrue(message(() -> dp.eq(null, s(s(zero())), zero())).contains("File does not exist"));
@@ -253,7 +253,7 @@ class AqlProverTest {
      */
     @Test
     void completionCannotSayThatTheTheorySeparatesAnything() {
-      AqlOptions o = precedence("zero s plus");
+      CqlOptions o = precedence("zero s plus");
       var dp =
           prover(
               o,

@@ -5,8 +5,8 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Util;
 import catdata.cql.It.ID;
-import catdata.cql.exp.AqlEnv;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import catdata.cql.fdm.ColimitInstance;
@@ -70,7 +70,7 @@ public class Constraints implements Semantics {
     return ret;
   }
 
-  public Constraints sigma(Mapping F, AqlOptions options) {
+  public Constraints sigma(Mapping F, CqlOptions options) {
     List<ED> ret = new LinkedList<>();
     for (ED ed : eds) {
       ret.add(ed.sigma(F));
@@ -122,7 +122,7 @@ public class Constraints implements Semantics {
   }
 
   public Constraints(
-      Schema<String, String, Sym, Fk, Att> schema, List<ED> eds, AqlOptions options) {
+      Schema<String, String, Sym, Fk, Att> schema, List<ED> eds, CqlOptions options) {
     this.eds = desugar(eds, options);
     this.schema = schema;
     for (ED ed : this.eds) {
@@ -130,12 +130,12 @@ public class Constraints implements Semantics {
     }
   }
 
-  public Constraints(AqlOptions ops, Schema<String, String, Sym, Fk, Att> ret) {
+  public Constraints(CqlOptions ops, Schema<String, String, Sym, Fk, Att> ret) {
     this.schema = ret;
     this.eds = new ArrayList<>(schema.eqs.size() + ret.eqs.size());
   }
 
-  private static List<ED> desugar(List<ED> eds, AqlOptions options) {
+  private static List<ED> desugar(List<ED> eds, CqlOptions options) {
     List<ED> l = new ArrayList<>(eds.size() * 2);
     for (ED x : eds) {
       if (x.Ewh.isEmpty() && x.Es.isEmpty()) {
@@ -157,7 +157,7 @@ public class Constraints implements Semantics {
    * constraint that was written with {@code unique} ({@link #desugar}), so a constraint with
    * existential variables whose second half is not in the list was written without.
    */
-  public static ED uniqueness(ED x, AqlOptions options) {
+  public static ED uniqueness(ED x, CqlOptions options) {
     Map<String, Chc<String, String>> es2 = Util.map(x.Es, (v, t) -> new Pair<>((v + "_des_0"), t));
     Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> subst = Util.mk();
     Set<
@@ -197,17 +197,17 @@ public class Constraints implements Semantics {
 
   public synchronized <Gen, Sk, X, Y>
       Pair<Instance<String, String, Sym, Fk, Att, ?, ?, X, ?>, Transform> chase(
-          Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I, AqlOptions options) {
+          Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions options) {
     // free on java check redundant - checked during chase
     Instance<String, String, Sym, Fk, Att, ?, ?, X, ?> ret = I;
 
     Transform t = new IdentityTransform<>(ret, Optional.empty());
 
-    AqlEnv env = new AqlEnv(new Program<>(Collections.emptyList(), ""));
+    CqlEnv env = new CqlEnv(new Program<>(Collections.emptyList(), ""));
     int iii = 0;
     for (; ; ) {
 
-      //	AqlViewer v = new AqlViewer(1024, env, true);
+      //	CqlViewer v = new CqlViewer(1024, env, true);
       //	JTabbedPane p = new JTabbedPane();
       //	v.visit("Round " + i , p, ret);
       //	JFrame f = new JFrame("Chase " + (iii++));
@@ -242,7 +242,7 @@ public class Constraints implements Semantics {
                       String,
                       Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>,
                       Chc<String, String>>>>
-          triggers(Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I, AqlOptions options) {
+          triggers(Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions options) {
     Collection<
             Pair<
                 Integer,
@@ -325,7 +325,7 @@ public class Constraints implements Semantics {
       ColimitInstance<THREE, TWO, Ty, En, Sym, Fk, Att, ?, ?, ?, ?> pushout(
           Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> j,
           Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen3, Sk3, X1, Y1, X3, Y3> k,
-          AqlOptions options) {
+          CqlOptions options) {
     if (!j.src().equals(k.src())) {
       throw new RuntimeException(
           "Source of \n"
@@ -364,7 +364,7 @@ public class Constraints implements Semantics {
 
   public synchronized <Gen, Sk, X, Y>
       Pair<Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?>, Transform> step(
-          Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I, AqlOptions options) {
+          Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions options) {
     Collection<
             Pair<
                 Integer,

@@ -4,10 +4,10 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver.ProverName;
-import catdata.cql.AqlSyntax;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver.ProverName;
+import catdata.cql.CqlSyntax;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class AqlHelp {
+public class CqlHelp {
 
   static String xxx =
       """
@@ -86,7 +86,7 @@ public class AqlHelp {
     return "TODO: this prover is not yet documented.";
   }
 
-  static String getOptionText2(AqlOption op) {
+  static String getOptionText2(CqlOption op) {
 
     switch (op) {
       case tinkerpop_host:
@@ -318,8 +318,8 @@ public class AqlHelp {
     return "TODO: this option is not yet documented.";
   }
 
-  public static String getOptionText(AqlOption op) {
-    Object o = AqlOptions.initialOptions.getOrDefault(op);
+  public static String getOptionText(CqlOption op) {
+    Object o = CqlOptions.initialOptions.getOrDefault(op);
     String s = getOptionText2(op);
     return "<pre>Default: " + o + "</pre>" + s;
   }
@@ -327,12 +327,12 @@ public class AqlHelp {
   public static void main(String[] args) {
     try {
       File tmp = java.nio.file.Files.createTempDirectory("aqlhelp").toFile();
-      catdata.cql.AqlTester.deleteFilesCreatedDuring(
+      catdata.cql.CqlTester.deleteFilesCreatedDuring(
           () -> {
             help(tmp, true);
             return null; // not used
           });
-      catdata.cql.AqlTester.replaceDirectory(tmp.toPath(), new File("help").toPath());
+      catdata.cql.CqlTester.replaceDirectory(tmp.toPath(), new File("help").toPath());
     } catch (java.io.IOException | RuntimeException e) {
       // exit here too, so the non-daemon threads cannot keep a failed run alive
       e.printStackTrace();
@@ -369,7 +369,7 @@ public class AqlHelp {
       		+ "        echo \"<a href=\\\"\" . $file . \"\\\">\" . $file . \"</a><br/>\";\n" + "    }\n" + "}\n"
       		+ "\n" + "?>\n" + "\n" + "\n" + "\n" + "</body></html>";
       Util.writeFile(search, new File(dir, "search.php").getAbsolutePath()); */
-      Map<Example, Set<AqlSyntax>> index = new THashMap<>();
+      Map<Example, Set<CqlSyntax>> index = new THashMap<>();
 
       // Examples for which no per-example page is generated below. Other pages (e.g. option pages)
       // must not link to these names, or those links would 404.
@@ -380,14 +380,14 @@ public class AqlHelp {
       // (kind + keyword) that WILL be written, so the per-example keyword cross-links can be
       // suppressed when no target page exists. Mirrors the filters of the syntax-page loop; keep
       // the two in sync. This is the single source of truth for "does a syntax page exist".
-      Map<Kind, Set<Pair<AqlTyping, Exp<?>>>> z =
-          new TypingInversion().covisit(Unit.unit, x -> new AqlTyping());
+      Map<Kind, Set<Pair<CqlTyping, Exp<?>>>> z =
+          new TypingInversion().covisit(Unit.unit, x -> new CqlTyping());
       Set<String> generatedSyntaxPages = new THashSet<>();
       for (Kind k : Kind.class.getEnumConstants()) {
         if (k.equals(Kind.COMMENT)) {
           continue;
         }
-        for (Pair<AqlTyping, Exp<?>> pair : z.get(k)) {
+        for (Pair<CqlTyping, Exp<?>> pair : z.get(k)) {
           if (pair.second.isVar()) {
             continue;
           }
@@ -415,7 +415,7 @@ public class AqlHelp {
         Program<Exp<?>> prog = new CombinatorParser().parseProgram(ex.getText());
 
         StringBuffer other = new StringBuffer();
-        Set<AqlSyntax> set = new THashSet<>();
+        Set<CqlSyntax> set = new THashSet<>();
         Set<String> opSeen = new THashSet<>();
         index.put(ex, set);
         other.append("Keywords:<br/></br>");
@@ -454,14 +454,14 @@ public class AqlHelp {
         if (run) {
           insts.append("\n");
           try {
-            AqlMultiDriver dr = new AqlMultiDriver(prog, null);
+            CqlMultiDriver dr = new CqlMultiDriver(prog, null);
             dr.start();
             for (String k : dr.env.defs.insts.keySet()) {
               Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> i = dr.env.defs.insts.get(k);
               insts.append("<hr/>");
               insts.append("<h3>instance " + k + "</h3>");
               insts.append(
-                  AqlInACan.toHtml(
+                  CqlInACan.toHtml(
                       dr.env,
                       (Instance<
                               String,
@@ -494,7 +494,7 @@ public class AqlHelp {
                 + "example "
                 + ex.getName()
                 + "</h1><pre>\n"
-                + AqlInACan.strip(ex.getText().trim())
+                + CqlInACan.strip(ex.getText().trim())
                 + "\n</pre> "
                 + other.toString()
                 + "\n<br/></br>"
@@ -507,7 +507,7 @@ public class AqlHelp {
 
       if (!suppressedKeywordLinks.isEmpty()) {
         System.out.println(
-            "AqlHelp: suppressed "
+            "CqlHelp: suppressed "
                 + suppressedKeywordLinks.size()
                 + " keyword cross-link(s) with no syntax page (no doc page exists for these): "
                 + Util.sep(Util.alphabetical(new ArrayList<>(suppressedKeywordLinks)), ", "));
@@ -546,7 +546,7 @@ public class AqlHelp {
 
       StringBuffer syntax = new StringBuffer();
       syntax.append("<html><head>" + css + "</head>\n\t");
-      Map<String, Set<Exp<?>>> opInv = Util.newSetsFor(AqlOptions.optionNames());
+      Map<String, Set<Exp<?>>> opInv = Util.newSetsFor(CqlOptions.optionNames());
 
       boolean isFirstK = true;
       for (Kind k : Util.alphabetical(Arrays.asList(Kind.class.getEnumConstants()))) {
@@ -560,17 +560,17 @@ public class AqlHelp {
         }
         isFirstK = false;
         syntax.append("<h3>" + k + "</h3>");
-        List<Pair<AqlTyping, Exp<?>>> ee = new ArrayList<>(z.get(k));
+        List<Pair<CqlTyping, Exp<?>>> ee = new ArrayList<>(z.get(k));
         Collections.sort(ee, (x, y) -> x.second.getKeyword().compareTo(y.second.getKeyword()));
 
         URL l = ClassLoader.getSystemResource("docs");
 
-        for (Pair<AqlTyping, Exp<?>> pair : ee) {
+        for (Pair<CqlTyping, Exp<?>> pair : ee) {
           if (pair.second.isVar()) {
             continue;
           }
 
-          AqlTyping g = pair.first;
+          CqlTyping g = pair.first;
           Exp<?> e = pair.second;
 
           //	String docFile = "docs/" + pair.second.getSyntax() + ".md";
@@ -588,13 +588,13 @@ public class AqlHelp {
           }
           // Util.writeFile(desc, "docs/" + pair.second.getSyntax() + ".md");
 
-          // String desc = e.accept0(Unit.unit, new AqlHelp());
+          // String desc = e.accept0(Unit.unit, new CqlHelp());
 
           String str = e.printNicely(g).replace("<", "&lt;").replace(">", "&gt;");
           String str2 = "<br/>Appears in:<br/><br/>";
 
-          Set<AqlOption> xx = e.allowedOptions();
-          for (AqlOption op : xx) {
+          Set<CqlOption> xx = e.allowedOptions();
+          for (CqlOption op : xx) {
             opInv.get(op.name()).add(e);
           }
           List<String> yy =
@@ -655,14 +655,14 @@ public class AqlHelp {
       syntax.append("</html>\n");
 
       StringBuffer options = new StringBuffer("<html><head>" + css + "</head><body>");
-      for (AqlOption ex : Util.alphabetical(Arrays.asList(AqlOption.class.getEnumConstants()))) {
+      for (CqlOption ex : Util.alphabetical(Arrays.asList(CqlOption.class.getEnumConstants()))) {
 
         options.append(
             "\n<a href=\"" + ex.name() + ".html\" target=\"primary\">" + ex.name() + "</a><br />");
         StringBuffer zzz = new StringBuffer();
-        Set<AqlSyntax> seen = new THashSet<>();
+        Set<CqlSyntax> seen = new THashSet<>();
         for (Exp<?> e : opInv.get(ex.toString())) {
-          AqlSyntax f = e.getSyntax();
+          CqlSyntax f = e.getSyntax();
           if (seen.contains(f)) {
             continue;
           }
@@ -698,7 +698,7 @@ public class AqlHelp {
                 + "option "
                 + ex.name()
                 + "</h1>\n"
-                + AqlHelp.getOptionText(ex)
+                + CqlHelp.getOptionText(ex)
                 + "<br/><br/>Keyword:</br><br/>"
                 + zzz
                 + "<br/>Appears in:</br><br/>"
@@ -722,14 +722,14 @@ public class AqlHelp {
 
   public String report() {
 
-    Map<Kind, Set<Pair<AqlTyping, Exp<?>>>> exps =
-        new TypingInversion().covisit(Unit.unit, x -> new AqlTyping());
+    Map<Kind, Set<Pair<CqlTyping, Exp<?>>>> exps =
+        new TypingInversion().covisit(Unit.unit, x -> new CqlTyping());
 
     StringBuffer sb = new StringBuffer();
 
     for (Kind k : Kind.class.getEnumConstants()) {
-      for (Pair<AqlTyping, Exp<?>> pair : exps.get(k)) {
-        AqlTyping g = pair.first;
+      for (Pair<CqlTyping, Exp<?>> pair : exps.get(k)) {
+        CqlTyping g = pair.first;
         Exp<?> e = pair.second;
         if (e == null) {
           continue;

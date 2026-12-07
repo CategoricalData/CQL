@@ -10,8 +10,8 @@ import static org.mockito.Mockito.when;
 import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Unit;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Pragma;
 import catdata.cql.exp.PragmaExp.PragmaExpVisitor;
 import java.io.File;
@@ -57,7 +57,7 @@ class PragmaExpBitsyTest {
             List.of(
                 new Pair<>("tinkerpop_port", Integer.toString(port)),
                 new Pair<>("bitsy_db_path", db)));
-    Pragma p = e.eval0(new AqlEnv(ExpTestHelpers.parse("")), false);
+    Pragma p = e.eval0(new CqlEnv(ExpTestHelpers.parse("")), false);
     p.execute();
     return p;
   }
@@ -166,13 +166,13 @@ class PragmaExpBitsyTest {
   void defaultsToTheWorkingDirectory() {
     assertEquals(
         ".",
-        new AqlOptions(Map.of(), AqlOptions.initialOptions).getOrDefault(AqlOption.bitsy_db_path));
+        new CqlOptions(Map.of(), CqlOptions.initialOptions).getOrDefault(CqlOption.bitsy_db_path));
   }
 
   @Test
   void isSkippedAtCompileTime() throws Exception {
     PragmaExpBitsy e = new PragmaExpBitsy(List.of());
-    AqlEnv env = new AqlEnv(ExpTestHelpers.parse(""));
+    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
@@ -199,10 +199,10 @@ class PragmaExpBitsyTest {
         e.allowedOptions()
             .containsAll(
                 Set.of(
-                    AqlOption.tinkerpop_host,
-                    AqlOption.tinkerpop_port,
-                    AqlOption.tinkerpop_graph_name,
-                    AqlOption.bitsy_db_path)));
+                    CqlOption.tinkerpop_host,
+                    CqlOption.tinkerpop_port,
+                    CqlOption.tinkerpop_graph_name,
+                    CqlOption.bitsy_db_path)));
     List<Exp<?>> seen = new ArrayList<>();
     e.map(seen::add);
     assertEquals(List.of(e), seen);

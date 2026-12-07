@@ -10,10 +10,10 @@ import catdata.Quad;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -55,7 +55,7 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   static Map<String, Map<String, Att>> attCache = new THashMap<>(64 * 1024 * 4, 1);
 
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
@@ -75,7 +75,7 @@ public final class SchExpRaw extends SchExp implements Raw {
   }
 
   @Override
-  public synchronized Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public synchronized Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     TypeSide<String, Sym> ts = typeSide.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(ts.collage());
 
@@ -156,7 +156,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     // col.validate();
 
     Schema<String, String, Sym, Fk, Att> ret =
-        new Schema<>(ts, col, new AqlOptions(options, env.defaults));
+        new Schema<>(ts, col, new CqlOptions(options, env.defaults));
     return ret;
   }
 
@@ -182,9 +182,9 @@ public final class SchExpRaw extends SchExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   private static Map<Att, Pair<String, String>> conv2(Set<Pair<String, Pair<String, String>>> map) {
@@ -487,7 +487,7 @@ public final class SchExpRaw extends SchExp implements Raw {
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     typeSide.type(G);
     for (Exp<?> z : imports()) {
       if (z.kind() != Kind.SCHEMA) {

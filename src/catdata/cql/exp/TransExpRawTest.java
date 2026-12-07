@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.exp.InstExp.InstExpVar;
@@ -80,7 +80,7 @@ class TransExpRawTest {
 
     @Test
     void isTypedByItsInstances() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new InstExpVar("I"), new InstExpVar("J")), exp(LITERAL).type(g));
     }
   }
@@ -111,7 +111,7 @@ class TransExpRawTest {
               new Pair<>("t0", Kind.TRANSFORM)),
           Set.copyOf(e.deps()));
       assertEquals(Map.of("dont_validate_unsafe", "true"), e.options());
-      assertTrue(e.allowedOptions().contains(AqlOption.dont_validate_unsafe));
+      assertTrue(e.allowedOptions().contains(CqlOption.dont_validate_unsafe));
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new InstExpVar("I"), new InstExpVar("J")), seen);

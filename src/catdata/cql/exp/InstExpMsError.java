@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.LocStr;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import java.util.Collection;
@@ -53,7 +53,7 @@ public class InstExpMsError extends InstExp<String, String, String, String> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -68,10 +68,10 @@ public class InstExpMsError extends InstExp<String, String, String, String> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     ty.type(G);
     return new SchExpMsError(dom, jdbcString, ty);
   }
@@ -83,7 +83,7 @@ public class InstExpMsError extends InstExp<String, String, String, String> {
 
   @Override
   protected Instance<String, String, Sym, Fk, Att, String, String, String, String> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     var schema = new SchExpMsError(dom, jdbcString, ty);
 
     List<Pair<LocStr, String>> l = new LinkedList<>();
@@ -97,10 +97,10 @@ public class InstExpMsError extends InstExp<String, String, String, String> {
 
     l.add(new Pair<>(new LocStr(0, "Error"), s));
     List<Pair<String, String>> map = new LinkedList<>();
-    map.add(new Pair<>(AqlOption.import_col_seperator.toString(), ""));
+    map.add(new Pair<>(CqlOption.import_col_seperator.toString(), ""));
 
-    //    map.add(new Pair<>(AqlOption.prepend_entity_on_ids.toString(), "false"));
-    map.add(new Pair<>(AqlOption.id_column_name.toString(), "message_id"));
+    //    map.add(new Pair<>(CqlOption.prepend_entity_on_ids.toString(), "false"));
+    map.add(new Pair<>(CqlOption.id_column_name.toString(), "message_id"));
 
     return new InstExpJdbc(new TyExpSch(schema), map, jdbcString, l).eval(env, isCompileTime);
   }

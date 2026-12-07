@@ -48,7 +48,7 @@ jobs:
 
       # EgglogProverTest runs CQL's egglog prover and chase against the egglog that CQL_EGGLOG
       # names, and skips those tests without it. It must not be /usr/local/bin/egglog, the
-      # default egglog_path, because AqlProverTest expects nothing there.
+      # default egglog_path, because CqlProverTest expects nothing there.
       - name: Cache egglog
         id: egglog-cache
         uses: actions/cache@v4
@@ -199,7 +199,7 @@ jobs:
       - run: ./gradlew spotlessCheck
 
   docs:
-    name: Docs (AqlHelp + AqlExamples)
+    name: Docs (CqlHelp + CqlExamples)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

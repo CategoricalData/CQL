@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import java.util.Collection;
@@ -46,7 +46,7 @@ public class EdsExpSigma extends EdsExp {
   }
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     Mapping f = F.eval(env, isC);
     Constraints c = C.eval(env, isC);
     return c.sigma(f, env.defaults);
@@ -58,7 +58,7 @@ public class EdsExpSigma extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     var st = F.type(G);
     var s = C.type(G);
     if (!st.first.equals(s)) {
@@ -69,7 +69,7 @@ public class EdsExpSigma extends EdsExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

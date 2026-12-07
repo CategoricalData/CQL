@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.ToJdbcPragmaQuery;
@@ -20,13 +20,13 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
   public final String jdbcString, prefixSrc, prefixDst;
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
-    set.add(AqlOption.jdbc_query_export_convert_type);
-    set.add(AqlOption.id_column_name);
-    set.add(AqlOption.varchar_length);
-    set.add(AqlOption.jdbc_quote_char);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
+    set.add(CqlOption.jdbc_query_export_convert_type);
+    set.add(CqlOption.id_column_name);
+    set.add(CqlOption.varchar_length);
+    set.add(CqlOption.jdbc_quote_char);
   }
 
   public final Map<String, String> options;
@@ -39,7 +39,7 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     Q.type(G);
     return Unit.unit;
   }
@@ -73,18 +73,18 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
     String toGet = jdbcString;
     // String driver = clazz;
-    AqlOptions op = new AqlOptions(options, env.defaults);
+    CqlOptions op = new CqlOptions(options, env.defaults);
     //// if (clazz.trim().isEmpty()) {
-    // driver = (String) op.getOrDefault(AqlOption.jdbc_default_class);
+    // driver = (String) op.getOrDefault(CqlOption.jdbc_default_class);
     // }
     if (jdbcString.trim().isEmpty()) {
-      toGet = (String) op.getOrDefault(AqlOption.jdbc_default_string);
+      toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
     }
     return new ToJdbcPragmaQuery<>(prefixSrc, prefixDst, Q.eval(env, false), toGet, op);
   }

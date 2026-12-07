@@ -5,9 +5,9 @@ import catdata.Pair;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Head;
 import catdata.cql.Kind;
@@ -34,7 +34,7 @@ public class PragmaExpCheck2 extends PragmaExp {
   public EdsExp D;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     Pair<SchExp, SchExp> x = Q.type(G);
     SchExp v1 = C.type(G);
     SchExp v2 = D.type(G);
@@ -88,13 +88,13 @@ public class PragmaExpCheck2 extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   public static Constraints extracted(
       Constraints D0,
       Constraints C0,
       Query<String, String, Sym, Fk, Att, String, Fk, Att> Q0,
-      AqlOptions options) {
+      CqlOptions options) {
     if (Q0.hasAgg()) {
       throw new RuntimeException("Cannot validate aggregation");
     }
@@ -135,9 +135,9 @@ public class PragmaExpCheck2 extends PragmaExp {
     }
     Constraints C1 = new Constraints(Q0.src, set, options);
 
-    Long timeout = (long) options.getOrDefault(AqlOption.timeout);
-    String exePath = (String) options.getOrDefault(AqlOption.e_path);
-    boolean auto = (boolean) options.getOrDefault(AqlOption.e_use_auto);
+    Long timeout = (long) options.getOrDefault(CqlOption.timeout);
+    String exePath = (String) options.getOrDefault(CqlOption.e_path);
+    boolean auto = (boolean) options.getOrDefault(CqlOption.e_use_auto);
 
     KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, Object, Object>, String> kb =
         C0.schema.collage().toKB();
@@ -168,7 +168,7 @@ public class PragmaExpCheck2 extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     return new Pragma() {
       String ret = "";
 

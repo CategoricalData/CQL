@@ -921,8 +921,8 @@ class MappingTest {
           Map.of("concat", new Pair<>(List.of(STR, STR), STR), "empty", new Pair<>(List.of(), STR));
       Term<String, Void, String, Void, Void, Void, Void> x = Term.Var("x");
       Term<String, Void, String, Void, Void, Void, Void> empty = Term.Sym("empty", List.of());
-      AqlJs<String, String> js =
-          new AqlJs<>(
+      CqlJs<String, String> js =
+          new CqlJs<>(
               ops(), syms, Map.of(STR, "java.lang.String"), Map.of(STR, "x => x"), Map.of());
       return new TypeSide<>(
           Set.of(STR),

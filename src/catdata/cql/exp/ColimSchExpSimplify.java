@@ -6,9 +6,9 @@ import catdata.Pair;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.Schema;
@@ -53,7 +53,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
   }
 
   @Override
-  public SchExp getNode(String n, AqlTyping G) {
+  public SchExp getNode(String n, CqlTyping G) {
     return colim.getNode(n, G);
   }
 
@@ -113,10 +113,10 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
   }
 
   @Override
-  public synchronized ColimitSchema<String> eval0(AqlEnv env, boolean isC) {
+  public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     ColimitSchema<String> colim0 = colim.eval(env, isC);
     boolean shorten =
-        (boolean) new AqlOptions(options, env.defaults).getOrDefault(AqlOption.simplify_names);
+        (boolean) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.simplify_names);
     return extracted(shorten, colim0).first;
   }
 
@@ -271,17 +271,17 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
   }
 
   @Override
-  public Set<String> type(AqlTyping G) {
+  public Set<String> type(CqlTyping G) {
     return colim.type(G);
   }
 
   @Override
-  public TyExp typeOf(AqlTyping G) {
+  public TyExp typeOf(CqlTyping G) {
     return colim.typeOf(G);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.simplify_names);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.simplify_names);
   }
 }

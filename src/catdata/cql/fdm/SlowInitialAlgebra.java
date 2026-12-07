@@ -7,10 +7,10 @@ import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Schema;
@@ -64,7 +64,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   private final Function<Gen, String> printGen;
   private final Function<Sk, String> printSk;
 
-  private AqlOptions ops;
+  private CqlOptions ops;
 
   private final Iterable<
           Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>
@@ -79,7 +79,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
       Iterator<X> fresh,
       Function<Gen, String> printGen,
       Function<Sk, String> printSk,
-      AqlOptions ops) {
+      CqlOptions ops) {
     ens = Util.newSetsFor(schema.ens);
     this.schema = schema;
     this.fresh = fresh;
@@ -251,7 +251,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
             this,
             eqsIt.iterator(),
             col.sks(),
-            (Integer) ops.getOrDefault(AqlOption.talg_reduction));
+            (Integer) ops.getOrDefault(CqlOption.talg_reduction));
     return talg.talg.out;
   }
 

@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Query;
 import catdata.cql.exp.SchExp.SchExpLit;
@@ -18,7 +18,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     return Kind.QUERY;
   }
 
-  public abstract Pair<SchExp, SchExp> type(AqlTyping G);
+  public abstract Pair<SchExp, SchExp> type(CqlTyping G);
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
@@ -109,7 +109,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
             String,
             catdata.cql.exp.Fk,
             catdata.cql.exp.Att>
-        eval0(AqlEnv env, boolean isC) {
+        eval0(CqlEnv env, boolean isC) {
       return env.defs.qs.get(var);
     }
 
@@ -134,7 +134,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
 
     @SuppressWarnings("unchecked")
     @Override
-    public Pair<SchExp, SchExp> type(AqlTyping G) {
+    public Pair<SchExp, SchExp> type(CqlTyping G) {
       if (!G.defs.qs.containsKey(var)) {
         throw new RuntimeException("Not a query: " + var);
       }
@@ -146,7 +146,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
   }
 
   public static final class QueryExpLit extends QueryExp {
@@ -172,7 +172,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+    public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
       return q;
     }
 
@@ -196,12 +196,12 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public Pair<SchExp, SchExp> type(AqlTyping G) {
+    public Pair<SchExp, SchExp> type(CqlTyping G) {
       return new Pair<>(new SchExpLit(q.src), new SchExpLit(q.dst));
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}

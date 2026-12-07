@@ -1,6 +1,6 @@
 package catdata.cql;
 
-public enum AqlSyntax {
+public enum CqlSyntax {
   ApgSchExpInitial,
   ApgSchExpTerminal,
   ApgSchExpPlus,

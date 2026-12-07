@@ -30,7 +30,7 @@ public class SkeletonExtensionalInstance<Ty, En, Sym, Fk, Att>
 
   private final Function<Integer, Chc<Integer, Pair<Integer, Att>>> sks;
 
-  private final AqlOptions ops;
+  private final CqlOptions ops;
 
   // check if empty atts and if so don't store
   public SkeletonExtensionalInstance(
@@ -47,7 +47,7 @@ public class SkeletonExtensionalInstance<Ty, En, Sym, Fk, Att>
               Term<Ty, Void, Sym, Void, Void, Void, Integer>>
           talg_dp,
       Function<Integer, Chc<Integer, Pair<Integer, Att>>> sks,
-      AqlOptions ops) {
+      CqlOptions ops) {
     this.schema = schema;
     this.xs = en;
     this.ys = ty;
@@ -149,7 +149,7 @@ public class SkeletonExtensionalInstance<Ty, En, Sym, Fk, Att>
   }
 
   @Override
-  public AqlOptions options() {
+  public CqlOptions options() {
     return ops;
   }
 

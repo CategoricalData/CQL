@@ -4,8 +4,8 @@ import catdata.Null;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -54,7 +54,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -70,17 +70,17 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.jena_reasoner);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.jena_reasoner);
   }
 
-  public Schema<String, String, Sym, Fk, Att> makeSchema(AqlEnv env, AqlOptions ops) {
+  public Schema<String, String, Sym, Fk, Att> makeSchema(CqlEnv env, CqlOptions ops) {
     return makeSch(ty).eval(env, false);
   }
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, String, Null<?>, String, Null<?>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     var tt = ty.eval(env, isC);
     if (!tt.tys.contains("Dom")) {
       throw new RuntimeException("Import not onto rdf typeside");
@@ -89,7 +89,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Map<String, Collection<String>> ens0 = Collections.synchronizedMap(new THashMap<>(2));
 
@@ -102,7 +102,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
     Model model = RDFDataMgr.loadModel(jdbcString);
 
-    String rstr = (String) ops.getOrDefault(AqlOption.jena_reasoner);
+    String rstr = (String) ops.getOrDefault(CqlOption.jena_reasoner);
     Reasoner reasoner;
     if (rstr.equals("getOWLReasoner")) {
       reasoner = ReasonerRegistry.getOWLReasoner();
@@ -233,8 +233,8 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     return new SaturatedInstance<>(
         alg,
         alg,
-        (Boolean) ops.getOrDefault(AqlOption.require_consistency),
-        (Boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+        (Boolean) ops.getOrDefault(CqlOption.require_consistency),
+        (Boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe),
         true,
         extraRepr);
   }
@@ -260,7 +260,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     ty.type(G);
     return makeSch(ty);
   }

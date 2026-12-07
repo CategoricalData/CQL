@@ -6,8 +6,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Frozen;
 import catdata.cql.It.ID;
@@ -95,7 +95,7 @@ public final class QueryExpRext extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     if (!G.eq(Q1.type(G).first, Q2.type(G).first)) {
       throw new RuntimeException(
           "Cannot Rext: source of first, "
@@ -109,8 +109,8 @@ public final class QueryExpRext extends QueryExp {
   // private static int i = 0;
 
   public synchronized Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isC) {
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+      CqlEnv env, boolean isC) {
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Query<String, String, Sym, Fk, Att, String, Fk, Att> q1 = Q1.eval(env, isC);
     Query<String, String, Sym, Fk, Att, String, Fk, Att> q2 = Q2.eval(env, isC);
@@ -126,7 +126,7 @@ public final class QueryExpRext extends QueryExp {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private Query<String, String, Sym, Fk, Att, String, Fk, Att> doRext(
-      AqlOptions ops,
+      CqlOptions ops,
       Query<String, String, Sym, Fk, Att, String, Fk, Att> qAB,
       Query<String, String, Sym, Fk, Att, String, Fk, Att> qAC) {
 
@@ -135,7 +135,7 @@ public final class QueryExpRext extends QueryExp {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new HashMap<>();
     Map<
             Att,
@@ -143,7 +143,7 @@ public final class QueryExpRext extends QueryExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = new HashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new HashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new HashMap<>();
 
@@ -301,5 +301,5 @@ public final class QueryExpRext extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

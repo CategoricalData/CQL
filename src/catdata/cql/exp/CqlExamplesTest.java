@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import catdata.cql.AqlTester;
+import catdata.cql.CqlTester;
 import catdata.ide.Example;
 import catdata.ide.Examples;
 import catdata.ide.Language;
@@ -14,8 +14,8 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Unit tests for the standalone examples-site generator {@link AqlExamples}. */
-class AqlExamplesTest {
+/** Unit tests for the standalone examples-site generator {@link CqlExamples}. */
+class CqlExamplesTest {
 
   /** A minimal in-memory {@link Example} so rendering can be tested without disk or execution. */
   private static Example example(String name, String text) {
@@ -38,7 +38,7 @@ class AqlExamplesTest {
     examples.add(example("Bravo", "schema B = literal : ty {}"));
     examples.add(example("Alpha", "schema A = literal : ty {}"));
 
-    String html = AqlExamples.renderIndex(examples);
+    String html = CqlExamples.renderIndex(examples);
 
     assertTrue(html.contains("href=\"Alpha.html\""), "index should link to Alpha");
     assertTrue(html.contains("href=\"Bravo.html\""), "index should link to Bravo");
@@ -49,10 +49,10 @@ class AqlExamplesTest {
 
   @Test
   void renderExamplePageShowsStrippedSourceAndTitle() {
-    // The '<' must be HTML-escaped by AqlInACan.strip so it renders literally in the <pre> block.
+    // The '<' must be HTML-escaped by CqlInACan.strip so it renders literally in the <pre> block.
     Example ex = example("Demo", "-- a < b\nschema S = literal : ty {}");
 
-    String html = AqlExamples.renderExamplePage(ex, false);
+    String html = CqlExamples.renderExamplePage(ex, false);
 
     assertTrue(html.contains("<h1>example Demo</h1>"), "page should carry the example title");
     assertTrue(html.contains("a &lt; b"), "source angle brackets should be escaped");
@@ -61,12 +61,12 @@ class AqlExamplesTest {
 
   @Test
   void examplesToDocumentExcludesNonRunnableExamples() {
-    Collection<Example> docs = AqlExamples.examplesToDocument();
+    Collection<Example> docs = CqlExamples.examplesToDocument();
 
     assertFalse(docs.isEmpty(), "there should be runnable examples to document");
     for (Example ex : docs) {
       assertFalse(
-          AqlTester.NON_RUNNABLE.contains(ex.getName()),
+          CqlTester.NON_RUNNABLE.contains(ex.getName()),
           "skipped example should not be documented: " + ex.getName());
     }
   }
@@ -75,7 +75,7 @@ class AqlExamplesTest {
   @Tag("integration")
   void runningARealExampleRendersItsExecutedOutput() {
     Example employees = findExample("Employees");
-    String html = AqlExamples.renderExamplePage(employees, true);
+    String html = CqlExamples.renderExamplePage(employees, true);
     assertTrue(
         html.contains("<h3>instance "), "executed output should include at least one instance");
   }

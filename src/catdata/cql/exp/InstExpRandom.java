@@ -6,8 +6,8 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -34,7 +34,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -121,23 +121,23 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return sch;
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.random_seed);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.random_seed);
   }
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Integer, Integer, Integer, Integer>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions ops = new AqlOptions(options, env.defaults);
-    int seed = (Integer) ops.getOrDefault(AqlOption.random_seed);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
+    int seed = (Integer) ops.getOrDefault(CqlOption.random_seed);
     Random rand = new Random(seed);
 
     Schema<String, String, Sym, Fk, Att> schema = sch.eval(env, false);

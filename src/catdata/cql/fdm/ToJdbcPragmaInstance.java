@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Pragma;
 import catdata.cql.SqlDialect;
@@ -32,7 +32,7 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
   private final Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I;
 
   private final int len;
-  private AqlOptions options;
+  private CqlOptions options;
   private final boolean emitIds;
   private final boolean emitNulls;
 
@@ -40,18 +40,18 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
       String prefix,
       Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I,
       String jdbcString,
-      AqlOptions options) {
+      CqlOptions options) {
 
     this.jdbcString = jdbcString;
     this.prefix = prefix;
     this.I = I;
-    idCol = (String) options.getOrDefault(AqlOption.id_column_name);
-    len = (Integer) options.getOrDefault(AqlOption.varchar_length);
-    emitIds = (boolean) options.getOrDefault(AqlOption.emit_ids);
+    idCol = (String) options.getOrDefault(CqlOption.id_column_name);
+    len = (Integer) options.getOrDefault(CqlOption.varchar_length);
+    emitIds = (boolean) options.getOrDefault(CqlOption.emit_ids);
     // truncate = (Integer)
-    // options.getOrDefault(AqlOption.jdbc_export_truncate_after);
-    tick = (String) options.getOrDefault(AqlOption.jdbc_quote_char);
-    emitNulls = (boolean) options.getOrDefault(AqlOption.emit_nulls);
+    // options.getOrDefault(CqlOption.jdbc_export_truncate_after);
+    tick = (String) options.getOrDefault(CqlOption.jdbc_quote_char);
+    emitNulls = (boolean) options.getOrDefault(CqlOption.emit_nulls);
     this.options = options;
 
     assertDisjoint(idCol);
@@ -64,7 +64,7 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
   private Map<Att, SqlDialect.ColumnType> columnTypes(Connection conn) throws SQLException {
     String product = conn.getMetaData().getDatabaseProductName();
     SqlDialect dialect =
-        (boolean) options.getOrDefault(AqlOption.is_oracle)
+        (boolean) options.getOrDefault(CqlOption.is_oracle)
             ? SqlDialect.ORACLE
             : SqlDialect.of(product);
     Map<Att, SqlDialect.ColumnType> ret = new HashMap<>();
@@ -99,7 +99,7 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
                 null,
                 false,
                 tick,
-                (boolean) options.getOrDefault(AqlOption.jdbc_is_hive),
+                (boolean) options.getOrDefault(CqlOption.jdbc_is_hive),
                 att -> columnTypes.get(att).ddl());
     Statement stmt = conn.createStatement();
     for (En en : I.schema().ens) {
@@ -126,7 +126,7 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
       Map<Att, SqlDialect.ColumnType> columnTypes = columnTypes(conn);
       deleteThenCreate(conn, columnTypes);
       //	Pair<TObjectIntMap<X>, TIntObjectMap<X>> II = I.algebra()
-      //			.intifyX((int) options.getOrDefault(AqlOption.start_ids_at));
+      //			.intifyX((int) options.getOrDefault(CqlOption.start_ids_at));
 
       for (En en : I.schema().ens) {
         List<Chc<Fk, Att>> header = headerFor(en);

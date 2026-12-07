@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver.ProverName;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver.ProverName;
 import catdata.cql.exp.Sym;
 import java.io.File;
 import java.util.ArrayList;
@@ -373,15 +373,15 @@ class MonoidalFreeDPFixedCrossCheckTest {
                   cql(spine(q.lw(), end(q.le(), x)), syms),
                   cql(spine(q.rw(), end(q.re(), x)), syms)));
     }
-    AqlOptions o = new AqlOptions(ops(), AqlOption.prover, name);
+    CqlOptions o = new CqlOptions(ops(), CqlOption.prover, name);
     if (egglog != null) {
-      o = new AqlOptions(o, AqlOption.egglog_path, egglog);
+      o = new CqlOptions(o, CqlOption.egglog_path, egglog);
     }
     DP<String, Void, Sym, Void, Void, Void, Void> dp;
     try {
       dp =
-          AqlProver.createTypeSide(
-              o, col, new AqlJs<>(o, col.syms(), Map.of(), Map.of(), Map.of()));
+          CqlProver.createTypeSide(
+              o, col, new CqlJs<>(o, col.syms(), Map.of(), Map.of(), Map.of()));
     } catch (RuntimeException ex) {
       return null;
     }

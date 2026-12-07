@@ -25,8 +25,8 @@ class CqlTestHelpers {
   static final String VARCHAR = "Varchar";
   static final String BOOLEAN = "Boolean";
 
-  static AqlOptions ops() {
-    return AqlOptions.initialOptions;
+  static CqlOptions ops() {
+    return CqlOptions.initialOptions;
   }
 
   /**

@@ -17,12 +17,12 @@ import catdata.Pair;
 import catdata.ParseException;
 import catdata.Program;
 import catdata.Triple;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Query.Agg;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -74,12 +74,12 @@ class QueryTest {
 
   private static final String EMPTY_FROM = "Empty from clause doesn't work with sql";
 
-  private static AqlOptions ops() {
-    return AqlOptions.initialOptions;
+  private static CqlOptions ops() {
+    return CqlOptions.initialOptions;
   }
 
-  private static AqlOptions unvalidated() {
-    return new AqlOptions(ops(), AqlOption.dont_validate_unsafe, true);
+  private static CqlOptions unvalidated() {
+    return new CqlOptions(ops(), CqlOption.dont_validate_unsafe, true);
   }
 
   /**
@@ -242,7 +242,7 @@ class QueryTest {
         new HashMap<>();
     private final Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fkSks =
         new HashMap<>();
-    private AqlOptions options = ops();
+    private CqlOptions options = ops();
 
     Builder entity(String en2, Block b) {
       blocks.put(en2, b);
@@ -280,7 +280,7 @@ class QueryTest {
       return this;
     }
 
-    Builder options(AqlOptions o) {
+    Builder options(CqlOptions o) {
       options = o;
       return this;
     }
@@ -307,22 +307,22 @@ class QueryTest {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens() {
       Map<
               String,
               Triple<
                   LinkedHashMap<String, Chc<String, String>>,
                   Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                  AqlOptions>>
+                  CqlOptions>>
           ens = new HashMap<>();
       blocks.forEach((en2, b) -> ens.put(en2, new Triple<>(b.vars, b.eqs, options)));
       return ens;
     }
 
-    private Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>>
+    private Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>>
         fks() {
-      Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> ret =
+      Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> ret =
           new HashMap<>();
       fks.forEach((f, m) -> ret.put(f, new Pair<>(m, options)));
       return ret;
@@ -671,7 +671,7 @@ class QueryTest {
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(gen("d"), fk(WORKS_IN, gen("e"))))
               .attribute(OUT, att(LABEL, gen("d")))
-              .options(new AqlOptions(ops(), AqlOption.query_remove_redundancy, false))
+              .options(new CqlOptions(ops(), CqlOption.query_remove_redundancy, false))
               .make(Fixtures.SRC, Fixtures.ROWS);
       assertEquals(Map.of("e", EMP, "d", DEPT), q.ens.get(ROW).gens);
     }
@@ -1318,14 +1318,14 @@ class QueryTest {
 
     private static final String BOUND = "  bindings\n    p = red\n";
 
-    private static AqlEnv run(String program) throws ParseException {
-      Program<Exp<?>> prog = AqlParserFactory.getParser().parseProgram(program);
-      AqlMultiDriver d = new AqlMultiDriver(prog, null);
+    private static CqlEnv run(String program) throws ParseException {
+      Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(program);
+      CqlMultiDriver d = new CqlMultiDriver(prog, null);
       d.start();
       return d.env;
     }
 
-    private static Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> instance(AqlEnv env, String name) {
+    private static Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> instance(CqlEnv env, String name) {
       assertNull(env.exn);
       return (Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>) env.defs.get(name, Kind.INSTANCE);
     }
@@ -1363,7 +1363,7 @@ class QueryTest {
 
     @Test
     void selectsTheRowsOfTheQueryWithTheValueWrittenIn() throws ParseException {
-      AqlEnv env =
+      CqlEnv env =
           run(withParameter(BOUND) + "instance J = eval Q I\ninstance Jplain = eval Qplain I\n");
       Map<String, List<String>> plain = rows(instance(env, "Jplain"));
       assertEquals(Map.of("F", List.of("d=red")), plain);
@@ -1373,7 +1373,7 @@ class QueryTest {
     /** Over java types, enumerating the parameter failed with "Cannot enumerate". */
     @Test
     void evaluatesOverJavaTypesInMemoryAndInSql() throws ParseException {
-      AqlEnv env =
+      CqlEnv env =
           run(
               """
               typeside Ty = sql
@@ -1462,7 +1462,7 @@ class QueryTest {
           instance J = eval Q2 I
           instance Jplain = eval Q2plain I
           """;
-      AqlEnv env = run(COLORS + target + queries);
+      CqlEnv env = run(COLORS + target + queries);
       Map<String, List<String>> plain = rows(instance(env, "Jplain"));
       assertEquals(
           Map.of("F", List.of("d=red h=(k=red)"), "G", List.of("k=blue", "k=green", "k=red")),
@@ -1473,7 +1473,7 @@ class QueryTest {
     /** coeval used to add a labelled null for the parameter to every block. */
     @Test
     void coevaluatesWithoutANullForTheParameter() throws ParseException {
-      AqlEnv env =
+      CqlEnv env =
           run(
               withParameter(BOUND)
                   + """
@@ -1494,7 +1494,7 @@ class QueryTest {
     /** Without bindings the query cannot be evaluated, but its where clause is kept for SQL. */
     @Test
     void keepsTheWhereClauseOfAnUnboundParameter() throws ParseException {
-      AqlEnv env = run(withParameter("") + "instance J = eval Q I\n");
+      CqlEnv env = run(withParameter("") + "instance J = eval Q I\n");
       String m = env.exn.getMessage();
       assertTrue(m.endsWith("Missing bindings: p"), m);
       Query<?, ?, ?, ?, ?, ?, ?, ?> q =
@@ -1774,8 +1774,8 @@ class QueryTest {
         """;
 
     private Query<?, ?, ?, ?, ?, ?, ?, ?> query(String name) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       return (Query<?, ?, ?, ?, ?, ?, ?, ?>) d.env.defs.qs.get(name);
     }

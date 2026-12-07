@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
-// import catdata.cql.grammar.AqlLexerRules;
-// import catdata.cql.grammar.AqlParser;
+// import catdata.cql.grammar.CqlLexerRules;
+// import catdata.cql.grammar.CqlParser;
 
 /**
  * The real parsers are called with a CharStreams. Wrappers are provided for the interface methods:
@@ -14,14 +14,14 @@ public class Antlr4Parser {
   /*
    * protected Antlr4Parser() { }
    *
-   * private AqlParser getParser(CharStream cs) { final AqlLexerRules lexer = new
-   * AqlLexerRules(cs); final CommonTokenStream tokens = new
-   * CommonTokenStream(lexer); return new AqlParser(tokens); }
+   * private CqlParser getParser(CharStream cs) { final CqlLexerRules lexer = new
+   * CqlLexerRules(cs); final CommonTokenStream tokens = new
+   * CommonTokenStream(lexer); return new CqlParser(tokens); }
    *
-   * private Program<Exp<?>> parseProgram(CharStream cs) { final AqlParser parser
+   * private Program<Exp<?>> parseProgram(CharStream cs) { final CqlParser parser
    * = getParser(cs); final ParseTree tree = parser.program();
    *
-   * final AqlLoaderListener loader = new AqlLoaderListener(); final
+   * final CqlLoaderListener loader = new CqlLoaderListener(); final
    * ParseTreeWalker walker = new ParseTreeWalker();
    * walker.walk((ParseTreeListener) loader, tree);
    *
@@ -61,7 +61,7 @@ public class Antlr4Parser {
    * p.from(TOKENIZER, IGNORED).parse(s); // return null; //}
    *
    * public Collection<String> getReservedWords() { final Vocabulary vocab =
-   * AqlLexerRules.VOCABULARY; final String[] tokenNames = new
+   * CqlLexerRules.VOCABULARY; final String[] tokenNames = new
    * String[vocab.getMaxTokenType()]; for (int ix = 0; ix < tokenNames.length;
    * ix++) { tokenNames[ix] = vocab.getLiteralName(ix); if (tokenNames[ix] ==
    * null) { tokenNames[ix] = vocab.getSymbolicName(ix); }

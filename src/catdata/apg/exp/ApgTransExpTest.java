@@ -34,7 +34,7 @@ import catdata.apg.exp.ApgTransExp.ApgTransExpTerminal;
 import catdata.apg.exp.ApgTransExp.ApgTransExpVar;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVar;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import java.util.Collection;
 import java.util.HashSet;
@@ -46,8 +46,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ApgTransExpTest {
 
-  private AqlTyping setupTypingWithInstances(String... instNames) {
-    AqlTyping typing = new AqlTyping();
+  private CqlTyping setupTypingWithInstances(String... instNames) {
+    CqlTyping typing = new CqlTyping();
     typing.defs.apgts.put("ts", Unit.unit);
     typing.defs.apgschemas.put("s", new ApgTyExpVar("ts"));
     for (String name : instNames) {
@@ -56,9 +56,9 @@ class ApgTransExpTest {
     return typing;
   }
 
-  private AqlTyping setupTypingWithTransforms(
+  private CqlTyping setupTypingWithTransforms(
       String t1, String srcI1, String dstI1, String t2, String srcI2, String dstI2) {
-    AqlTyping typing = new AqlTyping();
+    CqlTyping typing = new CqlTyping();
     typing.defs.apgts.put("ts", Unit.unit);
     typing.defs.apgschemas.put("s", new ApgTyExpVar("ts"));
     typing.defs.apgis.put(srcI1, new ApgSchExpVar("s"));
@@ -113,13 +113,13 @@ class ApgTransExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       assertThrows(RuntimeException.class, () -> new ApgTransExpVar("missing").type(typing));
     }
 
     @Test
     void typeReturnsPairWhenDefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       Pair<ApgInstExp, ApgInstExp> pair =
           new Pair<>(new ApgInstExpVar("i1"), new ApgInstExpVar("i2"));
       typing.defs.apgms.put("t1", pair);
@@ -165,7 +165,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsSameDomainAndCodomain() {
-      AqlTyping typing = setupTypingWithInstances("i");
+      CqlTyping typing = setupTypingWithInstances("i");
       Pair<ApgInstExp, ApgInstExp> result = new ApgTransExpId(new ApgInstExpVar("i")).type(typing);
       assertEquals(result.first, result.second);
     }
@@ -254,7 +254,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsTimes() {
-      AqlTyping typing = setupTypingWithInstances("a", "b");
+      CqlTyping typing = setupTypingWithInstances("a", "b");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpFst(new ApgInstExpVar("a"), new ApgInstExpVar("b")).type(typing);
       assertTrue(result.first instanceof ApgInstExpTimes);
@@ -263,7 +263,7 @@ class ApgTransExpTest {
 
     @Test
     void typeThrowsOnDifferentTypesides() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts1", Unit.unit);
       typing.defs.apgts.put("ts2", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts1"));
@@ -290,7 +290,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsSndProjection() {
-      AqlTyping typing = setupTypingWithInstances("a", "b");
+      CqlTyping typing = setupTypingWithInstances("a", "b");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpSnd(new ApgInstExpVar("a"), new ApgInstExpVar("b")).type(typing);
       assertTrue(result.first instanceof ApgInstExpTimes);
@@ -327,7 +327,7 @@ class ApgTransExpTest {
 
     @Test
     void typeThrowsOnDomainMismatch() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i3", "i4");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i3", "i4");
       assertThrows(
           RuntimeException.class,
           () ->
@@ -336,7 +336,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsPairWithTimes() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i1", "i3");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i1", "i3");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpPair(new ApgTransExpVar("t1"), new ApgTransExpVar("t2")).type(typing);
       assertEquals(new ApgInstExpVar("i1"), result.first);
@@ -349,7 +349,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsInlInjection() {
-      AqlTyping typing = setupTypingWithInstances("a", "b");
+      CqlTyping typing = setupTypingWithInstances("a", "b");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpInl(new ApgInstExpVar("a"), new ApgInstExpVar("b")).type(typing);
       assertEquals(new ApgInstExpVar("a"), result.first);
@@ -370,7 +370,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsInrInjection() {
-      AqlTyping typing = setupTypingWithInstances("a", "b");
+      CqlTyping typing = setupTypingWithInstances("a", "b");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpInr(new ApgInstExpVar("a"), new ApgInstExpVar("b")).type(typing);
       assertEquals(new ApgInstExpVar("b"), result.first);
@@ -400,7 +400,7 @@ class ApgTransExpTest {
 
     @Test
     void typeThrowsOnCodomainMismatch() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i3", "i4");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i3", "i4");
       assertThrows(
           RuntimeException.class,
           () ->
@@ -409,7 +409,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsCaseWithPlus() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i3", "t2", "i2", "i3");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i3", "t2", "i2", "i3");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpCase(new ApgTransExpVar("t1"), new ApgTransExpVar("t2")).type(typing);
       assertTrue(result.first instanceof ApgInstExpPlus);
@@ -439,7 +439,7 @@ class ApgTransExpTest {
 
     @Test
     void typeThrowsOnIntermediateMismatch() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i3", "i4");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i3", "i4");
       assertThrows(
           RuntimeException.class,
           () ->
@@ -449,7 +449,7 @@ class ApgTransExpTest {
 
     @Test
     void typeSucceedsOnMatchingIntermediate() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i2", "i3");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i2", "i3");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpCompose(new ApgTransExpVar("t1"), new ApgTransExpVar("t2")).type(typing);
       assertEquals(new ApgInstExpVar("i1"), result.first);
@@ -486,7 +486,7 @@ class ApgTransExpTest {
 
     @Test
     void typeThrowsOnDomainMismatch() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i3", "t2", "i2", "i3");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i3", "t2", "i2", "i3");
       assertThrows(
           RuntimeException.class,
           () ->
@@ -496,7 +496,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsEqualizeResult() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i1", "i2");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i1", "i2");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2")).type(typing);
       assertTrue(result.first instanceof ApgInstExpEqualize);
@@ -559,7 +559,7 @@ class ApgTransExpTest {
 
     @Test
     void typeReturnsCoEqualizeResult() {
-      AqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i1", "i2");
+      CqlTyping typing = setupTypingWithTransforms("t1", "i1", "i2", "t2", "i1", "i2");
       Pair<ApgInstExp, ApgInstExp> result =
           new ApgTransExpCoEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2"))
               .type(typing);

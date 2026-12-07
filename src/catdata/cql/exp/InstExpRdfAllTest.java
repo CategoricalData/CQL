@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVisitor;
@@ -106,14 +106,14 @@ class InstExpRdfAllTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(program("")).env;
+      CqlEnv env = ExpTestHelpers.run(program("")).env;
       InstExpRdfAll e = ExpTestHelpers.exp(program(""), "I");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
 
     @Test
     void makesTheTripleSchema() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(program("")).env;
+      CqlEnv env = ExpTestHelpers.run(program("")).env;
       InstExpRdfAll e = ExpTestHelpers.exp(program(""), "I");
       assertEquals(Set.of("R"), e.makeSchema(env, null).ens);
     }
@@ -140,7 +140,7 @@ class InstExpRdfAllTest {
       assertEquals(List.of(new Pair<>("Ty", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertTrue(exp.direct(null).isEmpty());
       assertTrue(exp.options().isEmpty());
-      assertTrue(exp.allowedOptions().contains(AqlOption.jena_reasoner));
+      assertTrue(exp.allowedOptions().contains(CqlOption.jena_reasoner));
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(exp, seen.get(0));

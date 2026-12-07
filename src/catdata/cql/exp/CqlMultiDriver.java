@@ -8,7 +8,7 @@ import catdata.Program;
 import catdata.RuntimeInterruptedException;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import gnu.trove.map.hash.THashMap;
@@ -39,7 +39,7 @@ import org.apache.commons.collections4.list.TreeList;
 
 // TODO cql does assume unique names
 // TODO cql make sure transforms validate
-public final class AqlMultiDriver implements Callable<Unit> {
+public final class CqlMultiDriver implements Callable<Unit> {
   private JLabel mem = new JLabel("", JLabel.CENTER);
 
   public void abort() {
@@ -123,23 +123,23 @@ public final class AqlMultiDriver implements Callable<Unit> {
     return sb.toString();
   }
 
-  public final AqlEnv env;
+  public final CqlEnv env;
 
   public final List<String> todo = Collections.synchronizedList(new TreeList<>());
   public final List<String> processing = Collections.synchronizedList(new TreeList<>());
   public final List<String> completed = Collections.synchronizedList(new TreeList<>());
 
   // public final String[] toUpdate;
-  public final AqlEnv last_env;
+  public final CqlEnv last_env;
 
   public final List<RuntimeException> exn = Collections.synchronizedList(new TreeList<>());
 
-  public AqlMultiDriver(Program<Exp<?>> prog, AqlEnv last_env) {
+  public CqlMultiDriver(Program<Exp<?>> prog, CqlEnv last_env) {
     resolveImports(prog);
-    this.env = new AqlEnv(prog);
+    this.env = new CqlEnv(prog);
     // this.toUpdate = toUpdate;
     this.last_env = last_env;
-    this.numProcs = (int) this.env.defaults.getOrDefault(AqlOption.num_threads);
+    this.numProcs = (int) this.env.defaults.getOrDefault(CqlOption.num_threads);
   }
 
   // List<String> imported = new LinkedList<>();
@@ -152,7 +152,7 @@ public final class AqlMultiDriver implements Callable<Unit> {
         Program<Exp<?>> p = new CombinatorParser().parseProgram(new FileReader(f));
         resolveImports(p);
 
-        for (Entry<AqlOption, Object> s : p.options.options.entrySet()) {
+        for (Entry<CqlOption, Object> s : p.options.options.entrySet()) {
           if (prog.options.options.containsKey(s.getKey())
               && !s.getValue().equals(prog.options.options.get(s.getKey()))) {
             throw new RuntimeException("Imported option already set: " + s.getKey() + " in " + i);
@@ -243,7 +243,7 @@ public final class AqlMultiDriver implements Callable<Unit> {
     long m = Runtime.getRuntime().totalMemory();
     long u = m - f;
     // set the defaults here
-    env.typing = new AqlTyping(env.prog, false);
+    env.typing = new CqlTyping(env.prog, false);
     init();
     makeGui();
     update();
@@ -372,7 +372,7 @@ public final class AqlMultiDriver implements Callable<Unit> {
     if (prev == null
         || last_env == null
         || !last_env.defs.keySet().contains(n)
-        || (Boolean) env.prog.exps.get(n).getOrDefault(env, AqlOption.always_reload)) {
+        || (Boolean) env.prog.exps.get(n).getOrDefault(env, CqlOption.always_reload)) {
       changed.put(n, true);
       return true;
     }
@@ -434,7 +434,7 @@ public final class AqlMultiDriver implements Callable<Unit> {
         Object val =
             Util.timeout(
                 () -> exp.eval(env, false),
-                (Long) exp.getOrDefault(env, AqlOption.timeout) * 1000,
+                (Long) exp.getOrDefault(env, CqlOption.timeout) * 1000,
                 "");
         // System.out.println("end " + n);
 

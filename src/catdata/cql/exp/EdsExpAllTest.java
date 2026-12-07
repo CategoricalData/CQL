@@ -60,7 +60,7 @@ class EdsExpAllTest {
   @Test
   void isTypedByTheSchemaOfTheInstance() throws Exception {
     assertEquals(new SchExpVar("S"), exp.type(ExpTestHelpers.typing(PROGRAM)));
-    AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+    CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
     assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
   }
 

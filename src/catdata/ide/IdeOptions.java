@@ -1,7 +1,7 @@
 package catdata.ide;
 
 import catdata.Util;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.ide.GuiUtil.MissingIcon;
 import java.awt.Color;
 import java.awt.Desktop;
@@ -911,7 +911,7 @@ public class IdeOptions {
     jtb.add("General", p1);
     jtb.add("Colors", p2);
     jtb.add("Outline", p3);
-    CodeTextPanel cc = new CodeTextPanel("", AqlOptions.getMsg());
+    CodeTextPanel cc = new CodeTextPanel("", CqlOptions.getMsg());
     jtb.addTab("CQL", cc);
 
     jtb.setSelectedIndex(selected_tab);

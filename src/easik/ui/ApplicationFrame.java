@@ -46,7 +46,7 @@ import javax.swing.event.MenuListener;
 import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Util;
-import catdata.cql.exp.AqlEnv;
+import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.EasikAql;
 import catdata.ide.CodeTextPanel;
 import catdata.ide.Example;
@@ -280,7 +280,7 @@ public class ApplicationFrame extends EasikFrame {
       // opened from it has no file of its own
       Path selFile = null;
       try {
-        Pair<AqlEnv, String> p = GUI.getCurrent();
+        Pair<CqlEnv, String> p = GUI.getCurrent();
         if (p == null) {
           return;
         } else if (p.first == null) {

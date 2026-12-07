@@ -621,7 +621,7 @@ class QueryExpForeignKeysTest {
     @Test
     void isTypedFromTheSchemaToTheSchemaWithTheForeignKeys() throws Exception {
       QueryExpForeignKeys q = ExpTestHelpers.exp(PROGRAM, "Q");
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new SchExpVar("S"), q.cod()), q.type(g));
       assertTrue(g.eq(q.cod(), new SchExpInst<>(new InstExpVar("J"))));
     }

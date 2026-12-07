@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Schema;
 import catdata.cql.Term;
 import java.util.Arrays;
@@ -35,18 +35,18 @@ public class TransExpCsv<X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.csv_field_delim_char);
-    set.add(AqlOption.csv_escape_char);
-    set.add(AqlOption.csv_quote_char);
-    set.add(AqlOption.csv_file_extension);
-    set.add(AqlOption.csv_generate_ids);
-    set.add(AqlOption.emit_ids);
-    set.add(AqlOption.import_col_seperator);
-    set.add(AqlOption.csv_import_prefix);
-    set.add(AqlOption.csv_prepend_entity);
-    set.add(AqlOption.prepend_entity_on_ids);
-    set.add(AqlOption.prepend_entity_on_ids);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.csv_field_delim_char);
+    set.add(CqlOption.csv_escape_char);
+    set.add(CqlOption.csv_quote_char);
+    set.add(CqlOption.csv_file_extension);
+    set.add(CqlOption.csv_generate_ids);
+    set.add(CqlOption.emit_ids);
+    set.add(CqlOption.import_col_seperator);
+    set.add(CqlOption.csv_import_prefix);
+    set.add(CqlOption.csv_prepend_entity);
+    set.add(CqlOption.prepend_entity_on_ids);
+    set.add(CqlOption.prepend_entity_on_ids);
   }
 
   @Override

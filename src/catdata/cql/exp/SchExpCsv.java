@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.SqlTypeSide;
@@ -51,12 +51,12 @@ public class SchExpCsv extends SchExp {
   }
 
   @Override
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     ty.type(G);
     return ty;
   }
@@ -68,13 +68,13 @@ public class SchExpCsv extends SchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.csv_field_delim_char);
-    set.add(AqlOption.csv_escape_char);
-    set.add(AqlOption.csv_quote_char);
-    //    set.add(AqlOption.id_column_name);
-    set.add(AqlOption.csv_import_prefix);
-    set.add(AqlOption.csv_file_extension);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.csv_field_delim_char);
+    set.add(CqlOption.csv_escape_char);
+    set.add(CqlOption.csv_quote_char);
+    //    set.add(CqlOption.id_column_name);
+    set.add(CqlOption.csv_import_prefix);
+    set.add(CqlOption.csv_file_extension);
   }
 
   @Override
@@ -83,8 +83,8 @@ public class SchExpCsv extends SchExp {
   }
 
   @Override
-  protected Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isCompileTime) {
-    AqlOptions op = new AqlOptions(options, env.defaults);
+  protected Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isCompileTime) {
+    CqlOptions op = new CqlOptions(options, env.defaults);
     TypeSide ts = ty.eval(env, isCompileTime);
     for (String t : SqlTypeSide.tys()) {
       if (!ts.tys.contains(t)) {
@@ -92,14 +92,14 @@ public class SchExpCsv extends SchExp {
       }
     }
 
-    Character sepChar = (Character) op.getOrDefault(AqlOption.csv_field_delim_char);
-    Character quoteChar = (Character) op.getOrDefault(AqlOption.csv_quote_char);
-    Character escapeChar = (Character) op.getOrDefault(AqlOption.csv_escape_char);
-    String colSep = (String) op.getOrDefault(AqlOption.import_col_seperator);
-    // String pre = (String) op.getOrDefault(AqlOption.csv_import_prefix);
-    String ext = (String) op.getOrDefault(AqlOption.csv_file_extension);
+    Character sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
+    Character quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
+    Character escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
+    String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
+    // String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
+    String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
 
-    boolean prepend = (boolean) op.getOrDefault(AqlOption.csv_prepend_entity);
+    boolean prepend = (boolean) op.getOrDefault(CqlOption.csv_prepend_entity);
 
     final CSVParser parser =
         new CSVParserBuilder()

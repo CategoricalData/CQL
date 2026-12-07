@@ -1,8 +1,8 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -52,7 +52,7 @@ public class QueryExpFromEds extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     SchExp x = eds.type(G);
     TyExp t = new TyExpSch(x);
     List<String> e = new ArrayList<>(2);
@@ -86,7 +86,7 @@ public class QueryExpFromEds extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -94,7 +94,7 @@ public class QueryExpFromEds extends QueryExp {
   }
 
   @Override
-  protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Constraints c = eds.eval(env, isC);
     if (n >= c.eds.size()) {
       throw new RuntimeException("Not enough EDS: " + c.eds.size());

@@ -9,11 +9,11 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests for {@link AqlInACan}, the runner behind web-CQL: it evaluates a program without its
+ * Unit tests for {@link CqlInACan}, the runner behind web-CQL: it evaluates a program without its
  * commands and returns one HTML page, with a table for each instance and the text of every other
  * definition.
  */
-class AqlInACanTest {
+class CqlInACanTest {
 
   private static final String PROGRAM =
       """
@@ -24,7 +24,7 @@ class AqlInACanTest {
 
   @Test
   void rendersEachDefinition() {
-    String html = AqlInACan.openCan(PROGRAM);
+    String html = CqlInACan.openCan(PROGRAM);
     assertTrue(html.startsWith("<!DOCTYPE html><html><head>"), html);
     assertTrue(html.endsWith("</body></html>"), html);
     assertTrue(html.contains("<h2>Ty = </h2><pre>"), html);
@@ -35,13 +35,13 @@ class AqlInACanTest {
 
   @Test
   void refusesToRunACommand() {
-    String html = AqlInACan.openCan(PROGRAM + "command c = exec_js { \"1\" }\n");
+    String html = CqlInACan.openCan(PROGRAM + "command c = exec_js { \"1\" }\n");
     assertEquals("ERROR Commands disabled in web-CQL", html);
   }
 
   @Test
   void reportsAProgramThatDoesNotParse() {
-    assertTrue(AqlInACan.openCan("schema S = = ").startsWith("ERROR "));
+    assertTrue(CqlInACan.openCan("schema S = = ").startsWith("ERROR "));
   }
 
   @Test
@@ -50,7 +50,7 @@ class AqlInACanTest {
     ByteArrayOutputStream buf = new ByteArrayOutputStream();
     System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
     try {
-      AqlInACan.main(PROGRAM);
+      CqlInACan.main(PROGRAM);
     } finally {
       System.setOut(out);
     }
@@ -66,7 +66,7 @@ class AqlInACanTest {
     System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
     System.setErr(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
     try {
-      AqlInACan.main();
+      CqlInACan.main();
     } finally {
       System.setOut(out);
       System.setErr(err);

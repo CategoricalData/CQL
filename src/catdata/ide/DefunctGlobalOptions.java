@@ -44,7 +44,7 @@ public class DefunctGlobalOptions implements Serializable {
   // public final FqlppOptions fqlpp = new FqlppOptions();
   // public final XOptions fpql = new XOptions();
   // public OplOptions opl = new OplOptions();
-  // private final AqlOptionsDefunct aql = new AqlOptionsDefunct();
+  // private final CqlOptionsDefunct aql = new CqlOptionsDefunct();
 
   private static Options[] options() {
     return new Options[] {

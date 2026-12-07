@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.fdm.SkolemInstance;
@@ -22,7 +22,7 @@ public final class InstExpSkolem<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -40,13 +40,13 @@ public final class InstExpSkolem<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return I.type(G);
   }
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isC);
 
     return new SkolemInstance<>(ii);
@@ -77,5 +77,5 @@ public final class InstExpSkolem<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

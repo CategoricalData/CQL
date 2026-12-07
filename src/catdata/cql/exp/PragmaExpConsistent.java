@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
@@ -21,7 +21,7 @@ public final class PragmaExpConsistent<X, Y> extends PragmaExp {
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     I.type(G);
     return Unit.unit;
   }
@@ -68,7 +68,7 @@ public final class PragmaExpConsistent<X, Y> extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     return new Pragma() {
 
       @Override
@@ -103,5 +103,5 @@ public final class PragmaExpConsistent<X, Y> extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

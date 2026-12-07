@@ -50,7 +50,7 @@ class InstExpMsErrorTest {
 
   @Test
   void isTypedByTheMsErrorSchema() throws Exception {
-    AqlTyping g = ExpTestHelpers.typing(program("url"));
+    CqlTyping g = ExpTestHelpers.typing(program("url"));
     SchExpMsError s = new SchExpMsError("Varchar", "url", new TyExpVar("Ty"));
     assertEquals(s, g.defs.insts.get("I"));
     assertEquals(s, exp.type(g));
@@ -64,7 +64,7 @@ class InstExpMsErrorTest {
   @Test
   void dependsOnTheTypesideOnly() {
     assertEquals(List.of(new Pair<>("Ty", Kind.TYPESIDE)), new ArrayList<>(exp.deps()));
-    assertTrue(exp.direct(new AqlTyping()).isEmpty());
+    assertTrue(exp.direct(new CqlTyping()).isEmpty());
   }
 
   @Test

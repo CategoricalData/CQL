@@ -11,7 +11,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.exp.InstExp.InstExpVar;
@@ -100,7 +100,7 @@ class PragmaExpJsonInstExportTest {
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
       String program = program("sql", "hello", dir.resolve("o.json"), "");
-      AqlEnv env = ExpTestHelpers.run(program).env;
+      CqlEnv env = ExpTestHelpers.run(program).env;
       PragmaExpJsonInstExport<?, ?> e = ExpTestHelpers.exp(program, "c");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -132,7 +132,7 @@ class PragmaExpJsonInstExportTest {
     void dependsOnTheInstance() {
       assertEquals(List.of(new Pair<>("I", Kind.INSTANCE)), new ArrayList<>(exp.deps()));
       assertTrue(exp.options().isEmpty());
-      assertTrue(exp.allowedOptions().contains(AqlOption.start_ids_at));
+      assertTrue(exp.allowedOptions().contains(CqlOption.start_ids_at));
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(exp, seen.get(0));

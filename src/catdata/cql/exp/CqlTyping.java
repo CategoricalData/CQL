@@ -10,12 +10,12 @@ import catdata.apg.exp.ApgMapExp;
 import catdata.apg.exp.ApgSchExp;
 import catdata.apg.exp.ApgTransExp;
 import catdata.apg.exp.ApgTyExp;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import java.util.Map.Entry;
 import java.util.Set;
 import org.apache.commons.collections4.list.TreeList;
 
-public class AqlTyping {
+public class CqlTyping {
 
   @Override
   public String toString() {
@@ -100,21 +100,21 @@ public class AqlTyping {
 
   public final Program<Exp<?>> prog;
 
-  public AqlTyping() {
+  public CqlTyping() {
     prog = new Program<>(new TreeList<>(), "");
   }
 
-  public AqlTyping(Program<Exp<?>> p) {
+  public CqlTyping(Program<Exp<?>> p) {
     prog = p;
   }
 
-  public AqlTyping(Program<Exp<?>> prog, boolean continue0) {
+  public CqlTyping(Program<Exp<?>> prog, boolean continue0) {
     this.prog = prog;
     for (String s : prog.order) {
       try {
         Exp<?> e = prog.exps.get(s);
         for (Entry<String, String> k : e.options().entrySet()) {
-          if (!e.allowedOptions().contains(AqlOption.valueOf(k.getKey()))) {
+          if (!e.allowedOptions().contains(CqlOption.valueOf(k.getKey()))) {
             throw new RuntimeException(
                 "Option not allowed: "
                     + k.getKey()

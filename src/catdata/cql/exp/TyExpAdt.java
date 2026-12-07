@@ -6,7 +6,7 @@ import catdata.Raw;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import gnu.trove.set.hash.THashSet;
@@ -167,8 +167,8 @@ public final class TyExpAdt extends TyExp implements Raw {
   }
 
   @Override
-  public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
-    // AqlOptions ops = new AqlOptions(options, env.defaults);
+  public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
+    // CqlOptions ops = new CqlOptions(options, env.defaults);
 
     TypeSide<String, Sym> ret = null;
 
@@ -176,10 +176,10 @@ public final class TyExpAdt extends TyExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
-  public Object type(AqlTyping G) {
+  public Object type(CqlTyping G) {
     return Unit.unit;
   }
 

@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.AqlTester;
+import catdata.cql.CqlTester;
 import catdata.cql.Instance;
 import catdata.cql.Pragma;
 import catdata.ide.Example;
@@ -14,20 +14,20 @@ import java.util.Collection;
 /**
  * Generates a standalone, self-contained <code>examples/</code> website from the CQL self-tester.
  *
- * <p>For every built-in CQL example that the self-test runs (see {@link AqlTester#NON_RUNNABLE} for
+ * <p>For every built-in CQL example that the self-test runs (see {@link CqlTester#NON_RUNNABLE} for
  * the ones it skips), this writes one HTML page showing the example's source and its executed
  * output (instances rendered as tables, command results). An <code>index.html</code> links them
  * together. Because the pages are produced by parsing and running the examples on every build, they
  * are always in sync with the language — this is the auto-generated counterpart to {@code
- * AqlHelp}'s manual, but free of the help frameset so the top-level website can link straight into
+ * CqlHelp}'s manual, but free of the help frameset so the top-level website can link straight into
  * any page.
  *
  * <p>Run via the Gradle <code>generateExamples</code> task, which supplies headless mode and the
- * {@code --add-opens} flag (the examples may touch AWT through {@code AqlMultiDriver}).
+ * {@code --add-opens} flag (the examples may touch AWT through {@code CqlMultiDriver}).
  */
-public final class AqlExamples {
+public final class CqlExamples {
 
-  private AqlExamples() {}
+  private CqlExamples() {}
 
   /** Self-contained page styling; inlined so every page renders standalone with no external CSS. */
   static final String CSS =
@@ -42,12 +42,12 @@ public final class AqlExamples {
 
   /**
    * The CQL examples to document: every built-in example the self-test runs, i.e. all of them minus
-   * {@link AqlTester#NON_RUNNABLE}.
+   * {@link CqlTester#NON_RUNNABLE}.
    */
   public static Collection<Example> examplesToDocument() {
     java.util.List<Example> out = new java.util.ArrayList<>();
     for (Example e : Examples.getExamples(Language.CQL)) {
-      if (!AqlTester.NON_RUNNABLE.contains(e.getName())) {
+      if (!CqlTester.NON_RUNNABLE.contains(e.getName())) {
         out.add(e);
       }
     }
@@ -90,7 +90,7 @@ public final class AqlExamples {
         .append("</head><body>");
     sb.append("<p><a href=\"index.html\">← All examples</a></p>");
     sb.append("<h1>example ").append(name).append("</h1>");
-    sb.append("<pre>\n").append(AqlInACan.strip(ex.getText().trim())).append("\n</pre>");
+    sb.append("<pre>\n").append(CqlInACan.strip(ex.getText().trim())).append("\n</pre>");
     if (run) {
       sb.append(renderExecutedOutput(ex));
     }
@@ -107,8 +107,8 @@ public final class AqlExamples {
   static String renderExecutedOutput(Example ex) {
     StringBuilder sb = new StringBuilder();
     try {
-      Program<Exp<?>> prog = AqlParserFactory.getParser().parseProgram(ex.getText());
-      AqlMultiDriver dr = new AqlMultiDriver(prog, null);
+      Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(ex.getText());
+      CqlMultiDriver dr = new CqlMultiDriver(prog, null);
       dr.start(); // blocks until finished
       if (dr.env.exn != null) {
         return errorSection(dr.env.exn.getMessage());
@@ -118,12 +118,12 @@ public final class AqlExamples {
             (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
                 dr.env.defs.insts.get(k);
         sb.append("<hr/><h3>instance ").append(k).append("</h3>");
-        sb.append(AqlInACan.toHtml(dr.env, i));
+        sb.append(CqlInACan.toHtml(dr.env, i));
       }
       for (String k : Util.alphabetical(dr.env.defs.ps.keySet())) {
         Pragma p = dr.env.defs.ps.get(k);
         sb.append("<hr/><h3>command ").append(k).append("</h3><pre>");
-        sb.append(AqlInACan.strip(p.toString())).append("</pre>");
+        sb.append(CqlInACan.strip(p.toString())).append("</pre>");
       }
     } catch (Exception e) {
       return errorSection(e.getMessage());
@@ -132,7 +132,7 @@ public final class AqlExamples {
   }
 
   private static String errorSection(String message) {
-    return "<hr/><h3>error</h3><pre>" + AqlInACan.strip(String.valueOf(message)) + "</pre>";
+    return "<hr/><h3>error</h3><pre>" + CqlInACan.strip(String.valueOf(message)) + "</pre>";
   }
 
   /** Writes {@code index.html} plus one page per example into {@code dir}. */
@@ -158,7 +158,7 @@ public final class AqlExamples {
   public static void main(String[] args) {
     try {
       File tmp = java.nio.file.Files.createTempDirectory("aqlexamples").toFile();
-      AqlTester.deleteFilesCreatedDuring(
+      CqlTester.deleteFilesCreatedDuring(
           () -> {
             try {
               generate(tmp, true);
@@ -167,7 +167,7 @@ public final class AqlExamples {
             }
             return null; // not used
           });
-      AqlTester.replaceDirectory(tmp.toPath(), new File("examples").toPath());
+      CqlTester.replaceDirectory(tmp.toPath(), new File("examples").toPath());
     } catch (java.io.IOException | RuntimeException e) {
       // exit here too, so the non-daemon threads cannot keep a failed run alive
       e.printStackTrace();

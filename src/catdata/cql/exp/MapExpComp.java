@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import java.util.Collection;
@@ -24,7 +24,7 @@ public final class MapExpComp extends MapExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   public final MapExp m1, m2;
 
@@ -68,7 +68,7 @@ public final class MapExpComp extends MapExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     if (!G.eq(m1.type(G).second, m2.type(G).first)) {
       throw new RuntimeException(
           "Cod of first arg, "
@@ -82,7 +82,7 @@ public final class MapExpComp extends MapExp {
   }
 
   @Override
-  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> n1 = m1.eval(env, isC);
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> n2 = m2.eval(env, isC);
     if (isC) {

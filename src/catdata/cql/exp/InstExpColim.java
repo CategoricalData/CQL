@@ -6,8 +6,8 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
@@ -49,7 +49,7 @@ public class InstExpColim<Gen, Sk, X, Y>
 
   @SuppressWarnings("unchecked")
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return (Collection<InstExp<?, ?, ?, ?>>) ((Object) nodes.values());
   }
 
@@ -174,7 +174,7 @@ public class InstExpColim<Gen, Sk, X, Y>
           Pair<String, Sk>,
           Integer,
           Chc<Pair<String, Sk>, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Map<String, Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>> nodes0 = Util.mk();
     Map<String, Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y>> edges0 =
         Util.mk();
@@ -195,11 +195,11 @@ public class InstExpColim<Gen, Sk, X, Y>
         shape.eval(env, false).dmg,
         nodes0,
         edges0,
-        new AqlOptions(options, env.defaults));
+        new CqlOptions(options, env.defaults));
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     for (String n : nodes.keySet()) {
       if (!G.eq(nodes.get(n).type(G), schema)) {
         throw new RuntimeException(
@@ -212,7 +212,7 @@ public class InstExpColim<Gen, Sk, X, Y>
                 + " as expected");
       }
     }
-    if (!(Boolean) new AqlOptions(options, G.prog.options).getOrDefault(AqlOption.static_typing)) {
+    if (!(Boolean) new CqlOptions(options, G.prog.options).getOrDefault(CqlOption.static_typing)) {
       return schema;
     }
 
@@ -252,9 +252,9 @@ public class InstExpColim<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

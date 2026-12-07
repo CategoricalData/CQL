@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVar;
@@ -186,14 +186,14 @@ class InstExpRawTest {
           e.allowedOptions()
               .containsAll(
                   Set.of(
-                      AqlOption.interpret_as_algebra,
-                      AqlOption.import_dont_check_closure_unsafe,
-                      AqlOption.diverge_limit)));
+                      CqlOption.interpret_as_algebra,
+                      CqlOption.import_dont_check_closure_unsafe,
+                      CqlOption.diverge_limit)));
     }
 
     @Test
     void isTypedByItsSchema() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(instance("generators a : A"));
+      CqlTyping g = ExpTestHelpers.typing(instance("generators a : A"));
       assertEquals(new SchExpVar("S"), exp("generators a : A").type(g));
       List<Exp<?>> seen = new ArrayList<>();
       InstExpRaw e = exp("generators a : A");

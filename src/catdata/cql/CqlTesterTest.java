@@ -28,7 +28,7 @@ import org.junit.jupiter.api.condition.OS;
  * build/tmp and remove it afterwards. doSelfTestGui shows dialogs and is not tested;
  * doSelfTestSilent runs every example and is exercised by CqlExamplesTest.
  */
-class AqlTesterTest {
+class CqlTesterTest {
 
   /** Fixed, so that the hash order of the paths below it is the same on every run. */
   private final Path base = Path.of("build", "tmp", "aqltester");
@@ -78,12 +78,12 @@ class AqlTesterTest {
 
   @Test
   void isAClassOfStaticMethods() {
-    assertEquals(AqlTester.class, new AqlTester().getClass());
+    assertEquals(CqlTester.class, new CqlTester().getClass());
   }
 
   @Test
   void skipsTheExamplesThatAreNotStandalonePrograms() {
-    assertEquals(Set.of("TutorialTSP", "QuickSQL", "Stdlib", "Imports"), AqlTester.NON_RUNNABLE);
+    assertEquals(Set.of("TutorialTSP", "QuickSQL", "Stdlib", "Imports"), CqlTester.NON_RUNNABLE);
   }
 
   @Nested
@@ -96,7 +96,7 @@ class AqlTesterTest {
       Path dir = base.resolve("new");
       Path file = dir.resolve("f.txt");
       String r =
-          AqlTester.deleteFilesCreatedDuring(
+          CqlTester.deleteFilesCreatedDuring(
               () -> {
                 write(base.resolve("top.txt"));
                 mkdir(dir);
@@ -119,7 +119,7 @@ class AqlTesterTest {
           assertThrows(
               RuntimeException.class,
               () ->
-                  AqlTester.deleteFilesCreatedDuring(
+                  CqlTester.deleteFilesCreatedDuring(
                       () -> {
                         for (int k = 0; k < 20; k++) {
                           Path outer = base.resolve("outer" + k);
@@ -139,7 +139,7 @@ class AqlTesterTest {
           assertThrows(
               RuntimeException.class,
               () ->
-                  AqlTester.deleteFilesCreatedDuring(
+                  CqlTester.deleteFilesCreatedDuring(
                       () -> {
                         mkdir(locked);
                         write(locked.resolve("f.txt"));
@@ -152,7 +152,7 @@ class AqlTesterTest {
   }
 
   /**
-   * AqlHelp and AqlExamples used File.renameTo, which returns false when the temporary directory is
+   * CqlHelp and CqlExamples used File.renameTo, which returns false when the temporary directory is
    * on another filesystem, so CI passed without producing help/. replaceDirectory copies, so it
    * behaves the same on any filesystem, and it throws instead of returning false.
    */
@@ -170,7 +170,7 @@ class AqlTesterTest {
       Files.createDirectories(target.resolve("old"));
       write(target.resolve("stale.html"));
       write(target.resolve("old").resolve("f.txt"));
-      AqlTester.replaceDirectory(source, target);
+      CqlTester.replaceDirectory(source, target);
       assertEquals("index", Files.readString(target.resolve("index.html")));
       assertEquals("page", Files.readString(target.resolve("sub").resolve("page.html")));
       assertFalse(Files.exists(target.resolve("stale.html")));
@@ -182,7 +182,7 @@ class AqlTesterTest {
     void createsTheTargetWhenItIsMissing() throws IOException {
       mkdir(source);
       write(source.resolve("index.html"));
-      AqlTester.replaceDirectory(source, target);
+      CqlTester.replaceDirectory(source, target);
       assertTrue(Files.exists(target.resolve("index.html")));
       assertFalse(Files.exists(source));
     }
@@ -191,7 +191,7 @@ class AqlTesterTest {
     void keepsTheTargetWhenTheSourceIsMissing() {
       mkdir(target);
       write(target.resolve("index.html"));
-      assertThrows(NoSuchFileException.class, () -> AqlTester.replaceDirectory(source, target));
+      assertThrows(NoSuchFileException.class, () -> CqlTester.replaceDirectory(source, target));
       assertTrue(Files.exists(target.resolve("index.html")));
     }
 
@@ -203,7 +203,7 @@ class AqlTesterTest {
       write(target.resolve("index.html"));
       target.toFile().setWritable(false);
       assumeFalse(Files.isWritable(target), "running with rights to ignore it");
-      assertThrows(IOException.class, () -> AqlTester.replaceDirectory(source, target));
+      assertThrows(IOException.class, () -> CqlTester.replaceDirectory(source, target));
       assertTrue(Files.exists(source.resolve("index.html")));
     }
   }

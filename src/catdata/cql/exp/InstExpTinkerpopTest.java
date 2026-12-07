@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVisitor;
@@ -58,7 +58,7 @@ class InstExpTinkerpopTest {
   /** Loads the graph ann -knows-> bob, then imports it. */
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> imported()
       throws Exception {
-    AqlMultiDriver d =
+    CqlMultiDriver d =
         ExpTestHelpers.run(
             server.options()
                 + """
@@ -113,7 +113,7 @@ class InstExpTinkerpopTest {
   @Test
   void isSkippedAtCompileTime() throws Exception {
     InstExpTinkerpop e = new InstExpTinkerpop(List.of());
-    AqlEnv env = new AqlEnv(ExpTestHelpers.parse(""));
+    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
@@ -140,7 +140,7 @@ class InstExpTinkerpopTest {
   void dependsOnNothing() {
     InstExpTinkerpop e = new InstExpTinkerpop(List.of());
     assertTrue(e.deps().isEmpty());
-    assertTrue(e.direct(new AqlTyping()).isEmpty());
+    assertTrue(e.direct(new CqlTyping()).isEmpty());
   }
 
   @Test
@@ -151,14 +151,14 @@ class InstExpTinkerpopTest {
         e.allowedOptions()
             .containsAll(
                 Set.of(
-                    AqlOption.tinkerpop_host,
-                    AqlOption.tinkerpop_port,
-                    AqlOption.tinkerpop_graph_name)));
+                    CqlOption.tinkerpop_host,
+                    CqlOption.tinkerpop_port,
+                    CqlOption.tinkerpop_graph_name)));
   }
 
   @Test
   void isTypedByTheTinkerpopSchema() {
-    assertEquals(new SchExpTinkerpop(), new InstExpTinkerpop(List.of()).type(new AqlTyping()));
+    assertEquals(new SchExpTinkerpop(), new InstExpTinkerpop(List.of()).type(new CqlTyping()));
   }
 
   @Test

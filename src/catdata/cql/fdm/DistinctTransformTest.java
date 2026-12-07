@@ -3,7 +3,7 @@ package catdata.cql.fdm;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import java.util.Optional;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ class DistinctTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var dt =
           new DistinctTransform<>(
-              idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertTrue(dt.src() instanceof DistinctInstance);
       assertTrue(dt.dst() instanceof DistinctInstance);
     }
@@ -34,7 +34,7 @@ class DistinctTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var dt =
           new DistinctTransform<>(
-              idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(dt.gens());
     }
 
@@ -44,7 +44,7 @@ class DistinctTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var dt =
           new DistinctTransform<>(
-              idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(dt.sks());
     }
   }

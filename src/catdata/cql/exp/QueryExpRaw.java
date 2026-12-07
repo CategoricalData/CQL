@@ -9,10 +9,10 @@ import catdata.Raw;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.It.ID;
 import catdata.cql.Kind;
@@ -44,10 +44,10 @@ public class QueryExpRaw extends QueryExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.add(AqlOption.query_remove_redundancy);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   @Override
@@ -79,7 +79,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
   public static class Trans extends Exp<Void> implements Raw {
 
     @Override
-    public Object type(AqlTyping G) {
+    public Object type(CqlTyping G) {
       return Unit.unit;
     }
 
@@ -101,7 +101,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     }
 
     @Override
-    public Void eval0(AqlEnv env, boolean isC) {
+    public Void eval0(CqlEnv env, boolean isC) {
       return null;
     }
 
@@ -185,7 +185,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}
@@ -301,7 +301,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
   public static class Block extends Exp<Void> implements Raw {
 
     @Override
-    public Object type(AqlTyping G) {
+    public Object type(CqlTyping G) {
       return Unit.unit;
     }
 
@@ -313,7 +313,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     }
 
     @Override
-    public Void eval0(AqlEnv env, boolean isC) {
+    public Void eval0(CqlEnv env, boolean isC) {
       return null;
     }
 
@@ -575,7 +575,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}
@@ -715,7 +715,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     TyExp t1 = src.type(G);
     TyExp t2 = dst.type(G);
     //		if (!t1.equals(t2)) {
@@ -727,8 +727,8 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
   @Override
   public synchronized Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isC) {
-    if (!(boolean) env.defaults.getOrDefault(AqlOption.allow_aggregation_unsafe)) {
+      CqlEnv env, boolean isC) {
+    if (!(boolean) env.defaults.getOrDefault(CqlOption.allow_aggregation_unsafe)) {
       for (Entry<String, Block> x : this.blocks.entrySet()) {
         for (Pair<Att, Chc<RawTerm, PreAgg>> w : x.getValue().atts) {
           if (!w.second.left) {
@@ -747,7 +747,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens0 = new THashMap<>();
     Map<
             Att,
@@ -755,7 +755,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts0 = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks0 =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks0 =
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks0 =
         new THashMap<>();
@@ -922,9 +922,9 @@ public class QueryExpRaw extends QueryExp implements Raw {
             }
           }
           //          boolean doNotCheckEqs = (Boolean)
-          //              .getOrDefault(AqlOption.dont_validate_unsafe);
+          //              .getOrDefault(CqlOption.dont_validate_unsafe);
           //          System.out.println("++++++++" + doNotCheckEqs);
-          fks0.put(pp.first, new Pair<>(trans, new AqlOptions(pp.second.options, env.defaults)));
+          fks0.put(pp.first, new Pair<>(trans, new CqlOptions(pp.second.options, env.defaults)));
           sks0.put(pp.first, sks);
 
         } catch (RuntimeException ex) {
@@ -961,7 +961,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       yyy.put((s), term.convert());
     }
     return Query.makeQuery2(
-        xxx, yyy, ens0, atts0, fks0, sks0, src0, dst0, new AqlOptions(options, env.defaults));
+        xxx, yyy, ens0, atts0, fks0, sks0, src0, dst0, new CqlOptions(options, env.defaults));
   }
 
   public static synchronized void processAtt(
@@ -972,7 +972,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
               Triple<
                   LinkedHashMap<String, Chc<String, String>>,
                   Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                  AqlOptions>>
+                  CqlOptions>>
           ens0,
       Map<
               Att,
@@ -991,7 +991,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     Triple<
             LinkedHashMap<String, Chc<String, String>>,
             Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-            AqlOptions>
+            CqlOptions>
         www = ens0.get(z.first);
     {
       if (www == null) {
@@ -1175,14 +1175,14 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
   public static synchronized void processBlock(
       Map<String, String> options,
-      AqlEnv env,
+      CqlEnv env,
       Schema<String, String, Sym, Fk, Att> src0,
       Map<
               String,
               Triple<
                   LinkedHashMap<String, Chc<String, String>>,
                   Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                  AqlOptions>>
+                  CqlOptions>>
           ens,
       Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols,
       Block p,
@@ -1267,11 +1267,11 @@ public class QueryExpRaw extends QueryExp implements Raw {
     }
     Map<String, String> uu = new THashMap<>(options);
     uu.putAll(p.options);
-    AqlOptions theops = new AqlOptions(uu, env.defaults);
+    CqlOptions theops = new CqlOptions(uu, env.defaults);
     Triple<
             LinkedHashMap<String, Chc<String, String>>,
             Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-            AqlOptions>
+            CqlOptions>
         b = new Triple<>(Map, eqs, theops);
     ens.put(p.en, b);
   }

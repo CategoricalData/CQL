@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.ParseException;
 import catdata.Program;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** AqlCmdLine has no callers; its main runs a program file and prints its queries as SQL. */
-class AqlCmdLineTest {
+/** CqlCmdLine has no callers; its main runs a program file and prints its queries as SQL. */
+class CqlCmdLineTest {
 
   /** A schema S, a schema T and a query Q : S -> T copying a into s. */
   static final String PROGRAM =
@@ -73,8 +73,8 @@ class AqlCmdLineTest {
 
   /** Runs a program as the IDE does and returns its query Q. */
   static Query<?, ?, ?, ?, ?, ?, ?, ?> query(String program) throws ParseException {
-    Program<Exp<?>> prog = AqlParserFactory.getParser().parseProgram(program);
-    AqlMultiDriver d = new AqlMultiDriver(prog, null);
+    Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(program);
+    CqlMultiDriver d = new CqlMultiDriver(prog, null);
     d.start();
     return (Query<?, ?, ?, ?, ?, ?, ?, ?>) d.env.defs.get("Q", Kind.QUERY);
   }
@@ -84,13 +84,13 @@ class AqlCmdLineTest {
 
     @Test
     void isAClassOfStaticMethods() {
-      assertEquals(AqlCmdLine.class, new AqlCmdLine().getClass());
+      assertEquals(CqlCmdLine.class, new CqlCmdLine().getClass());
     }
 
     @Test
     void printsEveryQueryAsInserts() throws IOException {
       String path = write("prog.cql", PROGRAM);
-      String out = stdout(() -> AqlCmdLine.main(path));
+      String out = stdout(() -> CqlCmdLine.main(path));
       assertTrue(out.startsWith("query Q = INSERT INTO R "), out);
       assertTrue(out.contains("from E as e"), out);
       assertTrue(out.trim().endsWith(";"), out);
@@ -100,13 +100,13 @@ class AqlCmdLineTest {
     @Test
     void reportsAFailedDefinitionAsHavingNoResult() throws IOException {
       String path = write("broken.cql", BROKEN);
-      assertEquals("schema S = no result for S", stdout(() -> AqlCmdLine.main(path)).trim());
+      assertEquals("schema S = no result for S", stdout(() -> CqlCmdLine.main(path)).trim());
     }
 
     @Test
     void reportsAMissingFile() {
       String path = dir.resolve("missing.cql").toString();
-      String out = stdout(() -> stderr(() -> AqlCmdLine.main(path)));
+      String out = stdout(() -> stderr(() -> CqlCmdLine.main(path)));
       String message =
           assertThrows(FileNotFoundException.class, () -> new FileInputStream(path)).getMessage();
       assertEquals("ERROR " + message, out.trim());
@@ -114,7 +114,7 @@ class AqlCmdLineTest {
 
     @Test
     void printsTheStackTraceWithoutAnArgument() {
-      String err = stderr(() -> AqlCmdLine.main());
+      String err = stderr(() -> CqlCmdLine.main());
       assertTrue(err.startsWith("java.lang.ArrayIndexOutOfBoundsException"), err);
     }
   }
@@ -124,7 +124,7 @@ class AqlCmdLineTest {
 
     @Test
     void queryToSqlWritesOneInsertPerTargetEntity() throws ParseException {
-      String sql = AqlCmdLine.queryToSql(query(PROGRAM));
+      String sql = CqlCmdLine.queryToSql(query(PROGRAM));
       assertTrue(sql.startsWith("INSERT INTO R   select "), sql);
       assertTrue(sql.contains("as varchar(255)"), sql);
       assertTrue(sql.endsWith(";"), sql);

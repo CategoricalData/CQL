@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.fdm.Anonymized;
@@ -20,7 +20,7 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
   public final InstExp<Gen, Sk, X, Y> I;
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -34,13 +34,13 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return I.type(G);
   }
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     if (isC) {
       I.eval(env, true);
       throw new IgnoreException();
@@ -76,7 +76,7 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

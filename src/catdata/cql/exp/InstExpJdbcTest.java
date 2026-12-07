@@ -48,15 +48,15 @@ class InstExpJdbcTest {
   }
 
   /** Runs a program as the IDE does. */
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, String, String> instance(
-      AqlMultiDriver d, String name) {
+      CqlMultiDriver d, String name) {
     assertTrue(d.exn.isEmpty(), d.exn.toString());
     return (Instance<String, String, Sym, Fk, Att, String, String, String, String>)
         d.env.defs.get(name, Kind.INSTANCE);
@@ -77,7 +77,7 @@ class InstExpJdbcTest {
     return ((Optional<?>) i.algebra().att(a, x).obj()).orElse(null);
   }
 
-  private static String error(AqlMultiDriver d) {
+  private static String error(CqlMultiDriver d) {
     assertEquals(1, d.exn.size(), d.exn.toString());
     return d.exn.get(0).getMessage();
   }
@@ -146,7 +146,7 @@ class InstExpJdbcTest {
       // without quotes H2 upper cases the column names, which still match the attributes
       String url =
           database("create table T(id int, name varchar(10))", "insert into T values (7, 'x')");
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               "schema S = literal : sql { entities T attributes id : T -> Integer name : T -> Other }\n"
                   + "instance I = import_jdbc_direct \""
@@ -162,7 +162,7 @@ class InstExpJdbcTest {
     @Test
     void rejectsAColumnThatMatchesTwoAttributesUpToCase() throws Exception {
       String url = database("create table T(AB int)", "insert into T values (1)");
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               "schema S = literal : sql { entities T attributes aB : T -> Integer Ab : T -> Integer }\n"
                   + "instance I = import_jdbc_direct \""
@@ -176,7 +176,7 @@ class InstExpJdbcTest {
     @Test
     void rejectsAColumnThatIsNoAttributeOfTheTargetSchema() throws Exception {
       String url = database("create table T(id int)", "insert into T values (1)");
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run("schema S = literal : sql { entities T attributes id : T -> Integer }");
       @SuppressWarnings("unchecked")
       Schema<String, String, Sym, Fk, Att> s =
@@ -200,7 +200,7 @@ class InstExpJdbcTest {
       InstExpJdbc plain = new InstExpJdbc(ty, List.of(), "", map);
       assertEquals(plain, new InstExpJdbc(ty, List.of(), "", map, null));
       assertEquals(plain.hashCode(), new InstExpJdbc(ty, List.of(), "", map, null).hashCode());
-      AqlMultiDriver d = run("schema S = literal : sql { entities T }");
+      CqlMultiDriver d = run("schema S = literal : sql { entities T }");
       @SuppressWarnings("unchecked")
       Schema<String, String, Sym, Fk, Att> s =
           (Schema<String, String, Sym, Fk, Att>) d.env.defs.get("S", Kind.SCHEMA);

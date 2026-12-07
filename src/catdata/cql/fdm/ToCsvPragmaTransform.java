@@ -1,8 +1,8 @@
 package catdata.cql.fdm;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Pragma;
 import catdata.cql.Transform;
 import gnu.trove.map.TIntObjectMap;
@@ -19,17 +19,17 @@ public class ToCsvPragmaTransform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1
 
   private final File file;
 
-  private AqlOptions options1;
+  private CqlOptions options1;
 
-  private AqlOptions options2;
+  private CqlOptions options2;
 
   private Transform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h;
 
   public ToCsvPragmaTransform(
       Transform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,
       String s,
-      AqlOptions options1,
-      AqlOptions options2) {
+      CqlOptions options1,
+      CqlOptions options2) {
     this.options1 = options1;
     this.options2 = options2;
     this.file = new File(s);
@@ -53,8 +53,8 @@ public class ToCsvPragmaTransform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1
     StringBuffer sb = new StringBuffer();
     try (CSVPrinter printer = new CSVPrinter(sb, ToCsvPragmaInstance.getFormat(options1))) {
 
-      int srcId = (int) options1.getOrDefault(AqlOption.start_ids_at);
-      int dstId = (int) options2.getOrDefault(AqlOption.start_ids_at);
+      int srcId = (int) options1.getOrDefault(CqlOption.start_ids_at);
+      int dstId = (int) options2.getOrDefault(CqlOption.start_ids_at);
 
       Pair<TObjectIntMap<X1>, TIntObjectMap<X1>> a = h.src().algebra().intifyX(srcId);
       Pair<TObjectIntMap<X2>, TIntObjectMap<X2>> b = h.dst().algebra().intifyX(dstId);

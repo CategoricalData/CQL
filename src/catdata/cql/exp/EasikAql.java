@@ -31,7 +31,7 @@ public class EasikAql {
     return s;
   }
 
-  public static String aqlToEasik(AqlEnv in, String title, Set<String> warnings) {
+  public static String aqlToEasik(CqlEnv in, String title, Set<String> warnings) {
     String pre =
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>"
             + "\n<easketch_overview>"

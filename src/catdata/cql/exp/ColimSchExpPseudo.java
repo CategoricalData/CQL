@@ -6,9 +6,9 @@ import catdata.Pair;
 import catdata.Quad;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.exp.SchExp.SchExpVar;
@@ -32,8 +32,8 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.allow_java_eqs_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.allow_java_eqs_unsafe);
   }
 
   private Map<String, List<InteriorLabel<Object>>> raw = new THashMap<>(Collections.emptyMap());
@@ -105,7 +105,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   }
 
   @Override
-  public synchronized ColimitSchema<String> eval0(AqlEnv env, boolean isC) {
+  public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     Map<String, Schema<String, String, Sym, Fk, Att>> nodes0 = new THashMap<>();
     Set<String> ens = new THashSet<>(nodes.size());
     for (String n : nodes.keySet()) {
@@ -116,7 +116,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
     }
 
     return new ColimitSchema<>(
-        ty.eval(env, isC), nodes0, eqEn, eqTerms, new AqlOptions(options, env.defaults));
+        ty.eval(env, isC), nodes0, eqEn, eqTerms, new CqlOptions(options, env.defaults));
   }
 
   @Override
@@ -205,12 +205,12 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   }
 
   @Override
-  public SchExp getNode(String n, AqlTyping G) {
+  public SchExp getNode(String n, CqlTyping G) {
     return nodes.get(n);
   }
 
   @Override
-  public Set<String> type(AqlTyping G) {
+  public Set<String> type(CqlTyping G) {
     ty.type(G);
     for (String n : nodes.keySet()) {
       TyExp w = nodes.get(n).type(G);
@@ -233,7 +233,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   }
 
   @Override
-  public TyExp typeOf(AqlTyping G) {
+  public TyExp typeOf(CqlTyping G) {
     ty.type(G);
     for (String n : nodes.keySet()) {
       TyExp w = nodes.get(n).type(G);

@@ -12,8 +12,8 @@ import catdata.Util;
 import catdata.cql.Head;
 import catdata.cql.Term;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Sym;
 import com.google.common.collect.Iterables;
 import java.util.ArrayList;
@@ -47,8 +47,8 @@ class KBTheoryTest {
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(TYPESIDE), null);
+    CqlMultiDriver d =
+        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(TYPESIDE), null);
     d.start();
     typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
     return (KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String>)

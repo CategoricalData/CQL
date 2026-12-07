@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Term;
@@ -69,7 +69,7 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
   }
 
   @Override
-  public Pair<InstExp<X1, Y, X1, Y>, InstExp<X2, Y, X2, Y>> type(AqlTyping G) {
+  public Pair<InstExp<X1, Y, X1, Y>, InstExp<X2, Y, X2, Y>> type(CqlTyping G) {
     InstExp<Gen1, Sk1, X1, Y> src = h.type(G).first;
     InstExp<Gen2, Sk2, X2, Y> dst = h.type(G).second;
     InstExpDiff<Gen1, Sk1, X1, Y, X, Gen, Sk> l = new InstExpDiff<>(src, I);
@@ -81,7 +81,7 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
 
   @Override
   public Transform<String, String, Sym, Fk, Att, X1, Y, X2, Y, X1, Y, X2, Y> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
     Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y, X2, Y> H =
         h.eval(env, isC);
@@ -113,5 +113,5 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

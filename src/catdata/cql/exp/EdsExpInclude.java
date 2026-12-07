@@ -3,9 +3,9 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -56,16 +56,16 @@ public final class EdsExpInclude extends EdsExp {
   }
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> base = parent.eval(env, isC);
     Schema<String, String, Sym, Fk, Att> schT = type(env.typing).eval(env, isC);
-    return makeEds(base, schT, new AqlOptions(ops, env.defaults));
+    return makeEds(base, schT, new CqlOptions(ops, env.defaults));
   }
 
   public Constraints makeEds(
       Schema<String, String, Sym, Fk, Att> base,
       Schema<String, String, Sym, Fk, Att> schT,
-      AqlOptions op) {
+      CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
 
     String o = ("old");
@@ -136,7 +136,7 @@ public final class EdsExpInclude extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     TyExp t = parent.type(G);
     SchExp o = new SchExpPrefix(parent, old);
     SchExp n = new SchExpPrefix(parent, nw);
@@ -156,8 +156,8 @@ public final class EdsExpInclude extends EdsExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   @Override

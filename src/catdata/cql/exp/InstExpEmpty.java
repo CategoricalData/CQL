@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.fdm.InitialInstance;
 import java.util.Collection;
@@ -29,7 +29,7 @@ public final class InstExpEmpty extends InstExp<Void, Void, Void, Void> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -62,16 +62,16 @@ public final class InstExpEmpty extends InstExp<Void, Void, Void, Void> {
   }
 
   @Override
-  public synchronized InitialInstance<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public synchronized InitialInstance<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     return new InitialInstance<>(schema.eval(env, isC));
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     schema.type(G);
     return schema;
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

@@ -9,11 +9,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests for {@link AqlDoc}, the HTML document that the IDE emits for a compiled program: each
+ * Unit tests for {@link CqlDoc}, the HTML document that the IDE emits for a compiled program: each
  * declaration as preformatted text, followed by a table for an instance, a drawing for a graph, the
  * rendered text of a comment, and nothing for the other kinds.
  */
-class AqlDocTest {
+class CqlDocTest {
 
   private static final String PROGRAM =
       """
@@ -40,9 +40,9 @@ class AqlDocTest {
 
   @BeforeAll
   static void emit() throws Exception {
-    AqlMultiDriver d = ExpTestHelpers.run(PROGRAM);
+    CqlMultiDriver d = ExpTestHelpers.run(PROGRAM);
     assertTrue(d.exn.isEmpty(), d.exn.toString());
-    doc = AqlDoc.doc(d.env, d.env.prog);
+    doc = CqlDoc.doc(d.env, d.env.prog);
   }
 
   @Test
@@ -97,23 +97,23 @@ class AqlDocTest {
 
   @Test
   void printsOnlyTheTextOfADeclarationThatFailed() throws Exception {
-    AqlMultiDriver d =
+    CqlMultiDriver d =
         ExpTestHelpers.run(
             """
             typeside Ty = literal { types String }
             schema S = literal : Ty { entities A }
             instance J = literal : S { generators b : Nope }
             """);
-    String text = AqlDoc.doc(d.env, d.env.prog);
+    String text = CqlDoc.doc(d.env, d.env.prog);
     assertTrue(text.contains("<pre>\ninstance J = literal : S"), text);
     assertFalse(text.contains("<table"), text);
   }
 
   @Test
   void needsACompiledProgram() throws Exception {
-    AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
-    RuntimeException e = assertThrows(RuntimeException.class, () -> AqlDoc.doc(null, env.prog));
+    CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+    RuntimeException e = assertThrows(RuntimeException.class, () -> CqlDoc.doc(null, env.prog));
     assertEquals("Must compile before using HTML output", e.getMessage());
-    assertThrows(RuntimeException.class, () -> AqlDoc.doc(env, null));
+    assertThrows(RuntimeException.class, () -> CqlDoc.doc(env, null));
   }
 }

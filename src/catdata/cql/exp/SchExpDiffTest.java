@@ -101,7 +101,7 @@ class SchExpDiffTest {
     @Test
     void isTypedByTheTypesideOfBoth() throws Exception {
       assertEquals(new TyExpVar("Ty"), exp.type(ExpTestHelpers.typing(BASE)));
-      assertSame(exp, exp.resolve(new AqlTyping(), null));
+      assertSame(exp, exp.resolve(new CqlTyping(), null));
       assertEquals(
           Set.of(new Pair<>("S", Kind.SCHEMA), new Pair<>("T", Kind.SCHEMA)),
           Set.copyOf(exp.deps()));

@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,9 +40,9 @@ class PragmaExpTinkerpopConnectionTest {
     server.close();
   }
 
-  private static AqlOptions options() {
-    return new AqlOptions(
-        Map.of("tinkerpop_port", Integer.toString(server.port)), AqlOptions.initialOptions);
+  private static CqlOptions options() {
+    return new CqlOptions(
+        Map.of("tinkerpop_port", Integer.toString(server.port)), CqlOptions.initialOptions);
   }
 
   /** The prefix of the threads of Gremlin drivers. */

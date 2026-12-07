@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -193,7 +193,7 @@ public class QueryExpForeignKeys extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     sch.type(G);
     return new Pair<>(sch, cod());
   }
@@ -209,9 +209,9 @@ public class QueryExpForeignKeys extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   @Override
@@ -542,11 +542,11 @@ public class QueryExpForeignKeys extends QueryExp {
 
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     Schema<String, String, Sym, Fk, Att> src = sch.eval(env, isCompileTime);
     check(src);
     Schema<String, String, Sym, Fk, Att> dst = cod().eval(env, isCompileTime);
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Map<String, List<Key>> out = new LinkedHashMap<>();
     for (Key k : keys) {
@@ -569,7 +569,7 @@ public class QueryExpForeignKeys extends QueryExp {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new LinkedHashMap<>();
     for (String en : src.ens) {
       List<Node> nodes = new ArrayList<>();
@@ -599,7 +599,7 @@ public class QueryExpForeignKeys extends QueryExp {
       atts.put(att, Chc.inLeft(Term.Att(att, Term.Gen(roots.get(en).var))));
     }
 
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new LinkedHashMap<>();
     for (Key k : keys) {
       Node child = step(roots.get(k.from), k.fk);

@@ -2,8 +2,8 @@ package catdata.provers;
 
 import catdata.Chc;
 import catdata.Triple;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Head;
 import catdata.cql.VarIt;
 import com.google.common.collect.Iterables;
@@ -22,15 +22,15 @@ public class CompletionProver<Ty, En, Sym, Fk, Att, Gen, Sk>
   private final LPOUKB<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> cp;
 
   public CompletionProver(
-      AqlOptions ops,
+      CqlOptions ops,
       KBTheory<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> xx,
       List<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> prec2) {
     super(xx);
-    boolean sort = (Boolean) ops.getOrDefault(AqlOption.completion_sort);
-    boolean filter_subsumed = (Boolean) ops.getOrDefault(AqlOption.completion_filter_subsumed);
-    boolean compose = (Boolean) ops.getOrDefault(AqlOption.completion_compose);
-    boolean syntactic_ac = (Boolean) ops.getOrDefault(AqlOption.completion_syntactic_ac);
-    boolean unfailing = (Boolean) ops.getOrDefault(AqlOption.completion_unfailing);
+    boolean sort = (Boolean) ops.getOrDefault(CqlOption.completion_sort);
+    boolean filter_subsumed = (Boolean) ops.getOrDefault(CqlOption.completion_filter_subsumed);
+    boolean compose = (Boolean) ops.getOrDefault(CqlOption.completion_compose);
+    boolean syntactic_ac = (Boolean) ops.getOrDefault(CqlOption.completion_syntactic_ac);
+    boolean unfailing = (Boolean) ops.getOrDefault(CqlOption.completion_unfailing);
 
     Iterable<
             Triple<

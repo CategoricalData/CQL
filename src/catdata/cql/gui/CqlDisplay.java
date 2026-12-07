@@ -5,15 +5,15 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Semantics;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
 import catdata.cql.exp.ColimSchExp;
 import catdata.cql.exp.ColimSchExp.ColimSchExpVar;
 import catdata.cql.exp.CommentExp;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.InstExp;
 import catdata.cql.exp.SchExp;
@@ -73,7 +73,7 @@ public final class CqlDisplay implements Disp {
 
   private final Throwable exn;
   private String title;
-  private AqlEnv env;
+  private CqlEnv env;
 
   @Override
   public Throwable exn() {
@@ -85,7 +85,7 @@ public final class CqlDisplay implements Disp {
     env = null;
   }
 
-  public static String doLookup(boolean prefix, String c, Kind k, AqlTyping typing) {
+  public static String doLookup(boolean prefix, String c, Kind k, CqlTyping typing) {
     String s = prefix ? k + " " + c : c;
     if (!typing.defs.keySet().contains(c)) {
       return s;
@@ -143,18 +143,18 @@ public final class CqlDisplay implements Disp {
     }
   }
 
-  private static int getMaxSize(Exp<?> exp, AqlEnv env) {
+  private static int getMaxSize(Exp<?> exp, CqlEnv env) {
     switch (exp.kind()) {
       case INSTANCE:
       case APG_instance:
       case APG_morphism:
       case APG_typeside:
       case TRANSFORM:
-        return (Integer) exp.getOrDefault(env, AqlOption.gui_max_table_size);
+        return (Integer) exp.getOrDefault(env, CqlOption.gui_max_table_size);
 
       case PRAGMA:
       case CONSTRAINTS:
-        return (Integer) exp.getOrDefault(env, AqlOption.gui_max_string_size);
+        return (Integer) exp.getOrDefault(env, CqlOption.gui_max_string_size);
 
       case MAPPING:
       case APG_mapping:
@@ -166,7 +166,7 @@ public final class CqlDisplay implements Disp {
 
       case GRAPH:
       case TYPESIDE:
-        return (Integer) exp.getOrDefault(env, AqlOption.gui_max_graph_size);
+        return (Integer) exp.getOrDefault(env, CqlOption.gui_max_graph_size);
 
       case COMMENT:
         return 0;
@@ -176,10 +176,10 @@ public final class CqlDisplay implements Disp {
     }
   }
 
-  private static JComponent wrapDisplay(String c, Exp<?> exp, Semantics obj, AqlEnv env) {
+  private static JComponent wrapDisplay(String c, Exp<?> exp, Semantics obj, CqlEnv env) {
     int maxSize = getMaxSize(exp, env);
-    int sampleSize = (int) exp.getOrDefault(env, AqlOption.gui_sample_size);
-    boolean doSample = (boolean) exp.getOrDefault(env, AqlOption.gui_sample);
+    int sampleSize = (int) exp.getOrDefault(env, CqlOption.gui_sample_size);
+    boolean doSample = (boolean) exp.getOrDefault(env, CqlOption.gui_sample);
 
     if (obj.size() > maxSize) {
       String s = doSample ? obj.sample(sampleSize) : null;
@@ -195,14 +195,14 @@ public final class CqlDisplay implements Disp {
               + s);
     }
 
-    boolean showAtts = (boolean) exp.getOrDefault(env, AqlOption.gui_show_atts);
-    int max_rows = (int) exp.getOrDefault(env, AqlOption.gui_rows_to_display);
-    //    JComponent comp = AqlViewer.view(obj, max_rows, exp, env, showAtts);
+    boolean showAtts = (boolean) exp.getOrDefault(env, CqlOption.gui_show_atts);
+    int max_rows = (int) exp.getOrDefault(env, CqlOption.gui_rows_to_display);
+    //    JComponent comp = CqlViewer.view(obj, max_rows, exp, env, showAtts);
     LazyPanel p = new LazyPanel((u) -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
     return p;
   }
 
-  public CqlDisplay(String title, Program<Exp<?>> p, AqlEnv env, long start, long middle) {
+  public CqlDisplay(String title, Program<Exp<?>> p, CqlEnv env, long start, long middle) {
     this.env = env;
     this.title = title;
 
@@ -256,11 +256,11 @@ public final class CqlDisplay implements Disp {
   public String text;
 
   private JComponent report(
-      Program<Exp<?>> prog, AqlEnv env, List<String> order, float c1, float c2, String pre) {
+      Program<Exp<?>> prog, CqlEnv env, List<String> order, float c1, float c2, String pre) {
     DecimalFormat df = new DecimalFormat("#.#");
     var align =
         (int)
-            ((boolean) env.defaults.getOrDefault(AqlOption.center_gui_cells)
+            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
                 ? JLabel.CENTER
                 : JLabel.LEFT);
     df.setRoundingMode(RoundingMode.CEILING);

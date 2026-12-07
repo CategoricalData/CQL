@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -31,7 +31,7 @@ public class QueryExpFromInst extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     var x = I.type(G);
     return new Pair<SchExp, SchExp>(x, new SchExpUnit(x.type(G)));
   }
@@ -47,7 +47,7 @@ public class QueryExpFromInst extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -56,7 +56,7 @@ public class QueryExpFromInst extends QueryExp {
 
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     Instance i = (Instance) I.eval(env, isCompileTime);
 
     //		Pair p = i.algebra().intifyX(0);
@@ -66,13 +66,13 @@ public class QueryExpFromInst extends QueryExp {
 
   public static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2, Gen, Sk, X, Y>
       Query<Ty, En1, Sym, Fk1, Att1, String, Fk2, Att2> toQuery(
-          AqlOptions ops, Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i) {
+          CqlOptions ops, Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i) {
     Map<
             String,
             Triple<
                 LinkedHashMap<String, Chc<En1, Ty>>,
                 Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         m = new HashMap<>();
     LinkedHashMap<String, Chc<En1, Ty>> gens = new LinkedHashMap<>();
     List<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs = new LinkedList<>();

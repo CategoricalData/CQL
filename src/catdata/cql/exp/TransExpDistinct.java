@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.fdm.DistinctTransform;
@@ -52,14 +52,14 @@ public final class TransExpDistinct<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(AqlTyping G) {
+  public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(CqlTyping G) {
     return new Pair<>(
         new InstExpDistinct<>(t.type(G).first), new InstExpDistinct<>(t.type(G).second));
   }
 
   @Override
   public Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     if (isC) {
       t.eval(env, true);
       throw new IgnoreException();
@@ -78,5 +78,5 @@ public final class TransExpDistinct<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

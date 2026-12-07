@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
 /** The bridge to the typeside's javascript, over a type Str of java.lang.String. */
-class AqlJsTest {
+class CqlJsTest {
 
   private static final String STR = "Str";
 
@@ -33,15 +33,15 @@ class AqlJsTest {
   private static final Map<String, String> FNS =
       Map.of("twice", "x => x + x", "boom", "x => { throw new Error('nope') }");
 
-  private static AqlJs<String, String> js(
+  private static CqlJs<String, String> js(
       Map<String, Pair<List<String>, String>> syms,
       String javaType,
       String parser,
       Map<String, String> fns) {
-    return new AqlJs<>(ops(), syms, Map.of(STR, javaType), Map.of(STR, parser), fns);
+    return new CqlJs<>(ops(), syms, Map.of(STR, javaType), Map.of(STR, parser), fns);
   }
 
-  private static AqlJs<String, String> js() {
+  private static CqlJs<String, String> js() {
     return js(SYMS, "java.lang.String", "x => x.trim()", FNS);
   }
 
@@ -126,14 +126,14 @@ class AqlJsTest {
 
     @Test
     void leavesEveryTermAloneWithoutJavaTypes() {
-      var none = new AqlJs<String, String>(ops(), SYMS, Map.of(), Map.of(), Map.of());
+      var none = new CqlJs<String, String>(ops(), SYMS, Map.of(), Map.of(), Map.of());
       assertSame(app("twice", str("ab")), none.reduce(app("twice", str("ab"))));
     }
 
     /** Without java types there are no parsers, and parse reads a table that does not exist. */
     @Test
     void cannotParseWithoutJavaTypes() {
-      var none = new AqlJs<String, String>(ops(), SYMS, Map.of(), Map.of(), Map.of());
+      var none = new CqlJs<String, String>(ops(), SYMS, Map.of(), Map.of(), Map.of());
       assertThrows(NullPointerException.class, () -> none.parse(STR, "ab"));
     }
   }
@@ -170,7 +170,7 @@ class AqlJsTest {
     void printsItsTables() {
       String s = js().toString();
       assertTrue(
-          s.startsWith("AqlJs [java_tys={Str=java.lang.String}, java_parsers={Str=x => x.trim()}"),
+          s.startsWith("CqlJs [java_tys={Str=java.lang.String}, java_parsers={Str=x => x.trim()}"),
           s);
     }
   }

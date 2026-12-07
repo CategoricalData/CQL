@@ -14,8 +14,8 @@ import catdata.apg.exp.ApgTransExp;
 import catdata.apg.exp.ApgTransExp.ApgTransExpVisitor;
 import catdata.apg.exp.ApgTyExp;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVisitor;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlSyntax;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlSyntax;
 import catdata.cql.Kind;
 import catdata.cql.exp.ColimSchExp.ColimSchExpVisitor;
 import catdata.cql.exp.CommentExp.CommentExpVisitor;
@@ -50,25 +50,25 @@ public abstract class Exp<X> {
 
   public abstract void mapSubExps(Consumer<Exp<?>> f);
 
-  protected abstract void allowedOptions(Set<AqlOption> set);
+  protected abstract void allowedOptions(Set<CqlOption> set);
 
-  public Set<AqlOption> allowedOptions() {
-    Set<AqlOption> ret = new THashSet<>();
-    ret.add(AqlOption.always_reload);
-    ret.add(AqlOption.timeout);
-    ret.add(AqlOption.num_threads);
-    ret.add(AqlOption.talg_reduction);
+  public Set<CqlOption> allowedOptions() {
+    Set<CqlOption> ret = new THashSet<>();
+    ret.add(CqlOption.always_reload);
+    ret.add(CqlOption.timeout);
+    ret.add(CqlOption.num_threads);
+    ret.add(CqlOption.talg_reduction);
     allowedOptions(ret);
     return ret;
   }
 
-  public AqlSyntax getSyntax() {
+  public CqlSyntax getSyntax() {
     String name = this.getClass().getSimpleName();
-    return AqlSyntax.valueOf(name);
+    return CqlSyntax.valueOf(name);
   }
 
   public String getKeyword() {
-    AqlSyntax x = getSyntax(); // completeness check
+    CqlSyntax x = getSyntax(); // completeness check
     String t = toString();
     if (t.startsWith("[")) {
       return kind() + "_compose";
@@ -93,13 +93,13 @@ public abstract class Exp<X> {
     return z.toLowerCase();
   }
 
-  public Object getOrDefault(AqlEnv env, AqlOption option) {
+  public Object getOrDefault(CqlEnv env, CqlOption option) {
     return env.defaults.getOrDefault(options(), option);
   }
 
-  public abstract Object type(AqlTyping G);
+  public abstract Object type(CqlTyping G);
 
-  public synchronized Chc<String, Object> type0(AqlTyping G, Map<String, ?> errs) {
+  public synchronized Chc<String, Object> type0(CqlTyping G, Map<String, ?> errs) {
     Set<String> set = new TreeSet<>();
     for (Pair<String, Kind> x : deps()) {
       if (errs.containsKey(x.first)) {
@@ -123,7 +123,7 @@ public abstract class Exp<X> {
   }
 
   public final synchronized Optional<Chc<String, X>> eval_static(
-      AqlEnv env, Map<String, Optional<String>> exns) {
+      CqlEnv env, Map<String, Optional<String>> exns) {
     Set<String> set = new TreeSet<>();
     for (Pair<String, Kind> x : deps()) {
       if (exns.containsKey(x.first)) {
@@ -286,11 +286,11 @@ public abstract class Exp<X> {
 
   public abstract Exp<X> Var(String v);
 
-  protected abstract X eval0(AqlEnv env, boolean isCompileTime);
+  protected abstract X eval0(CqlEnv env, boolean isCompileTime);
 
   @SuppressWarnings("unchecked")
-  public final X eval(AqlEnv env, boolean isCompileTime) {
-    boolean b = (boolean) getOrDefault(env, AqlOption.always_reload);
+  public final X eval(CqlEnv env, boolean isCompileTime) {
+    boolean b = (boolean) getOrDefault(env, CqlOption.always_reload);
     if (b) {
       return eval0(env, isCompileTime);
     }
@@ -316,7 +316,7 @@ public abstract class Exp<X> {
     }
   }
 
-  public String printNicely(AqlTyping g) {
+  public String printNicely(CqlTyping g) {
     StringBuffer sb = new StringBuffer();
     Object u = type(g);
     sb.append(g.toString());

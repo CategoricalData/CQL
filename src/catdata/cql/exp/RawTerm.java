@@ -6,8 +6,8 @@ import catdata.Pair;
 import catdata.Quad;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlJs;
 import catdata.cql.Collage;
+import catdata.cql.CqlJs;
 import catdata.cql.Head;
 import catdata.cql.Term;
 import gnu.trove.map.hash.THashMap;
@@ -132,7 +132,7 @@ public final class RawTerm {
           Chc<String, String> expected,
           Collage<String, String, Sym, Fk, Att, String, String> col,
           String pre,
-          AqlJs<String, Sym> js,
+          CqlJs<String, Sym> js,
           Map<String, Chc<String, String>> vars) {
     if (e.annotation != null && !col.tys().contains((e.annotation))) {
       throw new RuntimeException(
@@ -448,7 +448,7 @@ public final class RawTerm {
           Chc<String, String> expected,
           Collage<String, String, Sym, Fk, Att, String, String> col,
           String pre,
-          AqlJs<String, Sym> js) {
+          CqlJs<String, Sym> js) {
     Set<
             Quad<
                 Map<String, Chc<String, String>>,
@@ -811,7 +811,7 @@ public final class RawTerm {
           RawTerm a,
           RawTerm b,
           Collage<String, String, Sym, Fk, Att, String, String> col,
-          AqlJs<String, Sym> js) {
+          CqlJs<String, Sym> js) {
     Map<String, Chc<String, String>> Map = new THashMap<>();
     for (Pair<String, String> p : l) {
       if (Map.containsKey(p.first)) {

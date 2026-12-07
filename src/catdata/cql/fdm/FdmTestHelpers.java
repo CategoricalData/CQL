@@ -3,8 +3,8 @@ package catdata.cql.fdm;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
@@ -23,9 +23,9 @@ import java.util.Set;
 class FdmTestHelpers {
 
   static TypeSide<String, String> emptyTypeSide() {
-    AqlJs<String, String> js =
-        new AqlJs<>(
-            AqlOptions.initialOptions,
+    CqlJs<String, String> js =
+        new CqlJs<>(
+            CqlOptions.initialOptions,
             Collections.emptyMap(),
             Collections.emptyMap(),
             Collections.emptyMap(),
@@ -51,7 +51,7 @@ class FdmTestHelpers {
         Collections.emptySet(),
         js,
         dp,
-        AqlOptions.initialOptions);
+        CqlOptions.initialOptions);
   }
 
   static TypeSide<String, String> simpleTypeSide() {
@@ -60,9 +60,9 @@ class FdmTestHelpers {
     javaTys.put("String", "java.lang.String");
     Map<String, String> javaParsers = new HashMap<>();
     javaParsers.put("String", "x => x");
-    AqlJs<String, String> js =
-        new AqlJs<>(
-            AqlOptions.initialOptions,
+    CqlJs<String, String> js =
+        new CqlJs<>(
+            CqlOptions.initialOptions,
             Collections.emptyMap(),
             javaTys,
             javaParsers,
@@ -83,7 +83,7 @@ class FdmTestHelpers {
           }
         };
     return new TypeSide<>(
-        tys, Collections.emptyMap(), Collections.emptySet(), js, dp, AqlOptions.initialOptions);
+        tys, Collections.emptyMap(), Collections.emptySet(), js, dp, CqlOptions.initialOptions);
   }
 
   static Schema<String, String, String, String, String> emptySchema() {

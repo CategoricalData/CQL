@@ -4,9 +4,9 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -54,8 +54,8 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.check_command_export_file);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.check_command_export_file);
   }
 
   @Override
@@ -92,7 +92,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
   }
 
   @Override
-  public synchronized Pragma eval0(AqlEnv env, boolean isC) {
+  public synchronized Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -113,11 +113,11 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
             t = q.triggers(J, env.defaults);
         String outPath =
             (String)
-                new AqlOptions(ops, env.defaults).getOrDefault(AqlOption.check_command_export_file);
+                new CqlOptions(ops, env.defaults).getOrDefault(CqlOption.check_command_export_file);
         Boolean warn =
             (Boolean)
-                new AqlOptions(ops, env.defaults)
-                    .getOrDefault(AqlOption.check_warn_instead_of_fail);
+                new CqlOptions(ops, env.defaults)
+                    .getOrDefault(CqlOption.check_warn_instead_of_fail);
 
         if (!t.isEmpty() && !outPath.isBlank()) {
           try {
@@ -320,7 +320,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     SchExp x = I.type(G);
     SchExp y = C.type(G);
     if (!x.equals(y)) {

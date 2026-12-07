@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.exp.SchExp.SchExpLit;
@@ -20,7 +20,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     return Kind.CONSTRAINTS;
   }
 
-  public abstract SchExp type(AqlTyping G);
+  public abstract SchExp type(CqlTyping G);
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
@@ -120,7 +120,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+    public synchronized Constraints eval0(CqlEnv env, boolean isC) {
       return c;
     }
 
@@ -144,12 +144,12 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    public SchExp type(AqlTyping G) {
+    public SchExp type(CqlTyping G) {
       return new SchExpLit(c.schema);
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}
@@ -186,7 +186,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+    public synchronized Constraints eval0(CqlEnv env, boolean isC) {
       Constraints ret = env.defs.eds.get(var);
       if (ret == null) {
         Util.anomaly();
@@ -214,7 +214,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    public SchExp type(AqlTyping G) {
+    public SchExp type(CqlTyping G) {
       if (!G.defs.eds.containsKey(var)) {
         throw new RuntimeException("Not constraints: " + var);
       }
@@ -222,7 +222,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}
@@ -257,7 +257,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+    public synchronized Constraints eval0(CqlEnv env, boolean isC) {
       Schema<String, String, Sym, Fk, Att> ret = sch.eval(env, isC);
       return new Constraints(env.defaults, ret);
     }
@@ -282,13 +282,13 @@ public abstract class EdsExp extends Exp<Constraints> {
     }
 
     @Override
-    public SchExp type(AqlTyping G) {
+    public SchExp type(CqlTyping G) {
       sch.type(G);
       return sch;
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {

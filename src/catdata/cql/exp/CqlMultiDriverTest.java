@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Unit tests for {@link AqlMultiDriver}, which evaluates a program on worker threads, as the IDE's
+ * Unit tests for {@link CqlMultiDriver}, which evaluates a program on worker threads, as the IDE's
  * Run does, reusing the values of a previous run for the definitions that did not change.
  */
-class AqlMultiDriverTest {
+class CqlMultiDriverTest {
 
   private static final String PROGRAM =
       """
@@ -30,8 +30,8 @@ class AqlMultiDriverTest {
       schema T = literal : Ty { entities B }
       """;
 
-  private static AqlMultiDriver run(String program, AqlEnv last) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(ExpTestHelpers.parse(program), last);
+  private static CqlMultiDriver run(String program, CqlEnv last) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(ExpTestHelpers.parse(program), last);
     d.start();
     return d;
   }
@@ -50,7 +50,7 @@ class AqlMultiDriverTest {
     @Test
     void addsTheDefinitionsOfAnImportedFile() throws Exception {
       Path p = file("typeside Ty = literal { types String }\n");
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               "imports \"" + inCqlString(p) + "\"\ntypeside Ty2 = literal { types Integer }\n",
               null);
@@ -85,7 +85,7 @@ class AqlMultiDriverTest {
       Path outer =
           file(
               "imports \"" + inCqlString(inner) + "\"\ntypeside Ty2 = literal { types Integer }\n");
-      AqlMultiDriver d = run("imports \"" + inCqlString(outer) + "\"\n", null);
+      CqlMultiDriver d = run("imports \"" + inCqlString(outer) + "\"\n", null);
       assertTrue(d.exn.isEmpty(), d.exn.toString());
       assertEquals(List.of("Ty2", "Ty"), d.env.prog.order);
     }
@@ -97,7 +97,7 @@ class AqlMultiDriverTest {
     @Test
     void evaluatesTheSameDefinitionTwice() throws Exception {
       Path p = file("typeside Ty = literal { types String }\n");
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run("imports \"" + inCqlString(p) + "\"\ntypeside Ty = literal { types String }\n", null);
       assertEquals(List.of("Ty", "Ty"), d.env.prog.order);
       if (d.env.exn != null) {
@@ -165,8 +165,8 @@ class AqlMultiDriverTest {
 
     @Test
     void reusesTheValuesThatDidNotChange() throws Exception {
-      AqlMultiDriver first = run(PROGRAM, null);
-      AqlMultiDriver second = run(PROGRAM.replace("entities B", "entities B C"), first.env);
+      CqlMultiDriver first = run(PROGRAM, null);
+      CqlMultiDriver second = run(PROGRAM.replace("entities B", "entities B C"), first.env);
       assertSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
       assertNotSame(first.env.defs.schs.get("T"), second.env.defs.schs.get("T"));
       assertEquals(first.env.performance.get("S"), second.env.performance.get("S"));
@@ -174,8 +174,8 @@ class AqlMultiDriverTest {
 
     @Test
     void recomputesADefinitionWhoseDependencyChanged() throws Exception {
-      AqlMultiDriver first = run(PROGRAM, null);
-      AqlMultiDriver second =
+      CqlMultiDriver first = run(PROGRAM, null);
+      CqlMultiDriver second =
           run(PROGRAM.replace("types String", "types String Integer"), first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
@@ -184,23 +184,23 @@ class AqlMultiDriverTest {
     void recomputesADefinitionThatAlwaysReloads() throws Exception {
       String program =
           PROGRAM.replace("{ entities A }", "{ entities A options always_reload = true }");
-      AqlMultiDriver first = run(program, null);
-      AqlMultiDriver second = run(program, first.env);
+      CqlMultiDriver first = run(program, null);
+      CqlMultiDriver second = run(program, first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
       assertSame(first.env.defs.schs.get("T"), second.env.defs.schs.get("T"));
     }
 
     @Test
     void recomputesEverythingWhenTheOptionsChange() throws Exception {
-      AqlMultiDriver first = run(PROGRAM, null);
-      AqlMultiDriver second = run("options timeout = 7\n" + PROGRAM, first.env);
+      CqlMultiDriver first = run(PROGRAM, null);
+      CqlMultiDriver second = run("options timeout = 7\n" + PROGRAM, first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
 
     @Test
     void recomputesANewDefinition() throws Exception {
-      AqlMultiDriver first = run(PROGRAM, null);
-      AqlMultiDriver second = run(PROGRAM + "schema U = literal : Ty { entities C }\n", first.env);
+      CqlMultiDriver first = run(PROGRAM, null);
+      CqlMultiDriver second = run(PROGRAM + "schema U = literal : Ty { entities C }\n", first.env);
       assertTrue(second.env.defs.schs.containsKey("U"));
       assertSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
@@ -211,14 +211,14 @@ class AqlMultiDriverTest {
 
     @Test
     void namesTheDefinitionThatFailed() throws Exception {
-      AqlMultiDriver d = run(PROGRAM + "instance I = literal : S { generators a : Nope }\n", null);
+      CqlMultiDriver d = run(PROGRAM + "instance I = literal : S { generators a : Nope }\n", null);
       assertTrue(d.env.exn instanceof LineException, String.valueOf(d.env.exn));
       assertTrue(d.env.exn.getMessage().contains("Nope"), d.env.exn.getMessage());
     }
 
     @Test
     void recordsAnAbort() throws Exception {
-      AqlMultiDriver d = new AqlMultiDriver(ExpTestHelpers.parse(PROGRAM), null);
+      CqlMultiDriver d = new CqlMultiDriver(ExpTestHelpers.parse(PROGRAM), null);
       d.abort();
       assertEquals(
           "Execution interrupted while waiting.  If execution was not aborted manually, please"
@@ -228,7 +228,7 @@ class AqlMultiDriverTest {
 
     @Test
     void reportsItsMemoryAndQueues() throws Exception {
-      AqlMultiDriver d = run(PROGRAM, null);
+      CqlMultiDriver d = run(PROGRAM, null);
       String s = d.toString();
       assertTrue(s.startsWith("JVM Memory: "), s);
       assertTrue(s.endsWith("\nProcessing: \nTodo: "), s);

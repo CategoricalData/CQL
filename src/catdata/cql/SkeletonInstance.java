@@ -42,7 +42,7 @@ public abstract class SkeletonInstance<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   public abstract boolean hasFreeTypeAlgebra();
 
-  public abstract AqlOptions options();
+  public abstract CqlOptions options();
 
   //////////////////////////////////////////////////////////////////
 

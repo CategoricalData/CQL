@@ -9,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver.ProverName;
 import catdata.cql.Collage.CCollage;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver.ProverName;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Sym;
 import catdata.provers.KBExp;
 import catdata.provers.KBTheory;
@@ -501,9 +501,9 @@ class MonoidalFreeDPFixedTest {
         }
         """;
 
-    private AqlMultiDriver run(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    private CqlMultiDriver run(String program) throws Exception {
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
     }
@@ -511,7 +511,7 @@ class MonoidalFreeDPFixedTest {
     /** The rows of J, or -1 with the error printed if the program stopped. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private int rows(String program) throws Exception {
-      AqlMultiDriver d = run(program);
+      CqlMultiDriver d = run(program);
       assertNull(d.env.exn, () -> String.valueOf(d.env.exn));
       Instance j = (Instance) d.env.defs.insts.get("J");
       int n = 0;
@@ -524,15 +524,15 @@ class MonoidalFreeDPFixedTest {
     @Test
     void isTheProverNamedMonoidalFixed() {
       var col = collage(eq(s(s(v("x"))), v("x"), "x"));
-      AqlOptions fixed = new AqlOptions(ops(), AqlOption.prover, ProverName.monoidal_fixed);
-      AqlJs<String, Sym> js = new AqlJs<>(fixed, col.syms(), Map.of(), Map.of(), Map.of());
-      var dp = AqlProver.createTypeSide(fixed, col, js);
+      CqlOptions fixed = new CqlOptions(ops(), CqlOption.prover, ProverName.monoidal_fixed);
+      CqlJs<String, Sym> js = new CqlJs<>(fixed, col.syms(), Map.of(), Map.of(), Map.of());
+      var dp = CqlProver.createTypeSide(fixed, col, js);
       assertTrue(dp.toStringProver().contains(MonoidalFreeDPFixed.class.getName()));
       var p = plus(zero(), zero());
       assertTrue(dp.eq(Map.of(), s(s(p)), p));
       for (ProverName name : List.of(ProverName.monoidal, ProverName.auto)) {
-        AqlOptions o = new AqlOptions(ops(), AqlOption.prover, name);
-        var current = AqlProver.createTypeSide(o, col, js);
+        CqlOptions o = new CqlOptions(ops(), CqlOption.prover, name);
+        var current = CqlProver.createTypeSide(o, col, js);
         assertTrue(current.toStringProver().contains(MonoidalFreeDP.class.getName() + "\n"));
         assertFalse(current.eq(Map.of(), s(s(p)), p));
       }

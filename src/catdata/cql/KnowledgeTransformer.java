@@ -2,10 +2,10 @@ package catdata.cql;
 
 import catdata.ParseException;
 import catdata.Program;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import catdata.cql.gui.CqlDisplay;
 import catdata.ide.CodeTextPanel;
@@ -666,12 +666,12 @@ public class KnowledgeTransformer extends JPanel {
     Program<Exp<?>> program;
     try {
       long start = System.currentTimeMillis();
-      program = AqlParserFactory.getParser().parseProgram(s);
-      AqlEnv env = new AqlEnv(program);
+      program = CqlParserFactory.getParser().parseProgram(s);
+      CqlEnv env = new CqlEnv(program);
       //  System.out.println(s);
-      AqlMultiDriver d = new AqlMultiDriver(program, env);
+      CqlMultiDriver d = new CqlMultiDriver(program, env);
       d.start();
-      env.typing = new AqlTyping(program, false);
+      env.typing = new CqlTyping(program, false);
       new CqlDisplay("foo", program, d.env, start, System.currentTimeMillis());
     } catch (ParseException e) {
       System.out.println(s);

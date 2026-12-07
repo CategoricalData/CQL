@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import java.util.Collection;
@@ -53,7 +53,7 @@ public class TransExpChaseReturn<N, Gen, Sk, X, Y>
   public Pair<
           InstExp<Gen, Sk, X, Y>,
           InstExp<Pair<N, Gen>, Pair<N, Sk>, Integer, Chc<Pair<N, Sk>, Pair<Integer, Att>>>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     I.type(G);
     C.type(G);
     return new Pair(I, new InstExpChase<>(C, I, Collections.emptyList()));
@@ -71,7 +71,7 @@ public class TransExpChaseReturn<N, Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -93,7 +93,7 @@ public class TransExpChaseReturn<N, Gen, Sk, X, Y>
           Y,
           Integer,
           Chc<Pair<N, Sk>, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isCompileTime) {
+      eval0(CqlEnv env, boolean isCompileTime) {
     var i = I.eval(env, isCompileTime);
     var c = C.eval(env, isCompileTime);
     var d = c.chase(i, env.defaults).second;

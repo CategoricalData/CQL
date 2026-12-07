@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.Schema;
@@ -29,7 +29,7 @@ public class MapExpToPrefix extends MapExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -103,14 +103,14 @@ public class MapExpToPrefix extends MapExp {
   }
 
   @Override
-  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     var s = sch.eval(env, isC);
     var t = new SchExpPrefix(sch, prefix).eval(env, isC);
     return toPrefix(s, t, prefix);
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     sch.type(G);
     return new Pair<>(sch, new SchExpPrefix(sch, prefix));
   }

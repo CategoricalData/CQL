@@ -4,7 +4,7 @@ import catdata.Null;
 import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import com.atomgraph.etl.json.JSON2RDF;
@@ -38,7 +38,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -54,13 +54,13 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.jena_reasoner);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.jena_reasoner);
   }
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, String, Null<?>, String, Null<?>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -109,7 +109,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     ty.type(G);
     return new SchExpRdf(ty); // InstExpRdfAll.makeSch();
   }

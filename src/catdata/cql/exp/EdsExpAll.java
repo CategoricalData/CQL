@@ -5,8 +5,8 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.UPair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -86,7 +86,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
 
   @SuppressWarnings("unchecked")
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -285,7 +285,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
   }
 
   private Query<String, String, Sym, Fk, Att, String, Fk, Att> foo(
-      AqlEnv env, ED ed, Schema<String, String, Sym, Fk, Att> schema, boolean isBack, boolean isC) {
+      CqlEnv env, ED ed, Schema<String, String, Sym, Fk, Att> schema, boolean isBack, boolean isC) {
     List<Pair<LocStr, String>> gens = new LinkedList<>();
     List<Pair<Integer, Pair<RawTerm, RawTerm>>> eqs = new LinkedList<>();
     List<Pair<LocStr, Chc<RawTerm, PreAgg>>> atts = new LinkedList<>();
@@ -305,7 +305,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
   }
 
   private Pair<Transform, Transform> entails(
-      ED e1, ED e2, Schema<String, String, Sym, Fk, Att> schema, AqlEnv env, boolean isC) {
+      ED e1, ED e2, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {
 
     var e1x = foo(env, e1, schema, false, isC);
     var e2x = foo(env, e2, schema, false, isC);
@@ -326,14 +326,14 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
   }
 
   private boolean tauto(
-      ED e1, Schema<String, String, Sym, Fk, Att> schema, AqlEnv env, boolean isC) {
+      ED e1, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {
     var e1x = foo(env, e1, schema, false, isC);
     var e3x = foo(env, e1, schema, true, isC);
     return QueryExpReformulate.hom(e3x, e1x) != null;
   }
 
   private boolean equiv(
-      ED e1, ED e2, Schema<String, String, Sym, Fk, Att> schema, AqlEnv env, boolean isC) {
+      ED e1, ED e2, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {
 
     var e1x = foo(env, e1, schema, false, isC);
     var e2x = foo(env, e2, schema, false, isC);
@@ -390,13 +390,13 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     var st = I.type(G);
     return st;
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

@@ -8,7 +8,7 @@ import catdata.Raw;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Graph;
 import catdata.cql.Kind;
 import catdata.graph.DMG;
@@ -30,14 +30,14 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     return Kind.GRAPH;
   }
 
-  public Unit type(AqlTyping t) {
+  public Unit type(CqlTyping t) {
     return Unit.unit;
   }
 
   public abstract Graph<String, String> resolve(Program<Exp<?>> G);
 
   @Override
-  public synchronized Graph<String, String> eval0(AqlEnv env, boolean isC) {
+  public synchronized Graph<String, String> eval0(CqlEnv env, boolean isC) {
     Graph<String, String> ret = resolve(env.prog);
     return ret;
   }
@@ -190,7 +190,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}
@@ -244,7 +244,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public Graph<String, String> resolve(Program<Exp<?>> G) {
@@ -307,7 +307,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public Graph<String, String> resolve(Program<Exp<?>> G) {

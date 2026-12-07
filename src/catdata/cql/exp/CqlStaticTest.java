@@ -18,11 +18,11 @@ import org.fife.ui.rsyntaxtextarea.parser.ParserNotice;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests for {@link AqlStatic}, which the CQL editor runs as the program is typed: {@code
+ * Unit tests for {@link CqlStatic}, which the CQL editor runs as the program is typed: {@code
  * typeCheck} marks the definitions that do not type-check in red, then {@code validate} evaluates
  * the rest at compile time, marks their errors in magenta and their warnings in orange.
  */
-class AqlStaticTest {
+class CqlStaticTest {
 
   private static final String GOOD =
       """
@@ -31,10 +31,10 @@ class AqlStaticTest {
       instance I = literal : S { generators a : A }
       """;
 
-  private record Checked(AqlStatic s, RSyntaxTextArea area) {}
+  private record Checked(CqlStatic s, RSyntaxTextArea area) {}
 
   private static Checked check(String program, boolean validate) throws Exception {
-    AqlStatic s = new AqlStatic(ExpTestHelpers.parse(program));
+    CqlStatic s = new CqlStatic(ExpTestHelpers.parse(program));
     RSyntaxTextArea area = new RSyntaxTextArea(program);
     s.typeCheck(area);
     if (validate) {
@@ -44,7 +44,7 @@ class AqlStaticTest {
   }
 
   /** The notices of a check, as line to message, with the color of each. */
-  private static Map<Integer, String> notices(AqlStatic s, Color color) {
+  private static Map<Integer, String> notices(CqlStatic s, Color color) {
     Map<Integer, String> ret = new TreeMap<>();
     for (ParserNotice n : s.result.getNotices()) {
       if (n.getColor().equals(color)) {
@@ -56,7 +56,7 @@ class AqlStaticTest {
 
   @Test
   void typesAGoodProgramWithoutNotices() throws Exception {
-    AqlStatic s = check(GOOD, true).s();
+    CqlStatic s = check(GOOD, true).s();
     assertTrue(s.result.getNotices().isEmpty(), s.result.getNotices().toString());
     assertTrue(s.exns.values().stream().allMatch(Optional::isEmpty), s.exns.toString());
     assertTrue(s.env.typing.defs.schs.containsKey("S"));
@@ -68,7 +68,7 @@ class AqlStaticTest {
     String program =
         GOOD.replace("instance I = literal : S", "instance I = literal : Nope")
             + "instance J = literal : S { imports I }\n";
-    AqlStatic s = check(program, false).s();
+    CqlStatic s = check(program, false).s();
     Map<Integer, String> red = notices(s, Color.red);
     assertTrue(red.get(2).contains("Nope"), red.toString());
     assertEquals("Depends on I", red.get(3));
@@ -77,7 +77,7 @@ class AqlStaticTest {
   @Test
   void marksACompileTimeErrorInMagenta() throws Exception {
     String program = GOOD.replace("attributes n : A -> String", "attributes n : A -> Missing");
-    AqlStatic s = check(program, true).s();
+    CqlStatic s = check(program, true).s();
     Map<Integer, String> magenta = notices(s, Color.magenta);
     assertTrue(magenta.get(1).contains("Missing"), magenta.toString());
     assertTrue(notices(s, Color.red).isEmpty());
@@ -86,7 +86,7 @@ class AqlStaticTest {
   @Test
   void skipsWhatTheTypeCheckRejected() throws Exception {
     String program = GOOD.replace("instance I = literal : S", "instance I = literal : Nope");
-    AqlStatic s = check(program, true).s();
+    CqlStatic s = check(program, true).s();
     assertTrue(notices(s, Color.magenta).isEmpty(), s.result.getNotices().toString());
     assertTrue(s.env.defs.schs.containsKey("S"));
   }
@@ -102,7 +102,7 @@ class AqlStaticTest {
             query Q = literal : S -> T { entity B -> { from a:A } }
             command q = check_query Q C D
             """;
-    AqlStatic s = check(program, true).s();
+    CqlStatic s = check(program, true).s();
     Pragma p = (Pragma) s.env.defs.get("q", Kind.PRAGMA);
     assertEquals("", p.toString());
   }
@@ -114,7 +114,7 @@ class AqlStaticTest {
             + """
             instance Q = quotient_query I { entity A -> { from x:A y:A where x.n = y.n } }
             """;
-    AqlStatic s = check(program, true).s();
+    CqlStatic s = check(program, true).s();
     assertEquals(Optional.empty(), s.exns.get("Q"));
   }
 
@@ -130,7 +130,7 @@ class AqlStaticTest {
 
   @Test
   void marksAWarningInOrangeOnTheLineOfItsDefinition() throws Exception {
-    AqlStatic s = check(CLASH, true).s();
+    CqlStatic s = check(CLASH, true).s();
     List<String> warnings = s.env.get(Kind.SCHEMA_COLIMIT, "Q").warnings();
     assertEquals(1, warnings.size());
     assertEquals(warnings, s.warnings.get("Q"));
@@ -146,7 +146,7 @@ class AqlStaticTest {
   void skipsTheNoticeOfAWarningWhoseTextIsGone() throws Exception {
     // The editor parses its text in the background, so the text can be shorter by the time the
     // notices are placed.
-    AqlStatic s = new AqlStatic(ExpTestHelpers.parse(CLASH));
+    CqlStatic s = new CqlStatic(ExpTestHelpers.parse(CLASH));
     RSyntaxTextArea area = new RSyntaxTextArea("");
     s.typeCheck(area);
     s.validate(area);
@@ -158,7 +158,7 @@ class AqlStaticTest {
   void returnsItsResultAsTheParseResult() throws Exception {
     Checked c = check(GOOD, false);
     assertSame(c.s().result, c.s().parse(null, null));
-    assertTrue(c.s().toString().startsWith("AqlStatic [result="), c.s().toString());
+    assertTrue(c.s().toString().startsWith("CqlStatic [result="), c.s().toString());
     assertEquals(List.of(), c.s().result.getNotices());
   }
 }

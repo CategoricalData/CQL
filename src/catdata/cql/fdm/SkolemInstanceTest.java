@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import catdata.Pair;
 import catdata.cql.SqlTypeSide;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
@@ -126,9 +126,9 @@ class SkolemInstanceTest {
     private static final Sym IS_NULL =
         Sym.Sym("isNull", new Pair<>(Collections.singletonList("Varchar"), "Boolean"));
 
-    private static AqlMultiDriver run() throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+    private static CqlMultiDriver run() throws Exception {
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       assertNull(d.env.exn);
       return d;
@@ -136,19 +136,19 @@ class SkolemInstanceTest {
 
     @SuppressWarnings("unchecked")
     private static SkolemInstance<String, String, Sym, Fk, Att, String, String, Object, Object> k(
-        AqlMultiDriver d) {
+        CqlMultiDriver d) {
       return (SkolemInstance<String, String, Sym, Fk, Att, String, String, Object, Object>)
           d.env.defs.insts.get("K");
     }
 
-    private static int rows(AqlMultiDriver d, String instance) {
+    private static int rows(CqlMultiDriver d, String instance) {
       return d.env.defs.insts.get(instance).algebra().size("R");
     }
 
     /** a has a value and b has none; every pair of rows shares c. */
     @Test
     void answersQueriesThroughIsNullAndTheRowsOfTheInstance() throws Exception {
-      AqlMultiDriver d = run();
+      CqlMultiDriver d = run();
       assertEquals(1, rows(d, "KNull"));
       assertEquals(1, rows(d, "KNotNull"));
       assertEquals(4, rows(d, "KPairs"));
@@ -228,9 +228,9 @@ class SkolemInstanceTest {
 
     /** The names of the rows that a query on K returns, sorted. */
     private static List<String> names(String query) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser()
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser()
                   .parseProgram(
                       PROGRAM
                           + "query Q = literal : S -> T { entity R -> { from x:A where "
@@ -265,9 +265,9 @@ class SkolemInstanceTest {
      */
     @Test
     void refusesIsNullOfAComputedTerm() throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser()
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser()
                   .parseProgram(
                       PROGRAM
                           + "query Q = literal : S -> T { entity R -> { from x:A where"

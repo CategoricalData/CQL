@@ -1,8 +1,8 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import java.util.Collection;
@@ -60,7 +60,7 @@ public class MapExpPseudo extends MapExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     try {
       SchExp dst = new SchExpColim(exp);
       SchExp src = new SchExpPseudo(exp);
@@ -72,7 +72,7 @@ public class MapExpPseudo extends MapExp {
   }
 
   @Override
-  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z =
         exp.eval(env, isC).mappingsStr;
 
@@ -94,5 +94,5 @@ public class MapExpPseudo extends MapExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

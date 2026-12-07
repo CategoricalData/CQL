@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Unit tests for the CQL HTML manual generator {@link AqlHelp}. */
-class AqlHelpTest {
+/** Unit tests for the CQL HTML manual generator {@link CqlHelp}. */
+class CqlHelpTest {
 
   /** Matches the target of every {@code href="..."} / {@code src="..."} attribute. */
   private static final Pattern LINK = Pattern.compile("(?:href|src)=\"([^\"]+)\"");
@@ -35,7 +35,7 @@ class AqlHelpTest {
   @Tag("integration")
   void generatedManualHasNoBrokenLocalLinks(@TempDir Path dir) throws IOException {
     // run = false: render the pages without executing examples, which is all link-checking needs.
-    AqlHelp.help(dir.toFile(), false);
+    CqlHelp.help(dir.toFile(), false);
 
     List<String> generated = new ArrayList<>();
     for (File f : dir.toFile().listFiles()) {
@@ -71,14 +71,14 @@ class AqlHelpTest {
   @Tag("integration")
   void createsAMissingDirectory(@TempDir Path dir) {
     File manual = new File(dir.toFile(), "manual");
-    AqlHelp.help(manual, false);
+    CqlHelp.help(manual, false);
     assertTrue(new File(manual, "index.html").isFile());
   }
 
   @Test
   void failsWhenThePagesCannotBeWritten(@TempDir Path dir) throws IOException {
     File file = Files.writeString(dir.resolve("manual"), "").toFile();
-    assertThrows(RuntimeException.class, () -> AqlHelp.help(file, false));
+    assertThrows(RuntimeException.class, () -> CqlHelp.help(file, false));
   }
 
   /** The report prints every sample expression of the typing inversion, one per paragraph. */
@@ -86,11 +86,11 @@ class AqlHelpTest {
   void reportsEverySampleExpression() {
     long samples =
         new TypingInversion()
-            .covisit(Unit.unit, x -> new AqlTyping()).values().stream()
+            .covisit(Unit.unit, x -> new CqlTyping()).values().stream()
                 .flatMap(Set::stream)
                 .filter(p -> p.second != null)
                 .count();
-    String report = new AqlHelp().report();
+    String report = new CqlHelp().report();
     assertEquals(samples, report.split("----------------------------------\n", -1).length - 1);
     assertTrue(report.endsWith("\n\n"), report);
   }

@@ -3,8 +3,8 @@ package catdata.cql.fdm;
 import catdata.Chc;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Query;
@@ -51,7 +51,7 @@ public class EvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
   public EvalInstance(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i,
-      AqlOptions options) {
+      CqlOptions options) {
     if (!q.src.equals(i.schema())) {
       throw new RuntimeException(
           "In eval instance, source of query is "
@@ -69,7 +69,7 @@ public class EvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
             alg,
             dp(),
             I.requireConsistency(),
-            (boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            (boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe),
             false,
             null);
 

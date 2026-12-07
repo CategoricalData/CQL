@@ -7,9 +7,9 @@ import catdata.Pair;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
 import catdata.cql.Collage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Term;
 import gnu.trove.map.hash.THashMap;
@@ -53,7 +53,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
   }
 
   @Override
-  public SchExp getNode(String n, AqlTyping G) {
+  public SchExp getNode(String n, CqlTyping G) {
     return colim.getNode(n, G);
   }
 
@@ -265,9 +265,9 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
   }
 
   @Override
-  public synchronized ColimitSchema<String> eval0(AqlEnv env, boolean isC) {
+  public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     boolean checkJava =
-        !(Boolean) env.defaults.getOrDefault(options, AqlOption.allow_java_eqs_unsafe);
+        !(Boolean) env.defaults.getOrDefault(options, CqlOption.allow_java_eqs_unsafe);
     ColimitSchema<String> colim0 = colim.eval(env, isC);
 
     for (Pair<String, String> k : ens) {
@@ -356,17 +356,17 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
   }
 
   @Override
-  public Set<String> type(AqlTyping G) {
+  public Set<String> type(CqlTyping G) {
     return colim.type(G);
   }
 
   @Override
-  public TyExp typeOf(AqlTyping G) {
+  public TyExp typeOf(CqlTyping G) {
     return colim.typeOf(G);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
+  protected void allowedOptions(Set<CqlOption> set) {
     // shouldn't change allowed java
   }
 }

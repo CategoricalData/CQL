@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.fdm.CqlPivot;
@@ -28,9 +28,9 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
   }
 
   @Override
@@ -45,7 +45,7 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
@@ -55,8 +55,8 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
-    AqlOptions strat = new AqlOptions(options, env.defaults);
+  public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
+    CqlOptions strat = new CqlOptions(options, env.defaults);
     Schema<String, String, Sym, Fk, Att> l = new CqlPivot<>(I.eval(env, isC), strat).intI;
     return l;
   }
@@ -96,7 +96,7 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     return I.type(G).type(G);
   }
 }

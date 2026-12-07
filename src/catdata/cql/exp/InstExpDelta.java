@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
@@ -27,7 +27,7 @@ public final class InstExpDelta<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -74,7 +74,7 @@ public final class InstExpDelta<Gen, Sk, X, Y>
   }
 
   @Override
-  public synchronized SchExp type(AqlTyping G) {
+  public synchronized SchExp type(CqlTyping G) {
     SchExp t0 = I.type(G);
     Pair<SchExp, SchExp> t1 = F.type(G);
 
@@ -98,7 +98,7 @@ public final class InstExpDelta<Gen, Sk, X, Y>
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Pair<String, X>, Y, Pair<String, X>, Y>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> f = F.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
     if (isC) {
@@ -108,5 +108,5 @@ public final class InstExpDelta<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

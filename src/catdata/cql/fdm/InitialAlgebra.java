@@ -5,12 +5,12 @@ import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver;
-import catdata.cql.AqlProver.ProverName;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver;
+import catdata.cql.CqlProver.ProverName;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Schema;
@@ -78,7 +78,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @SuppressWarnings("unchecked")
   public InitialAlgebra(
-      AqlOptions ops,
+      CqlOptions ops,
       Schema<Ty, En, Sym, Fk, Att> schema,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> o,
       Function<Gen, Object> printGen,
@@ -121,9 +121,9 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     // Collage<Ty, En, Sym, Fk, Att, Gen, Sk> zzz = col.entities_only(schema);
     // zzz.addAll(schema.collage());
-    // int limit = (int) ops.getOrDefault(AqlOption.diverge_limit);
-    //	boolean warn = (boolean) ops.getOrDefault(AqlOption.diverge_warn);
-    boolean fast = (boolean) ops.getOrDefault(AqlOption.fast_consistency_check);
+    // int limit = (int) ops.getOrDefault(CqlOption.diverge_limit);
+    //	boolean warn = (boolean) ops.getOrDefault(CqlOption.diverge_warn);
+    boolean fast = (boolean) ops.getOrDefault(CqlOption.fast_consistency_check);
     // zzz.validate();
     // System.out.println(col.eqs);
     // checkTermination(schema, zzz.gens().size(), zzz.eqs().size(), warn, limit);
@@ -143,11 +143,11 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
             this,
             col.eqsAsPairs().iterator(),
             col.sks(),
-            (Integer) ops.getOrDefault(AqlOption.talg_reduction));
+            (Integer) ops.getOrDefault(CqlOption.talg_reduction));
 
-    //		ProverName p = (ProverName) ops.getOrDefault(AqlOption.second_prover);
-    AqlOptions lll = new AqlOptions(ops, AqlOption.prover, p);
-    lll = new AqlOptions(lll, AqlOption.completion_precedence, null);
+    //		ProverName p = (ProverName) ops.getOrDefault(CqlOption.second_prover);
+    CqlOptions lll = new CqlOptions(ops, CqlOption.prover, p);
+    lll = new CqlOptions(lll, CqlOption.completion_precedence, null);
 
     col.addAll(schema.collage());
     col.addAll(schema.typeSide.collage());
@@ -163,7 +163,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
 
     this.dp_ty =
-        AqlProver.createInstance(
+        CqlProver.createInstance(
             lll, talg().toCollage(schema().typeSide, true), Schema.terminal(schema().typeSide));
 
     // code = System.identityHashCode(col);
@@ -172,7 +172,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @SuppressWarnings("unchecked")
   public InitialAlgebra(
-      AqlOptions ops,
+      CqlOptions ops,
       Schema<Ty, En, Sym, Fk, Att> schema,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> o,
       Function<Gen, Object> printGen,
@@ -213,15 +213,15 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     // Collage<Ty, En, Sym, Fk, Att, Gen, Sk> zzz = col.entities_only(schema);
     // zzz.addAll(schema.collage());
-    int limit = (int) ops.getOrDefault(AqlOption.diverge_limit);
-    boolean warn = (boolean) ops.getOrDefault(AqlOption.diverge_warn);
-    boolean fast = (boolean) ops.getOrDefault(AqlOption.fast_consistency_check);
+    int limit = (int) ops.getOrDefault(CqlOption.diverge_limit);
+    boolean warn = (boolean) ops.getOrDefault(CqlOption.diverge_warn);
+    boolean fast = (boolean) ops.getOrDefault(CqlOption.fast_consistency_check);
     // zzz.validate();
     // System.out.println(col.eqs);
     checkTermination(schema, zzz.gens().size(), zzz.eqs().size(), warn, limit);
 
     this.dp_en =
-        (DP<Void, En, Void, Fk, Void, Gen, Void>) AqlProver.createInstance(ops, zzz, schema);
+        (DP<Void, En, Void, Fk, Void, Gen, Void>) CqlProver.createInstance(ops, zzz, schema);
 
     ens = new THashMap<>(schema.ens.size(), 2);
     for (En en : schema.ens) {
@@ -235,11 +235,11 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
             this,
             col.eqsAsPairs().iterator(),
             col.sks(),
-            (Integer) ops.getOrDefault(AqlOption.talg_reduction));
+            (Integer) ops.getOrDefault(CqlOption.talg_reduction));
 
-    ProverName p = (ProverName) ops.getOrDefault(AqlOption.second_prover);
-    AqlOptions lll = new AqlOptions(ops, AqlOption.prover, p);
-    lll = new AqlOptions(lll, AqlOption.completion_precedence, null);
+    ProverName p = (ProverName) ops.getOrDefault(CqlOption.second_prover);
+    CqlOptions lll = new CqlOptions(ops, CqlOption.prover, p);
+    lll = new CqlOptions(lll, CqlOption.completion_precedence, null);
 
     col.addAll(schema.collage());
     col.addAll(schema.typeSide.collage());
@@ -255,7 +255,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
 
     this.dp_ty =
-        AqlProver.createInstance(
+        CqlProver.createInstance(
             lll, talg().toCollage(schema().typeSide, true), Schema.terminal(schema().typeSide));
 
     // code = System.identityHashCode(col);

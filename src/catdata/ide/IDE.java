@@ -2,7 +2,7 @@ package catdata.ide;
 
 import catdata.DeadLockDetector;
 import catdata.Pair;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.ide.IdeOptions.IdeOption;
 import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.HeadlessException;
@@ -51,15 +51,15 @@ public class IDE {
     switch (aqlParser.toLowerCase()) {
       case "combinator":
         // System.out.println("combinator parser used");
-        AqlParserFactory.mode = AqlParserFactory.Mode.COMBINATOR;
+        CqlParserFactory.mode = CqlParserFactory.Mode.COMBINATOR;
         break;
       case "antlr4":
         // System.out.println("antlr4 parser used");
-        AqlParserFactory.mode = AqlParserFactory.Mode.ANTLR4;
+        CqlParserFactory.mode = CqlParserFactory.Mode.ANTLR4;
         break;
       default:
         // System.out.println("default combinator parser used");
-        AqlParserFactory.mode = AqlParserFactory.Mode.COMBINATOR;
+        CqlParserFactory.mode = CqlParserFactory.Mode.COMBINATOR;
         break;
     }
 

@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Kind;
 import catdata.cql.Query;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import java.util.Optional;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,12 +21,12 @@ class CoEvalTransformTest {
     @Test
     void constructorSetsSrcAndDst() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var coeval =
           new CoEvalTransform<>(
-              query, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              query, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(coeval.src());
       assertNotNull(coeval.dst());
     }
@@ -38,47 +38,47 @@ class CoEvalTransformTest {
     @Test
     void srcIsCoEvalInstance() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var coeval =
           new CoEvalTransform<>(
-              query, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              query, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertTrue(coeval.src() instanceof CoEvalInstance);
     }
 
     @Test
     void gensIsNotNull() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var coeval =
           new CoEvalTransform<>(
-              query, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              query, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(coeval.gens());
     }
 
     @Test
     void sksIsNotNull() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var inst = FdmTestHelpers.singleElementInstance();
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var coeval =
           new CoEvalTransform<>(
-              query, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              query, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(coeval.sks());
     }
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
-  private static String error(AqlMultiDriver d) {
+  private static String error(CqlMultiDriver d) {
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
@@ -88,7 +88,7 @@ class CoEvalTransformTest {
 
     @Test
     void sendsTheNullsOfTheSourceToTheirImages() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal { types String constants x : String }

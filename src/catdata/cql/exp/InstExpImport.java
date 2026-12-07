@@ -6,11 +6,11 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -32,7 +32,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
   public abstract int hashCode();
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -51,10 +51,10 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     return o;
   }
 
-  public static String toGen(String en, String o, AqlOptions op) {
-    boolean b = (boolean) op.getOrDefault(AqlOption.prepend_entity_on_ids);
-    String sep = (String) op.getOrDefault(AqlOption.import_col_seperator);
-    //    String pre = (String) op.getOrDefault(AqlOption.csv_import_prefix);
+  public static String toGen(String en, String o, CqlOptions op) {
+    boolean b = (boolean) op.getOrDefault(CqlOption.prepend_entity_on_ids);
+    String sep = (String) op.getOrDefault(CqlOption.import_col_seperator);
+    //    String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
     return toGen(en, o, b, sep);
   }
 
@@ -95,7 +95,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     raw.put("imports", f);
   }
 
-  protected AqlOptions op;
+  protected CqlOptions op;
 
   protected String idCol;
   protected boolean nullOnErr;
@@ -120,20 +120,20 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, String, String, String, String> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
-    op = new AqlOptions(options, env.defaults);
+    op = new CqlOptions(options, env.defaults);
     var xx = schema.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> sch = new CCollage<>(xx.collage());
 
-    idCol = (String) op.getOrDefault(AqlOption.id_column_name);
-    nullOnErr = (Boolean) op.getOrDefault(AqlOption.import_null_on_err_unsafe);
-    prepend_entity_on_ids = (Boolean) op.getOrDefault(AqlOption.prepend_entity_on_ids);
-    import_col_seperator = (String) op.getOrDefault(AqlOption.import_col_seperator);
-    prefix = (String) op.getOrDefault(AqlOption.csv_import_prefix);
-    dont_check_closure = (boolean) op.getOrDefault(AqlOption.import_dont_check_closure_unsafe);
+    idCol = (String) op.getOrDefault(CqlOption.id_column_name);
+    nullOnErr = (Boolean) op.getOrDefault(CqlOption.import_null_on_err_unsafe);
+    prepend_entity_on_ids = (Boolean) op.getOrDefault(CqlOption.prepend_entity_on_ids);
+    import_col_seperator = (String) op.getOrDefault(CqlOption.import_col_seperator);
+    prefix = (String) op.getOrDefault(CqlOption.csv_import_prefix);
+    dont_check_closure = (boolean) op.getOrDefault(CqlOption.import_dont_check_closure_unsafe);
     String last = null;
 
     try {
@@ -172,8 +172,8 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
         new SaturatedInstance<String, String, Sym, Fk, Att, String, String, String, String>(
             alg,
             alg,
-            (Boolean) op.getOrDefault(AqlOption.require_consistency),
-            (Boolean) op.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            (Boolean) op.getOrDefault(CqlOption.require_consistency),
+            (Boolean) op.getOrDefault(CqlOption.allow_java_eqs_unsafe),
             true,
             null);
     // x.validate(); so don't trigger eqs
@@ -184,13 +184,13 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
   protected abstract String getHelpStr();
 
   protected abstract Handle start(
-      AqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
+      CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws Exception;
 
   protected abstract void end(Handle h) throws Exception;
 
   protected abstract void joinedEn(
-      AqlJs<String, Sym> js,
+      CqlJs<String, Sym> js,
       Handle h,
       String en,
       Q s,

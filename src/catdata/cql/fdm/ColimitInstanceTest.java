@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Transform;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import catdata.graph.DMG;
@@ -50,7 +50,7 @@ class ColimitInstanceTest {
                   String,
                   String>>
           edges = Collections.emptyMap();
-      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, AqlOptions.initialOptions);
+      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, CqlOptions.initialOptions);
       assertNotNull(colimit);
     }
 
@@ -78,7 +78,7 @@ class ColimitInstanceTest {
                   String,
                   String>>
           edges = Collections.emptyMap();
-      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, AqlOptions.initialOptions);
+      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, CqlOptions.initialOptions);
       assertNotNull(colimit.algebra());
     }
   }
@@ -110,7 +110,7 @@ class ColimitInstanceTest {
                   String,
                   String>>
           edges = Collections.emptyMap();
-      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, AqlOptions.initialOptions);
+      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, CqlOptions.initialOptions);
       assertEquals(schema.ens, colimit.schema().ens);
     }
 
@@ -138,7 +138,7 @@ class ColimitInstanceTest {
                   String,
                   String>>
           edges = Collections.emptyMap();
-      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, AqlOptions.initialOptions);
+      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, CqlOptions.initialOptions);
       assertNotNull(colimit.dp());
     }
 
@@ -166,7 +166,7 @@ class ColimitInstanceTest {
                   String,
                   String>>
           edges = Collections.emptyMap();
-      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, AqlOptions.initialOptions);
+      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, CqlOptions.initialOptions);
       assertNotNull(colimit.get("n1"));
     }
 
@@ -198,18 +198,18 @@ class ColimitInstanceTest {
                   String,
                   String>>
           edges = Collections.emptyMap();
-      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, AqlOptions.initialOptions);
+      var colimit = new ColimitInstance<>(schema, shape, nodes, edges, CqlOptions.initialOptions);
       assertEquals(2, colimit.algebra().size("E"));
     }
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
-  private static String error(AqlMultiDriver d) {
+  private static String error(CqlMultiDriver d) {
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
@@ -234,7 +234,7 @@ class ColimitInstanceTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> c()
         throws Exception {
-      AqlMultiDriver d = run(PROGRAM);
+      CqlMultiDriver d = run(PROGRAM);
       assertEquals("", error(d));
       return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
           d.env.defs.insts.get("C");

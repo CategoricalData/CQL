@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Schema;
@@ -111,7 +111,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   }
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> boolean core0(
-      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, AqlOptions ops) {
+      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions ops) {
     Iterable<Pair<En, X>> j = I.algebra().allXs0();
     Pair<En, X>[] r = Iterators.toArray(j.iterator(), Pair.class);
     ArrayList<Pair<En, X>> p = Lists.newArrayList(r);
@@ -140,7 +140,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       Pair<
               Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Pair<En, X>, Sk, X, Y, Pair<En, X>, Y>,
               SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>>
-          subs(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, AqlOptions ops) {
+          subs(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions ops) {
     Iterable<Pair<En, X>> j = I.algebra().allXs0();
     Pair<En, X>[] r = Iterators.toArray(j.iterator(), Pair.class);
     ArrayList<Pair<En, X>> p = Lists.newArrayList(r);
@@ -174,7 +174,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   }
 
   public SubInstance(
-      Set<Pair<En, X>> xs0, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, AqlOptions ops) {
+      Set<Pair<En, X>> xs0, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, CqlOptions ops) {
     xs = Util.newSetsFor(I0.schema().ens);
     for (Pair<En, X> x : xs0) {
       xs.get(x.first).add(x.second);

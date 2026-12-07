@@ -5,7 +5,7 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.Semantics;
@@ -24,7 +24,7 @@ import org.fife.ui.rsyntaxtextarea.parser.AbstractParser;
 import org.fife.ui.rsyntaxtextarea.parser.DefaultParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.ParserNotice;
 
-public class AqlStatic extends AbstractParser {
+public class CqlStatic extends AbstractParser {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   public void validate(RSyntaxTextArea area) {
@@ -36,7 +36,7 @@ public class AqlStatic extends AbstractParser {
         continue;
       }
       Exp exp = env.prog.exps.get(n);
-      long l = (long) exp.getOrDefault(env, AqlOption.static_timeout);
+      long l = (long) exp.getOrDefault(env, CqlOption.static_timeout);
       try {
         Util.timeout(
             () -> {
@@ -127,7 +127,7 @@ public class AqlStatic extends AbstractParser {
   }
 
   public void typeCheck(RSyntaxTextArea area) {
-    env.typing = new AqlTyping(env.prog);
+    env.typing = new CqlTyping(env.prog);
     for (String n : env.prog.order) {
       try {
         Exp<?> exp = env.prog.exps.get(n);
@@ -165,19 +165,19 @@ public class AqlStatic extends AbstractParser {
     return result;
   }
 
-  public final AqlEnv env;
+  public final CqlEnv env;
   public final Map<String, Optional<String>> exns = Util.mk();
 
   /** The warnings of each definition that {@code validate} computed, by name. */
   public final Map<String, List<String>> warnings = Util.mk();
 
-  public AqlStatic(Program<Exp<?>> p) {
+  public CqlStatic(Program<Exp<?>> p) {
     this.result = new DefaultParseResult(this);
-    this.env = new AqlEnv(p);
+    this.env = new CqlEnv(p);
   }
 
   @Override
   public String toString() {
-    return "AqlStatic [result=" + result + ", env=" + env + ", exns=" + exns + "]";
+    return "CqlStatic [result=" + result + ", env=" + env + ", exns=" + exns + "]";
   }
 }

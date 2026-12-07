@@ -4,16 +4,16 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Query;
 import catdata.cql.Schema;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.CombinatorParser;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.SchExpMsCatalog;
@@ -258,7 +258,7 @@ public class WarehouseUI<N, T> {
     }
 
     public JComponent makeUI() {
-      var viewer = new CqlViewer(64, new AqlEnv(new Program<>(Collections.emptyList(), "")), true);
+      var viewer = new CqlViewer(64, new CqlEnv(new Program<>(Collections.emptyList(), "")), true);
       JTabbedPane pane = new JTabbedPane();
       switch (w) {
         case POINT:
@@ -853,10 +853,10 @@ public class WarehouseUI<N, T> {
     return ret;
   }
 
-  AqlEnv last_env;
+  CqlEnv last_env;
 
   private void doSetSources(Program<Exp<?>> prog) {
-    var x = new AqlMultiDriver(prog, null);
+    var x = new CqlMultiDriver(prog, null);
     x.start();
     last_env = x.env;
     List<String> o = new LinkedList<>();
@@ -972,9 +972,9 @@ public class WarehouseUI<N, T> {
   private void doSetTargets(Program<Exp<?>> prog) {
     prog.exps.put("Warehouse", new ColimSchExpLit(warehouse.getColimit()));
     prog.order.add(0, "Warehouse");
-    prog.options.options.put(AqlOption.allow_aggregation_unsafe, true);
+    prog.options.options.put(CqlOption.allow_aggregation_unsafe, true);
     // last_env.defs.scs.put("Warehouse", warehouse.getColimit());
-    var x = new AqlMultiDriver(prog, null);
+    var x = new CqlMultiDriver(prog, null);
     // System.out.println(prog);
 
     x.start();

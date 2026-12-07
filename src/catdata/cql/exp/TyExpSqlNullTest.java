@@ -50,7 +50,7 @@ class TyExpSqlNullTest {
     @Test
     void printsItsParent() {
       assertEquals("sqlNull Ty", exp.toString());
-      assertEquals(Unit.unit, exp.type(new AqlTyping()));
+      assertEquals(Unit.unit, exp.type(new CqlTyping()));
     }
 
     @Test

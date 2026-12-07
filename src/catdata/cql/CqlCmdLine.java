@@ -2,17 +2,17 @@ package catdata.cql;
 
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import catdata.cql.fdm.ToJdbcPragmaQuery;
 import java.io.File;
 import java.io.FileReader;
 import java.util.Map;
 
-class AqlCmdLine {
+class CqlCmdLine {
 
   public static void main(String... args) {
     try {
@@ -39,10 +39,10 @@ class AqlCmdLine {
   private static String openCan(String can) {
     try {
       String s = Util.readFile(new FileReader(new File(can)));
-      Program<Exp<?>> program = AqlParserFactory.getParser().parseProgram(s);
-      AqlEnv env = new AqlEnv(program);
-      env.typing = new AqlTyping(program, false);
-      AqlMultiDriver d = new AqlMultiDriver(program, env);
+      Program<Exp<?>> program = CqlParserFactory.getParser().parseProgram(s);
+      CqlEnv env = new CqlEnv(program);
+      env.typing = new CqlTyping(program, false);
+      CqlMultiDriver d = new CqlMultiDriver(program, env);
 
       d.start();
 

@@ -12,7 +12,7 @@ import java.util.Map;
 
 // TODO cql merge aqldoc with aqlinacan
 // TODO: cql have this execute pragmas?
-public class AqlInACan {
+public class CqlInACan {
 
   public static void main(String... args) {
     try {
@@ -26,12 +26,12 @@ public class AqlInACan {
   @SuppressWarnings("unchecked")
   public static String openCan(String can) {
     try {
-      Program<Exp<?>> program = AqlParserFactory.getParser().parseProgram(can);
+      Program<Exp<?>> program = CqlParserFactory.getParser().parseProgram(can);
       String html =
           "<!DOCTYPE html><html><head><link rel=\"StyleSheet\" href=\"https://dua.azureedge.net/nstyle.css\" type=\"text/css\" media=\"all\" >\r\n"
               + "			<link rel=\"icon\" type=\"image/png\" href=\"https://categoricaldata.net/favicon.ico\" ><script src=\"http://categoricaldata.net/js/simple.js\"></script><title>Result</title></head><body><h1>Result</h1>";
-      AqlEnv env = new AqlEnv(program);
-      env.typing = new AqlTyping(program, false);
+      CqlEnv env = new CqlEnv(program);
+      env.typing = new CqlTyping(program, false);
       for (String n : program.order) {
         Exp<?> exp = program.exps.get(n);
         if (exp.kind() == Kind.PRAGMA) {
@@ -68,7 +68,7 @@ public class AqlInACan {
   private static int i = 0;
 
   public static <X, Y> String toHtml(
-      @SuppressWarnings("unused") AqlEnv env,
+      @SuppressWarnings("unused") CqlEnv env,
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> I) {
     String ret = "<div>";
 

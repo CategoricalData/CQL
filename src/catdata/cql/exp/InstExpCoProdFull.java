@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -41,7 +41,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Is.stream().map(x -> new InstExpVar(x)).collect(Collectors.toSet());
   }
 
@@ -106,7 +106,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     sch.type(G);
     for (String x : Is) {
       SchExp t = new InstExpVar(x).type(G);
@@ -130,12 +130,12 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
           Pair<String, Sk>,
           Integer,
           Chc<Pair<String, Sk>, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> sch0 = sch.eval(env, isC);
 
     Collage<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>> col =
         new CCollage<>();
-    AqlOptions strat = new AqlOptions(options, env.defaults);
+    CqlOptions strat = new CqlOptions(options, env.defaults);
     Set<
             Pair<
                 Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>,
@@ -164,8 +164,8 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
           new CoprodInstance<>(
               m,
               sch0,
-              (boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe),
-              (boolean) strat.getOrDefault(AqlOption.require_consistency));
+              (boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
+              (boolean) strat.getOrDefault(CqlOption.require_consistency));
 
       Object o = k;
       return (Instance<
@@ -211,14 +211,14 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
         eqs0,
         initial0.dp(),
         initial0,
-        (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-        (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+        (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+        (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.It.ID;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -82,7 +82,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     if (!G.eq(M1.type(G).second, M2.type(G).second)) {
       throw new RuntimeException(
           "Cannot co-span: target of first, "
@@ -93,7 +93,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
     return new Pair<>(M1.type(G).first, M2.type(G).first);
   }
 
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     QueryExp a = new QueryExpDeltaCoEval(M1, Util.toList(options));
     QueryExp b = new QueryExpDeltaEval(M2, Util.toList(options));
     return new QueryExpCompose(a, b, Util.toList(options)).eval(env, isC);
@@ -156,8 +156,8 @@ public final class QueryExpFromCoSpan extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.add(AqlOption.query_remove_redundancy);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
   }
 }

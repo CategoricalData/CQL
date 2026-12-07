@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -264,8 +264,8 @@ public class ED {
                 eqs0,
                 initial.dp(),
                 initial,
-                (Boolean) options.getOrDefault(AqlOption.require_consistency),
-                (Boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+                (Boolean) options.getOrDefault(CqlOption.require_consistency),
+                (Boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     x.validate();
     return x;
@@ -313,8 +313,8 @@ public class ED {
                 eqs0,
                 initial.dp(),
                 initial,
-                (Boolean) options.getOrDefault(AqlOption.require_consistency),
-                (Boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+                (Boolean) options.getOrDefault(CqlOption.require_consistency),
+                (Boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     x.validate();
     return x;
@@ -380,8 +380,8 @@ public class ED {
                 eqs0,
                 initial.dp(),
                 initial,
-                (Boolean) options.getOrDefault(AqlOption.require_consistency),
-                (Boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+                (Boolean) options.getOrDefault(CqlOption.require_consistency),
+                (Boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     // System.out.println("back " + x);
     x.validate();
@@ -394,7 +394,7 @@ public class ED {
   public final boolean isUnique;
 
   public static <Ty, Sym> Schema<Ty, String, Sym, Fk, Att> getEDSchema(
-      TypeSide<Ty, Sym> ty, AqlOptions ops) {
+      TypeSide<Ty, Sym> ty, CqlOptions ops) {
     Collage<Ty, String, Sym, Fk, Att, Void, Void> col = new CCollage<>();
     col.getEns().add(FRONT);
     col.getEns().add(BACK);
@@ -418,7 +418,7 @@ public class ED {
               Triple<
                   LinkedHashMap<String, Chc<String, String>>,
                   Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                  AqlOptions>>
+                  CqlOptions>>
           is2 =
               Util.map(
                   is,
@@ -551,10 +551,10 @@ public class ED {
           Triple<
               Map<String, Chc<String, String>>,
               Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-              AqlOptions>>
+              CqlOptions>>
       is = new THashMap<>();
 
-  Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+  Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
       new THashMap<>();
   Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
@@ -584,7 +584,7 @@ public class ED {
   ;
 
   public <Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ED(
-      AqlOptions options,
+      CqlOptions options,
       Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h) {
     // this.schema = schema;
     As = new THashMap<>();
@@ -972,7 +972,7 @@ public class ED {
                   Term<String, String, Sym, Fk, Att, Void, Void>>>
           ewh,
       boolean isUnique,
-      AqlOptions options) {
+      CqlOptions options) {
     // this.schema = schema;
     As = new THashMap<>(as);
     Es = new THashMap<>(es);
@@ -1009,7 +1009,7 @@ public class ED {
     this.options = options;
   }
 
-  AqlOptions options;
+  CqlOptions options;
 
   @Override
   public int hashCode() {

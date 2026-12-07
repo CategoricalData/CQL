@@ -111,7 +111,7 @@ class EasikAqlTest {
       String cql = EasikAql.easikToAql(example("sample.easik"));
       assertTrue(cql.startsWith("typeside SqlTypeSide = sql \n\n"), cql);
       assertFalse(cql.contains(WARNINGS), cql);
-      AqlMultiDriver d = ExpTestHelpers.run(cql);
+      CqlMultiDriver d = ExpTestHelpers.run(cql);
       Schema<String, String, Sym, Fk, Att> s =
           ExpTestHelpers.value(d, "NewSketch2_schema", Kind.SCHEMA);
       assertEquals(4, s.ens.size());
@@ -144,7 +144,7 @@ class EasikAqlTest {
     @ParameterizedTest
     @ValueSource(strings = {"constraintOverview.easik", "constraints.easik", "demo.easik"})
     void convertsTheOtherSamplesOnceTheWarningsAreLineComments(String file) throws Exception {
-      AqlMultiDriver d = ExpTestHelpers.run(withLineComments(EasikAql.easikToAql(example(file))));
+      CqlMultiDriver d = ExpTestHelpers.run(withLineComments(EasikAql.easikToAql(example(file))));
       assertNull(d.env.exn, String.valueOf(d.env.exn));
     }
 
@@ -433,7 +433,7 @@ class EasikAqlTest {
             .formatted(easik);
     String program = EasikAql.easikToAql(overview(sketch));
     assertTrue(program.contains("A_v : A -> " + cql + "}"), program);
-    AqlMultiDriver d = ExpTestHelpers.run(program);
+    CqlMultiDriver d = ExpTestHelpers.run(program);
     assertEquals(declared, d.env.exn == null, String.valueOf(d.env.exn));
   }
 
@@ -454,7 +454,7 @@ class EasikAqlTest {
   }
 
   @Nested
-  class AqlToEasik {
+  class CqlToEasik {
 
     private static final String TYPESIDE =
         """
@@ -467,7 +467,7 @@ class EasikAqlTest {
         """;
 
     private String export(String program, Set<String> warnings) throws Exception {
-      AqlMultiDriver d = ExpTestHelpers.run(program);
+      CqlMultiDriver d = ExpTestHelpers.run(program);
       assertNull(d.env.exn, String.valueOf(d.env.exn));
       return EasikAql.aqlToEasik(d.env, "Title", warnings);
     }
@@ -678,7 +678,7 @@ class EasikAqlTest {
     @Test
     void roundTripsASketchWithoutUnderscoresOrTypes() throws Exception {
       String xml = EasikAql.easikToAql(example("sample.easik"));
-      AqlMultiDriver d = ExpTestHelpers.run(xml);
+      CqlMultiDriver d = ExpTestHelpers.run(xml);
       String back = EasikAql.aqlToEasik(d.env, "Title", new TreeSet<>());
       Schema<String, String, Sym, Fk, Att> s =
           ExpTestHelpers.eval(EasikAql.easikToAql(back), "NewSketch2_schema_schema", Kind.SCHEMA);

@@ -8,10 +8,10 @@ import catdata.Pair;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -104,7 +104,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     return new Pair<>(src, new SchExpCod(this));
   }
 
@@ -115,15 +115,15 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
 
   // TODO cql merge with queryexpraw
   @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> src0 = src.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> srcCol = src0.collage();
     if (block.isEmpty()) {
       Util.anomaly();
     }
-    AqlOptions ops = new AqlOptions(block.get().options, env.defaults);
+    CqlOptions ops = new CqlOptions(block.get().options, env.defaults);
 
-    String q = (String) ops.getOrDefault(AqlOption.simple_query_entity);
+    String q = (String) ops.getOrDefault(CqlOption.simple_query_entity);
 
     String EEn = (q);
     block.get().en = EEn;
@@ -133,7 +133,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens0 = new THashMap<>();
     Map<
             Att,
@@ -222,12 +222,12 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.add(AqlOption.query_remove_redundancy);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.simple_query_entity);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.simple_query_entity);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

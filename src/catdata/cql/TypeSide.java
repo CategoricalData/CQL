@@ -6,7 +6,7 @@ import catdata.Pair;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import com.google.common.collect.Iterators;
 import gnu.trove.set.hash.THashSet;
 import java.util.AbstractCollection;
@@ -133,7 +133,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
               Term<Ty, Void, Sym, Void, Void, Void, Void>>>
       eqs;
 
-  public final AqlJs<Ty, Sym> js;
+  public final CqlJs<Ty, Sym> js;
 
   public synchronized void addTy(Ty ty) {
     tys.add(ty);
@@ -187,7 +187,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
    * : eqs) { col.eqs().add(new Eq<>(Util.inLeft(eq.first), eq.second, eq.third));
    * } return col; }
    */
-  public final AqlOptions strat;
+  public final CqlOptions strat;
 
   public TypeSide(
       Set<Ty> tys,
@@ -201,21 +201,21 @@ public class TypeSide<Ty, Sym> implements Semantics {
       Map<Ty, String> java_tys_string,
       Map<Ty, String> java_parser_string,
       Map<Sym, String> java_fns_string,
-      AqlOptions strategy) {
+      CqlOptions strategy) {
     Util.assertNotNull(tys, syms, eqs, java_tys_string, java_parser_string, java_fns_string);
     this.tys = tys;
     this.syms = syms;
     this.eqs = eqs;
-    boolean checkJava = !((Boolean) strategy.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+    boolean checkJava = !((Boolean) strategy.getOrDefault(CqlOption.allow_java_eqs_unsafe));
     this.strat = strategy;
 
-    this.js = new AqlJs<>(strategy, syms, java_tys_string, java_parser_string, java_fns_string);
+    this.js = new CqlJs<>(strategy, syms, java_tys_string, java_parser_string, java_fns_string);
 
     // if (checkJava) {
     validate(checkJava);
     // }
 
-    boolean makeDp = !((Boolean) strategy.getOrDefault(AqlOption.dont_validate_unsafe));
+    boolean makeDp = !((Boolean) strategy.getOrDefault(CqlOption.dont_validate_unsafe));
     if (makeDp) {
       semantics();
     }
@@ -230,9 +230,9 @@ public class TypeSide<Ty, Sym> implements Semantics {
                   Term<Ty, Void, Sym, Void, Void, Void, Void>,
                   Term<Ty, Void, Sym, Void, Void, Void, Void>>>
           eqs,
-      AqlJs<Ty, Sym> js,
+      CqlJs<Ty, Sym> js,
       DP<Ty, Void, Sym, Void, Void, Void, Void> semantics,
-      AqlOptions strategy) {
+      CqlOptions strategy) {
     Util.assertNotNull(tys, syms, eqs, js, semantics);
     this.tys = tys;
     this.syms = syms;
@@ -241,7 +241,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
     this.js = js;
     // this.strat =
     this.strat = strategy;
-    boolean checkJava = !((Boolean) strategy.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+    boolean checkJava = !((Boolean) strategy.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     validate(checkJava);
   }
@@ -419,12 +419,12 @@ public class TypeSide<Ty, Sym> implements Semantics {
     return pre + eq.first + ". " + eq.second + " = " + eq.third;
   }
 
-  public static <X, Y> TypeSide<X, Y> initial(AqlOptions ops) {
+  public static <X, Y> TypeSide<X, Y> initial(CqlOptions ops) {
     return new TypeSide<>(
         new LinkedHashSet<>(0),
         new LinkedHashMap<>(0),
         Collections.emptySet(),
-        new AqlJs<>(
+        new CqlJs<>(
             ops,
             Collections.emptyMap(),
             Collections.emptyMap(),
@@ -440,7 +440,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
     if (semantics != null) {
       return semantics;
     }
-    semantics = AqlProver.createTypeSide(strat, collage(), js);
+    semantics = CqlProver.createTypeSide(strat, collage(), js);
 
     return semantics;
   }

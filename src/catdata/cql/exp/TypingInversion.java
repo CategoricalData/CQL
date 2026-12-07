@@ -68,10 +68,10 @@ import java.util.LinkedList;
 import java.util.List;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
-public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeException> {
+public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeException> {
 
   @Override
-  public TyExpSch visitTyExpSch(Unit params, AqlTyping exp) {
+  public TyExpSch visitTyExpSch(Unit params, CqlTyping exp) {
     SchExpVar e = new SchExpVar("s");
     TyExpVar x = new TyExpVar("t");
     TyExpSch t = new TyExpSch(e);
@@ -81,24 +81,24 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public TyExpEmpty visitTyExpEmpty(Unit params, AqlTyping exp) {
+  public TyExpEmpty visitTyExpEmpty(Unit params, CqlTyping exp) {
     return new TyExpEmpty();
   }
 
   @Override
-  public TyExpLit visitTyExpLit(Unit params, AqlTyping exp) {
+  public TyExpLit visitTyExpLit(Unit params, CqlTyping exp) {
     return null;
   }
 
   @Override
-  public TyExpVar visitTyExpVar(Unit params, AqlTyping exp) {
+  public TyExpVar visitTyExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar e = new TyExpVar("t");
     return e;
   }
 
   @Override
-  public TyExpRaw visitTyExpRaw(Unit params, AqlTyping exp) {
+  public TyExpRaw visitTyExpRaw(Unit params, CqlTyping exp) {
     return new TyExpRaw(
         Collections.emptyList(),
         Collections.emptyList(),
@@ -111,17 +111,17 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public TyExpSql visitTyExpSql(Unit params, AqlTyping exp) {
+  public TyExpSql visitTyExpSql(Unit params, CqlTyping exp) {
     return new TyExpSql();
   }
 
   @Override
-  public TyExpRdf visitTyExpRdf(Unit params, AqlTyping exp) {
+  public TyExpRdf visitTyExpRdf(Unit params, CqlTyping exp) {
     return new TyExpRdf();
   }
 
   @Override
-  public SchExpCod visitSchExpCod(Unit params, AqlTyping exp) {
+  public SchExpCod visitSchExpCod(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -133,7 +133,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpDom visitSchExpDom(Unit params, AqlTyping exp) {
+  public SchExpDom visitSchExpDom(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -145,7 +145,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpDst visitSchExpDst(Unit params, AqlTyping exp) {
+  public SchExpDst visitSchExpDst(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -157,7 +157,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpSrc visitSchExpSrc(Unit params, AqlTyping exp) {
+  public SchExpSrc visitSchExpSrc(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -169,15 +169,15 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpEmpty visitSchExpEmpty(Unit params, AqlTyping exp) {
+  public SchExpEmpty visitSchExpEmpty(Unit params, CqlTyping exp) {
     TyExp t = new TyExpVar("t");
     exp.defs.tys.put("t", Unit.unit);
     return new SchExpEmpty(t);
   }
 
   // Documentation-only prototype: SchExpDiff is dispatched via visitSchExpPrefix in
-  // coaccept, so it has no interface method; AqlHelp reaches it reflectively by name.
-  public SchExpDiff visitSchExpDiff(Unit params, AqlTyping exp) {
+  // coaccept, so it has no interface method; CqlHelp reaches it reflectively by name.
+  public SchExpDiff visitSchExpDiff(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -188,7 +188,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpInst visitSchExpInst(Unit params, AqlTyping exp) {
+  public SchExpInst visitSchExpInst(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -200,13 +200,13 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpLit visitSchExpLit(Unit params, AqlTyping exp) {
+  public SchExpLit visitSchExpLit(Unit params, CqlTyping exp) {
     return null;
     //    return new SchExpLit(Schema.terminal(TypeSide.initial()));
   }
 
   @Override
-  public SchExpPivot visitSchExpPivot(Unit params, AqlTyping exp) {
+  public SchExpPivot visitSchExpPivot(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp x = new TyExpVar("t");
     InstExp q = new InstExpVar("i");
@@ -217,7 +217,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpVar visitSchExpVar(Unit params, AqlTyping exp) {
+  public SchExpVar visitSchExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar e = new TyExpVar("t");
     exp.defs.schs.put("s", e);
@@ -225,7 +225,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpRaw visitSchExpRaw(Unit params, AqlTyping exp) {
+  public SchExpRaw visitSchExpRaw(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar e = new TyExpVar("t");
     return new SchExpRaw(
@@ -241,7 +241,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpColim visitSchExpColim(Unit params, AqlTyping exp) {
+  public SchExpColim visitSchExpColim(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     ColimSchExp x = new ColimSchExpVar("sc");
@@ -259,7 +259,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpComp visitMapExpComp(Unit params, AqlTyping exp) {
+  public MapExpComp visitMapExpComp(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -286,7 +286,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpId visitMapExpId(Unit params, AqlTyping exp) {
+  public MapExpId visitMapExpId(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
 
@@ -297,7 +297,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpVar visitQueryExpVar(Unit params, AqlTyping exp) {
+  public QueryExpVar visitQueryExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.schs.put("s1", t);
@@ -309,7 +309,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpRaw visitQueryExpRaw(Unit params, AqlTyping exp) {
+  public QueryExpRaw visitQueryExpRaw(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.schs.put("s1", t);
@@ -328,7 +328,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> MapExpPivot<Gen, Sk, X, Y> visitMapExpPivot(Unit params, AqlTyping exp) {
+  public <Gen, Sk, X, Y> MapExpPivot<Gen, Sk, X, Y> visitMapExpPivot(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp x = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -340,7 +340,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpVar visitMapExpVar(Unit params, AqlTyping exp) {
+  public MapExpVar visitMapExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.schs.put("s1", t);
@@ -352,7 +352,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpRaw visitMapExpRaw(Unit params, AqlTyping exp) {
+  public MapExpRaw visitMapExpRaw(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.schs.put("s1", t);
@@ -365,7 +365,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpColim visitMapExpColim(Unit params, AqlTyping exp) {
+  public MapExpColim visitMapExpColim(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.scs.put("sc", new THashSet());
@@ -383,7 +383,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpCompose visitQueryExpCompose(Unit params, AqlTyping exp) {
+  public QueryExpCompose visitQueryExpCompose(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -410,7 +410,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpId visitQueryExpId(Unit params, AqlTyping exp) {
+  public QueryExpId visitQueryExpId(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
 
@@ -421,12 +421,12 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpLit visitQueryExpLit(Unit params, AqlTyping exp) {
+  public QueryExpLit visitQueryExpLit(Unit params, CqlTyping exp) {
     return null;
   }
 
   @Override
-  public QueryExpDeltaCoEval visitQueryExpDeltaCoEval(Unit params, AqlTyping exp) {
+  public QueryExpDeltaCoEval visitQueryExpDeltaCoEval(Unit params, CqlTyping exp) {
 
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
@@ -449,7 +449,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpDeltaEval visitQueryExpDeltaEval(Unit params, AqlTyping exp) {
+  public QueryExpDeltaEval visitQueryExpDeltaEval(Unit params, CqlTyping exp) {
 
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
@@ -472,7 +472,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpRawSimple visitQueryExpRawSimple(Unit params, AqlTyping exp) {
+  public QueryExpRawSimple visitQueryExpRawSimple(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.schs.put("s", t);
@@ -481,7 +481,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpVar visitEdsExpVar(Unit params, AqlTyping exp) {
+  public EdsExpVar visitEdsExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     SchExpVar s = new SchExpVar("s");
@@ -493,7 +493,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpRaw visitEdsExpRaw(Unit params, AqlTyping exp) {
+  public EdsExpRaw visitEdsExpRaw(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     SchExpVar s = new SchExpVar("s");
@@ -503,24 +503,24 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public GraphExpRaw visitGraphExpRaw(Unit params, AqlTyping exp) {
+  public GraphExpRaw visitGraphExpRaw(Unit params, CqlTyping exp) {
     return new GraphExpRaw(
         Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
   }
 
   @Override
-  public GraphExpVar visitGraphExpVar(Unit params, AqlTyping exp) {
+  public GraphExpVar visitGraphExpVar(Unit params, CqlTyping exp) {
     exp.defs.gs.put("g", Unit.unit);
     return new GraphExpVar("g");
   }
 
   @Override
-  public GraphExpLiteral visitGraphExpLiteral(Unit params, AqlTyping exp) {
+  public GraphExpLiteral visitGraphExpLiteral(Unit params, CqlTyping exp) {
     return null;
   }
 
   @Override
-  public <X, Y> PragmaExpConsistent<X, Y> visitPragmaExpConsistent(Unit params, AqlTyping exp) {
+  public <X, Y> PragmaExpConsistent<X, Y> visitPragmaExpConsistent(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -531,7 +531,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <X, Y> PragmaExpCheck<X, Y> visitPragmaExpCheck(Unit params, AqlTyping exp) {
+  public <X, Y> PragmaExpCheck<X, Y> visitPragmaExpCheck(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -544,7 +544,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpMatch visitPragmaExpMatch(Unit params, AqlTyping exp) {
+  public PragmaExpMatch visitPragmaExpMatch(Unit params, CqlTyping exp) {
     exp.defs.gs.put("g1", Unit.unit);
     exp.defs.gs.put("g2", Unit.unit);
     GraphExp g1 = new GraphExpVar("g1");
@@ -553,12 +553,12 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpSql visitPragmaExpSql(Unit params, AqlTyping exp) {
+  public PragmaExpSql visitPragmaExpSql(Unit params, CqlTyping exp) {
     return new PragmaExpSql("jdbc_string", Collections.emptyList(), new LinkedList());
   }
 
   @Override
-  public <X, Y> PragmaExpToCsvInst<X, Y> visitPragmaExpToCsvInst(Unit params, AqlTyping exp) {
+  public <X, Y> PragmaExpToCsvInst<X, Y> visitPragmaExpToCsvInst(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -569,24 +569,24 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpVar visitPragmaExpVar(Unit params, AqlTyping exp) {
+  public PragmaExpVar visitPragmaExpVar(Unit params, CqlTyping exp) {
     exp.defs.ps.put("p", Unit.unit);
     PragmaExpVar e = new PragmaExpVar("p");
     return e;
   }
 
   @Override
-  public PragmaExpJs visitPragmaExpJs(Unit params, AqlTyping exp) {
+  public PragmaExpJs visitPragmaExpJs(Unit params, CqlTyping exp) {
     return new PragmaExpJs(Collections.emptyList(), Collections.emptyList());
   }
 
   @Override
-  public PragmaExpProc visitPragmaExpProc(Unit params, AqlTyping exp) {
+  public PragmaExpProc visitPragmaExpProc(Unit params, CqlTyping exp) {
     return new PragmaExpProc(Collections.emptyList(), Collections.emptyList());
   }
 
   @Override
-  public <X, Y> PragmaExpToJdbcInst<X, Y> visitPragmaExpToJdbcInst(Unit params, AqlTyping exp) {
+  public <X, Y> PragmaExpToJdbcInst<X, Y> visitPragmaExpToJdbcInst(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -599,7 +599,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2>
       PragmaExpToJdbcTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> visitPragmaExpToJdbcTrans(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<Object, Object, Object, Object> i1 = new InstExpVar("i1");
@@ -615,7 +615,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpToJdbcQuery visitPragmaExpToJdbcQuery(Unit params, AqlTyping exp) {
+  public PragmaExpToJdbcQuery visitPragmaExpToJdbcQuery(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.schs.put("s1", t);
@@ -630,7 +630,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2>
       PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> visitPragmaExpToCsvTrans(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<Object, Object, Object, Object> i1 = new InstExpVar("i1");
@@ -646,7 +646,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpCheck2 visitPragmaExpCheck2(Unit params, AqlTyping exp) {
+  public PragmaExpCheck2 visitPragmaExpCheck2(Unit params, CqlTyping exp) {
     TyExpVar t = new TyExpVar("t");
 
     exp.defs.schs.put("s1", t);
@@ -666,7 +666,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpQuotient visitColimSchExpQuotient(Unit params, AqlTyping exp) {
+  public ColimSchExpQuotient visitColimSchExpQuotient(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     ColimSchExpQuotient q =
@@ -681,7 +681,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpRaw visitColimSchExpRaw(Unit params, AqlTyping exp) {
+  public ColimSchExpRaw visitColimSchExpRaw(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.defs.gs.put("g", Unit.unit);
@@ -690,7 +690,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpVar visitColimSchExpVar(Unit params, AqlTyping exp) {
+  public ColimSchExpVar visitColimSchExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     ColimSchExpVar x = new ColimSchExpVar("sc");
@@ -708,7 +708,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpWrap visitColimSchExpWrap(Unit params, AqlTyping exp) {
+  public ColimSchExpWrap visitColimSchExpWrap(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     ColimSchExpVar x = new ColimSchExpVar("sc");
@@ -735,7 +735,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpModify visitColimSchExpModify(Unit params, AqlTyping exp) {
+  public ColimSchExpModify visitColimSchExpModify(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     ColimSchExpVar x = new ColimSchExpVar("sc");
@@ -762,7 +762,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpSigma<Gen, Sk, X, Y> visitInstExpSigma(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpSigma<Gen, Sk, X, Y> visitInstExpSigma(Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -782,7 +782,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> InstExpSigmaChase<Gen, Sk, X, Y> visitInstExpSigmaChase(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -800,7 +800,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpVar visitInstExpVar(Unit param, AqlTyping exp) {
+  public InstExpVar visitInstExpVar(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExpVar i = new InstExpVar("i");
@@ -812,7 +812,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> InstExpAnonymize<Gen, Sk, X, Y> visitInstExpAnonymize(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<Object, Object, Object, Object> i = new InstExpVar("i");
@@ -823,7 +823,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpChase<Gen, Sk, X, Y> visitInstExpChase(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpChase<Gen, Sk, X, Y> visitInstExpChase(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -840,7 +840,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitInstExpCoEq(
-          Unit param, AqlTyping exp) {
+          Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -858,7 +858,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpColim<Gen, Sk, X, Y> visitInstExpColim(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpColim<Gen, Sk, X, Y> visitInstExpColim(Unit param, CqlTyping exp) {
     GraphExpVar g = new GraphExpVar("g");
     SchExp s = new SchExpVar("s");
     exp.defs.tys.put("t", Unit.unit);
@@ -868,7 +868,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> InstExpCoProdFull<Gen, Sk, X, Y> visitInstExpCoProdFull(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     exp.defs.tys.put("t", Unit.unit);
@@ -885,7 +885,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y, Gen1, Sk1, X1> InstExpDiff<Gen, Sk, X, Y, Gen1, Sk1, X1> visitInstExpDiff(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -898,9 +898,9 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   // Documentation-only prototype: InstExpInclude has no interface visit method;
-  // AqlHelp reaches it reflectively by name to render its syntax page.
+  // CqlHelp reaches it reflectively by name to render its syntax page.
   public <Gen, Sk, X, Y> InstExpInclude<Gen, Sk, X, Y> visitInstExpInclude(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -912,7 +912,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> InstExpDistinct<Gen, Sk, X, Y> visitInstExpDistinct(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -924,7 +924,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
-      InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitInstExpDom(Unit param, AqlTyping exp) {
+      InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitInstExpDom(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -940,7 +940,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
-      InstExpCod<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitInstExpCod(Unit param, AqlTyping exp) {
+      InstExpCod<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitInstExpCod(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -955,7 +955,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpEmpty visitInstExpEmpty(Unit param, AqlTyping exp) {
+  public InstExpEmpty visitInstExpEmpty(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     exp.defs.schs.put("s", t);
@@ -964,7 +964,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpEval<Gen, Sk, X, Y> visitInstExpEval(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpEval<Gen, Sk, X, Y> visitInstExpEval(Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -984,7 +984,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> InstExpCoEval<Gen, Sk, X, Y> visitInstExpCoEval(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1003,7 +1003,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpFrozen visitInstExpFrozen(Unit param, AqlTyping exp) {
+  public InstExpFrozen visitInstExpFrozen(Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1020,12 +1020,12 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpLit<Gen, Sk, X, Y> visitInstExpLit(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpLit<Gen, Sk, X, Y> visitInstExpLit(Unit param, CqlTyping exp) {
     return null;
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpPivot<Gen, Sk, X, Y> visitInstExpPivot(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpPivot<Gen, Sk, X, Y> visitInstExpPivot(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -1036,7 +1036,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpPi<Gen, Sk, X, Y> visitInstExpPi(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpPi<Gen, Sk, X, Y> visitInstExpPi(Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1054,13 +1054,13 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpCsv visitInstExpCsv(Unit param, AqlTyping exp) {
+  public InstExpCsv visitInstExpCsv(Unit param, CqlTyping exp) {
     TyExp t = new TyExpSql();
     return new InstExpCsv(t, new LinkedList(), new LinkedList(), "directory");
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpDelta<Gen, Sk, X, Y> visitInstExpDelta(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpDelta<Gen, Sk, X, Y> visitInstExpDelta(Unit param, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1079,14 +1079,14 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpJdbc visitInstExpJdbc(Unit param, AqlTyping exp) {
+  public InstExpJdbc visitInstExpJdbc(Unit param, CqlTyping exp) {
     TyExp t = new TyExpSql();
     return new InstExpJdbc(t, new LinkedList(), "jdbc_string", new LinkedList());
   }
 
   @Override
   public <Gen, Sk, X, Y> InstExpQueryQuotient<Gen, Sk, X, Y> visitInstExpQueryQuotient(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -1097,7 +1097,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpRandom visitInstExpRandom(Unit param, AqlTyping exp) {
+  public InstExpRandom visitInstExpRandom(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     exp.defs.schs.put("s", t);
@@ -1106,7 +1106,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpRaw visitInstExpRaw(Unit param, AqlTyping exp) {
+  public InstExpRaw visitInstExpRaw(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     exp.defs.schs.put("s", t);
@@ -1122,7 +1122,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpEval(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1150,7 +1150,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpCoEval(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1177,7 +1177,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> TransExpCoEvalEvalCoUnit<Gen, Sk, X, Y> visitTransExpCoEvalEvalCoUnit(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1198,7 +1198,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> TransExpCoEvalEvalUnit<Gen, Sk, X, Y> visitTransExpCoEvalEvalUnit(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1219,7 +1219,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> TransExpSigmaDeltaCounit<Gen, Sk, X, Y> visitTransExpSigmaDeltaCounit(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1240,7 +1240,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> TransExpSigmaDeltaUnit<Gen, Sk, X, Y> visitTransExpSigmaDeltaUnit(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1262,7 +1262,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3, Y3>
       TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3, Y3> visitTransExpCompose(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -1293,7 +1293,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> TransExpId<Gen, Sk, X, Y> visitTransExpId(Unit params, AqlTyping exp) {
+  public <Gen, Sk, X, Y> TransExpId<Gen, Sk, X, Y> visitTransExpId(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -1305,7 +1305,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpDelta<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpDelta(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1333,7 +1333,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpSigma<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpSigma(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1360,7 +1360,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
-      TransExpPi<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpPi(Unit params, AqlTyping exp) {
+      TransExpPi<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpPi(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1386,7 +1386,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public TransExpRaw visitTransExpRaw(Unit params, AqlTyping exp) {
+  public TransExpRaw visitTransExpRaw(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -1401,7 +1401,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public TransExpVar visitTransExpVar(Unit params, AqlTyping exp) {
+  public TransExpVar visitTransExpVar(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -1417,7 +1417,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <X1, Y1, X2, Y2> TransExpCsv<X1, Y1, X2, Y2> visitTransExpCsv(Unit params, AqlTyping exp) {
+  public <X1, Y1, X2, Y2> TransExpCsv<X1, Y1, X2, Y2> visitTransExpCsv(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -1433,7 +1433,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <X1, Y1, X2, Y2> TransExpJdbc<X1, Y1, X2, Y2> visitTransExpJdbc(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -1450,7 +1450,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpDistinct<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpDistinct(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1475,7 +1475,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> TransExpDistinct2<Gen, Sk, X, Y> visitTransExpDistinct2(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -1494,23 +1494,23 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpLit<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpLit(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     return null;
   }
 
   @Override
-  public MapExpLit visitMapExpLit(Unit params, AqlTyping exp) {
+  public MapExpLit visitMapExpLit(Unit params, CqlTyping exp) {
     return null;
   }
 
   @Override
-  public CommentExp visitCommentExp(Unit params, AqlTyping exp) {
+  public CommentExp visitCommentExp(Unit params, CqlTyping exp) {
     return new CommentExp("hello world", false);
   }
 
   @Override
   public <Gen, Sk, X, Y> TransExpDiffReturn<Gen, Sk, X, Y> visitTransExpDiffReturn(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i1 = new InstExpVar("i1");
@@ -1525,7 +1525,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
       TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2> visitTransExpDiff(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -1542,7 +1542,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public TransExpFrozen visitTransExpFrozen(Unit params, AqlTyping exp) {
+  public TransExpFrozen visitTransExpFrozen(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -1560,7 +1560,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpFromCoSpan visitQueryExpFromCoSpan(Unit params, AqlTyping exp) {
+  public QueryExpFromCoSpan visitQueryExpFromCoSpan(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -1588,7 +1588,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <Gen, Sk, X, Y> InstExpCascadeDelete<Gen, Sk, X, Y> visitInstExpCascadeDelete(
-      Unit param, AqlTyping exp) {
+      Unit param, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -1609,12 +1609,12 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpJdbcAll visitSchExpJdbcAll(Unit params, AqlTyping r) {
+  public SchExpJdbcAll visitSchExpJdbcAll(Unit params, CqlTyping r) {
     return new SchExpJdbcAll("jdbc_string", new LinkedList());
   }
 
   @Override
-  public QueryExpFromEds visitQueryExpFromEds(Unit params, AqlTyping exp) {
+  public QueryExpFromEds visitQueryExpFromEds(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -1628,7 +1628,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpSch visitEdsExpSch(Unit params, AqlTyping exp) {
+  public EdsExpSch visitEdsExpSch(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -1640,7 +1640,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public TyExp visitTyExpAdt(Unit params, AqlTyping r) {
+  public TyExp visitTyExpAdt(Unit params, CqlTyping r) {
     return new TyExpAdt(
         Collections.emptyMap(),
         Collections.emptyList(),
@@ -1649,20 +1649,20 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTyExpVar visitApgTyExpVar(Unit params, AqlTyping r) {
+  public ApgTyExpVar visitApgTyExpVar(Unit params, CqlTyping r) {
     r.defs.apgts.put("t", Unit.unit);
     ApgTyExpVar e = new ApgTyExpVar("t");
     return e;
   }
 
   @Override
-  public ApgTyExpRaw visitApgTyExpRaw(Unit params, AqlTyping r) {
+  public ApgTyExpRaw visitApgTyExpRaw(Unit params, CqlTyping r) {
     return new ApgTyExpRaw(
         Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
   }
 
   @Override
-  public ApgInstExpInitial visitApgInstExpInitial(Unit params, AqlTyping r) {
+  public ApgInstExpInitial visitApgInstExpInitial(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1671,14 +1671,14 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpTerminal visitApgInstExpTerminal(Unit params, AqlTyping r) {
+  public ApgInstExpTerminal visitApgInstExpTerminal(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     return new ApgInstExpTerminal(t);
   }
 
   @Override
-  public ApgInstExpTimes visitApgInstExpTimes(Unit params, AqlTyping r) {
+  public ApgInstExpTimes visitApgInstExpTimes(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1691,7 +1691,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpPlus visitApgInstExpPlus(Unit params, AqlTyping r) {
+  public ApgInstExpPlus visitApgInstExpPlus(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1704,7 +1704,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpVar visitApgInstExpVar(Unit param, AqlTyping r) {
+  public ApgInstExpVar visitApgInstExpVar(Unit param, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1715,7 +1715,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpRaw visitApgInstExpRaw(Unit param, AqlTyping r) {
+  public ApgInstExpRaw visitApgInstExpRaw(Unit param, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1726,7 +1726,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExpRaw visitApgTransExpRaw(Unit params, AqlTyping r) {
+  public ApgTransExpRaw visitApgTransExpRaw(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1745,7 +1745,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExpVar visitApgTransExpVar(Unit params, AqlTyping r) {
+  public ApgTransExpVar visitApgTransExpVar(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1764,7 +1764,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpInitial(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpInitial(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1778,7 +1778,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpTerminal(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpTerminal(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1792,7 +1792,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpFst(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpFst(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1810,7 +1810,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpSnd(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpSnd(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1828,7 +1828,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpInl(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpInl(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1846,7 +1846,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpInr(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpInr(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1864,7 +1864,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpId(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpId(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
     ApgSchExp s = new ApgSchExpVar("s");
@@ -1877,7 +1877,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpCase(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpCase(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1905,7 +1905,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpPair(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpPair(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1933,7 +1933,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpCompose(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpCompose(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1961,7 +1961,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpEqualize visitApgInstExpEqualize(Unit params, AqlTyping r) {
+  public ApgInstExpEqualize visitApgInstExpEqualize(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -1985,7 +1985,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpEqualize(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpEqualize(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -2009,7 +2009,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpEqualizeU(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpEqualizeU(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -2039,7 +2039,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpCoEqualize visitApgInstExpCoEqualize(Unit params, AqlTyping r) {
+  public ApgInstExpCoEqualize visitApgInstExpCoEqualize(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -2061,7 +2061,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpCoEqualize(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpCoEqualize(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -2083,7 +2083,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExp visitApgTransExpCoEqualizeU(Unit params, AqlTyping r) {
+  public ApgTransExp visitApgTransExpCoEqualizeU(Unit params, CqlTyping r) {
     ApgTyExp t = new ApgTyExpVar("t");
     r.defs.apgts.put("t", Unit.unit);
 
@@ -2109,7 +2109,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgInstExpDelta visitApgInstExpDelta(Unit params, AqlTyping r) {
+  public ApgInstExpDelta visitApgInstExpDelta(Unit params, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2128,7 +2128,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgTransExpDelta visitApgTransExpDelta(Unit params, AqlTyping r) {
+  public ApgTransExpDelta visitApgTransExpDelta(Unit params, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2152,7 +2152,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgSchExpInitial visitApgSchExpInitial(Unit params, AqlTyping r) {
+  public ApgSchExpInitial visitApgSchExpInitial(Unit params, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2160,7 +2160,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgSchExpTerminal visitApgSchExpTerminal(Unit params, AqlTyping r) {
+  public ApgSchExpTerminal visitApgSchExpTerminal(Unit params, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2168,7 +2168,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgSchExpTimes visitApgSchExpTimes(Unit params, AqlTyping r) {
+  public ApgSchExpTimes visitApgSchExpTimes(Unit params, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2181,7 +2181,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgSchExpPlus visitApgSchExpPlus(Unit params, AqlTyping r) {
+  public ApgSchExpPlus visitApgSchExpPlus(Unit params, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2194,7 +2194,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgSchExpVar visitApgSchExpVar(Unit param, AqlTyping r) {
+  public ApgSchExpVar visitApgSchExpVar(Unit param, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2204,7 +2204,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgSchExpRaw visitApgSchExpRaw(Unit param, AqlTyping r) {
+  public ApgSchExpRaw visitApgSchExpRaw(Unit param, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2212,7 +2212,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgMapExpVar visitApgMapExpVar(Unit param, AqlTyping r) {
+  public ApgMapExpVar visitApgMapExpVar(Unit param, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2227,7 +2227,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ApgMapExpRaw visitApgMapExpRaw(Unit param, AqlTyping r) {
+  public ApgMapExpRaw visitApgMapExpRaw(Unit param, CqlTyping r) {
     ApgTyExp ty = new ApgTyExpVar("ty");
     r.defs.apgts.put("ty", Unit.unit);
 
@@ -2240,28 +2240,28 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpCsv visitSchExpCsv(Unit params, AqlTyping r) {
+  public SchExpCsv visitSchExpCsv(Unit params, CqlTyping r) {
     return new SchExpCsv("filename", Collections.emptyList(), new TyExpSql());
   }
 
   @Override
-  public InstExpRdfAll visitInstExpRdfAll(Unit param, AqlTyping exp) {
+  public InstExpRdfAll visitInstExpRdfAll(Unit param, CqlTyping exp) {
     return new InstExpRdfAll("rdf_uri", Collections.emptyList(), new TyExpRdf());
   }
 
   @Override
-  public InstExpJsonAll visitInstExpJsonAll(Unit param, AqlTyping exp) {
+  public InstExpJsonAll visitInstExpJsonAll(Unit param, CqlTyping exp) {
     return new InstExpJsonAll("json_uri", Collections.emptyList(), new TyExpRdf());
   }
 
   @Override
-  public InstExpXmlAll visitInstExpXmlAll(Unit param, AqlTyping exp) {
+  public InstExpXmlAll visitInstExpXmlAll(Unit param, CqlTyping exp) {
     return new InstExpXmlAll("xml_uri", Collections.emptyList(), new TyExpRdf());
   }
 
   @Override
   public <X, Y> PragmaExpJsonInstExport<X, Y> visitPragmaExpJsonInstExport(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -2273,7 +2273,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <X, Y> PragmaExpRdfInstExport<X, Y> visitPragmaExpRdfInstExport(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -2284,12 +2284,12 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpXmlAll visitInstExpMarkdown(Unit param, AqlTyping exp) {
+  public InstExpXmlAll visitInstExpMarkdown(Unit param, CqlTyping exp) {
     return new InstExpXmlAll("md_uri", Collections.emptyList(), new TyExpRdf());
   }
 
   @Override
-  public InstExpSpanify visitInstExpSpanify(Unit param, AqlTyping exp) {
+  public InstExpSpanify visitInstExpSpanify(Unit param, CqlTyping exp) {
     SchExp s = InstExpRdfAll.makeSch(new TyExpRdf());
     InstExp i = new InstExpVar("i");
     exp.defs.schs.put("s", new TyExpRdf());
@@ -2299,7 +2299,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
 
   @Override
   public <X, Y> PragmaExpRdfDirectExport<X, Y> visitPragmaExpRdfDirectExport(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     TyExp t = new TyExpVar("t");
     SchExp s = InstExpRdfAll.makeSch(t);
     InstExp<String, String, X, Y> i = (InstExp<String, String, X, Y>) (Object) new InstExpVar("i");
@@ -2310,7 +2310,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpSpan visitSchExpSpan(Unit params, AqlTyping exp) {
+  public SchExpSpan visitSchExpSpan(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2319,22 +2319,22 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpRdf visitSchExpRdf(Unit params, AqlTyping exp) {
+  public SchExpRdf visitSchExpRdf(Unit params, CqlTyping exp) {
     return new SchExpRdf(new TyExpRdf());
   }
 
   @Override
-  public SchExpMsCatalog visitSchExpMsCatalog(Unit params, AqlTyping r) {
+  public SchExpMsCatalog visitSchExpMsCatalog(Unit params, CqlTyping r) {
     return new SchExpMsCatalog(new TyExpSql(), "Other");
   }
 
   @Override
-  public SchExpMsQuery visitSchExpMsQuery(Unit params, AqlTyping r) {
+  public SchExpMsQuery visitSchExpMsQuery(Unit params, CqlTyping r) {
     return new SchExpMsQuery(new TyExpSql(), "Other");
   }
 
   @Override
-  public InstExpJdbcDirect visitInstExpJdbcDirect(Unit param, AqlTyping exp) {
+  public InstExpJdbcDirect visitInstExpJdbcDirect(Unit param, CqlTyping exp) {
     return new InstExpJdbcDirect(
         new SchExpEmpty(new TyExpEmpty()),
         Collections.emptyList(),
@@ -2343,7 +2343,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpSpanify visitQueryExpSpanify(Unit params, AqlTyping exp) {
+  public QueryExpSpanify visitQueryExpSpanify(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2352,7 +2352,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpMapToSpanQuery visitQueryExpMapToSpanQuery(Unit params, AqlTyping exp) {
+  public QueryExpMapToSpanQuery visitQueryExpMapToSpanQuery(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2365,7 +2365,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpPrefix visitSchExpPrefix(Unit params, AqlTyping exp) {
+  public SchExpPrefix visitSchExpPrefix(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2374,7 +2374,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpToPrefix visitMapExpToPrefix(Unit params, AqlTyping exp) {
+  public MapExpToPrefix visitMapExpToPrefix(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2383,7 +2383,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpFromPrefix visitMapExpFromPrefix(Unit params, AqlTyping exp) {
+  public MapExpFromPrefix visitMapExpFromPrefix(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2392,14 +2392,14 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpSqlNull visitEdsExpSqlNull(Unit params, AqlTyping exp) {
+  public EdsExpSqlNull visitEdsExpSqlNull(Unit params, CqlTyping exp) {
     TyExp ty = new TyExpVar("ty");
     exp.defs.tys.put("ty", Unit.unit);
     return new EdsExpSqlNull(ty);
   }
 
   @Override
-  public EdsExpInclude visitEdsExpInclude(Unit params, AqlTyping exp) {
+  public EdsExpInclude visitEdsExpInclude(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpRdf();
     exp.defs.tys.put("t", Unit.unit);
@@ -2408,8 +2408,8 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   // Documentation-only prototype: EdsExpAll has no interface visit method;
-  // AqlHelp reaches it reflectively by name to render its syntax page.
-  public <Gen, Sk, X, Y> EdsExpAll<Gen, Sk, X, Y> visitEdsExpAll(Unit params, AqlTyping exp) {
+  // CqlHelp reaches it reflectively by name to render its syntax page.
+  public <Gen, Sk, X, Y> EdsExpAll<Gen, Sk, X, Y> visitEdsExpAll(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -2420,22 +2420,22 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpMsError visitSchExpMsError(Unit params, AqlTyping exp) {
+  public SchExpMsError visitSchExpMsError(Unit params, CqlTyping exp) {
     return new SchExpMsError("Other", "jdbc_string", new TyExpSql());
   }
 
   @Override
-  public InstExpMsError visitInstExpMsError(Unit param, AqlTyping exp) {
+  public InstExpMsError visitInstExpMsError(Unit param, CqlTyping exp) {
     return new InstExpMsError("Other", "jdbc_string", new TyExpSql());
   }
 
   @Override
-  public SchExpMsErrorShallow visitSchExpMsErrorShallow(Unit param, AqlTyping exp) {
+  public SchExpMsErrorShallow visitSchExpMsErrorShallow(Unit param, CqlTyping exp) {
     return new SchExpMsErrorShallow("Other", new TyExpSql());
   }
 
   @Override
-  public SchExpFromMsCatalog visitSchExpFromMsCatalog(Unit params, AqlTyping exp) {
+  public SchExpFromMsCatalog visitSchExpFromMsCatalog(Unit params, CqlTyping exp) {
     SchExp s = new SchExpMsQuery(new TyExpSql(), "Other");
     InstExp i = new InstExpVar("i");
     exp.defs.insts.put("i", s);
@@ -2443,7 +2443,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpFront visitQueryExpFront(Unit params, AqlTyping exp) {
+  public QueryExpFront visitQueryExpFront(Unit params, CqlTyping exp) {
     SchExpVar e = new SchExpVar("s");
     TyExpVar x = new TyExpVar("t");
     EdsExpVar eds = new EdsExpVar("eds");
@@ -2453,7 +2453,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpFront visitSchExpFront(Unit params, AqlTyping exp) {
+  public SchExpFront visitSchExpFront(Unit params, CqlTyping exp) {
     SchExpVar e = new SchExpVar("s");
     TyExpVar x = new TyExpVar("t");
     EdsExpVar eds = new EdsExpVar("eds");
@@ -2463,30 +2463,30 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public InstExpTinkerpop visitInstExpTinkerpop(Unit param, AqlTyping exp) {
+  public InstExpTinkerpop visitInstExpTinkerpop(Unit param, CqlTyping exp) {
     TyExp t = new TyExpSql();
     exp.defs.schs.put("s", t);
     return new InstExpTinkerpop(new LinkedList());
   }
 
   @Override
-  public SchExpTinkerpop visitSchExpTinkerpop(Unit params, AqlTyping exp) {
+  public SchExpTinkerpop visitSchExpTinkerpop(Unit params, CqlTyping exp) {
     return new SchExpTinkerpop();
   }
 
   @Override
-  public EdsExpTinkerpop visitEdsExpTinkerpop(Unit params, AqlTyping exp) {
+  public EdsExpTinkerpop visitEdsExpTinkerpop(Unit params, CqlTyping exp) {
     return new EdsExpTinkerpop();
   }
 
   @Override
-  public PragmaExpBitsy visitPragmaExpBitsy(Unit params, AqlTyping exp) {
+  public PragmaExpBitsy visitPragmaExpBitsy(Unit params, CqlTyping exp) {
     return new PragmaExpBitsy(Collections.emptyList());
   }
 
   @Override
   public PragmaExpTinkerpopInstExport visitPragmaExpTinkerpopInstExport(
-      Unit params, AqlTyping exp) {
+      Unit params, CqlTyping exp) {
     SchExpVar e = new SchExpVar("s");
     TyExpVar x = new TyExpVar("t");
     InstExpVar i = new InstExpVar("i");
@@ -2497,12 +2497,12 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpTinkerpop visitPragmaExpTinkerpop(Unit params, AqlTyping exp) {
+  public PragmaExpTinkerpop visitPragmaExpTinkerpop(Unit params, CqlTyping exp) {
     return new PragmaExpTinkerpop(Collections.emptyList(), Collections.emptyList());
   }
 
   @Override
-  public EdsExpFromMsCatalog visitEdsExpFromMsCatalog(Unit params, AqlTyping exp) {
+  public EdsExpFromMsCatalog visitEdsExpFromMsCatalog(Unit params, CqlTyping exp) {
     SchExp s = new SchExpMsQuery(new TyExpSql(), "Other");
     InstExp i = new InstExpVar("i");
     exp.defs.insts.put("i", s);
@@ -2510,7 +2510,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpSimplify visitColimSchExpSimplify(Unit params, AqlTyping exp) {
+  public ColimSchExpSimplify visitColimSchExpSimplify(Unit params, CqlTyping exp) {
     ColimSchExp x = new ColimSchExpVar("sc");
     exp.defs.scs.put("sc", new THashSet());
 
@@ -2518,7 +2518,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpSigma visitEdsExpSigma(Unit params, AqlTyping exp) {
+  public EdsExpSigma visitEdsExpSigma(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -2541,7 +2541,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpSql visitEdsExpSql(Unit params, AqlTyping exp) {
+  public EdsExpSql visitEdsExpSql(Unit params, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpSql();
     exp.defs.schs.put("s", t);
@@ -2550,7 +2550,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public ColimSchExpPseudo visitColimSchExpPseudo(Unit params, AqlTyping exp) {
+  public ColimSchExpPseudo visitColimSchExpPseudo(Unit params, CqlTyping exp) {
     TyExp t = new TyExpVar("t");
     exp.defs.tys.put("t", Unit.unit);
     return new ColimSchExpPseudo(
@@ -2562,13 +2562,13 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public MapExpPseudo visitMapExpPseudo(Unit params, AqlTyping exp) {
+  public MapExpPseudo visitMapExpPseudo(Unit params, CqlTyping exp) {
     exp.defs.scs.put("c", Collections.emptySet());
     return new MapExpPseudo(new ColimSchExpVar("c"));
   }
 
   @Override
-  public QueryExpForeignKeys visitQueryExpForeignKeys(Unit params, AqlTyping exp) {
+  public QueryExpForeignKeys visitQueryExpForeignKeys(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -2583,7 +2583,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpRext visitQueryExpRext(Unit params, AqlTyping exp) {
+  public QueryExpRext visitQueryExpRext(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
     exp.prog.exps.put("t", new TyExpEmpty());
@@ -2610,14 +2610,14 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpUnit visitSchExpUnit(Unit params, AqlTyping r) {
+  public SchExpUnit visitSchExpUnit(Unit params, CqlTyping r) {
     TyExp t = new TyExpVar("t");
     r.defs.tys.put("t", Unit.unit);
     return new SchExpUnit(t);
   }
 
   @Override
-  public QueryExpFromInst visitQueryExpFromInst(Unit params, AqlTyping exp) {
+  public QueryExpFromInst visitQueryExpFromInst(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -2629,7 +2629,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpLearn visitEdsExpLearn(Unit params, AqlTyping exp) {
+  public EdsExpLearn visitEdsExpLearn(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i1");
@@ -2643,7 +2643,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpChase visitQueryExpChase(Unit params, AqlTyping exp) {
+  public QueryExpChase visitQueryExpChase(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -2662,7 +2662,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public QueryExpReformulate visitQueryExpReformulate(Unit params, AqlTyping exp) {
+  public QueryExpReformulate visitQueryExpReformulate(Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -2683,7 +2683,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   @Override
   public <Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       TransExpSubseteq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> visitTransExpSubseteq(
-          Unit params, AqlTyping exp) {
+          Unit params, CqlTyping exp) {
     SchExp s1 = new SchExpVar("s1");
     SchExp s2 = new SchExpVar("s2");
     TyExp t = new TyExpVar("t");
@@ -2705,7 +2705,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public <Gen, Sk, X, Y> InstExpCore<Gen, Sk, X, Y> visitInstExpCore(Unit param, AqlTyping exp) {
+  public <Gen, Sk, X, Y> InstExpCore<Gen, Sk, X, Y> visitInstExpCore(Unit param, CqlTyping exp) {
     SchExp s = new SchExpVar("s");
     TyExp t = new TyExpVar("t");
     InstExp i = new InstExpVar("i");
@@ -2716,7 +2716,7 @@ public class TypingInversion implements ExpCoVisitor<AqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public EdsExpInfer visitEdsExpInfer(Unit params, AqlTyping exp) {
+  public EdsExpInfer visitEdsExpInfer(Unit params, CqlTyping exp) {
     TyExp t = new TyExpVar("t");
     SchExp s = new SchExpVar("s");
     EdsExp c1 = new EdsExpVar("c1");

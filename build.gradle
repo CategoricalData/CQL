@@ -147,27 +147,27 @@ spotless {
 }
 
 // --- Documentation generation ---
-// Runs AqlHelp.main, which generates the CQL HTML manual into the help/ directory
+// Runs CqlHelp.main, which generates the CQL HTML manual into the help/ directory
 // (relative to the project root). The forked JVM calls System.exit(0) on success.
 tasks.register('generateHelp', JavaExec) {
     group = 'documentation'
     description = 'Generates the CQL HTML manual into the help/ directory.'
     dependsOn 'classes'
-    mainClass = 'catdata.cql.exp.AqlHelp'
+    mainClass = 'catdata.cql.exp.CqlHelp'
     classpath = sourceSets.main.runtimeClasspath
     // Examples may touch AWT; force headless so it runs on CI with no display.
     systemProperty 'java.awt.headless', 'true'
     jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED'
 }
 
-// Runs AqlExamples.main, which generates the standalone examples site (one self-contained page
+// Runs CqlExamples.main, which generates the standalone examples site (one self-contained page
 // per self-tester example, showing its source and executed output) into the examples/ directory
 // (relative to the project root). The forked JVM calls System.exit(0) on success.
 tasks.register('generateExamples', JavaExec) {
     group = 'documentation'
     description = 'Generates the standalone CQL examples site into the examples/ directory.'
     dependsOn 'classes'
-    mainClass = 'catdata.cql.exp.AqlExamples'
+    mainClass = 'catdata.cql.exp.CqlExamples'
     classpath = sourceSets.main.runtimeClasspath
     // Examples may touch AWT; force headless so it runs on CI with no display.
     systemProperty 'java.awt.headless', 'true'

@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Program;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import java.util.Collection;
@@ -77,7 +77,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
   public static final class TyExpLit extends TyExp {
     public final TypeSide<String, Sym> typeSide;
 
-    public Unit type(AqlTyping t) {
+    public Unit type(CqlTyping t) {
       return Unit.unit;
     }
 
@@ -93,7 +93,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public Map<String, String> options() {
@@ -110,7 +110,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
+    public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
       return typeSide;
     }
 
@@ -154,7 +154,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public TyExp resolve(Program<Exp<?>> prog) {
@@ -185,11 +185,11 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     }
 
     @Override
-    public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
+    public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
       return env.defs.tys.get(var);
     }
 
-    public Unit type(AqlTyping t) {
+    public Unit type(CqlTyping t) {
       if (!t.defs.tys.containsKey(var)) {
         throw new RuntimeException("Undefined variable: " + var);
       }

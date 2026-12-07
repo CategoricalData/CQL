@@ -1,7 +1,7 @@
 package catdata.cql;
 
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -14,14 +14,14 @@ public class NoAlgInstance
 
   private DP<String, String, Sym, Fk, Att, String, String> dp;
 
-  public final AqlOptions options;
+  public final CqlOptions options;
 
   private final Collage<String, String, Sym, Fk, Att, String, String> col;
 
   public NoAlgInstance(
       Collage<String, String, Sym, Fk, Att, String, String> col,
       Schema<String, String, Sym, Fk, Att> schema,
-      AqlOptions options) {
+      CqlOptions options) {
     Util.assertNotNull(options);
     this.schema = schema;
     this.options = options;
@@ -55,7 +55,7 @@ public class NoAlgInstance
   @Override
   public synchronized DP<String, String, Sym, Fk, Att, String, String> dp() {
     if (dp == null) {
-      dp = AqlProver.createInstance(options, col, schema);
+      dp = CqlProver.createInstance(options, col, schema);
       return dp;
     }
     return dp;
@@ -68,11 +68,11 @@ public class NoAlgInstance
 
   @Override
   public boolean requireConsistency() {
-    return (boolean) options.getOrDefault(AqlOption.require_consistency);
+    return (boolean) options.getOrDefault(CqlOption.require_consistency);
   }
 
   @Override
   public boolean allowUnsafeJava() {
-    return (boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe);
+    return (boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe);
   }
 }

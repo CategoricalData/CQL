@@ -8,11 +8,11 @@ import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
 import catdata.apg.ApgTypeside;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -55,7 +55,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
       throws E;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -75,7 +75,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   public static final class ApgTyExpRaw extends ApgTyExp implements Raw {
 
@@ -153,12 +153,12 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     public void mapSubExps(Consumer<Exp<?>> f) {}
 
     @Override
-    protected ApgTypeside eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTypeside eval0(CqlEnv env, boolean isCompileTime) {
       try {
         Map<String, String> tys = Util.map(types, (k, v) -> new Pair<>(k, v.first));
         Map<String, String> fns = Util.map(types, (k, v) -> new Pair<>(k, v.second));
-        AqlJs<String, String> js =
-            new AqlJs<>(env.defaults, Collections.emptyMap(), tys, fns, Collections.emptyMap());
+        CqlJs<String, String> js =
+            new CqlJs<>(env.defaults, Collections.emptyMap(), tys, fns, Collections.emptyMap());
 
         Map<String, Pair<Class<?>, Function<String, Object>>> types0 = new THashMap<>();
         for (ApgTyExp w : imports) {
@@ -242,11 +242,11 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     }
 
     @Override
-    public synchronized ApgTypeside eval0(AqlEnv env, boolean isC) {
+    public synchronized ApgTypeside eval0(CqlEnv env, boolean isC) {
       return env.defs.apgts.get(var);
     }
 
-    public Unit type(AqlTyping t) {
+    public Unit type(CqlTyping t) {
       if (!t.defs.apgts.containsKey(var)) {
         throw new RuntimeException("Undefined APG typside variable: " + var);
       }

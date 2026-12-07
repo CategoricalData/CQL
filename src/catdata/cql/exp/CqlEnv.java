@@ -7,10 +7,10 @@ import catdata.apg.ApgMapping;
 import catdata.apg.ApgSchema;
 import catdata.apg.ApgTransform;
 import catdata.apg.ApgTypeside;
-import catdata.cql.AqlOptions;
 import catdata.cql.ColimitSchema;
 import catdata.cql.Comment;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
@@ -23,9 +23,9 @@ import catdata.cql.TypeSide;
 import catdata.graph.DMG;
 import java.util.Map;
 
-public final class AqlEnv {
+public final class CqlEnv {
 
-  public AqlEnv(Program<Exp<?>> prog) {
+  public CqlEnv(Program<Exp<?>> prog) {
     Util.assertNotNull(prog);
     this.prog = prog;
     defaults = prog.options;
@@ -56,9 +56,9 @@ public final class AqlEnv {
 
   public RuntimeException exn = null;
 
-  public AqlTyping typing = null;
+  public CqlTyping typing = null;
 
-  public AqlOptions defaults;
+  public CqlOptions defaults;
 
   public final Map<String, Float> performance = Util.mk();
 

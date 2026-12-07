@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.It;
 import catdata.cql.Kind;
@@ -31,7 +31,7 @@ public final class QueryExpDeltaMigrate extends QueryExp {
   public final QueryExp Q;
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
@@ -88,7 +88,7 @@ public final class QueryExpDeltaMigrate extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     var q = Q.type(G);
     var f = F.type(G);
     if (!f.second.equals(q.first)) {
@@ -99,17 +99,17 @@ public final class QueryExpDeltaMigrate extends QueryExp {
   }
 
   @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0 = F.eval(env, isC);
     Query<String, String, Sym, Fk, Att, String, Fk, Att> Q0 = Q.eval(env, isC);
-    AqlOptions ops = env.defaults;
+    CqlOptions ops = env.defaults;
 
     Map<
             String,
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new THashMap<>();
     Map<
             Att,
@@ -117,7 +117,7 @@ public final class QueryExpDeltaMigrate extends QueryExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
@@ -161,14 +161,14 @@ public final class QueryExpDeltaMigrate extends QueryExp {
   }
 
   public static Query<String, String, Sym, Fk, Att, String, Fk, Att> extracted(
-      AqlOptions ops, Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0) {
+      CqlOptions ops, Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0) {
 
     Map<
             String,
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new THashMap<>();
     Map<
             Att,
@@ -176,7 +176,7 @@ public final class QueryExpDeltaMigrate extends QueryExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 

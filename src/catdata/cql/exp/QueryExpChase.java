@@ -4,9 +4,9 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -33,7 +33,7 @@ public class QueryExpChase extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     Pair<SchExp, SchExp> p = Q.type(G);
     SchExp q = C.type(G);
     if (!p.first.equals(q)) {
@@ -55,7 +55,7 @@ public class QueryExpChase extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -64,7 +64,7 @@ public class QueryExpChase extends QueryExp {
 
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     var q = Q.eval(env, isCompileTime);
     var c = C.eval(env, isCompileTime);
 
@@ -84,7 +84,7 @@ public class QueryExpChase extends QueryExp {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new HashMap<>();
 
     Map<Object, String> m1 = new HashMap<>();
@@ -100,7 +100,7 @@ public class QueryExpChase extends QueryExp {
       LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
       Collection<Eq<String, String, Sym, Fk, Att, String, String>> wh = new HashSet<>();
 
-      var ret = c.chase(b.getValue(), AqlOptions.initialOptions);
+      var ret = c.chase(b.getValue(), CqlOptions.initialOptions);
       ret.first
           .gens()
           .forEach(
@@ -136,11 +136,11 @@ public class QueryExpChase extends QueryExp {
         atts.put(att, Chc.inLeft(ret.second.trans(kkk).mapGenSk(m1::get, m2::get)));
       }
 
-      ens.put(b.getKey(), new Triple<>(fr, wh, AqlOptions.initialOptions));
+      ens.put(b.getKey(), new Triple<>(fr, wh, CqlOptions.initialOptions));
     }
 
     //		 var ret = new Query<>(q.params, q.consts, ens, q.atts, Collections.emptyMap(),
-    // Collections.emptyMap(), q.src, q.dst, AqlOptions.initialOptions);
+    // Collections.emptyMap(), q.src, q.dst, CqlOptions.initialOptions);
     return Query.makeQuery(
         ens,
         atts,
@@ -148,7 +148,7 @@ public class QueryExpChase extends QueryExp {
         Collections.emptyMap(),
         q.src,
         q.dst,
-        AqlOptions.initialOptions);
+        CqlOptions.initialOptions);
   }
 
   @Override

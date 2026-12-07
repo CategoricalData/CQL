@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.SqlTypeSide2;
 import catdata.cql.TypeSide;
@@ -37,7 +37,7 @@ public final class TyExpSqlNull extends TyExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -45,7 +45,7 @@ public final class TyExpSqlNull extends TyExp {
   }
 
   @Override
-  public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
+  public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
     return SqlTypeSide2.FOR_TY.make(parent.eval(env, isC), env.defaults);
   }
 
@@ -75,7 +75,7 @@ public final class TyExpSqlNull extends TyExp {
   }
 
   @Override
-  public Object type(AqlTyping G) {
+  public Object type(CqlTyping G) {
     return Unit.unit;
   }
 

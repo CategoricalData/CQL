@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Program;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.exp.TyExp.TyExpLit;
@@ -125,9 +125,9 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
   public abstract <R, P, E extends Exception> R accept(P param, SchExpVisitor<R, P, E> v) throws E;
 
-  public abstract SchExp resolve(AqlTyping G, Program<Exp<?>> prog);
+  public abstract SchExp resolve(CqlTyping G, Program<Exp<?>> prog);
 
-  public abstract TyExp type(AqlTyping G);
+  public abstract TyExp type(CqlTyping G);
 
   @Override
   public Kind kind() {
@@ -144,8 +144,8 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
   public static final class SchExpVar extends SchExp {
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-      set.add(AqlOption.import_col_seperator);
+    protected void allowedOptions(Set<CqlOption> set) {
+      set.add(CqlOption.import_col_seperator);
     }
 
     public <R, P, E extends Exception> R accept(P param, SchExpVisitor<R, P, E> v) throws E {
@@ -167,7 +167,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     public void mapSubExps(Consumer<Exp<?>> f) {}
 
     @Override
-    public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+    public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
       if (!prog.exps.containsKey(var)) {
         throw new RuntimeException("Unbound typeside variable: " + var);
       }
@@ -197,7 +197,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+    public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
       if (!env.defs.schs.containsKey(var)) {
         throw new RuntimeException("Missing schema: " + var);
       }
@@ -224,7 +224,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    public TyExp type(AqlTyping G) {
+    public TyExp type(CqlTyping G) {
       TyExp e = G.defs.schs.get(var);
       if (e == null) {
         throw new RuntimeException("Not a schema: " + var);
@@ -264,7 +264,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+    public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
       return schema;
     }
 
@@ -288,17 +288,17 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     }
 
     @Override
-    public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+    public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
       return this;
     }
 
     @Override
-    public TyExp type(AqlTyping G) {
+    public TyExp type(CqlTyping G) {
       return new TyExpLit(schema.typeSide);
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import catdata.Program;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import catdata.ide.Example;
 import catdata.ide.Examples;
@@ -21,15 +21,15 @@ import org.junit.jupiter.api.Test;
 class CqlExamplesTest {
 
   /** Names to skip (require external resources or are too slow). */
-  private static final Set<String> SKIP = AqlTester.NON_RUNNABLE;
+  private static final Set<String> SKIP = CqlTester.NON_RUNNABLE;
 
   @Test
   @Tag("integration")
   void allBuiltInExamplesShouldPass() {
     Map<String, Throwable> failures =
-        AqlTester.deleteFilesCreatedDuring(
+        CqlTester.deleteFilesCreatedDuring(
             () -> {
-              return AqlTester.doSelfTestSilent();
+              return CqlTester.doSelfTestSilent();
             });
 
     if (!failures.isEmpty()) {
@@ -51,7 +51,7 @@ class CqlExamplesTest {
       if (SKIP.contains(e.getName())) continue;
 
       try {
-        Program<Exp<?>> prog = AqlParserFactory.getParser().parseProgram(e.getText());
+        Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(e.getText());
         assertTrue(
             prog.exps.size() > 0,
             "Example '" + e.getName() + "' should have at least one expression");

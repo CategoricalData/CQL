@@ -10,8 +10,8 @@ import catdata.Chc;
 import catdata.cql.DP;
 import catdata.cql.Term;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Sym;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +31,9 @@ class LPOUKBTest {
 
   @SuppressWarnings("unchecked")
   private DP<String, Void, Sym, Void, Void, Void, Void> dp(String options) throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(
-            AqlParserFactory.getParser()
+    CqlMultiDriver d =
+        new CqlMultiDriver(
+            CqlParserFactory.getParser()
                 .parseProgram(
                     """
                     typeside Ty = literal { types T constants a b : T
@@ -110,9 +110,9 @@ class LPOUKBTest {
     @SuppressWarnings("unchecked")
     private DP<String, Void, Sym, Void, Void, Void, Void> dp(String equations, String options)
         throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser()
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser()
                   .parseProgram(
                       """
                       typeside Ty = literal { types T constants a b c : T
@@ -157,9 +157,9 @@ class LPOUKBTest {
   @Nested
   class UnarySymbols {
 
-    private AqlMultiDriver run(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    private CqlMultiDriver run(String program) throws Exception {
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
     }
@@ -171,7 +171,7 @@ class LPOUKBTest {
      */
     @Test
     void keepsACriticalPairThatIsNotAnInstanceOfAnEquation() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               options prover = completion
@@ -194,7 +194,7 @@ class LPOUKBTest {
     @Test
     @SuppressWarnings("unchecked")
     void cannotSayTwoTermsDifferWhileAnEquationHasAVariableOnOneSide() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal { types N constants c1 : N functions u1 u2 : N -> N

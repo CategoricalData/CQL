@@ -44,12 +44,12 @@ class SchExpTinkerpopTest {
   void makesIdsKeys() throws Exception {
     Constraints c = ExpTestHelpers.eval(PROGRAM, "C", Kind.CONSTRAINTS);
     assertEquals(2, c.eds.size());
-    assertEquals(new SchExpTinkerpop(), new EdsExpTinkerpop().type(new AqlTyping()));
+    assertEquals(new SchExpTinkerpop(), new EdsExpTinkerpop().type(new CqlTyping()));
   }
 
   @Test
   void schemaIsTypedByTheRdfTypeside() {
-    assertEquals(new TyExpRdf(), new SchExpTinkerpop().type(new AqlTyping()));
+    assertEquals(new TyExpRdf(), new SchExpTinkerpop().type(new CqlTyping()));
   }
 
   @Test
@@ -87,7 +87,7 @@ class SchExpTinkerpopTest {
   @Test
   void schemaResolvesToItself() {
     SchExpTinkerpop s = new SchExpTinkerpop();
-    assertSame(s, s.resolve(new AqlTyping(), null));
+    assertSame(s, s.resolve(new CqlTyping(), null));
   }
 
   @Test
@@ -108,6 +108,6 @@ class SchExpTinkerpopTest {
   void schemaCoacceptsAsTheRdfSchema() {
     assertEquals(
         new SchExpRdf(new TyExpRdf()),
-        new SchExpTinkerpop().coaccept(Unit.unit, new TypingInversion(), new AqlTyping()));
+        new SchExpTinkerpop().coaccept(Unit.unit, new TypingInversion(), new CqlTyping()));
   }
 }

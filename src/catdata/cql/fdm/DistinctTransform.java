@@ -1,6 +1,6 @@
 package catdata.cql.fdm;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Term;
 import catdata.cql.Transform;
@@ -10,15 +10,15 @@ public class DistinctTransform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y
     extends Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> {
 
   private final Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t;
-  //  private final AqlOptions ops1;
-  //  private final AqlOptions ops2;
+  //  private final CqlOptions ops1;
+  //  private final CqlOptions ops2;
   private final DistinctInstance<Ty, En, Sym, Fk, Att, Gen1, Sk1, X1, Y1> src;
   private final DistinctInstance<Ty, En, Sym, Fk, Att, Gen2, Sk2, X2, Y2> dst;
 
   public DistinctTransform(
       Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t,
-      AqlOptions ops1,
-      AqlOptions ops2) {
+      CqlOptions ops1,
+      CqlOptions ops2) {
     this.t = t;
     //  this.ops1 = ops1;
     //  this.ops2 = ops2;

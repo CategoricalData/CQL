@@ -1,6 +1,6 @@
 package catdata.cql.exp;
 
-public abstract class AqlParserFactory {
+public abstract class CqlParserFactory {
 
   public enum Mode {
     COMBINATOR,
@@ -11,12 +11,12 @@ public abstract class AqlParserFactory {
       // Mode.ANTLR4;
       Mode.COMBINATOR;
 
-  protected AqlParserFactory() {}
+  protected CqlParserFactory() {}
 
   public static IAqlParser getParser() {
     /*
-     * if(AqlParserFactory.mode == Mode.COMBINATOR) { return new CombinatorParser();
-     * } else if(AqlParserFactory.mode == Mode.ANTLR4) { return new Antlr4Parser();
+     * if(CqlParserFactory.mode == Mode.COMBINATOR) { return new CombinatorParser();
+     * } else if(CqlParserFactory.mode == Mode.ANTLR4) { return new Antlr4Parser();
      * } else {
      */
     return new CombinatorParser();

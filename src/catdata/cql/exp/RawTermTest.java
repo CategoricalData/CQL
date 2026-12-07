@@ -13,8 +13,8 @@ import catdata.Pair;
 import catdata.ParseException;
 import catdata.Quad;
 import catdata.Triple;
-import catdata.cql.AqlJs;
 import catdata.cql.Collage;
+import catdata.cql.CqlJs;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.Term;
@@ -225,14 +225,14 @@ class RawTermTest {
       return schema().collage().convert();
     }
 
-    private AqlJs<String, Sym> js() throws Exception {
+    private CqlJs<String, Sym> js() throws Exception {
       return schema().typeSide.js;
     }
 
     private String inferError(Map<String, Chc<String, String>> vars, RawTerm l, RawTerm r)
         throws Exception {
       Collage<String, String, Sym, Fk, Att, String, String> col = col();
-      AqlJs<String, Sym> js = js();
+      CqlJs<String, Sym> js = js();
       return assertThrows(
               RuntimeException.class, () -> RawTerm.infer1x(vars, l, r, null, col, "pre: ", js))
           .getMessage();
@@ -296,7 +296,7 @@ class RawTermTest {
     @Test
     void reportsAnExpectedSortThatDoesNotMatch() throws Exception {
       Collage<String, String, Sym, Fk, Att, String, String> col = col();
-      AqlJs<String, Sym> js = js();
+      CqlJs<String, Sym> js = js();
       String msg =
           assertThrows(
                   RuntimeException.class,
@@ -357,7 +357,7 @@ class RawTermTest {
     @Test
     void rejectsABadContext() throws Exception {
       Collage<String, String, Sym, Fk, Att, String, String> col = col();
-      AqlJs<String, Sym> js = js();
+      CqlJs<String, Sym> js = js();
       assertEquals(
           "Duplicate variable x in context (x, A), (x, A)",
           assertThrows(

@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -33,7 +33,7 @@ public class QueryExpSpanify extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     TyExp u = rel.type(G);
     TyExp t = InstExpRdfAll.makeSch(new TyExpSch(rel)).type(G);
 
@@ -51,7 +51,7 @@ public class QueryExpSpanify extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -60,11 +60,11 @@ public class QueryExpSpanify extends QueryExp {
 
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     if (isCompileTime) {
       throw new IgnoreException();
     }
-    AqlOptions ops = env.defaults;
+    CqlOptions ops = env.defaults;
     Schema<String, String, Sym, Fk, Att> src =
         InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
     Schema<String, String, Sym, Fk, Att> relOlog = rel.eval(env, isCompileTime);
@@ -78,7 +78,7 @@ public class QueryExpSpanify extends QueryExp {
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new THashMap<>();
     Map<
             Att,
@@ -86,7 +86,7 @@ public class QueryExpSpanify extends QueryExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 =
         new THashMap<>();

@@ -1,7 +1,7 @@
 package catdata.cql;
 
 import catdata.Util;
-import catdata.cql.AqlProver.ProverName;
+import catdata.cql.CqlProver.ProverName;
 import gnu.trove.map.hash.THashMap;
 import java.util.Arrays;
 import java.util.Collection;
@@ -9,39 +9,39 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-public final class AqlOptions {
+public final class CqlOptions {
 
-  private static List<AqlOption> proverOptionNames;
+  private static List<CqlOption> proverOptionNames;
 
-  public static synchronized Collection<AqlOption> proverOptionNames() {
+  public static synchronized Collection<CqlOption> proverOptionNames() {
     if (proverOptionNames != null) {
       return proverOptionNames;
     }
     proverOptionNames = new LinkedList<>();
-    proverOptionNames.add(AqlOption.prover_simplify_max);
-    proverOptionNames.add(AqlOption.allow_empty_sorts_unsafe);
-    proverOptionNames.add(AqlOption.maedmax_path);
-    proverOptionNames.add(AqlOption.program_allow_nonconfluence_unsafe);
-    proverOptionNames.add(AqlOption.program_allow_nontermination_unsafe);
-    proverOptionNames.add(AqlOption.completion_precedence);
-    proverOptionNames.add(AqlOption.completion_sort);
-    proverOptionNames.add(AqlOption.completion_compose);
-    proverOptionNames.add(AqlOption.e_use_auto);
-    proverOptionNames.add(AqlOption.egglog_path);
-    proverOptionNames.add(AqlOption.egglog_bound);
-    proverOptionNames.add(AqlOption.completion_filter_subsumed);
-    proverOptionNames.add(AqlOption.completion_syntactic_ac);
-    proverOptionNames.add(AqlOption.completion_unfailing);
-    proverOptionNames.add(AqlOption.dont_verify_is_appropriate_for_prover_unsafe);
-    proverOptionNames.add(AqlOption.prover);
-    proverOptionNames.add(AqlOption.second_prover);
-    proverOptionNames.add(AqlOption.e_path);
-    proverOptionNames.add(AqlOption.vampire_path);
-    proverOptionNames.add(AqlOption.triviality_check_best_effort);
-    proverOptionNames.add(AqlOption.use_egglog_for_chase);
-    proverOptionNames.add(AqlOption.egglog_bound);
-    proverOptionNames.add(AqlOption.egglog_path);
-    proverOptionNames.add(AqlOption.egglog_allow_exists_without_unique);
+    proverOptionNames.add(CqlOption.prover_simplify_max);
+    proverOptionNames.add(CqlOption.allow_empty_sorts_unsafe);
+    proverOptionNames.add(CqlOption.maedmax_path);
+    proverOptionNames.add(CqlOption.program_allow_nonconfluence_unsafe);
+    proverOptionNames.add(CqlOption.program_allow_nontermination_unsafe);
+    proverOptionNames.add(CqlOption.completion_precedence);
+    proverOptionNames.add(CqlOption.completion_sort);
+    proverOptionNames.add(CqlOption.completion_compose);
+    proverOptionNames.add(CqlOption.e_use_auto);
+    proverOptionNames.add(CqlOption.egglog_path);
+    proverOptionNames.add(CqlOption.egglog_bound);
+    proverOptionNames.add(CqlOption.completion_filter_subsumed);
+    proverOptionNames.add(CqlOption.completion_syntactic_ac);
+    proverOptionNames.add(CqlOption.completion_unfailing);
+    proverOptionNames.add(CqlOption.dont_verify_is_appropriate_for_prover_unsafe);
+    proverOptionNames.add(CqlOption.prover);
+    proverOptionNames.add(CqlOption.second_prover);
+    proverOptionNames.add(CqlOption.e_path);
+    proverOptionNames.add(CqlOption.vampire_path);
+    proverOptionNames.add(CqlOption.triviality_check_best_effort);
+    proverOptionNames.add(CqlOption.use_egglog_for_chase);
+    proverOptionNames.add(CqlOption.egglog_bound);
+    proverOptionNames.add(CqlOption.egglog_path);
+    proverOptionNames.add(CqlOption.egglog_allow_exists_without_unique);
 
     return proverOptionNames;
   }
@@ -53,16 +53,16 @@ public final class AqlOptions {
       return optionNames;
     }
     List<String> optionNames = new LinkedList<>();
-    for (AqlOption x : AqlOption.values()) {
+    for (CqlOption x : CqlOption.values()) {
       optionNames.add(x.toString());
     }
     optionNames.sort(Util.AlphabeticalComparator);
     return optionNames;
   }
 
-  public static AqlOptions initialOptions = new AqlOptions(); // removed final for sql checker
+  public static CqlOptions initialOptions = new CqlOptions(); // removed final for sql checker
 
-  public enum AqlOption {
+  public enum CqlOption {
     maedmax_path,
     allow_sql_import_all_unsafe,
     jena_reasoner,
@@ -230,25 +230,25 @@ public final class AqlOptions {
 
   static final int numProc = Runtime.getRuntime().availableProcessors();
 
-  public final Map<AqlOption, Object> options;
+  public final Map<CqlOption, Object> options;
 
-  private AqlOptions() {
+  private CqlOptions() {
     options = new THashMap<>();
   }
 
-  public AqlOptions(AqlOptions ops, AqlOption op, Object o) {
+  public CqlOptions(CqlOptions ops, CqlOption op, Object o) {
     options = new THashMap<>(ops.options);
     options.put(op, o);
   }
 
-  public AqlOptions(ProverName name) {
+  public CqlOptions(ProverName name) {
     options = (new THashMap<>());
-    options.put(AqlOption.prover, name);
+    options.put(CqlOption.prover, name);
   }
 
   private static String printDefault() {
     List<String> l = new LinkedList<>();
-    for (AqlOption option : AqlOption.values()) {
+    for (CqlOption option : CqlOption.values()) {
       Object o = getDefault(option);
       if (o == null) {
         l.add(option + " has a null default ");
@@ -261,7 +261,7 @@ public final class AqlOptions {
 
   // anything 'unsafe' should default to false
   // @SuppressWarnings("static-method")
-  private static Object getDefault(AqlOption option) {
+  private static Object getDefault(CqlOption option) {
     return switch (option) {
       case center_gui_cells -> true;
       case jdbc_is_hive -> false;
@@ -383,7 +383,7 @@ public final class AqlOptions {
     };
   }
 
-  public Object getOrDefault(Map<String, String> map, AqlOption op) {
+  public Object getOrDefault(Map<String, String> map, CqlOption op) {
     if (map.containsKey(op.toString())) {
       return getFromMap(map, op);
     } else if (options.containsKey(op)) {
@@ -396,17 +396,17 @@ public final class AqlOptions {
    * @param map
    * @param col possibly null
    */
-  public AqlOptions(Map<String, String> map, AqlOptions defaults) {
+  public CqlOptions(Map<String, String> map, CqlOptions defaults) {
     options = new THashMap<>(defaults.options);
     for (String key : map.keySet()) {
-      AqlOption op = AqlOption.valueOf(key);
+      CqlOption op = CqlOption.valueOf(key);
       Object ob = getFromMap(map, op);
       options.put(op, ob);
     }
   }
 
   private static Object getFromMap(
-      Map<String, String> map, /* Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col, */ AqlOption op) {
+      Map<String, String> map, /* Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col, */ CqlOption op) {
     return switch (op) {
       case center_gui_cells -> op.getBoolean(map);
       case jdbc_is_hive -> op.getBoolean(map);
@@ -523,7 +523,7 @@ public final class AqlOptions {
     };
   }
 
-  public Object getOrDefault(AqlOption op) {
+  public Object getOrDefault(CqlOption op) {
     Object o = options.get(op);
     if (o == null) {
       return getDefault(op);
@@ -531,7 +531,7 @@ public final class AqlOptions {
     return o;
   }
 
-  public Object get(AqlOption op) {
+  public Object get(CqlOption op) {
     Object o = options.get(op);
     if (o == null) {
       throw new RuntimeException("Missing required option " + op);
@@ -549,7 +549,7 @@ public final class AqlOptions {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    AqlOptions other = (AqlOptions) obj;
+    CqlOptions other = (CqlOptions) obj;
     return options.equals(other.options);
   }
 
@@ -569,9 +569,9 @@ public final class AqlOptions {
           + "\n\nOption descriptions are available in the CQL manual, see http://categoricaldata.net";
 
   public static String getMsg() {
-    new AqlOptions();
+    new CqlOptions();
     return "Options are specified in each CQL expression.\nHere are the available options and their defaults:\n\n\t"
-        + AqlOptions.printDefault()
+        + CqlOptions.printDefault()
         + "\n\n"
         + msg;
   }

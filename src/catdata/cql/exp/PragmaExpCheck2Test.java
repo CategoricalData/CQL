@@ -110,7 +110,7 @@ class PragmaExpCheck2Test {
      */
     @Test
     void addsTheSchemaEquationsToTheSourceConstraints() throws Exception {
-      AqlMultiDriver d = ExpTestHelpers.run(program(prover("# Proof found!"), D));
+      CqlMultiDriver d = ExpTestHelpers.run(program(prover("# Proof found!"), D));
       Constraints c = ExpTestHelpers.value(d, "C", Kind.CONSTRAINTS);
       assertEquals(1, c.eds.size());
       assertTrue(c.toString().contains("v.f = v.g"), c.toString());
@@ -150,13 +150,13 @@ class PragmaExpCheck2Test {
 
     @Test
     void isTypedWhenTheSchemasMatch() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(program("", D));
+      CqlTyping g = ExpTestHelpers.typing(program("", D));
       assertEquals(Unit.unit, exp.type(g));
     }
 
     @Test
     void rejectsConstraintsOnOtherSchemas() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(program("", D));
+      CqlTyping g = ExpTestHelpers.typing(program("", D));
       PragmaExpCheck2 swapped =
           new PragmaExpCheck2(new QueryExpVar("Q"), new EdsExpVar("D"), new EdsExpVar("D"));
       assertEquals(

@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -48,7 +48,7 @@ public final class InstExpSigmaChase<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -94,7 +94,7 @@ public final class InstExpSigmaChase<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     SchExp t0 = I.type(G);
     Pair<SchExp, SchExp> t1 = F.type(G);
 
@@ -128,17 +128,17 @@ public final class InstExpSigmaChase<Gen, Sk, X, Y>
   @Override
   public synchronized Instance<
           String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
     Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> f = F.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
 
-    AqlOptions op = new AqlOptions(options, env.defaults);
+    CqlOptions op = new CqlOptions(options, env.defaults);
 
-    String type = (String) op.getOrDefault(AqlOption.chase_style);
-    Integer reduce = (Integer) op.getOrDefault(AqlOption.talg_reduction);
+    String type = (String) op.getOrDefault(CqlOption.chase_style);
+    Integer reduce = (Integer) op.getOrDefault(CqlOption.talg_reduction);
 
     if (!("sequential".equals(type) || "parallel".equals(type))) {
       throw new RuntimeException("Style must be sequential or parallel");
@@ -184,8 +184,8 @@ public final class InstExpSigmaChase<Gen, Sk, X, Y>
               l,
               alg,
               alg,
-              (Boolean) op.getOrDefault(AqlOption.require_consistency),
-              (Boolean) op.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+              (Boolean) op.getOrDefault(CqlOption.require_consistency),
+              (Boolean) op.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
       zz.validate();
       zz.validateMore();
@@ -202,9 +202,9 @@ public final class InstExpSigmaChase<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.chase_style);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.chase_style);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
   }
 }

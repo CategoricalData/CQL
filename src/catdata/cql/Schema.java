@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.graph.DAG;
 import com.google.common.collect.Iterators;
 import gnu.trove.map.hash.THashMap;
@@ -194,15 +194,15 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   public Schema(
       TypeSide<Ty, Sym> typeSide,
       Collage<Ty, En, Sym, Fk, Att, Void, Void> col,
-      AqlOptions options) {
+      CqlOptions options) {
     this(
         typeSide,
         col.getEns(),
         col.atts(),
         col.fks(),
         conv(col.eqs()),
-        AqlProver.createSchema(options, col, typeSide),
-        !(boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+        CqlProver.createSchema(options, col, typeSide),
+        !(boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe));
   }
 
   private static <Ty, En, Sym, Fk, Att>

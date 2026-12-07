@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mor;
 import java.util.Collection;
@@ -17,7 +17,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
     return Kind.THEORY_MORPHISM;
   }
 
-  public abstract Pair<TyExp, TyExp> type(AqlTyping G);
+  public abstract Pair<TyExp, TyExp> type(CqlTyping G);
 
   @SuppressWarnings({"unchecked", "rawtypes"})
   @Override
@@ -74,7 +74,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public <R, P, E extends Exception> MorExp coaccept(P params, MorExpCoVisitor<R, P, E> v, R r)
@@ -97,7 +97,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
     }
 
     @Override
-    public Mor<String, Sym, String, Sym> eval0(AqlEnv env, boolean isC) {
+    public Mor<String, Sym, String, Sym> eval0(CqlEnv env, boolean isC) {
       return (Mor<String, Sym, String, Sym>) env.defs.tms.get(var);
     }
 
@@ -122,7 +122,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
 
     @SuppressWarnings("unchecked")
     @Override
-    public Pair<TyExp, TyExp> type(AqlTyping G) {
+    public Pair<TyExp, TyExp> type(CqlTyping G) {
       if (!G.defs.tms.containsKey(var)) {
         throw new RuntimeException("Not a theory_morphism: " + var);
       }

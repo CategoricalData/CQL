@@ -8,10 +8,10 @@ import catdata.Pair;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.Schema;
@@ -292,7 +292,7 @@ public final class MapExpRaw extends MapExp implements Raw {
   }
 
   @Override
-  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> src0 = src.eval(env, isC);
     Schema<String, String, Sym, Fk, Att> dst0 = dst.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> dcol = new CCollage<>(dst0.collage());
@@ -420,7 +420,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       }
     }
 
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> ret =
         new Mapping<>(
@@ -429,12 +429,12 @@ public final class MapExpRaw extends MapExp implements Raw {
             fksX,
             src0,
             dst0,
-            (Boolean) ops.getOrDefault(AqlOption.dont_validate_unsafe));
+            (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
     return ret;
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     TyExp t1 = src.type(G);
     TyExp t2 = dst.type(G);
     // if (!t1.equals(t2)) {
@@ -444,8 +444,8 @@ public final class MapExpRaw extends MapExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
   }
 
   @Override

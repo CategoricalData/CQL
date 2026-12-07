@@ -8,11 +8,11 @@ import catdata.Raw;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -165,7 +165,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   }
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> sch = schema.eval(env, isC);
 
     List<ED> l = new LinkedList<>();
@@ -174,14 +174,14 @@ public class EdsExpRaw extends EdsExp implements Raw {
       l.addAll(v.eds);
     }
     for (EdExpRaw e : eds) {
-      l.add(e.eval(sch, new AqlOptions(options, env.defaults)));
+      l.add(e.eval(sch, new CqlOptions(options, env.defaults)));
     }
 
-    return new Constraints(sch, l, new AqlOptions(options, env.defaults));
+    return new Constraints(sch, l, new CqlOptions(options, env.defaults));
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     schema.type(G);
     for (EdsExp k : imports) {
       k.type(G);
@@ -194,7 +194,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   public static class EdExpRaw extends Exp<Void> implements Raw {
 
     @Override
-    public Optional<Chc<String, Object>> type(AqlTyping G) {
+    public Optional<Chc<String, Object>> type(CqlTyping G) {
       return Optional.of(Chc.inRight(Unit.unit));
     }
 
@@ -369,7 +369,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       raw.put("where ", f);
     }
 
-    public ED eval(Schema<String, String, Sym, Fk, Att> sch, AqlOptions ops) {
+    public ED eval(Schema<String, String, Sym, Fk, Att> sch, CqlOptions ops) {
       Pair<
               Map<String, Chc<String, String>>,
               Set<
@@ -459,7 +459,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
     }
 
     @Override
-    public synchronized Void eval0(AqlEnv env, boolean isC) {
+    public synchronized Void eval0(CqlEnv env, boolean isC) {
       return null;
     }
 
@@ -474,8 +474,8 @@ public class EdsExpRaw extends EdsExp implements Raw {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {
-      set.addAll(AqlOptions.proverOptionNames());
+    protected void allowedOptions(Set<CqlOption> set) {
+      set.addAll(CqlOptions.proverOptionNames());
     }
 
     @Override
@@ -483,7 +483,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

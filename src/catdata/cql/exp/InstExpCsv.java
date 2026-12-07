@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.SqlTypeSide;
 // import catdata.cql.SqlTypeSide;
 import catdata.cql.Term;
@@ -124,15 +124,15 @@ public class InstExpCsv
 
   public static Map<String, List<String[]>> start2(
       Map<String, Reader> map,
-      AqlOptions op,
+      CqlOptions op,
       Collage<String, String, Sym, Fk, Att, Void, Void> sch,
       boolean omitCheck,
       Map<String, Pair<List<Pair<String, String>>, List<Pair<String, String>>>> map2)
       throws Exception {
-    Character sepChar = (Character) op.getOrDefault(AqlOption.csv_field_delim_char);
-    Character quoteChar = (Character) op.getOrDefault(AqlOption.csv_quote_char);
-    Character escapeChar = (Character) op.getOrDefault(AqlOption.csv_escape_char);
-    boolean skol = (boolean) op.getOrDefault(AqlOption.csv_import_skolem_nulls);
+    Character sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
+    Character quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
+    Character escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
+    boolean skol = (boolean) op.getOrDefault(CqlOption.csv_import_skolem_nulls);
 
     final CSVParser parser =
         new CSVParserBuilder()
@@ -183,10 +183,10 @@ public class InstExpCsv
 
   @Override
   protected Map<String, List<String[]>> start(
-      AqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
+      CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws Exception {
 
-    boolean skol = (boolean) op.getOrDefault(options, AqlOption.csv_import_skolem_nulls);
+    boolean skol = (boolean) op.getOrDefault(options, CqlOption.csv_import_skolem_nulls);
     if (skol) {
       if (!js.java_tys.containsKey("Dom")) {
         throw new RuntimeException("CSV import with skolem must be onto rdf typeside.");
@@ -198,14 +198,14 @@ public class InstExpCsv
     }
 
     Map<String, Reader> m = new THashMap<>();
-    // Boolean b = (Boolean) op.getOrDefault(AqlOption.csv_prepend_entity);
+    // Boolean b = (Boolean) op.getOrDefault(CqlOption.csv_prepend_entity);
     File dir = new File(f);
     if (!dir.isDirectory()) {
       throw new RuntimeException("Expects folder of CSV files.");
     }
 
     for (File en : dir.listFiles()) {
-      String ext = (String) op.getOrDefault(AqlOption.csv_file_extension);
+      String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
       if (!en.getName().toLowerCase().endsWith(ext)) {
         continue;
       }
@@ -249,7 +249,7 @@ public class InstExpCsv
 
   @Override
   protected void joinedEn(
-      AqlJs<String, Sym> js,
+      CqlJs<String, Sym> js,
       Map<String, List<String[]>> rows,
       String en0,
       Pair<List<Pair<String, String>>, List<Pair<String, String>>> s,
@@ -262,7 +262,7 @@ public class InstExpCsv
     } else {
       inner = Util.toMapSafely(s.second);
     }
-    // boolean autoGenIds = (Boolean) op.getOrDefault(inner, AqlOption.csv_generate_ids);
+    // boolean autoGenIds = (Boolean) op.getOrDefault(inner, CqlOption.csv_generate_ids);
     if (rows.get(en0).size() == 0) {
       throw new RuntimeException("No header in CSV file for " + en0);
     }
@@ -274,10 +274,10 @@ public class InstExpCsv
       // System.out.println(rows.get(en0).get(0)[i]);
       m.put(rows.get(en0).get(0)[i].trim(), i);
     }
-    boolean prepend = (boolean) op.getOrDefault(inner, AqlOption.csv_prepend_entity);
-    String sep = (String) op.getOrDefault(inner, AqlOption.import_col_seperator);
-    String pre = (String) op.getOrDefault(inner, AqlOption.csv_import_prefix);
-    boolean skol = (boolean) op.getOrDefault(inner, AqlOption.csv_import_skolem_nulls);
+    boolean prepend = (boolean) op.getOrDefault(inner, CqlOption.csv_prepend_entity);
+    String sep = (String) op.getOrDefault(inner, CqlOption.import_col_seperator);
+    String pre = (String) op.getOrDefault(inner, CqlOption.csv_import_prefix);
+    boolean skol = (boolean) op.getOrDefault(inner, CqlOption.csv_import_skolem_nulls);
 
     Map<String, String> map;
     if (s != null) {
@@ -335,7 +335,7 @@ public class InstExpCsv
       Att att,
       Map<String, Collection<String>> tys0,
       boolean errMeansNull,
-      AqlJs<String, Sym> js) {
+      CqlJs<String, Sym> js) {
     String ty = sch.atts().get(att).second;
     if (rhs == null) {
       Term<String, Void, Sym, Void, Void, Void, String> r = Term.Sk("?" + sk);
@@ -374,7 +374,7 @@ public class InstExpCsv
       Att att,
       Map<String, Collection<String>> tys0,
       boolean errMeansNull,
-      AqlJs js) {
+      CqlJs js) {
     String ty = sch.atts().get(att).second;
     if (rhs == null) {
       return Term.Obj(Optional.empty(), ty);
@@ -424,23 +424,23 @@ public class InstExpCsv
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.csv_field_delim_char);
-    set.add(AqlOption.csv_escape_char);
-    set.add(AqlOption.csv_quote_char);
-    set.add(AqlOption.csv_file_extension);
-    set.add(AqlOption.csv_generate_ids);
-    set.add(AqlOption.emit_ids);
-    set.add(AqlOption.import_col_seperator);
-    set.add(AqlOption.csv_import_prefix);
-    set.add(AqlOption.csv_prepend_entity);
-    set.add(AqlOption.prepend_entity_on_ids);
-    set.add(AqlOption.import_missing_is_empty);
-    set.add(AqlOption.id_column_name);
-    set.add(AqlOption.import_null_on_err_unsafe);
-    set.add(AqlOption.prepend_entity_on_ids);
-    set.add(AqlOption.csv_import_prefix);
-    set.add(AqlOption.import_dont_check_closure_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.csv_field_delim_char);
+    set.add(CqlOption.csv_escape_char);
+    set.add(CqlOption.csv_quote_char);
+    set.add(CqlOption.csv_file_extension);
+    set.add(CqlOption.csv_generate_ids);
+    set.add(CqlOption.emit_ids);
+    set.add(CqlOption.import_col_seperator);
+    set.add(CqlOption.csv_import_prefix);
+    set.add(CqlOption.csv_prepend_entity);
+    set.add(CqlOption.prepend_entity_on_ids);
+    set.add(CqlOption.import_missing_is_empty);
+    set.add(CqlOption.id_column_name);
+    set.add(CqlOption.import_null_on_err_unsafe);
+    set.add(CqlOption.prepend_entity_on_ids);
+    set.add(CqlOption.csv_import_prefix);
+    set.add(CqlOption.import_dont_check_closure_unsafe);
   }
 
   @Override
@@ -449,7 +449,7 @@ public class InstExpCsv
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     schema.type(G);
     return new SchExpInst<>(this);
   }

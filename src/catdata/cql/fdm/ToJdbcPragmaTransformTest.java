@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Transform;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class ToJdbcPragmaTransformTest {
             + entities.split(" ")[0]
             + " }\n"
             + "transform t = identity I\n";
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return (Transform<
             String,
@@ -78,8 +78,8 @@ class ToJdbcPragmaTransformTest {
         "p_",
         identity(entities),
         "jdbc:h2:mem:unused",
-        AqlOptions.initialOptions,
-        AqlOptions.initialOptions);
+        CqlOptions.initialOptions,
+        CqlOptions.initialOptions);
   }
 
   /** The count is the rows of the source plus those of the target, one each here. */

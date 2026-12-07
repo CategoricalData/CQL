@@ -8,12 +8,12 @@ import catdata.TemporaryFiles;
 import catdata.Unit;
 import catdata.Util;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlDoc;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
-import catdata.cql.exp.AqlStatic;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlDoc;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
+import catdata.cql.exp.CqlStatic;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.IAqlParser;
 import catdata.ide.CodeEditor;
@@ -56,7 +56,7 @@ import org.fife.ui.rsyntaxtextarea.parser.Parser;
 import org.fife.ui.rsyntaxtextarea.parser.ParserNotice;
 
 @SuppressWarnings("serial")
-public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, CqlDisplay> {
+public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, CqlDisplay> {
 
   public void format() {
     String input = topArea.getText();
@@ -128,14 +128,14 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
     q.offer(Unit.unit);
   }
 
-  AqlStatic aqlStatic;
+  CqlStatic aqlStatic;
 
   public void emitDoc() {
     try {
       if (last_env == null || last_prog == null) {
         respArea2.setText("Must compile before emitting documentation.");
       }
-      String html = AqlDoc.doc(last_env, last_prog);
+      String html = CqlDoc.doc(last_env, last_prog);
 
       // the browser reads the file after browse() returns, so it stays until Java ends
       Path file = TemporaryFiles.file("catdata" + title, ".html", html);
@@ -323,13 +323,13 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
 
   @Override
   public Program<Exp<?>> parse(String program) throws ParseException {
-    this.last_parser = AqlParserFactory.getParser();
+    this.last_parser = CqlParserFactory.getParser();
     return this.last_parser.parseProgram(program);
   }
 
   @Override
   protected CqlDisplay makeDisplay(
-      String foo, Program<Exp<?>> init, AqlEnv env, long start, long middle) {
+      String foo, Program<Exp<?>> init, CqlEnv env, long start, long middle) {
     CqlDisplay ret = new CqlDisplay(foo, init, env, start, middle);
     if (env.exn != null) {
       GUI.topFrame.toFront();
@@ -340,12 +340,12 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
   // private String last_str;
   private IAqlParser last_parser;
   private Program<Exp<?>> last_prog; // different that env's
-  public AqlEnv last_env;
-  private AqlMultiDriver driver;
+  public CqlEnv last_env;
+  private CqlMultiDriver driver;
 
   @Override
-  protected AqlEnv makeEnv(String str, Program<Exp<?>> init) {
-    driver = new AqlMultiDriver(init, last_env);
+  protected CqlEnv makeEnv(String str, Program<Exp<?>> init) {
+    driver = new CqlMultiDriver(init, last_env);
     respAreaX.removeAll();
     respAreaX.add(driver.all);
     // respAreaX.revalidate();
@@ -365,7 +365,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
   }
 
   @Override
-  protected String textFor(CqlDisplay disp, AqlEnv env) {
+  protected String textFor(CqlDisplay disp, CqlEnv env) {
     return disp.text == null ? "Done." : disp.text;
   }
 
@@ -422,8 +422,8 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
   @Override
   protected void threadBody() {
     Program<Exp<?>> p = new Program<>(Collections.emptyList(), "");
-    aqlStatic = new AqlStatic(p);
-    aqlStatic.env.typing = new AqlTyping();
+    aqlStatic = new CqlStatic(p);
+    aqlStatic.env.typing = new CqlTyping();
     while (!isClosed) {
       String s;
       try {
@@ -462,7 +462,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
         aqlStatic.result.clearNotices();
 
         // parsed_prog = z;
-        aqlStatic = new AqlStatic(parsed_prog);
+        aqlStatic = new CqlStatic(parsed_prog);
         topArea.clearParsers();
         topArea.addParser(aqlStatic);
         clearSpellCheck();
@@ -532,7 +532,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, AqlEnv, Cql
   @Override
   protected DefaultMutableTreeNode makeTree(List<String> set) {
     DefaultMutableTreeNode root = new DefaultMutableTreeNode();
-    AqlTyping G = aqlStatic.env.typing;
+    CqlTyping G = aqlStatic.env.typing;
 
     for (String k : set) {
       Exp<?> e = aqlStatic.env.prog.exps.get(k);

@@ -5,10 +5,10 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Query.Agg;
@@ -37,12 +37,12 @@ public class SchExpSpan extends SchExp {
   }
 
   @Override
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     return rel.type(G);
   }
 
@@ -63,7 +63,7 @@ public class SchExpSpan extends SchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -71,8 +71,8 @@ public class SchExpSpan extends SchExp {
   }
 
   @Override
-  protected Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isCompileTime) {
-    AqlOptions ops = env.defaults;
+  protected Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isCompileTime) {
+    CqlOptions ops = env.defaults;
     Schema<String, String, Sym, Fk, Att> src =
         InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
     Schema<String, String, Sym, Fk, Att> relOlog = rel.eval(env, isCompileTime);
@@ -86,7 +86,7 @@ public class SchExpSpan extends SchExp {
             Triple<
                 Map<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = Util.mk();
     Map<
             Att,
@@ -94,7 +94,7 @@ public class SchExpSpan extends SchExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = Util.mk();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         Util.mk();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 = Util.mk();
 

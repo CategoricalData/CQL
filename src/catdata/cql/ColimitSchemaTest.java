@@ -16,7 +16,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Quad;
 import catdata.Triple;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.RawTerm;
@@ -115,12 +115,12 @@ class ColimitSchemaTest {
     return Set.of(same(HR, PERSON, CRM, CLIENT), same(HR, OFFICE, CRM, SITE));
   }
 
-  private static AqlOptions with(AqlOption o, Object value) {
-    return new AqlOptions(ops(), o, value);
+  private static CqlOptions with(CqlOption o, Object value) {
+    return new CqlOptions(ops(), o, value);
   }
 
-  private static AqlOptions leftBias() {
-    return new AqlOptions(with(AqlOption.left_bias, true), AqlOption.simplify_names, false);
+  private static CqlOptions leftBias() {
+    return new CqlOptions(with(CqlOption.left_bias, true), CqlOption.simplify_names, false);
   }
 
   private static ColimitSchema<String> quotient(
@@ -129,7 +129,7 @@ class ColimitSchemaTest {
       Set<Quad<String, String, String, String>> eqEn,
       Set<Quad<String, String, RawTerm, RawTerm>> eqTerms,
       Set<Pair<List<String>, List<String>>> eqTerms2,
-      AqlOptions options) {
+      CqlOptions options) {
     return new ColimitSchema<>(order, sqlTypeSide(), nodes, eqEn, eqTerms, eqTerms2, options);
   }
 
@@ -139,7 +139,7 @@ class ColimitSchemaTest {
   }
 
   /** hr + crm with Person = Client and Office = Site. */
-  private static ColimitSchema<String> merged(AqlOptions options) {
+  private static ColimitSchema<String> merged(CqlOptions options) {
     return quotient(List.of(HR, CRM), hrAndCrm(), merge(), new HashSet<>(), Set.of(), options);
   }
 
@@ -257,7 +257,7 @@ class ColimitSchemaTest {
               Set.of(),
               new HashSet<>(),
               Set.of(),
-              with(AqlOption.simplify_names, false));
+              with(CqlOption.simplify_names, false));
       assertEquals(Set.of("A_B_C"), new HashSet<>(c.schemaStr.ens));
       assertEquals(List.of(CLASHES + "entity A_B_C: {A.B_C} and {A_B.C}" + RENAME), c.warnings());
     }
@@ -331,7 +331,7 @@ class ColimitSchemaTest {
 
     @Test
     void namesEverythingAfterItsSchemaWithoutSimplifyNames() {
-      ColimitSchema<String> c = merged(with(AqlOption.simplify_names, false));
+      ColimitSchema<String> c = merged(with(CqlOption.simplify_names, false));
       assertEquals(Set.of("hr_Person", "hr_Office"), new HashSet<>(c.schemaStr.ens));
       assertTrue(c.schemaStr.fks.containsKey(Fk.Fk("hr_Person", "hr_Person_worksAt")));
       assertTrue(c.schemaStr.fks.containsKey(Fk.Fk("hr_Person", "crm_Client_locatedIn")));
@@ -395,7 +395,7 @@ class ColimitSchemaTest {
               TWO_CLASSES,
               new HashSet<>(),
               Set.of(),
-              with(AqlOption.simplify_names, false));
+              with(CqlOption.simplify_names, false));
       assertEquals(Set.of("A_E", "B_E"), new HashSet<>(c.schemaStr.ens));
       assertEquals("B_E", c.mappingsStr.get("C").ens.get("H"));
       assertEquals(List.of(), c.warnings());
@@ -541,7 +541,7 @@ class ColimitSchemaTest {
     @Test
     void rejectsSimplifyNamesTogetherWithLeftBias() {
       RuntimeException e =
-          assertThrows(RuntimeException.class, () -> merged(with(AqlOption.left_bias, true)));
+          assertThrows(RuntimeException.class, () -> merged(with(CqlOption.left_bias, true)));
       assertEquals("simplify_names and left_bias cannot both be true", e.getMessage());
     }
   }

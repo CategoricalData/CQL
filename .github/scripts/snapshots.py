@@ -1,4 +1,4 @@
-"""Parse AqlExamples pages into canonical results and compare them.
+"""Parse CqlExamples pages into canonical results and compare them.
 
 CQL's row order, column order and labelled-null numbers change from run to
 run, so ``parse`` sorts rows and columns and writes nulls as ``?N``.

@@ -4,7 +4,7 @@ import catdata.Pair;
 import catdata.ParseException;
 import catdata.Program;
 import catdata.Triple;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
@@ -201,7 +201,7 @@ public interface IAqlParser {
         "select_star"
       };
 
-  public static final String[] opts = AqlOptions.optionNames().toArray(new String[0]);
+  public static final String[] opts = CqlOptions.optionNames().toArray(new String[0]);
 
   public Program<Exp<?>> parseProgram(String str) throws ParseException;
 

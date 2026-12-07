@@ -11,8 +11,8 @@ import catdata.InteriorLabel;
 import catdata.Pair;
 import catdata.ParseException;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.ColimSchExp.ColimSchExpVisitor;
@@ -92,7 +92,7 @@ class ColimSchExpLiteralTest {
     @Test
     void isTypedByItsNodesAndTypeside() throws Exception {
       ColimSchExpRaw e = exp(COLIMIT);
-      AqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
+      CqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
       assertEquals(Set.of("u", "v"), e.type(g));
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("S"), e.getNode("u", g));
@@ -117,7 +117,7 @@ class ColimSchExpLiteralTest {
               new Pair<>("S", Kind.SCHEMA),
               new Pair<>("F", Kind.MAPPING)),
           Set.copyOf(e.deps()));
-      assertTrue(e.allowedOptions().contains(AqlOption.simplify_names));
+      assertTrue(e.allowedOptions().contains(CqlOption.simplify_names));
       assertTrue(e.options().isEmpty());
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
@@ -192,7 +192,7 @@ class ColimSchExpLiteralTest {
     @Test
     void isTypedByItsSchemasAndTypeside() throws Exception {
       ColimSchExpPseudo e = exp(COLIMIT);
-      AqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
+      CqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
       assertEquals(Set.of("S", "T"), e.type(g));
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("T"), e.getNode("T", g));
@@ -219,7 +219,7 @@ class ColimSchExpLiteralTest {
     void rejectsASchemaOnAnotherTypesideWhenAskedForItsTypeside() throws Exception {
       String program = BASE + "schema_colimit C = pseudo_quotient S + U : Ty { }\n";
       ColimSchExpPseudo e = ExpTestHelpers.exp(program, "C");
-      AqlTyping g = ExpTestHelpers.typing(BASE);
+      CqlTyping g = ExpTestHelpers.typing(BASE);
       RuntimeException ex = assertThrows(RuntimeException.class, () -> e.typeOf(g));
       assertTrue(ex.getMessage().contains("Schema for U is on typeside Ty2 and not on Ty"));
     }
@@ -242,7 +242,7 @@ class ColimSchExpLiteralTest {
               new Pair<>("S", Kind.SCHEMA),
               new Pair<>("T", Kind.SCHEMA)),
           Set.copyOf(e.deps()));
-      assertTrue(e.allowedOptions().contains(AqlOption.allow_java_eqs_unsafe));
+      assertTrue(e.allowedOptions().contains(CqlOption.allow_java_eqs_unsafe));
       Map<String, List<InteriorLabel<Object>>> raw = e.raw();
       assertEquals("S.A = T.B", raw.get("entities").get(0).toString());
       assertEquals("x.n = x.i.m", raw.get("eqs").get(0).toString());
@@ -330,7 +330,7 @@ class ColimSchExpLiteralTest {
 
     @Test
     void runsOnAfterTheWarningWithTheClassesMerged() throws Exception {
-      AqlMultiDriver d = ExpTestHelpers.run(TWO_CUSTOMERS + "}\n" + BOTH);
+      CqlMultiDriver d = ExpTestHelpers.run(TWO_CUSTOMERS + "}\n" + BOTH);
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> both =
           ExpTestHelpers.value(d, "Both", Kind.INSTANCE);
       assertEquals(Set.of("Customer"), Set.copyOf(both.schema().ens));
@@ -366,7 +366,7 @@ class ColimSchExpLiteralTest {
     @Test
     void isTypedByItsSchemasAndTypeside() throws Exception {
       ColimSchExpQuotient e = exp(COLIMIT);
-      AqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
+      CqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("S"), e.getNode("S", g));
       assertEquals(
@@ -404,7 +404,7 @@ class ColimSchExpLiteralTest {
               + "\toptions\n\t\tsimplify_names = false\n\n}",
           e.toString());
       assertEquals("S3_A.f = S3_A.g", e.raw().get("obs eqs").get(0).toString());
-      assertTrue(e.allowedOptions().contains(AqlOption.simplify_names));
+      assertTrue(e.allowedOptions().contains(CqlOption.simplify_names));
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new TyExpVar("Ty"), new SchExpVar("S3")), seen);

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import catdata.ParseException;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Exp;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  * The names of the expression classes. Exp.getSyntax looks a class up here by its simple name, and
  * the help generator writes a syntax page for each constant.
  */
-class AqlSyntaxTest {
+class CqlSyntaxTest {
 
   /** Expression classes without a constant: sixteen that the parser builds, then the rest. */
   private static final Set<String> WITHOUT_A_CONSTANT =
@@ -63,7 +63,7 @@ class AqlSyntaxTest {
           "TyExpLit");
 
   private static Exp<?> parse(String declaration) throws ParseException {
-    return AqlParserFactory.getParser().parseProgram(declaration).exps.values().iterator().next();
+    return CqlParserFactory.getParser().parseProgram(declaration).exps.values().iterator().next();
   }
 
   /** The simple names of the concrete, named expression classes compiled next to Exp. */
@@ -81,7 +81,7 @@ class AqlSyntaxTest {
           String binary = pkg.replace('/', '.') + "." + file.substring(0, file.length() - 6);
           Class<?> c;
           try {
-            c = Class.forName(binary, false, AqlSyntaxTest.class.getClassLoader());
+            c = Class.forName(binary, false, CqlSyntaxTest.class.getClassLoader());
           } catch (ClassNotFoundException e) {
             throw new IllegalStateException(e);
           }
@@ -99,7 +99,7 @@ class AqlSyntaxTest {
 
   private static Set<String> constants() {
     Set<String> names = new TreeSet<>();
-    for (AqlSyntax s : AqlSyntax.values()) {
+    for (CqlSyntax s : CqlSyntax.values()) {
       names.add(s.name());
     }
     return names;
@@ -107,8 +107,8 @@ class AqlSyntaxTest {
 
   @Test
   void namesTheClassOfAParsedExpression() throws ParseException {
-    assertEquals(AqlSyntax.InstExpSigma, parse("instance I = sigma F J").getSyntax());
-    assertEquals(AqlSyntax.TyExpSql, parse("typeside T = sql").getSyntax());
+    assertEquals(CqlSyntax.InstExpSigma, parse("instance I = sigma F J").getSyntax());
+    assertEquals(CqlSyntax.TyExpSql, parse("typeside T = sql").getSyntax());
   }
 
   /** InstExpMarkdown has a constant and a visitor method, but no class. */
@@ -153,7 +153,7 @@ class AqlSyntaxTest {
     Exp<?> e = parse(declaration);
     assertEquals(cls, e.getClass().getSimpleName());
     String m = assertThrows(IllegalArgumentException.class, e::getSyntax).getMessage();
-    assertEquals("No enum constant catdata.cql.AqlSyntax." + cls, m);
+    assertEquals("No enum constant catdata.cql.CqlSyntax." + cls, m);
     assertThrows(IllegalArgumentException.class, e::getKeyword);
   }
 }

@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Quad;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.It.ID;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -79,7 +79,7 @@ public class TransExpFrozen
   public Pair<
           InstExp<String, String, ID, Chc<String, Pair<ID, Att>>>,
           InstExp<String, String, ID, Chc<String, Pair<ID, Att>>>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     return new Pair<>(new InstExpFrozen(Q, dst), new InstExpFrozen(Q, src));
   }
 
@@ -89,7 +89,7 @@ public class TransExpFrozen
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -111,7 +111,7 @@ public class TransExpFrozen
           Chc<String, Pair<ID, Att>>,
           ID,
           Chc<String, Pair<ID, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Query<String, String, Sym, Fk, Att, String, Fk, Att> q = Q.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
@@ -127,7 +127,7 @@ public class TransExpFrozen
     }
 
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(q.dst.collage());
-    AqlJs<String, Sym> js = q.src.typeSide.js;
+    CqlJs<String, Sym> js = q.src.typeSide.js;
 
     Quad<
             Map<String, Chc<String, String>>,
