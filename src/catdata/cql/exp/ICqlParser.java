@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
 
-public interface IAqlParser {
+public interface ICqlParser {
 
   public static final String[] ops =
       new String[] {

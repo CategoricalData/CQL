@@ -31,7 +31,7 @@ public class EasikAql {
     return s;
   }
 
-  public static String aqlToEasik(CqlEnv in, String title, Set<String> warnings) {
+  public static String cqlToEasik(CqlEnv in, String title, Set<String> warnings) {
     String pre =
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>"
             + "\n<easketch_overview>"
@@ -51,7 +51,7 @@ public class EasikAql {
     int x0 = 0, y0 = 0;
     for (String s : in.defs.schs.keySet()) {
       @SuppressWarnings("unchecked")
-      String x = aqlToEasik(s, in.defs.schs.get(s), x0, y0, 400, warnings);
+      String x = cqlToEasik(s, in.defs.schs.get(s), x0, y0, 400, warnings);
       l.add(x);
       x0 += 100;
       if (x0 > 400) {
@@ -68,7 +68,7 @@ public class EasikAql {
 
   //////////////////////////////////////////////////////////////////////////////////////////////
   @SuppressWarnings("hiding")
-  private static <Ty, En, Sym, Fk, Att> String aqlToEasik(
+  private static <Ty, En, Sym, Fk, Att> String cqlToEasik(
       String name,
       Schema<Ty, En, Sym, Fk, Att> schema,
       int x,
@@ -105,7 +105,7 @@ public class EasikAql {
       for (Att att : schema.attsFrom(en)) {
         str +=
             "\n<attribute attributeTypeClass=\""
-                + aqlTypeToString(schema, schema.atts.get(att).second)
+                + cqlTypeToString(schema, schema.atts.get(att).second)
                 + "\" name=\""
                 + removePrefix(en.toString(), att.toString())
                 + "\" />";
@@ -146,8 +146,8 @@ public class EasikAql {
         continue;
       }
       str += "\n<commutativediagram isVisible=\"true\" x=\"" + x0 + "\" y=\"" + y0 + "\">";
-      str += aqlToEasik(schema, eq.first, eq.second);
-      str += aqlToEasik(schema, eq.first, eq.third);
+      str += cqlToEasik(schema, eq.first, eq.second);
+      str += cqlToEasik(schema, eq.first, eq.third);
       str += "\n</commutativediagram>";
       x0 += 100;
       if (x0 > len) {
@@ -162,14 +162,14 @@ public class EasikAql {
   }
 
   @SuppressWarnings("hiding")
-  private static <Ty, En, Sym, Fk, Att> String aqlTypeToString(
+  private static <Ty, En, Sym, Fk, Att> String cqlTypeToString(
       Schema<Ty, En, Sym, Fk, Att> schema, Ty t) {
     String s = schema.typeSide.js.java_tys.containsKey(t) ? schema.typeSide.js.java_tys.get(t) : "";
     return easikTypeFor(s);
   }
 
   @SuppressWarnings("hiding")
-  private static <Ty, En, Sym, Fk, Att> String aqlToEasik(
+  private static <Ty, En, Sym, Fk, Att> String cqlToEasik(
       Schema<Ty, En, Sym, Fk, Att> schema,
       Pair<String, En> p,
       Term<Ty, En, Sym, Fk, Att, Void, Void> term) {

@@ -15,7 +15,7 @@ import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.CqlStatic;
 import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
-import catdata.cql.exp.IAqlParser;
+import catdata.cql.exp.ICqlParser;
 import catdata.ide.CodeEditor;
 import catdata.ide.CodeTextPanel;
 import catdata.ide.GUI;
@@ -94,7 +94,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       }
       topArea.setText(sb.toString().trim());
       topArea.setCaretPosition(0);
-      topArea.forceReparsing(aqlStatic);
+      topArea.forceReparsing(cqlStatic);
 
     } catch (Exception ex) {
       return;
@@ -128,7 +128,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
     q.offer(Unit.unit);
   }
 
-  CqlStatic aqlStatic;
+  CqlStatic cqlStatic;
 
   public void emitDoc() {
     try {
@@ -338,7 +338,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   }
 
   // private String last_str;
-  private IAqlParser last_parser;
+  private ICqlParser last_parser;
   private Program<Exp<?>> last_prog; // different that env's
   public CqlEnv last_env;
   private CqlMultiDriver driver;
@@ -390,15 +390,15 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
         () -> {
           try {
             topArea.clearParsers();
-            topArea.addParser(aqlStatic);
-            topArea.forceReparsing(aqlStatic);
+            topArea.addParser(cqlStatic);
+            topArea.forceReparsing(cqlStatic);
             topArea.revalidate();
 
             respAreaX.removeAll();
             respAreaX.add(respArea2);
             StringBuffer sb = new StringBuffer();
             Set<String> seen = new THashSet<>();
-            for (ParserNotice x : aqlStatic.result.getNotices()) {
+            for (ParserNotice x : cqlStatic.result.getNotices()) {
               String z = x.getMessage();
               if (seen.contains(z) || z.startsWith("Timeout")) {
                 continue;
@@ -422,8 +422,8 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   @Override
   protected void threadBody() {
     Program<Exp<?>> p = new Program<>(Collections.emptyList(), "");
-    aqlStatic = new CqlStatic(p);
-    aqlStatic.env.typing = new CqlTyping();
+    cqlStatic = new CqlStatic(p);
+    cqlStatic.env.typing = new CqlTyping();
     while (!isClosed) {
       String s;
       try {
@@ -459,14 +459,14 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
         }
         oLabel.setText(" ? ");
 
-        aqlStatic.result.clearNotices();
+        cqlStatic.result.clearNotices();
 
         // parsed_prog = z;
-        aqlStatic = new CqlStatic(parsed_prog);
+        cqlStatic = new CqlStatic(parsed_prog);
         topArea.clearParsers();
-        topArea.addParser(aqlStatic);
+        topArea.addParser(cqlStatic);
         clearSpellCheck();
-        aqlStatic.typeCheck(topArea);
+        cqlStatic.typeCheck(topArea);
         if (q.peek() != null) {
 
           continue;
@@ -477,11 +477,11 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
           continue;
         }
-        aqlStatic.validate(topArea);
+        cqlStatic.validate(topArea);
         clearSpellCheck();
         //        topArea.revalidate();
-        // System.out.println(aqlStatic.exns);
-        if (aqlStatic.result.getNotices().isEmpty()) {
+        // System.out.println(cqlStatic.exns);
+        if (cqlStatic.result.getNotices().isEmpty()) {
           oLabel.setText("  ");
         } else {
           oLabel.setText("err");
@@ -490,9 +490,9 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       } catch (ParseException exn) {
         try {
           DefaultParserNotice notice =
-              new StaticParserNotice(aqlStatic, exn.getMessage(), exn.line, Color.red);
-          aqlStatic.result.clearNotices();
-          aqlStatic.result.addNotice(notice);
+              new StaticParserNotice(cqlStatic, exn.getMessage(), exn.line, Color.red);
+          cqlStatic.result.clearNotices();
+          cqlStatic.result.addNotice(notice);
           clearSpellCheck();
           oLabel.setText("err");
         } catch (Throwable thr) {
@@ -532,10 +532,10 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   @Override
   protected DefaultMutableTreeNode makeTree(List<String> set) {
     DefaultMutableTreeNode root = new DefaultMutableTreeNode();
-    CqlTyping G = aqlStatic.env.typing;
+    CqlTyping G = cqlStatic.env.typing;
 
     for (String k : set) {
-      Exp<?> e = aqlStatic.env.prog.exps.get(k);
+      Exp<?> e = cqlStatic.env.prog.exps.get(k);
       if (e == null) {
         return Util.anomaly();
       }

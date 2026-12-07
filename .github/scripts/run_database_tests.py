@@ -433,7 +433,7 @@ def render(database: Database, work: Path) -> str:
     except subprocess.TimeoutExpired:
         outcome = f"CqlExamples timed out after {EXAMPLE_TIMEOUT_SECONDS} s"
         log = ""
-    (work / "aqlexamples.log").write_text(log, encoding="utf-8")
+    (work / "cqlexamples.log").write_text(log, encoding="utf-8")
     page = site / "examples" / "JDBCSQL.html"
     if page.exists():
         return page.read_text(encoding="utf-8")

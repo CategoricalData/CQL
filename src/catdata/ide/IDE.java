@@ -47,8 +47,8 @@ public class IDE {
     }
     final CommandLine cmdLine = tempCmdLine;
 
-    String aqlParser = "combinator"; // cmdLine.getOptionValue("aqlparser","combinator");
-    switch (aqlParser.toLowerCase()) {
+    String cqlParser = "combinator"; // cmdLine.getOptionValue("cqlparser","combinator");
+    switch (cqlParser.toLowerCase()) {
       case "combinator":
         // System.out.println("combinator parser used");
         CqlParserFactory.mode = CqlParserFactory.Mode.COMBINATOR;

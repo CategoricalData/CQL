@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * Unit tests for {@link EasikAql}, which converts between EASIK sketches and CQL. EASIK's "To CQL"
  * button calls {@link EasikAql#easikToAql(String)} on the saved overview and opens the result in a
- * new CQL editor; its "From last run of CQL" button calls {@link EasikAql#aqlToEasik} on the last
+ * new CQL editor; its "From last run of CQL" button calls {@link EasikAql#cqlToEasik} on the last
  * run of the selected editor.
  */
 class EasikAqlTest {
@@ -469,7 +469,7 @@ class EasikAqlTest {
     private String export(String program, Set<String> warnings) throws Exception {
       CqlMultiDriver d = ExpTestHelpers.run(program);
       assertNull(d.env.exn, String.valueOf(d.env.exn));
-      return EasikAql.aqlToEasik(d.env, "Title", warnings);
+      return EasikAql.cqlToEasik(d.env, "Title", warnings);
     }
 
     @Test
@@ -664,7 +664,7 @@ class EasikAqlTest {
     @Test
     void doesNotEscapeNames() throws Exception {
       String xml =
-          EasikAql.aqlToEasik(
+          EasikAql.cqlToEasik(
               ExpTestHelpers.run(TYPESIDE + "schema S = literal : Ty { entities \"R&D\" }").env,
               "Q&A",
               new TreeSet<>());
@@ -679,7 +679,7 @@ class EasikAqlTest {
     void roundTripsASketchWithoutUnderscoresOrTypes() throws Exception {
       String xml = EasikAql.easikToAql(example("sample.easik"));
       CqlMultiDriver d = ExpTestHelpers.run(xml);
-      String back = EasikAql.aqlToEasik(d.env, "Title", new TreeSet<>());
+      String back = EasikAql.cqlToEasik(d.env, "Title", new TreeSet<>());
       Schema<String, String, Sym, Fk, Att> s =
           ExpTestHelpers.eval(EasikAql.easikToAql(back), "NewSketch2_schema_schema", Kind.SCHEMA);
       assertEquals(4, s.ens.size());

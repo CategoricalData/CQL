@@ -316,10 +316,10 @@ public class SketchFrame extends ModelFrame<SketchFrame, SketchGraphModel, Sketc
 
     getContentPane().add(_mainSplitPane, BorderLayout.CENTER);
 
-    // JPanel aqlPanel = new JPanel();
-    // JButton toAqlButton = new JButton("To CQL");
-    // aqlPanel.add(toAqlButton);
-    // getContentPane().add(aqlPanel, BorderLayout.NORTH);
+    // JPanel cqlPanel = new JPanel();
+    // JButton toCqlButton = new JButton("To CQL");
+    // cqlPanel.add(toCqlButton);
+    // getContentPane().add(cqlPanel, BorderLayout.NORTH);
 
     // Update the display in the overview whenever we lost focus
     addWindowFocusListener(new WindowFocusListener() {

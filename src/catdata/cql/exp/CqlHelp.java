@@ -326,7 +326,7 @@ public class CqlHelp {
 
   public static void main(String[] args) {
     try {
-      File tmp = java.nio.file.Files.createTempDirectory("aqlhelp").toFile();
+      File tmp = java.nio.file.Files.createTempDirectory("cqlhelp").toFile();
       catdata.cql.CqlTester.deleteFilesCreatedDuring(
           () -> {
             help(tmp, true);

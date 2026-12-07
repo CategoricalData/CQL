@@ -171,7 +171,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
         if (type_name0.isEmpty()) {
           throw new RuntimeException("Encountered null type name");
         }
-        String ty = SchExpJdbcAll.sqlTypeToAqlType(J.schema().typeSide, type_name0.get());
+        String ty = SchExpJdbcAll.sqlTypeToCqlType(J.schema().typeSide, type_name0.get());
 
         var theAtt = Att.Att(toAdd, column_name0.get());
         atts.put(theAtt, new Pair<>(toAdd, ty));

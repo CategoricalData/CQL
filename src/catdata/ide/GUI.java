@@ -97,9 +97,9 @@ public class GUI extends JPanel {
     menuBar.add(editMenu);
     menuBar.add(toolsMenu);
 
-    Menu aqlMenu = populateAql();
+    Menu cqlMenu = populateCql();
 
-    menuBar.add(aqlMenu);
+    menuBar.add(cqlMenu);
 
     // Menu legacyMenu = new Menu("Legacy");
     // Menu fqlMenu = new Menu("FQL");
@@ -546,7 +546,7 @@ public class GUI extends JPanel {
     return toolBar;
   }
 
-  private static Menu populateAql() {
+  private static Menu populateCql() {
     Menu menu = new Menu("CQL");
     MenuItem st = new MenuItem("Self-Test");
     st.addActionListener(x -> CqlTester.doSelfTestGui());
@@ -568,7 +568,7 @@ public class GUI extends JPanel {
 
     MenuItem formatItem = new MenuItem("Code Format");
     menu.add(formatItem);
-    formatItem.addActionListener(x -> formatActionAql());
+    formatItem.addActionListener(x -> formatActionCql());
 
     /*
      * MenuItem html = new MenuItem("Visual Edit"); html.addActionListener(x -> {
@@ -959,7 +959,7 @@ public class GUI extends JPanel {
 
   private static void delay() {}
 
-  private static void formatActionAql() {
+  private static void formatActionCql() {
     CodeEditor<?, ?, ?> c = getSelectedEditor();
     if (c == null || !c.lang().equals(Language.CQL)) {
       return;

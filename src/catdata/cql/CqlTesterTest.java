@@ -31,7 +31,7 @@ import org.junit.jupiter.api.condition.OS;
 class CqlTesterTest {
 
   /** Fixed, so that the hash order of the paths below it is the same on every run. */
-  private final Path base = Path.of("build", "tmp", "aqltester");
+  private final Path base = Path.of("build", "tmp", "cqltester");
 
   @BeforeEach
   void makeBase() throws IOException {

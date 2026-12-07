@@ -10,13 +10,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// TODO cql merge aqldoc with aqlinacan
+// TODO cql merge cqldoc with cqlinacan
 // TODO: cql have this execute pragmas?
 public class CqlInACan {
 
   public static void main(String... args) {
     try {
-      // Util.writeFile(makeHtml(), "tryAql.html");
+      // Util.writeFile(makeHtml(), "tryCql.html");
       System.out.println(openCan(args[0]));
     } catch (Exception ex) {
       ex.printStackTrace();

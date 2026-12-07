@@ -94,12 +94,12 @@ import org.jparsec.functors.Tuple4;
 import org.jparsec.functors.Tuple5;
 
 @SuppressWarnings("deprecation")
-public class CombinatorParser implements IAqlParser {
+public class CombinatorParser implements ICqlParser {
 
   public CombinatorParser() {}
 
   // public static Collection<String> getOperations() {
-  // return Collections.synchronizedCollection(Util.list(IAqlParser.ops));
+  // return Collections.synchronizedCollection(Util.list(ICqlParser.ops));
   // }
 
   private static String[] xxx() {

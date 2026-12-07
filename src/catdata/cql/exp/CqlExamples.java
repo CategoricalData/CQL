@@ -157,7 +157,7 @@ public final class CqlExamples {
    */
   public static void main(String[] args) {
     try {
-      File tmp = java.nio.file.Files.createTempDirectory("aqlexamples").toFile();
+      File tmp = java.nio.file.Files.createTempDirectory("cqlexamples").toFile();
       CqlTester.deleteFilesCreatedDuring(
           () -> {
             try {

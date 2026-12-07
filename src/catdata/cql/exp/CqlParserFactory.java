@@ -13,7 +13,7 @@ public abstract class CqlParserFactory {
 
   protected CqlParserFactory() {}
 
-  public static IAqlParser getParser() {
+  public static ICqlParser getParser() {
     /*
      * if(CqlParserFactory.mode == Mode.COMBINATOR) { return new CombinatorParser();
      * } else if(CqlParserFactory.mode == Mode.ANTLR4) { return new Antlr4Parser();
@@ -23,7 +23,7 @@ public abstract class CqlParserFactory {
     // }
   }
 
-  public static IAqlParser getParser(final Mode mode) {
+  public static ICqlParser getParser(final Mode mode) {
     // if(mode == Mode.COMBINATOR) {
     return new CombinatorParser();
     // }

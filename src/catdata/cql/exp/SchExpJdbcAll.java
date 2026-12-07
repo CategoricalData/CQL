@@ -117,7 +117,7 @@ public class SchExpJdbcAll extends SchExp {
     return new TyExpSql();
   }
 
-  public static String sqlTypeToAqlType(TypeSide<String, Sym> typeSide, String s) {
+  public static String sqlTypeToCqlType(TypeSide<String, Sym> typeSide, String s) {
     String x = s.toLowerCase();
     String y = x.substring(0, 1).toUpperCase() + x.substring(1, x.length());
     if (!typeSide.tys.contains((y))) {
