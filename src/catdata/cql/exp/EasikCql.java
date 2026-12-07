@@ -22,7 +22,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-public class EasikAql {
+public class EasikCql {
 
   private static String removePrefix(String en, String s) {
     if (s.startsWith(en + "_")) {
@@ -619,7 +619,7 @@ public class EasikAql {
    * LinkedList<>(), new LinkedList<>()); }
    */
 
-  public static String easikToAql(String in) {
+  public static String easikToCql(String in) {
     String ret = "";
     Set<String> tys = new TreeSet<>();
     Set<String> warnings = new TreeSet<>();

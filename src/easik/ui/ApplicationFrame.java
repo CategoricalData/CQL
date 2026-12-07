@@ -47,7 +47,7 @@ import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Util;
 import catdata.cql.exp.CqlEnv;
-import catdata.cql.exp.EasikAql;
+import catdata.cql.exp.EasikCql;
 import catdata.ide.CodeTextPanel;
 import catdata.ide.Example;
 import catdata.ide.Examples;
@@ -260,7 +260,7 @@ public class ApplicationFrame extends EasikFrame {
         if (str == null) {
           return;
         }
-        GUI.newAction(getOverview().getDocInfo().getName(), EasikAql.easikToAql(str), Language.CQL);
+        GUI.newAction(getOverview().getDocInfo().getName(), EasikCql.easikToCql(str), Language.CQL);
         GUI.topFrame.toFront();
         GUI.topFrame.requestFocus();
       } catch (IOException e1) {
@@ -288,7 +288,7 @@ public class ApplicationFrame extends EasikFrame {
           return;
         }
         Set<String> warnings = new HashSet<>();
-        String str = EasikAql.cqlToEasik(p.first, p.second, warnings);
+        String str = EasikCql.cqlToEasik(p.first, p.second, warnings);
         selFile = TemporaryFiles.file("cql_easik", "easik", str);
         if (!warnings.isEmpty()) {
           JOptionPane.showMessageDialog(null,
