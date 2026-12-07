@@ -6,7 +6,7 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mor;
 import catdata.cql.TypeSide;
@@ -169,8 +169,8 @@ public class MorExpRaw extends MorExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
   }
 
   @Override
@@ -180,14 +180,14 @@ public class MorExpRaw extends MorExp implements Raw {
   }
 
   @Override
-  public Pair<TyExp, TyExp> type(AqlTyping G) {
+  public Pair<TyExp, TyExp> type(CqlTyping G) {
     src.type(G);
     dst.type(G);
     return new Pair<>(src, dst);
   }
 
   @Override
-  public Mor<String, Sym, String, Sym> eval0(AqlEnv env, boolean isC) {
+  public Mor<String, Sym, String, Sym> eval0(CqlEnv env, boolean isC) {
     TypeSide<String, Sym> src0 = src.eval(env, isC);
     TypeSide<String, Sym> dst0 = dst.eval(env, isC);
     // Collage<String, String, Sym, Fk, Att, String, String> dcol = new CCollage<>();
@@ -238,10 +238,10 @@ public class MorExpRaw extends MorExp implements Raw {
             find("functions", eq), "In mapping for " + eq.first + ", " + ex.getMessage());
       }
     }
-    //  AqlOptions ops = new AqlOptions(options, env.defaults);
+    //  CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Mor<String, Sym, String, Sym> ret = null; // new Mor<>(ens0, syms0, src0, dst0,
-    // (Boolean) ops.getOrDefault(AqlOption.dont_validate_unsafe));
+    // (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
     return ret;
   }
 

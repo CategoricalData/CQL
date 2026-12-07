@@ -4,10 +4,10 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
@@ -32,7 +32,7 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
   public SigmaInstance(
       Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> f,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i,
-      AqlOptions strat) {
+      CqlOptions strat) {
     F = f;
     I = i;
 
@@ -79,8 +79,8 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
             l,
             initial.dp(),
             initial,
-            (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-            (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+            (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+            (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
     validate();
     validateMore();
   }

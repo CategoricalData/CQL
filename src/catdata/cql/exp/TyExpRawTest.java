@@ -11,7 +11,7 @@ import catdata.InteriorLabel;
 import catdata.Pair;
 import catdata.ParseException;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import catdata.cql.exp.TyExp.TyExpCoVisitor;
@@ -117,7 +117,7 @@ class TyExpRawTest {
       assertEquals(List.of(new Pair<>("Ty0", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertEquals(List.of(new TyExpVar("Ty0")), new ArrayList<>(e.imports()));
       assertEquals(Map.of("timeout", "5", "prover", "completion"), e.options());
-      assertTrue(e.allowedOptions().contains(AqlOption.allow_java_eqs_unsafe));
+      assertTrue(e.allowedOptions().contains(CqlOption.allow_java_eqs_unsafe));
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(e, seen.get(0));

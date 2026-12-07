@@ -17,7 +17,7 @@ import java.util.Set;
 
 /**
  * {@link MonoidalFreeDP} with the questions that apply free symbols decided (issue 141). It takes
- * the theories that {@link MonoidalFreeDP} takes, and {@link AqlProver} uses it where the option
+ * the theories that {@link MonoidalFreeDP} takes, and {@link CqlProver} uses it where the option
  * {@code prover} or {@code second_prover} is {@code monoidal_fixed}. {@link MonoidalFreeDP} itself
  * is as it was: {@code monoidal}, and the automatic choice of a prover, still give it.
  *

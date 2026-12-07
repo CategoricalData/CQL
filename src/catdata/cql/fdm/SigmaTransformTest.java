@@ -3,7 +3,7 @@ package catdata.cql.fdm;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import java.util.Optional;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ class SigmaTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var sigma =
           new SigmaTransform<>(
-              mapping, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              mapping, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(sigma.src());
       assertNotNull(sigma.dst());
     }
@@ -38,7 +38,7 @@ class SigmaTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var sigma =
           new SigmaTransform<>(
-              mapping, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              mapping, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertTrue(sigma.src() instanceof SigmaInstance);
     }
 
@@ -50,7 +50,7 @@ class SigmaTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var sigma =
           new SigmaTransform<>(
-              mapping, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              mapping, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(sigma.gens());
     }
 
@@ -62,7 +62,7 @@ class SigmaTransformTest {
       var idTransform = new IdentityTransform<>(inst, Optional.empty());
       var sigma =
           new SigmaTransform<>(
-              mapping, idTransform, AqlOptions.initialOptions, AqlOptions.initialOptions);
+              mapping, idTransform, CqlOptions.initialOptions, CqlOptions.initialOptions);
       assertNotNull(sigma.sks());
     }
   }

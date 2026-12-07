@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Query;
 import catdata.cql.Schema;
@@ -76,11 +76,11 @@ public final class QueryExpFront extends QueryExp {
     this.i = Integer.parseInt(i);
     this.isBack = isBack;
     this.options = Util.toMapSafely(ops);
-    if (options.containsKey(AqlOption.simple_query_entity.name())) {
+    if (options.containsKey(CqlOption.simple_query_entity.name())) {
       throw new RuntimeException(
-          "option reserved on front keyword: " + AqlOption.simple_query_entity);
+          "option reserved on front keyword: " + CqlOption.simple_query_entity);
     }
-    options.put(AqlOption.simple_query_entity.name(), "Front");
+    options.put(CqlOption.simple_query_entity.name(), "Front");
   }
 
   @Override
@@ -89,7 +89,7 @@ public final class QueryExpFront extends QueryExp {
   }
 
   @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     var eds0 = eds.eval(env, isC);
     if (!eds0.schema.fks.isEmpty()) {
       throw new RuntimeException("Front/Back cannot be used with foreign keys.");
@@ -179,18 +179,18 @@ public final class QueryExpFront extends QueryExp {
   // left is type
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     return new Pair<>(eds.type(G), new SchExpFront(eds, Integer.toString(i)));
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.add(AqlOption.query_remove_redundancy);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.simple_query_entity);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.simple_query_entity);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   @Override

@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
@@ -30,7 +30,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     jss.type(G);
     return Unit.unit;
   }
@@ -70,7 +70,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -83,10 +83,10 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
           return;
         }
 
-        AqlOptions ops = new AqlOptions(options, env.defaults);
+        CqlOptions ops = new CqlOptions(options, env.defaults);
         Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = jss.eval(env, isC);
         Pair<TObjectIntMap<X>, TIntObjectMap<X>> m = i.algebra().intifyX(0);
-        String gname = (String) ops.getOrDefault(AqlOption.tinkerpop_graph_name);
+        String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
         StringBuffer sb = new StringBuffer(gname);
 
         for (String en : i.schema().ens) {
@@ -147,10 +147,10 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.tinkerpop_host);
-    set.add(AqlOption.tinkerpop_port);
-    set.add(AqlOption.tinkerpop_graph_name);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.tinkerpop_host);
+    set.add(CqlOption.tinkerpop_port);
+    set.add(CqlOption.tinkerpop_graph_name);
   }
 
   @Override

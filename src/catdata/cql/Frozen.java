@@ -3,7 +3,7 @@ package catdata.cql;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.It.ID;
 import catdata.cql.fdm.SlowInitialAlgebra;
 import gnu.trove.map.hash.THashMap;
@@ -35,7 +35,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
 
   private DP<Ty, En1, Sym, Fk1, Att1, String, String> dp;
 
-  public final AqlOptions options;
+  public final CqlOptions options;
   public final List<String> order;
 
   public Frozen(
@@ -48,7 +48,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
                   Term<Ty, En1, Sym, Fk1, Att1, String, String>>>
           eqs,
       Schema<Ty, En1, Sym, Fk1, Att1> schema,
-      AqlOptions options) {
+      CqlOptions options) {
     Util.assertNotNull(options);
     this.order = order;
     this.gens = gens;
@@ -64,7 +64,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
       Map<String, Chc<En1, Ty>> gens,
       Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs,
       Schema<Ty, En1, Sym, Fk1, Att1> schema,
-      AqlOptions options,
+      CqlOptions options,
       List<String> order) {
     Util.assertNotNull(options);
     this.gens = new LinkedHashMap<>();
@@ -118,7 +118,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   @Override
   public synchronized DP<Ty, En1, Sym, Fk1, Att1, String, String> dp() {
     if (dp == null) {
-      dp = AqlProver.createInstance(options, collage(), schema);
+      dp = CqlProver.createInstance(options, collage(), schema);
       return dp;
     }
     return dp;
@@ -244,10 +244,10 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   }
 
   public synchronized <Gen, Sk, X, Y> List<String> order(
-      AqlOptions options, Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I) {
+      CqlOptions options, Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I) {
 
-    if (!(Boolean) options.getOrDefault(AqlOption.eval_reorder_joins)
-        || gens().size() > (Integer) options.getOrDefault(AqlOption.eval_max_plan_depth)) {
+    if (!(Boolean) options.getOrDefault(CqlOption.eval_reorder_joins)
+        || gens().size() > (Integer) options.getOrDefault(CqlOption.eval_max_plan_depth)) {
       return order;
       //      return new ArrayList<>(Util.union(gens.keySet(), sks.keySet()));
     }

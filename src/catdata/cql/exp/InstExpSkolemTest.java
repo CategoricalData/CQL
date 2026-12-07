@@ -271,7 +271,7 @@ class InstExpSkolemTest {
      */
     @Test
     void satisfiesAKeyThatTheImportViolates() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           ExpTestHelpers.run(program("instance K = skolem I\n" + KEY + "command ok = check C K\n"));
       assertTrue(d.exn.isEmpty(), d.exn::toString);
       String msg = ExpTestHelpers.error(program(KEY + "command ok = check C I\n"));
@@ -301,7 +301,7 @@ class InstExpSkolemTest {
 
     @Test
     void isTypedAsItsInstance() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(SQL);
+      CqlTyping g = ExpTestHelpers.typing(SQL);
       assertEquals(new SchExpVar("S"), inst("I").type(g));
       assertEquals(new Pair<>(inst("I"), new InstExpVar("I")), trans("I").type(g));
       assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(inst("I").direct(g)));

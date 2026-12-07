@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.SqlTypeSide;
@@ -43,14 +43,14 @@ public class SchExpJdbcAll extends SchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.addAll(AqlOptions.proverOptionNames());
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
-    set.add(AqlOption.oracle_schema_mode);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.jdbc_quote_char);
-    set.add(AqlOption.allow_sql_import_all_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.addAll(CqlOptions.proverOptionNames());
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
+    set.add(CqlOption.oracle_schema_mode);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.jdbc_quote_char);
+    set.add(CqlOption.allow_sql_import_all_unsafe);
   }
 
   @Override
@@ -97,7 +97,7 @@ public class SchExpJdbcAll extends SchExp {
   }
 
   @Override
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
@@ -113,11 +113,11 @@ public class SchExpJdbcAll extends SchExp {
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     return new TyExpSql();
   }
 
-  public static String sqlTypeToAqlType(TypeSide<String, Sym> typeSide, String s) {
+  public static String sqlTypeToCqlType(TypeSide<String, Sym> typeSide, String s) {
     String x = s.toLowerCase();
     String y = x.substring(0, 1).toUpperCase() + x.substring(1, x.length());
     if (!typeSide.tys.contains((y))) {
@@ -127,9 +127,9 @@ public class SchExpJdbcAll extends SchExp {
   }
 
   @Override
-  public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
-    AqlOptions ops = new AqlOptions(options, env.defaults);
-    boolean allow = (boolean) ops.getOrDefault(AqlOption.allow_sql_import_all_unsafe);
+  public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
+    CqlOptions ops = new CqlOptions(options, env.defaults);
+    boolean allow = (boolean) ops.getOrDefault(CqlOption.allow_sql_import_all_unsafe);
     if (!allow) {
       throw new RuntimeException(
           "Please use jdbc_import instead.  jdbc_import_all is best-effort only and unsound (reasoning on the resulting schema and data will not respect e.g. SQL null or key semantics). Set allow_sql_import_all_unsafe=true to continue.  Also, please see services.conexus.com for a more elaborate (and sound) mechanism to translate (some of) SQL to CQL.");
@@ -139,12 +139,12 @@ public class SchExpJdbcAll extends SchExp {
     }
 
     String toGet = jdbcString;
-    String tick = (String) ops.getOrDefault(AqlOption.jdbc_quote_char);
+    String tick = (String) ops.getOrDefault(CqlOption.jdbc_quote_char);
     if (jdbcString.isBlank()) {
-      toGet = (String) ops.getOrDefault(AqlOption.jdbc_default_string);
+      toGet = (String) ops.getOrDefault(CqlOption.jdbc_default_string);
     }
-    boolean oracleSchMode = (Boolean) ops.getOrDefault(AqlOption.oracle_schema_mode);
-    boolean isHive = (boolean) ops.getOrDefault(AqlOption.jdbc_is_hive);
+    boolean oracleSchMode = (Boolean) ops.getOrDefault(CqlOption.oracle_schema_mode);
+    boolean isHive = (boolean) ops.getOrDefault(CqlOption.jdbc_is_hive);
     TypeSide<String, Sym> typeSide = SqlTypeSide.SqlTypeSide(ops);
 
     Collage<String, String, Sym, Fk, Att, Void, Void> col0 = new CCollage<>(typeSide.collage());
@@ -198,7 +198,7 @@ public class SchExpJdbcAll extends SchExp {
           }
         }
       }
-      return new Schema<>(typeSide, col0, new AqlOptions(options, env.defaults));
+      return new Schema<>(typeSide, col0, new CqlOptions(options, env.defaults));
     } catch (SQLException exn) {
       exn.printStackTrace();
       throw new RuntimeException("JDBC exception: " + exn.getMessage());

@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
@@ -39,7 +39,7 @@ public class ColimSchExpWrap extends ColimSchExp {
   }
 
   @Override
-  public SchExp getNode(String n, AqlTyping G) {
+  public SchExp getNode(String n, CqlTyping G) {
     return colim.getNode(n, G);
   }
 
@@ -78,17 +78,17 @@ public class ColimSchExpWrap extends ColimSchExp {
   }
 
   @Override
-  public Set<String> type(AqlTyping G) {
+  public Set<String> type(CqlTyping G) {
     return colim.type(G);
   }
 
   @Override
-  public TyExp typeOf(AqlTyping G) {
+  public TyExp typeOf(CqlTyping G) {
     return colim.typeOf(G);
   }
 
   @Override
-  public synchronized ColimitSchema<String> eval0(AqlEnv env, boolean isC) {
+  public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     return colim.eval(env, isC).wrap(toUser.eval(env, isC), fromUser.eval(env, isC));
   }
 
@@ -103,7 +103,7 @@ public class ColimSchExpWrap extends ColimSchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

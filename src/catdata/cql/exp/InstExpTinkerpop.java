@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Null;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -37,7 +37,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -51,13 +51,13 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.tinkerpop_host);
-    set.add(AqlOption.tinkerpop_port);
-    set.add(AqlOption.tinkerpop_graph_name);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.tinkerpop_host);
+    set.add(CqlOption.tinkerpop_port);
+    set.add(CqlOption.tinkerpop_graph_name);
   }
 
-  public Schema<String, String, Sym, Fk, Att> makeSchema(AqlEnv env, AqlOptions ops) {
+  public Schema<String, String, Sym, Fk, Att> makeSchema(CqlEnv env, CqlOptions ops) {
     return makeSch().eval(env, false);
   }
 
@@ -65,7 +65,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
    * Runs the traversal on the graph that the options name and returns what it yields, read while
    * its connection is open.
    */
-  private static List<?> traverse(AqlOptions ops, String traversal) throws Exception {
+  private static List<?> traverse(CqlOptions ops, String traversal) throws Exception {
     return PragmaExpTinkerpop.execGremlin(
         ops,
         List.of(traversal),
@@ -79,14 +79,14 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, String, Null<?>, String, Null<?>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
 
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
     Schema<String, String, Sym, Fk, Att> sch = makeSchema(env, ops);
-    String gname = (String) ops.getOrDefault(AqlOption.tinkerpop_graph_name);
+    String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
 
     Map<String, Collection<String>> ens0 = new THashMap<>(sch.ens.size(), 2);
     Map<String, Map<String, Map<Fk, String>>> fks0x = new THashMap<>(sch.ens.size(), 2);
@@ -259,8 +259,8 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
     return new SaturatedInstance<>(
         alg,
         alg,
-        (Boolean) ops.getOrDefault(AqlOption.require_consistency),
-        (Boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+        (Boolean) ops.getOrDefault(CqlOption.require_consistency),
+        (Boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe),
         true,
         null);
   }
@@ -283,7 +283,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return new SchExpTinkerpop();
   }
 

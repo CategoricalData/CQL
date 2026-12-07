@@ -4,10 +4,10 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -96,7 +96,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     return new Pair<>(F.type(G).first, F.type(G).second);
   }
 
@@ -170,19 +170,19 @@ public final class QueryExpDeltaCoEval extends QueryExp {
   }
 
   @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0 = F.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Map<
             String,
             Triple<
                 LinkedHashMap<String, Chc<String, String>>,
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new THashMap<>();
     Map<
             Att,
@@ -190,7 +190,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
@@ -249,8 +249,8 @@ public final class QueryExpDeltaCoEval extends QueryExp {
                   col.eqsAsPairs(),
                   initial.dp(),
                   initial,
-                  (Boolean) ops.getOrDefault(AqlOption.require_consistency),
-                  (Boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+                  (Boolean) ops.getOrDefault(CqlOption.require_consistency),
+                  (Boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe));
       ys.put(en2, y);
 
       DeltaInstance<
@@ -295,7 +295,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
         Term<String, String, Sym, Fk, Att, String, String> u = null;
 
         outer:
-        for (int i = 0; i < (int) ops.getOrDefault(AqlOption.toCoQuery_max_term_size); i++) {
+        for (int i = 0; i < (int) ops.getOrDefault(CqlOption.toCoQuery_max_term_size); i++) {
           Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set2 =
               applyAllSymbolsNotSk((Instance) J, set);
           for (Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void> s : set2) {
@@ -381,7 +381,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
                   (a, b) -> Util.abort(a),
                   ys.get(F0.dst.fks.get(fk2).second),
                   ys.get(F0.dst.fks.get(fk2).first),
-                  (Boolean) ops.getOrDefault(AqlOption.dont_validate_unsafe));
+                  (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
 
       DeltaTransform<
               String,
@@ -497,17 +497,17 @@ public final class QueryExpDeltaCoEval extends QueryExp {
         sks,
         F0.src,
         F0.dst,
-        new AqlOptions(ops, AqlOption.dont_validate_unsafe, true));
+        new CqlOptions(ops, CqlOption.dont_validate_unsafe, true));
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.add(AqlOption.query_remove_redundancy);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.toCoQuery_max_term_size);
-    set.add(AqlOption.dont_validate_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.toCoQuery_max_term_size);
+    set.add(CqlOption.dont_validate_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

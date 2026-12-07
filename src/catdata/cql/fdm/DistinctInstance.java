@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Schema;
@@ -98,7 +98,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     return true;
   }
 
-  public DistinctInstance(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, AqlOptions ops) {
+  public DistinctInstance(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, CqlOptions ops) {
 
     I = I0;
     Map<En, List<List<Fk>>> paths = new THashMap<>();

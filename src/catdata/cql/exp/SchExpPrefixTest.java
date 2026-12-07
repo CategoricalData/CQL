@@ -115,7 +115,7 @@ class SchExpPrefixTest {
     void isTypedAndDependsAsItsSchema() throws Exception {
       assertEquals(new TyExpVar("Ty"), exp.type(ExpTestHelpers.typing(PROGRAM)));
       assertEquals(List.of(new Pair<>("S", Kind.SCHEMA)), new ArrayList<>(exp.deps()));
-      assertSame(exp, exp.resolve(new AqlTyping(), null));
+      assertSame(exp, exp.resolve(new CqlTyping(), null));
       assertTrue(exp.options().isEmpty());
       assertEquals(ExpTestHelpers.BASE_OPTIONS, exp.allowedOptions());
       List<Exp<?>> seen = new ArrayList<>();

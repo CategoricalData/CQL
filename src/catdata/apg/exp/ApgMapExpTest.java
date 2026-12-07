@@ -15,9 +15,9 @@ import catdata.apg.exp.ApgMapExp.ApgMapExpVar;
 import catdata.apg.exp.ApgSchExp.ApgSchExpVar;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVar;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
+import catdata.cql.exp.CqlTyping;
 import java.util.Collection;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -89,13 +89,13 @@ class ApgMapExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       assertThrows(RuntimeException.class, () -> new ApgMapExpVar("missing").type(typing));
     }
 
     @Test
     void typeReturnsPairWhenDefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       Pair<ApgSchExp, ApgSchExp> pair = new Pair<>(new ApgSchExpVar("s1"), new ApgSchExpVar("s2"));
       typing.defs.apgmappings.put("m1", pair);
       assertEquals(pair, new ApgMapExpVar("m1").type(typing));
@@ -178,7 +178,7 @@ class ApgMapExpTest {
 
     @Test
     void typeThrowsOnIntermediateMismatch() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("s2", new ApgTyExpVar("ts"));
@@ -192,7 +192,7 @@ class ApgMapExpTest {
 
     @Test
     void typeSucceedsOnMatchingIntermediate() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("s2", new ApgTyExpVar("ts"));
@@ -234,8 +234,8 @@ class ApgMapExpTest {
               + "apg_mapping F = literal : S -> T { labels sLbl -> lambda v: label tLbl. "
               + body
               + " }\n";
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.exn == null ? "" : d.env.exn.getMessage();
     }
@@ -295,8 +295,8 @@ class ApgMapExpTest {
     }
 
     private String error(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.exn == null ? "" : d.env.exn.getMessage();
     }

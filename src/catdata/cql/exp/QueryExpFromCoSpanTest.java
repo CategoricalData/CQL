@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -72,7 +72,7 @@ class QueryExpFromCoSpanTest {
           ExpTestHelpers.eval(PROGRAM, "Q", Kind.QUERY);
       assertEquals(Set.of("A", "B"), q.src.ens);
       assertEquals(Set.of("X", "Y"), q.dst.ens);
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       QueryExpFromCoSpan e = ExpTestHelpers.exp(PROGRAM, "Q");
       assertEquals(new Pair<>(new SchExpVar("C"), new SchExpVar("D")), e.type(g));
     }
@@ -116,8 +116,8 @@ class QueryExpFromCoSpanTest {
           Set.copyOf(exp.deps()));
       assertEquals(
           Map.of("timeout", "5"), exp("F", "G", List.of(new Pair<>("timeout", "5"))).options());
-      assertTrue(exp.allowedOptions().contains(AqlOption.query_remove_redundancy));
-      assertTrue(exp.allowedOptions().contains(AqlOption.dont_validate_unsafe));
+      assertTrue(exp.allowedOptions().contains(CqlOption.query_remove_redundancy));
+      assertTrue(exp.allowedOptions().contains(CqlOption.dont_validate_unsafe));
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(List.of(exp, new MapExpVar("F"), new MapExpVar("G")), seen);

@@ -5,10 +5,10 @@ import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
@@ -37,7 +37,7 @@ public class CqlPivot<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> {
 
   public Instance<Ty, String, Sym, Fk, Att, X, Y, X, Y> J;
 
-  public CqlPivot(Instance<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> i, AqlOptions strat) {
+  public CqlPivot(Instance<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> i, CqlOptions strat) {
     I = i;
 
     Set<String> ens = new THashSet<>();
@@ -169,7 +169,7 @@ public class CqlPivot<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> {
             (en, x) -> attsX0.get(en).get(x),
             (x, y) -> y,
             (x, y) -> y,
-            (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
             eqsX);
 
     DP<Ty, String, Sym, Fk, Att, X, Y> dp2 =
@@ -205,8 +205,8 @@ public class CqlPivot<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> {
             eqs0,
             dp2,
             initial,
-            (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-            (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+            (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+            (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     J.validate();
   }

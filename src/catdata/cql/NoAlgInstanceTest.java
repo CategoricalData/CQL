@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -75,7 +75,7 @@ class NoAlgInstanceTest {
     assertTrue(i.allowUnsafeJava());
     var strict =
         new NoAlgInstance(
-            presentation(), SCHEMA, new AqlOptions(ops(), AqlOption.require_consistency, false));
+            presentation(), SCHEMA, new CqlOptions(ops(), CqlOption.require_consistency, false));
     assertFalse(strict.requireConsistency());
   }
 

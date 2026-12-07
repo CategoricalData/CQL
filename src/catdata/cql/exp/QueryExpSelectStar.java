@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Query;
 import java.util.Collection;
@@ -20,7 +20,7 @@ public class QueryExpSelectStar extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     Pair<SchExp, SchExp> p = Q.type(G);
     return new Pair<>(p.first, new SchExpCod(this));
   }
@@ -36,7 +36,7 @@ public class QueryExpSelectStar extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -45,7 +45,7 @@ public class QueryExpSelectStar extends QueryExp {
 
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     Query<String, String, Sym, Fk, Att, String, Fk, Att> q = Q.eval(env, isCompileTime);
 
     return Query.makeSelect(env.defaults, q);

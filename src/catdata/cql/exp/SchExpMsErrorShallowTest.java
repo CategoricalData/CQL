@@ -77,14 +77,14 @@ class SchExpMsErrorShallowTest {
 
   @Test
   void isTypedByItsTypeside() throws Exception {
-    AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+    CqlTyping g = ExpTestHelpers.typing(PROGRAM);
     assertEquals(new TyExpVar("Ty"), exp().type(g));
   }
 
   @Test
   void resolvesToItself() throws Exception {
     SchExpMsErrorShallow e = exp();
-    assertSame(e, e.resolve(new AqlTyping(), null));
+    assertSame(e, e.resolve(new CqlTyping(), null));
   }
 
   @Test
@@ -131,7 +131,7 @@ class SchExpMsErrorShallowTest {
   /** Coaccept calls the visitor's method for ms_error, not ms_error_shallow. */
   @Test
   void coacceptBuildsAnMsErrorSchema() throws Exception {
-    SchExp e = exp().coaccept(Unit.unit, new TypingInversion(), new AqlTyping());
+    SchExp e = exp().coaccept(Unit.unit, new TypingInversion(), new CqlTyping());
     assertEquals(new SchExpMsError("Other", "jdbc_string", new TyExpSql()), e);
   }
 }

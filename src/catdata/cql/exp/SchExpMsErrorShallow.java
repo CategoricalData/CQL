@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Program;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -75,7 +75,7 @@ public final class SchExpMsErrorShallow extends SchExp {
   }
 
   public Schema<String, String, Sym, Fk, Att> eval0_alt(
-      AqlEnv env, boolean isC, String jdbcString, TyExp t) {
+      CqlEnv env, boolean isC, String jdbcString, TyExp t) {
     var I = new InstExpMsError(dom, jdbcString, t).eval(env, isC);
     var ts = I.schema().typeSide;
 
@@ -151,7 +151,7 @@ public final class SchExpMsErrorShallow extends SchExp {
   }
 
   @Override
-  public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     StringBuffer sb1 = new StringBuffer();
     StringBuffer sb2 = new StringBuffer();
     try {
@@ -192,18 +192,18 @@ public final class SchExpMsErrorShallow extends SchExp {
   }
 
   @Override
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     ty.type(G);
     return ty;
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

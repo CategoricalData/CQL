@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import catdata.InteriorLabel;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.GraphExp.GraphExpVar;
@@ -93,7 +93,7 @@ class InstExpColimTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       InstExpColim<?, ?, ?, ?> e = exp(COLIMIT);
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -111,7 +111,7 @@ class InstExpColimTest {
 
     @Test
     void acceptsTransformsBetweenTheInstancesOfTheirNodes() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(statically(COLIMIT));
+      CqlTyping g = ExpTestHelpers.typing(statically(COLIMIT));
       assertEquals(new SchExpVar("S"), exp(COLIMIT).type(g));
     }
 
@@ -137,7 +137,7 @@ class InstExpColimTest {
     void failsOnAnEdgeWithoutATransform() {
       assertTrue(
           typingError(COLIMIT.replace(" edges e -> t", ""))
-              .contains("\"catdata.cql.exp.TransExp.type(catdata.cql.exp.AqlTyping)\""));
+              .contains("\"catdata.cql.exp.TransExp.type(catdata.cql.exp.CqlTyping)\""));
     }
 
     @Test
@@ -173,8 +173,8 @@ class InstExpColimTest {
           Set.copyOf(e.deps()));
       assertEquals(Set.of(new InstExpVar("I"), new InstExpVar("J")), Set.copyOf(e.direct(null)));
       assertTrue(e.options().isEmpty());
-      assertTrue(e.allowedOptions().contains(AqlOption.require_consistency));
-      assertTrue(e.allowedOptions().contains(AqlOption.allow_java_eqs_unsafe));
+      assertTrue(e.allowedOptions().contains(CqlOption.require_consistency));
+      assertTrue(e.allowedOptions().contains(CqlOption.allow_java_eqs_unsafe));
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(

@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Collections;
@@ -35,7 +35,7 @@ class SigmaChaseAlgebraTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Map<String, Set<Pair<String, String>>> extra = new HashMap<>();
       extra.put("E", Collections.emptySet());
-      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, AqlOptions.initialOptions);
+      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, CqlOptions.initialOptions);
       assertNotNull(alg);
     }
 
@@ -46,7 +46,7 @@ class SigmaChaseAlgebraTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Map<String, Set<Pair<String, String>>> extra = new HashMap<>();
       extra.put("E", Collections.emptySet());
-      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, AqlOptions.initialOptions);
+      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, CqlOptions.initialOptions);
       assertEquals(schema.ens, alg.schema().ens);
     }
 
@@ -57,7 +57,7 @@ class SigmaChaseAlgebraTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Map<String, Set<Pair<String, String>>> extra = new HashMap<>();
       extra.put("E", Collections.emptySet());
-      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, AqlOptions.initialOptions);
+      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, CqlOptions.initialOptions);
       assertEquals(1, alg.size("E"));
     }
   }
@@ -72,7 +72,7 @@ class SigmaChaseAlgebraTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Map<String, Set<Pair<String, String>>> extra = new HashMap<>();
       extra.put("E", Collections.emptySet());
-      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, AqlOptions.initialOptions);
+      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, CqlOptions.initialOptions);
       assertNotNull(alg.theInst);
     }
 
@@ -83,7 +83,7 @@ class SigmaChaseAlgebraTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Map<String, Set<Pair<String, String>>> extra = new HashMap<>();
       extra.put("E", Collections.emptySet());
-      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, AqlOptions.initialOptions);
+      var alg = new SigmaChaseAlgebra<>(mapping, inst, extra, CqlOptions.initialOptions);
       assertEquals(schema.ens, alg.theInst.schema().ens);
     }
   }
@@ -112,8 +112,8 @@ class SigmaChaseAlgebraTest {
 
     private static Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> k()
         throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       @SuppressWarnings("unchecked")
       var k =

@@ -10,8 +10,8 @@ import catdata.Chc;
 import catdata.cql.Head;
 import catdata.cql.Term;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Sym;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,9 +61,9 @@ class VampireProverTest {
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(
-            AqlParserFactory.getParser()
+    CqlMultiDriver d =
+        new CqlMultiDriver(
+            CqlParserFactory.getParser()
                 .parseProgram("typeside Ty = literal { types T constants a b : T }\n"),
             null);
     d.start();

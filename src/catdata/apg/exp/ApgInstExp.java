@@ -15,10 +15,10 @@ import catdata.apg.ApgTypeside;
 import catdata.apg.exp.ApgSchExp.ApgSchExpPlus;
 import catdata.apg.exp.ApgSchExp.ApgSchExpTerminal;
 import catdata.apg.exp.ApgSchExp.ApgSchExpTimes;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -82,7 +82,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
   }
 
   @Override
-  public abstract ApgSchExp type(AqlTyping G);
+  public abstract ApgSchExp type(CqlTyping G);
 
   @Override
   protected Map<String, String> options() {
@@ -100,7 +100,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   public static final class ApgInstExpVar extends ApgInstExp {
     public final String var;
@@ -126,11 +126,11 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public synchronized ApgInstance<Object, Object> eval0(AqlEnv env, boolean isC) {
+    public synchronized ApgInstance<Object, Object> eval0(CqlEnv env, boolean isC) {
       return env.defs.apgis.get(var);
     }
 
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       if (!G.defs.apgis.containsKey(var)) {
         throw new RuntimeException("Undefined APG instance variable: " + var);
       }
@@ -262,7 +262,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    protected synchronized ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected synchronized ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       ApgSchema<Object> ts = typeside.eval(env, isCompileTime);
       Map<Object, Pair<Object, ApgTerm<Object, Object>>> Es0 = new THashMap<>();
 
@@ -400,7 +400,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       ApgTyExp w = typeside.type(G);
       for (Exp<?> z : imports()) {
         if (z.kind() != Kind.APG_instance) {
@@ -471,14 +471,14 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       typeside.type(G);
       return typeside;
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.initial(typeside.eval(env, isCompileTime));
     }
 
@@ -538,14 +538,14 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       typeside.type(G);
       return new ApgSchExpTerminal(typeside);
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.terminal(typeside.eval(env, isCompileTime));
     }
 
@@ -611,7 +611,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       ApgSchExp a = l.type(G);
       ApgSchExp b = r.type(G);
       ApgTyExp a0 = a.type(G);
@@ -624,7 +624,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.product(l.eval(env, isCompileTime), r.eval(env, isCompileTime));
     }
 
@@ -691,12 +691,12 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.coproduct(l.eval(env, isCompileTime), r.eval(env, isCompileTime));
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       ApgSchExp a = l.type(G);
       ApgSchExp b = r.type(G);
       ApgTyExp a0 = a.type(G);
@@ -763,7 +763,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = l.type(G);
       Pair<ApgInstExp, ApgInstExp> b = r.type(G);
       if (!a.first.equals(b.first)) {
@@ -782,7 +782,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    protected ApgInstance<Object, Object> eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance<Object, Object> eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.equalize(l.eval(env, isCompileTime), r.eval(env, isCompileTime));
     }
 
@@ -842,7 +842,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = l.type(G);
       Pair<ApgInstExp, ApgInstExp> b = r.type(G);
       if (!a.first.equals(b.first)) {
@@ -861,7 +861,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    protected ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.coequalize(l.eval(env, isCompileTime), r.eval(env, isCompileTime));
     }
 
@@ -924,7 +924,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    public ApgSchExp type(AqlTyping G) {
+    public ApgSchExp type(CqlTyping G) {
       ApgSchExp j = J.type(G);
       Pair<ApgSchExp, ApgSchExp> f = F.type(G);
       if (!f.first.type(G).equals(j.type(G))) {
@@ -944,7 +944,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     }
 
     @Override
-    protected ApgInstance eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
       return F.eval(env, isCompileTime).delta(J.eval(env, isCompileTime));
     }
 

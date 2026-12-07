@@ -3,8 +3,8 @@ package catdata.provers;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 class ProgramProverTest {
 
   private static String error(String typeside) throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(
-            AqlParserFactory.getParser()
+    CqlMultiDriver d =
+        new CqlMultiDriver(
+            CqlParserFactory.getParser()
                 .parseProgram("typeside Ty = literal { types T " + typeside + " }\n"),
             null);
     d.start();
@@ -59,7 +59,7 @@ class ProgramProverTest {
   }
 
   private static String programError(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d.env.exn == null ? null : d.env.exn.getMessage();
   }

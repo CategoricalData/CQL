@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.ProcPragma;
@@ -27,7 +27,7 @@ public final class PragmaExpProc extends PragmaExp {
   public void mapSubExps(Consumer<Exp<?>> f) {}
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -68,7 +68,7 @@ public final class PragmaExpProc extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -94,5 +94,5 @@ public final class PragmaExpProc extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

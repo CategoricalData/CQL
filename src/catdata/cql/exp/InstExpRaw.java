@@ -9,10 +9,10 @@ import catdata.Pair;
 import catdata.Raw;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.It.ID;
@@ -233,7 +233,7 @@ public final class InstExpRaw
   @Override
   public synchronized Instance<
           String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> sch = schema.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(sch.collage());
 
@@ -290,11 +290,11 @@ public final class InstExpRaw
       }
     }
 
-    AqlOptions strat = new AqlOptions(options, env.defaults);
+    CqlOptions strat = new CqlOptions(options, env.defaults);
 
-    boolean interpret_as_algebra = (boolean) strat.getOrDefault(AqlOption.interpret_as_algebra);
+    boolean interpret_as_algebra = (boolean) strat.getOrDefault(CqlOption.interpret_as_algebra);
     boolean dont_check_closure =
-        (boolean) strat.getOrDefault(AqlOption.import_dont_check_closure_unsafe);
+        (boolean) strat.getOrDefault(CqlOption.import_dont_check_closure_unsafe);
     boolean interpret_as_frozen = false;
 
     if (interpret_as_algebra) {
@@ -327,8 +327,8 @@ public final class InstExpRaw
         eqs0,
         initial.dp(),
         initial,
-        (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-        (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+        (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+        (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
   }
 
   private static Instance<
@@ -341,7 +341,7 @@ public final class InstExpRaw
                       Term<String, String, Sym, Fk, Att, String, String>,
                       Term<String, String, Sym, Fk, Att, String, String>>>
               eqs0,
-          AqlOptions strat,
+          CqlOptions strat,
           boolean dont_check_closure) {
     @SuppressWarnings({"unchecked"})
     Map<String, Collection<String>> ens0 =
@@ -449,8 +449,8 @@ public final class InstExpRaw
         new SaturatedInstance<>(
             alg,
             alg,
-            (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-            (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+            (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
             true,
             null);
 
@@ -514,7 +514,7 @@ public final class InstExpRaw
                   + " at type "
                   + ty
                   + ".\n\nConsider option "
-                  + AqlOption.import_null_on_err_unsafe);
+                  + CqlOption.import_null_on_err_unsafe);
         }
 
       } catch (ClassNotFoundException ex) {
@@ -526,18 +526,18 @@ public final class InstExpRaw
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.interpret_as_algebra);
-    set.add(AqlOption.import_dont_check_closure_unsafe);
-    set.add(AqlOption.diverge_limit);
-    set.add(AqlOption.diverge_warn);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.interpret_as_algebra);
+    set.add(CqlOption.import_dont_check_closure_unsafe);
+    set.add(CqlOption.diverge_limit);
+    set.add(CqlOption.diverge_warn);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     schema.type(G);
     for (Exp<?> z : imports()) {
       if (z.kind() != Kind.INSTANCE) {
@@ -554,7 +554,7 @@ public final class InstExpRaw
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 }

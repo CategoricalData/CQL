@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.Util.UpTo;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import gnu.trove.map.hash.THashMap;
 import java.util.AbstractMap;
 import java.util.AbstractSet;
@@ -98,12 +98,12 @@ public class SkeletonInstanceWrapperInv<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @Override
   public boolean requireConsistency() {
-    return (boolean) I.options().getOrDefault(AqlOption.require_consistency);
+    return (boolean) I.options().getOrDefault(CqlOption.require_consistency);
   }
 
   @Override
   public boolean allowUnsafeJava() {
-    return (boolean) I.options().getOrDefault(AqlOption.allow_java_eqs_unsafe);
+    return (boolean) I.options().getOrDefault(CqlOption.allow_java_eqs_unsafe);
   }
 
   @Override

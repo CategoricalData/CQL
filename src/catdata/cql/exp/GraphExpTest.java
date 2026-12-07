@@ -81,7 +81,7 @@ class GraphExpTest {
       GraphExpRaw g = ExpTestHelpers.exp(PROGRAM, "G");
       assertEquals(Set.of(new Pair<>("G0", Kind.GRAPH)), Set.copyOf(g.deps()));
       assertEquals(Kind.GRAPH, g.kind());
-      assertEquals(Unit.unit, g.type(new AqlTyping()));
+      assertEquals(Unit.unit, g.type(new CqlTyping()));
       assertEquals(ExpTestHelpers.BASE_OPTIONS, g.allowedOptions());
       List<Exp<?>> seen = new ArrayList<>();
       g.map(seen::add);

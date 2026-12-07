@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.It.ID;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
@@ -111,7 +111,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
     public Frozen<Ty, En1, Sym, Fk1, Att1> toFrozen(
         Map<String, Ty> params,
         Schema<Ty, En1, Sym, Fk1, Att1> schema,
-        AqlOptions options,
+        CqlOptions options,
         Frozen<Ty, En1, Sym, Fk1, Att1> frozen) {
       Map<String, En1> fr = new THashMap<>(frozen.gens);
       Map<String, Ty> fr2 = new THashMap<>(frozen.sks);
@@ -185,8 +185,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
               Chc<String, Pair<ID, Att1>>>>
       fks = new THashMap<>();
 
-  public final Map<Fk2, AqlOptions> doNotValidate = new THashMap<>();
-  // public final AqlOptions doNotValidateAll = null;
+  public final Map<Fk2, CqlOptions> doNotValidate = new THashMap<>();
+  // public final CqlOptions doNotValidateAll = null;
 
   public final Schema<Ty, En1, Sym, Fk1, Att1> src;
   public final Schema<Ty, En2, Sym, Fk2, Att2> dst;
@@ -196,14 +196,14 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
           Triple<
               LinkedHashMap<String, Chc<En1, Ty>>,
               Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-              AqlOptions>>
+              CqlOptions>>
       conv1(Map<En2, Frozen<Ty, En1, Sym, Fk1, Att1>> ens) {
     Map<
             En2,
             Triple<
                 LinkedHashMap<String, Chc<En1, Ty>>,
                 Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ret = new THashMap<>();
     for (En2 en2 : ens.keySet()) {
       LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>();
@@ -238,9 +238,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
   }
 
   private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>
-      Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>> conv2(
+      Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> conv2(
           Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q) {
-    Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>> ret =
+    Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> ret =
         new THashMap<>(q.fks.size());
     for (Fk2 fk2 : q.fks.keySet()) {
       Transform<
@@ -304,7 +304,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
   }
 
   public static Query<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> makeSelect(
-      AqlOptions ops, Query<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> q) {
+      CqlOptions ops, Query<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> q) {
     Collage<String, String, catdata.cql.exp.Sym, Fk, Att, Void, Void> col =
         new CCollage<>(q.dst.typeSide.collage());
 
@@ -362,18 +362,18 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
                   Triple<
                       LinkedHashMap<String, Chc<En1, Ty>>,
                       Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                      AqlOptions>>
+                      CqlOptions>>
               ens2,
           Map<
                   Att2,
                   Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
               atts2,
-          Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>>
+          Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>>
               map,
           Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> map2,
           Schema<Ty, En1, Sym, Fk1, Att1> src2,
           Schema<Ty, En2, Sym, Fk2, Att2> dst2,
-          AqlOptions doNotCheckPathEqs) {
+          CqlOptions doNotCheckPathEqs) {
     return makeQuery2(
         new THashMap<>(), new THashMap<>(), ens2, atts2, map, map2, src2, dst2, doNotCheckPathEqs);
   }
@@ -387,18 +387,18 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
                   Triple<
                       LinkedHashMap<String, Chc<En1, Ty>>,
                       Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                      AqlOptions>>
+                      CqlOptions>>
               ens2,
           Map<
                   Att2,
                   Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
               atts2,
-          Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>>
+          Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>>
               map,
           Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> map2,
           Schema<Ty, En1, Sym, Fk1, Att1> src2,
           Schema<Ty, En2, Sym, Fk2, Att2> dst2,
-          AqlOptions doNotCheckPathEqs) {
+          CqlOptions doNotCheckPathEqs) {
 
     Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
         atts = new THashMap<>();
@@ -409,7 +409,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
     }
 
     boolean removeRedundantVars =
-        (boolean) doNotCheckPathEqs.getOrDefault(AqlOption.query_remove_redundancy);
+        (boolean) doNotCheckPathEqs.getOrDefault(CqlOption.query_remove_redundancy);
     if (!removeRedundantVars) {
       return new Query<>(tHashMap, tHashMap2, ens2, atts, map, map2, src2, dst2, doNotCheckPathEqs);
     }
@@ -504,11 +504,11 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
             Triple<
                 LinkedHashMap<String, Chc<En1, Ty>>,
                 Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         xens = new THashMap<>();
     Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
         xatts = new THashMap<>();
-    Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>> xfks =
+    Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> xfks =
         new THashMap<>();
 
     En1 srcEn = null;
@@ -592,11 +592,11 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
             Triple<
                 LinkedHashMap<String, Chc<En1, Ty>>,
                 Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         xens = new THashMap<>();
     Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
         xatts = new THashMap<>();
-    Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>> xfks =
+    Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> xfks =
         new THashMap<>();
     Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> xsks = new THashMap<>();
 
@@ -810,13 +810,13 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
             Triple<
                 LinkedHashMap<String, Chc<En1, Ty>>,
                 Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens;
     public final Map<
             Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
         atts;
     public final Map<
-            Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>>
+            Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>>
         fks;
     public final Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> sks;
 
@@ -874,11 +874,11 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
                 Triple<
                     LinkedHashMap<String, Chc<En1, Ty>>,
                     Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                    AqlOptions>>
+                    CqlOptions>>
             ens,
         Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
             atts,
-        Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>> fks,
+        Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> fks,
         Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> sks,
         Schema<Ty, En1, Sym, Fk1, Att1> src,
         Schema<Ty, En2, Sym, Fk2, Att2> dst) {
@@ -894,7 +894,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
     }
   }
 
-  AqlOptions doNotCheckPathEqs;
+  CqlOptions doNotCheckPathEqs;
 
   // doNotCheckPathEqs will stop construction of dps
   public Query(
@@ -905,15 +905,15 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
               Triple<
                   LinkedHashMap<String, Chc<En1, Ty>>,
                   Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                  AqlOptions>>
+                  CqlOptions>>
           ens,
       Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>>
           atts,
-      Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, AqlOptions>> fks,
+      Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> fks,
       Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> sks,
       Schema<Ty, En1, Sym, Fk1, Att1> src,
       Schema<Ty, En2, Sym, Fk2, Att2> dst,
-      AqlOptions doNotCheckPathEqs) {
+      CqlOptions doNotCheckPathEqs) {
     this.src = src;
     this.dst = dst;
     this.params = params;
@@ -959,7 +959,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
         www.put(v, Term.Sk(v));
       }
       try {
-        AqlOptions b = fks.get(fk2).second;
+        CqlOptions b = fks.get(fk2).second;
         doNotValidate.put(fk2, b);
         // System.out.println("*** " + fks.get(fk2).first.size());
         // System.out.println(fks.get(fk2).first);
@@ -974,7 +974,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
                 (x, t) -> www.get(x),
                 this.ens.get(dst.fks.get(fk2).second),
                 this.ens.get(dst.fks.get(fk2).first),
-                (boolean) b.getOrDefault(AqlOption.dont_validate_unsafe)));
+                (boolean) b.getOrDefault(CqlOption.dont_validate_unsafe)));
         // System.out.println("|||");
       } catch (Throwable thr) {
         thr.printStackTrace();
@@ -984,7 +984,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
     }
     this.atts = atts;
 
-    validate((boolean) doNotCheckPathEqs.getOrDefault(AqlOption.dont_validate_unsafe));
+    validate((boolean) doNotCheckPathEqs.getOrDefault(CqlOption.dont_validate_unsafe));
   }
 
   private void totalityCheck(Map<En2, ?> ens2, Map<Att2, ?> atts, Map<Fk2, ?> fks2) {
@@ -1524,7 +1524,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
   }
 
   public static <Ty, En, Sym, Fk, Att> Query<Ty, En, Sym, Fk, Att, En, Fk, Att> id(
-      AqlOptions options, Schema<Ty, En, Sym, Fk, Att> S, Schema<Ty, En, Sym, Fk, Att> T) {
+      CqlOptions options, Schema<Ty, En, Sym, Fk, Att> S, Schema<Ty, En, Sym, Fk, Att> T) {
     String v = ("v");
 
     Map<
@@ -1532,11 +1532,11 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
             Triple<
                 LinkedHashMap<String, Chc<En, Ty>>,
                 Collection<Eq<Ty, En, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens0 = new THashMap<>();
     Map<Att, Chc<Term<Ty, En, Sym, Fk, Att, String, String>, Agg<Ty, En, Sym, Fk, Att>>> atts0 =
         new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, En, Void, Fk, Void, String, Void>>, AqlOptions>> fks0 =
+    Map<Fk, Pair<Map<String, Term<Void, En, Void, Fk, Void, String, Void>>, CqlOptions>> fks0 =
         new THashMap<>();
     Map<Fk, Map<String, Term<Ty, En, Sym, Fk, Att, String, String>>> sks0 = new THashMap<>();
 
@@ -1601,7 +1601,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
             Triple<
                 LinkedHashMap<String, Chc<En1, Ty>>,
                 Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens2 = new THashMap<>();
     for (En2 en2 : ens.keySet()) {
       LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>();

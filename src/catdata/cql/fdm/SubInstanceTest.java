@@ -10,12 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Collections;
@@ -36,7 +36,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertEquals(1, sub.algebra().size("E"));
     }
 
@@ -44,7 +44,7 @@ class SubInstanceTest {
     void constructorWithEmptySetCreatesEmpty() {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = Collections.emptySet();
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertEquals(0, sub.algebra().size("E"));
     }
   }
@@ -57,7 +57,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertEquals(inst.schema().ens, sub.schema().ens);
     }
 
@@ -66,7 +66,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertNotNull(sub.sks());
     }
 
@@ -75,7 +75,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertNotNull(sub.dp());
     }
   }
@@ -88,7 +88,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertTrue(sub.gens().containsKey(new Pair<>("E", "e1")));
     }
 
@@ -97,7 +97,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertEquals("E", sub.gens().get(new Pair<>("E", "e1")));
     }
 
@@ -106,7 +106,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.twoElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       assertEquals(1, sub.gens().size());
     }
   }
@@ -119,7 +119,7 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       var inclusion = sub.getInclusion();
       assertSame(sub, inclusion.src());
     }
@@ -129,14 +129,14 @@ class SubInstanceTest {
       var inst = FdmTestHelpers.singleElementInstance();
       Set<Pair<String, String>> xs = new HashSet<>();
       xs.add(new Pair<>("E", "e1"));
-      var sub = new SubInstance<>(xs, inst, AqlOptions.initialOptions);
+      var sub = new SubInstance<>(xs, inst, CqlOptions.initialOptions);
       var inclusion = sub.getInclusion();
       assertSame(inst, inclusion.dst());
     }
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     assertNull(d.env.exn);
     return d;
@@ -144,7 +144,7 @@ class SubInstanceTest {
 
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> instance(
-      AqlMultiDriver d, String name) {
+      CqlMultiDriver d, String name) {
     return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
         d.env.defs.insts.get(name);
   }
@@ -174,7 +174,7 @@ class SubInstanceTest {
 
     @Test
     void answersQueriesThroughTheRowsOfTheInstance() throws Exception {
-      AqlMultiDriver d = run(PROGRAM);
+      CqlMultiDriver d = run(PROGRAM);
       var k = instance(d, "K").algebra();
       assertEquals(List.of(1, 1), List.of(k.size("A"), k.size("B")));
       var qk = instance(d, "QK").algebra();
@@ -183,7 +183,7 @@ class SubInstanceTest {
 
     @Test
     void comparesAValueOfTheSqlTypeside() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = sql
@@ -201,7 +201,7 @@ class SubInstanceTest {
 
     @Test
     void wrapsTheAlgebraOfTheInstance() throws Exception {
-      AqlMultiDriver d = run(PROGRAM);
+      CqlMultiDriver d = run(PROGRAM);
       var i = instance(d, "I");
       var k = instance(d, "K");
       var alg = k.algebra();
@@ -246,9 +246,9 @@ class SubInstanceTest {
     /** I folds onto one of its rows of A, so it is not a core; K is. */
     @Test
     void tellsWhetherAnInstanceIsACore() throws Exception {
-      AqlMultiDriver d = run(PROGRAM);
-      assertFalse(SubInstance.core0(instance(d, "I"), AqlOptions.initialOptions));
-      assertTrue(SubInstance.core0(instance(d, "K"), AqlOptions.initialOptions));
+      CqlMultiDriver d = run(PROGRAM);
+      assertFalse(SubInstance.core0(instance(d, "I"), CqlOptions.initialOptions));
+      assertTrue(SubInstance.core0(instance(d, "K"), CqlOptions.initialOptions));
     }
   }
 }

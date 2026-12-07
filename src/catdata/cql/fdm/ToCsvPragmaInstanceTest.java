@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.nio.charset.StandardCharsets;
@@ -37,7 +37,7 @@ class ToCsvPragmaInstanceTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance()
       throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
     d.start();
     return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
         d.env.defs.insts.get("I");
@@ -46,7 +46,7 @@ class ToCsvPragmaInstanceTest {
   private ToCsvPragmaInstance<String, String, Sym, Fk, Att, String, String, Object, Object> export(
       Path target, Map<String, String> options) throws Exception {
     return new ToCsvPragmaInstance<>(
-        instance(), target.toString(), new AqlOptions(options, AqlOptions.initialOptions));
+        instance(), target.toString(), new CqlOptions(options, CqlOptions.initialOptions));
   }
 
   private static String read(Path file) throws Exception {
@@ -58,7 +58,7 @@ class ToCsvPragmaInstanceTest {
 
     @Test
     void getFormatReturnsNonNull() {
-      var format = ToCsvPragmaInstance.getFormat(AqlOptions.initialOptions);
+      var format = ToCsvPragmaInstance.getFormat(CqlOptions.initialOptions);
       assertNotNull(format);
     }
   }

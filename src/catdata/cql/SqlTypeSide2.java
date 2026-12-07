@@ -28,7 +28,7 @@ public class SqlTypeSide2<Ty> {
 
   public static final SqlTypeSide2<String> FOR_TY = new SqlTypeSide2<>(ty -> ty, ("boolean"));
 
-  public synchronized TypeSide<Ty, Sym> make(TypeSide<Ty, Sym> parent, AqlOptions ops) {
+  public synchronized TypeSide<Ty, Sym> make(TypeSide<Ty, Sym> parent, CqlOptions ops) {
     if (!parent.js.java_tys.isEmpty()) {
       throw new RuntimeException("Cannot nullify java typesides");
     }

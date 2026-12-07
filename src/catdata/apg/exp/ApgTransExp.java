@@ -15,10 +15,10 @@ import catdata.apg.exp.ApgInstExp.ApgInstExpInitial;
 import catdata.apg.exp.ApgInstExp.ApgInstExpPlus;
 import catdata.apg.exp.ApgInstExp.ApgInstExpTerminal;
 import catdata.apg.exp.ApgInstExp.ApgInstExpTimes;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -111,7 +111,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   @Override
-  public abstract Pair<ApgInstExp, ApgInstExp> type(AqlTyping G);
+  public abstract Pair<ApgInstExp, ApgInstExp> type(CqlTyping G);
 
   @Override
   protected Map<String, String> options() {
@@ -129,7 +129,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   public static final class ApgTransExpVar extends ApgTransExp {
     public final String var;
@@ -155,12 +155,12 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public synchronized ApgTransform<Object, Object, Object, Object> eval0(
-        AqlEnv env, boolean isC) {
+        CqlEnv env, boolean isC) {
       return env.defs.apgms.get(var);
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       if (!G.defs.apgms.containsKey(var)) {
         throw new RuntimeException("Undefined APG morphism variable: " + var);
       }
@@ -283,7 +283,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       ApgInstance s = src.eval(env, isCompileTime);
       ApgInstance t = dst.eval(env, isCompileTime);
       if (imports.isEmpty()) {
@@ -300,7 +300,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       ApgSchExp a = src.type(G);
       ApgSchExp b = dst.type(G);
       ApgTyExp ao = a.type(G);
@@ -398,14 +398,14 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       ApgSchExp s = this.G.type(G);
       return new Pair<>(this.G, new ApgInstExpTerminal(s.type(G)));
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.terminal(G.eval(env, isCompileTime));
     }
 
@@ -454,13 +454,13 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       return new Pair<>(new ApgInstExpInitial(this.G.type(G)), this.G);
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.initial(G.eval(env, isCompileTime));
     }
 
@@ -528,7 +528,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       ApgTyExp a = G1.type(G).type(G);
       ApgTyExp b = G2.type(G).type(G);
       if (!a.equals(b)) {
@@ -539,7 +539,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.fst(G1.eval(env, isCompileTime), G2.eval(env, isCompileTime));
     }
 
@@ -603,7 +603,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       ApgTyExp a = G1.type(G).type(G);
       ApgTyExp b = G2.type(G).type(G);
       if (!a.equals(b)) {
@@ -614,7 +614,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.snd(G1.eval(env, isCompileTime), G2.eval(env, isCompileTime));
     }
 
@@ -673,7 +673,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       if (!a.first.equals(b.first)) {
@@ -684,7 +684,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.pair(h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
 
@@ -748,7 +748,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       ApgTyExp a = G1.type(G).type(G);
       ApgTyExp b = G2.type(G).type(G);
       if (!a.equals(b)) {
@@ -759,7 +759,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.inl(G1.eval(env, isCompileTime), G2.eval(env, isCompileTime));
     }
 
@@ -823,7 +823,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       ApgTyExp a = G1.type(G).type(G);
       ApgTyExp b = G2.type(G).type(G);
       if (!a.equals(b)) {
@@ -834,7 +834,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.inr(G1.eval(env, isCompileTime), G2.eval(env, isCompileTime));
     }
 
@@ -898,7 +898,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       if (!a.second.equals(b.second)) {
@@ -915,7 +915,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.Case(h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
 
@@ -974,14 +974,14 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       this.G.type(G);
       return new Pair<>(this.G, this.G);
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.id(G.eval(env, isCompileTime));
     }
 
@@ -1044,7 +1044,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       if (!a.second.equals(b.first)) {
@@ -1062,7 +1062,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     protected ApgTransform<Object, Object, Object, Object> eval0(
-        AqlEnv env, boolean isCompileTime) {
+        CqlEnv env, boolean isCompileTime) {
       return ApgOps.compose(h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
 
@@ -1110,7 +1110,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       if (!a.first.equals(b.first)) {
@@ -1130,7 +1130,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.equalizeT(h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
 
@@ -1206,7 +1206,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     protected ApgTransform<Object, Object, Object, Object> eval0(
-        AqlEnv env, boolean isCompileTime) {
+        CqlEnv env, boolean isCompileTime) {
       return ApgOps.equalizeU(
           h.eval(env, isCompileTime), h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
@@ -1222,7 +1222,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       Pair<ApgInstExp, ApgInstExp> c = h.type(G);
@@ -1278,7 +1278,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       if (!a.first.equals(b.first)) {
@@ -1298,7 +1298,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.coequalizeT(h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
 
@@ -1374,7 +1374,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.coequalizeU(
           h.eval(env, isCompileTime), h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
@@ -1390,7 +1390,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
       Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
       Pair<ApgInstExp, ApgInstExp> c = h.type(G);
@@ -1459,7 +1459,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    public Pair<ApgInstExp, ApgInstExp> type(AqlTyping G) {
+    public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
       Pair<ApgInstExp, ApgInstExp> a = h.type(G);
       ApgSchExp z = a.first.type(G);
 
@@ -1485,7 +1485,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     }
 
     @Override
-    protected ApgTransform eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgTransform eval0(CqlEnv env, boolean isCompileTime) {
       return F.eval(env, isCompileTime).deltaT(h.eval(env, isCompileTime));
     }
 

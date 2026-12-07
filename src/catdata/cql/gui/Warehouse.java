@@ -2,9 +2,9 @@ package catdata.cql.gui;
 
 import catdata.Chc;
 import catdata.Triple;
-import catdata.cql.AqlOptions;
 import catdata.cql.ColimitSchema;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
 import catdata.cql.Query;
@@ -21,19 +21,19 @@ import java.util.Map;
 
 public abstract class Warehouse<N, T> {
 
-  public Warehouse(AqlOptions options) {
+  public Warehouse(CqlOptions options) {
     this.options = options;
   }
 
   /////////////////////////////////////////////////////////////////////////////////
 
-  protected AqlOptions options;
+  protected CqlOptions options;
 
-  public AqlOptions getOptions() {
+  public CqlOptions getOptions() {
     return options;
   }
 
-  public void setOptions(AqlOptions options) {
+  public void setOptions(CqlOptions options) {
     this.options = options;
   }
 

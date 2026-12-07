@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.exp.PragmaExp.PragmaExpVisitor;
@@ -83,7 +83,7 @@ class PragmaExpTinkerpopTest {
   @Test
   void isSkippedAtCompileTime() throws Exception {
     PragmaExpTinkerpop e = new PragmaExpTinkerpop(List.of("1"), List.of());
-    AqlEnv env = new AqlEnv(ExpTestHelpers.parse(""));
+    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
@@ -92,7 +92,7 @@ class PragmaExpTinkerpopTest {
     PragmaExpTinkerpop e =
         new PragmaExpTinkerpop(
             List.of("1"), List.of(new Pair<>("tinkerpop_port", Integer.toString(server.port))));
-    Pragma p = e.eval0(new AqlEnv(ExpTestHelpers.parse("")), false);
+    Pragma p = e.eval0(new CqlEnv(ExpTestHelpers.parse("")), false);
     p.execute();
     String first = p.toString();
     p.execute();
@@ -121,9 +121,9 @@ class PragmaExpTinkerpopTest {
         e.allowedOptions()
             .containsAll(
                 Set.of(
-                    AqlOption.tinkerpop_host,
-                    AqlOption.tinkerpop_port,
-                    AqlOption.tinkerpop_graph_name)));
+                    CqlOption.tinkerpop_host,
+                    CqlOption.tinkerpop_port,
+                    CqlOption.tinkerpop_graph_name)));
     List<Exp<?>> seen = new ArrayList<>();
     e.map(seen::add);
     assertEquals(List.of(e), seen);

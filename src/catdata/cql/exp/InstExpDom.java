@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import java.util.Collection;
@@ -29,10 +29,10 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton((InstExp<?, ?, ?, ?>) t.type(G).first);
   }
 
@@ -61,7 +61,7 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y1> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     return t.eval(env, isC).src();
   }
 
@@ -71,7 +71,7 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return t.type(G).first.type(G);
   }
 }

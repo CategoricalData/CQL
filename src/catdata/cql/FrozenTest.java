@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -147,9 +147,9 @@ class FrozenTest {
     @Test
     void keepsTheGivenOrderUnlessAskedToReorder() {
       var f = abc();
-      AqlOptions off = new AqlOptions(ops(), AqlOption.eval_reorder_joins, false);
+      CqlOptions off = new CqlOptions(ops(), CqlOption.eval_reorder_joins, false);
       assertSame(f.order, f.order(off, sized(1, 1, 1)));
-      AqlOptions shallow = new AqlOptions(ops(), AqlOption.eval_max_plan_depth, 2);
+      CqlOptions shallow = new CqlOptions(ops(), CqlOption.eval_max_plan_depth, 2);
       assertSame(f.order, f.order(shallow, sized(1, 1, 1)));
     }
 

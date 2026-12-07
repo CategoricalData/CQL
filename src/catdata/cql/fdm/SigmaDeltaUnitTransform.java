@@ -2,7 +2,7 @@ package catdata.cql.fdm;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
 import catdata.cql.Term;
@@ -40,7 +40,7 @@ public class SigmaDeltaUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2,
   public SigmaDeltaUnitTransform(
       Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> f,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i,
-      AqlOptions options) {
+      CqlOptions options) {
     F = f;
     I = i;
     J = new SigmaInstance<>(F, I, options);
@@ -49,7 +49,7 @@ public class SigmaDeltaUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2,
     gens = (gen1, t) -> Term.Gen(new Pair<>(t, J.algebra().intoX(F.trans(Term.Gen(gen1)))));
     sks = (sk1, t) -> J.algebra().intoY(F.trans(Term.Sk(sk1))).convert();
 
-    // validate((Boolean) options.getOrDefault(AqlOption.dont_validate_unsafe));
+    // validate((Boolean) options.getOrDefault(CqlOption.dont_validate_unsafe));
   }
 
   @Override

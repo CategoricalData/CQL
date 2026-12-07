@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.exp.PragmaExp.PragmaExpVisitor;
@@ -89,7 +89,7 @@ class PragmaExpToJdbcQueryTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(SCHEMA).env;
+      CqlEnv env = ExpTestHelpers.run(SCHEMA).env;
       assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
     }
   }
@@ -113,7 +113,7 @@ class PragmaExpToJdbcQueryTest {
       assertEquals(
           Map.of("varchar_length", "9"),
           exp("u", List.of(new Pair<>("varchar_length", "9"))).options());
-      assertTrue(exp.allowedOptions().contains(AqlOption.varchar_length));
+      assertTrue(exp.allowedOptions().contains(CqlOption.varchar_length));
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(List.of(exp, new QueryExpVar("Q")), seen);

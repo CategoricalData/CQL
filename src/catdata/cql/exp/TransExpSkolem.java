@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
@@ -24,7 +24,7 @@ public class TransExpSkolem<Gen, Sk, X, Y>
 
   @Override
   public Pair<InstExp<Gen, Pair<X, Att>, X, Pair<X, Att>>, InstExp<Gen, Sk, X, Y>> type(
-      AqlTyping G) {
+      CqlTyping G) {
     I.type(G);
     return new Pair<>(new InstExpSkolem<>(I), I);
   }
@@ -40,7 +40,7 @@ public class TransExpSkolem<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -50,7 +50,7 @@ public class TransExpSkolem<Gen, Sk, X, Y>
   @Override
   protected Transform<
           String, String, Sym, Fk, Att, Gen, Pair<X, Att>, Gen, Sk, X, Pair<X, Att>, X, Y>
-      eval0(AqlEnv env, boolean isCompileTime) {
+      eval0(CqlEnv env, boolean isCompileTime) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isCompileTime);
 
     return new SkolemInstance<>(ii).trans;

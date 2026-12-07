@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
@@ -59,8 +59,8 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.start_ids_at);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.start_ids_at);
   }
 
   @Override
@@ -105,18 +105,18 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
   catdata.cql.ExternalCodeUtils ext;
 
   @Override
-  public synchronized Pragma eval0(AqlEnv env, boolean isC) {
-    AqlOptions op = new AqlOptions(options, env.defaults);
+  public synchronized Pragma eval0(CqlEnv env, boolean isC) {
+    CqlOptions op = new CqlOptions(options, env.defaults);
     if (isC) {
       throw new IgnoreException();
     }
     Instance<String, String, Sym, Fk, Att, String, String, X, Y> I0 = I.eval(env, isC);
-    int start = (int) op.getOrDefault(AqlOption.start_ids_at);
+    int start = (int) op.getOrDefault(CqlOption.start_ids_at);
 
     Map<String, String> map1 = new THashMap<>();
     Map<String, Function<Object, String>> map2 = new THashMap<>();
     ext = new catdata.cql.ExternalCodeUtils();
-    String lang = (String) op.getOrDefault(AqlOptions.AqlOption.graal_language);
+    String lang = (String) op.getOrDefault(CqlOptions.CqlOption.graal_language);
     for (Entry<String, Pair<String, String>> k : tycons.entrySet()) {
       Function<Object, String> f = x -> ext.invoke(lang, String.class, k.getValue().second, x);
       map1.put((k.getKey()), k.getValue().first);
@@ -164,7 +164,7 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     I.type(G);
     return Unit.unit;
   }

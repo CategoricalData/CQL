@@ -2,7 +2,7 @@ package catdata.cql.fdm;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
 import catdata.cql.Term;
@@ -36,8 +36,8 @@ public class SigmaTransform<
   public SigmaTransform(
       Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> f,
       Transform<Ty, En1, Sym, Fk1, Att1, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h,
-      AqlOptions options1,
-      AqlOptions options2) {
+      CqlOptions options1,
+      CqlOptions options2) {
     if (!h.src().schema().equals(f.src)) {
       throw new RuntimeException(
           "Source of mapping is " + f.src + " but instances are on " + h.src().schema());

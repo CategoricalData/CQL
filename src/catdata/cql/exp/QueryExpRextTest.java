@@ -92,7 +92,7 @@ class QueryExpRextTest {
       assertEquals(
           new Pair<>(new SchExpVar("S"), new SchExpVar("S")),
           e.type(ExpTestHelpers.typing(PROGRAM)));
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
   }

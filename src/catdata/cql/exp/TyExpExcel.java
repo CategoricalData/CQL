@@ -4,7 +4,7 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import java.util.Collection;
@@ -34,10 +34,10 @@ public class TyExpExcel extends TyExp {
   public void mapSubExps(Consumer<Exp<?>> f) {}
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
-  public Object type(AqlTyping G) {
+  public Object type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -49,7 +49,7 @@ public class TyExpExcel extends TyExp {
   static TypeSide<String, Sym> it;
 
   @Override
-  protected TypeSide<String, Sym> eval0(AqlEnv env, boolean isCompileTime) {
+  protected TypeSide<String, Sym> eval0(CqlEnv env, boolean isCompileTime) {
     if (it != null) return it;
 
     List<TyExp> imports = new LinkedList<>();

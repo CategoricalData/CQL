@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import java.util.Collection;
@@ -49,7 +49,7 @@ public final class TyExpSch extends TyExp {
   }
 
   @Override
-  public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
+  public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
     return schema.eval(env, isC).typeSide;
   }
 
@@ -65,9 +65,9 @@ public final class TyExpSch extends TyExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
-  public Unit type(AqlTyping t) {
+  public Unit type(CqlTyping t) {
     schema.type(t);
     return Unit.unit;
   }

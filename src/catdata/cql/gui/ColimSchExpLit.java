@@ -2,13 +2,13 @@ package catdata.cql.gui;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
 import catdata.cql.exp.ColimSchExp;
 import catdata.cql.exp.ColimSchExp.ColimSchExpVisitor;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.SchExp;
 import catdata.cql.exp.SchExp.SchExpLit;
@@ -55,7 +55,7 @@ public class ColimSchExpLit extends ColimSchExp {
   }
 
   @Override
-  protected ColimitSchema<String> eval0(AqlEnv env, boolean isCompileTime) {
+  protected ColimitSchema<String> eval0(CqlEnv env, boolean isCompileTime) {
     return c;
   }
 
@@ -70,17 +70,17 @@ public class ColimSchExpLit extends ColimSchExp {
   }
 
   @Override
-  public SchExp getNode(String n, AqlTyping G) {
+  public SchExp getNode(String n, CqlTyping G) {
     return new SchExpLit(c.nodes.get(n));
   }
 
   @Override
-  public TyExp typeOf(AqlTyping G) {
+  public TyExp typeOf(CqlTyping G) {
     return new TyExpLit(c.ty);
   }
 
   @Override
-  public Set<String> type(AqlTyping G) {
+  public Set<String> type(CqlTyping G) {
     return c.nodes.keySet();
   }
 
@@ -98,5 +98,5 @@ public class ColimSchExpLit extends ColimSchExp {
   public void mapSubExps(Consumer<Exp<?>> f) {}
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

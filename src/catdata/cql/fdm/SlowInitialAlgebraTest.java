@@ -6,14 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.DP;
 import catdata.cql.Frozen;
 import catdata.cql.Query;
 import catdata.cql.Schema;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Collections;
@@ -55,7 +55,7 @@ class SlowInitialAlgebraTest {
         freshIterator(),
         g -> g.toString(),
         s -> s.toString(),
-        AqlOptions.initialOptions);
+        CqlOptions.initialOptions);
   }
 
   @Nested
@@ -123,8 +123,8 @@ class SlowInitialAlgebraTest {
 
     @SuppressWarnings("unchecked")
     private static Frozen<String, String, Sym, Fk, Att> frozen(String en) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       var q = (Query<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.qs.get("Q");
       return q.ens.get(en);

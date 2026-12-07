@@ -1,7 +1,7 @@
 package catdata.cql.gui;
 
 import catdata.cql.Kind;
-import catdata.cql.exp.IAqlParser;
+import catdata.cql.exp.ICqlParser;
 import javax.swing.text.Segment;
 import org.fife.ui.rsyntaxtextarea.AbstractTokenMaker;
 import org.fife.ui.rsyntaxtextarea.RSyntaxUtilities;
@@ -45,7 +45,7 @@ public class CqlTokenMaker extends AbstractTokenMaker {
           || currentTokenType == Token.IDENTIFIER
           || currentTokenType == Token.OPERATOR
           || currentTokenType == Token.NULL) {
-        for (char z : IAqlParser.opsC) {
+        for (char z : ICqlParser.opsC) {
           if (z == c) {
             if (currentTokenType != Token.OPERATOR && currentTokenType != Token.NULL) {
               addToken(
@@ -332,13 +332,13 @@ public class CqlTokenMaker extends AbstractTokenMaker {
     for (Kind x : Kind.values()) {
       tokenMap.put(x.toString(), Token.RESERVED_WORD);
     }
-    for (String x : IAqlParser.res) {
+    for (String x : ICqlParser.res) {
       tokenMap.put(x, Token.RESERVED_WORD_2);
     }
-    for (String x : IAqlParser.opts) {
+    for (String x : ICqlParser.opts) {
       tokenMap.put(x, Token.FUNCTION);
     }
-    for (String x : IAqlParser.ops) {
+    for (String x : ICqlParser.ops) {
       tokenMap.put(x, Token.OPERATOR);
     }
 

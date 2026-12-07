@@ -3,9 +3,9 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -53,14 +53,14 @@ public final class EdsExpSqlNull extends EdsExp {
   }
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     TypeSide<String, Sym> ts = parent.eval(env, isC);
-    AqlOptions op = new AqlOptions(options(), env.defaults);
+    CqlOptions op = new CqlOptions(options(), env.defaults);
 
     return makeEds(Schema.terminal(SqlTypeSide2.FOR_TY.make(ts, op)), op);
   }
 
-  public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, AqlOptions op) {
+  public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
     String x = ("x");
     String y = ("y");
@@ -178,12 +178,12 @@ public final class EdsExpSqlNull extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return new SchExpEmpty(new TyExpSqlNull(parent));
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

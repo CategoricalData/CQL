@@ -12,7 +12,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVisitor;
@@ -106,7 +106,7 @@ class InstExpCsvTest {
     @Test
     void discardsTheBlockOfAnEntity() throws Exception {
       String program = program("{ A -> { n -> \"m\" options csv_import_prefix = \"p_\" } }");
-      AqlMultiDriver d = ExpTestHelpers.run(program);
+      CqlMultiDriver d = ExpTestHelpers.run(program);
       assertImportsA(
           ExpTestHelpers.<Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>>value(d, "I", Kind.INSTANCE)
               .toString());
@@ -189,7 +189,7 @@ class InstExpCsvTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(program("")).env;
+      CqlEnv env = ExpTestHelpers.run(program("")).env;
       InstExpCsv e = ExpTestHelpers.exp(program(""), "I");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -275,12 +275,12 @@ class InstExpCsvTest {
     @Test
     void isTypedByItsOwnSchema() throws Exception {
       InstExpCsv e = exp("{ options csv_file_extension = \"txt\" }");
-      AqlTyping g = ExpTestHelpers.typing(program(""));
+      CqlTyping g = ExpTestHelpers.typing(program(""));
       assertEquals(new SchExpInst<>(e), e.type(g));
       assertEquals(List.of(new Pair<>("Ty", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertTrue(e.direct(g).isEmpty());
       assertEquals(Map.of("csv_file_extension", "txt"), e.options());
-      assertTrue(e.allowedOptions().contains(AqlOption.csv_import_prefix));
+      assertTrue(e.allowedOptions().contains(CqlOption.csv_import_prefix));
       assertTrue(e.raw().get("imports").isEmpty());
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);

@@ -115,7 +115,7 @@ class MonoidalFreeDPTest {
     }
 
     /**
-     * Issue 66: the term check stops at a unary symbol, the theory check does not, so AqlProver's
+     * Issue 66: the term check stops at a unary symbol, the theory check does not, so CqlProver's
      * automatic choice, which uses the first, picks this prover and its constructor refuses.
      */
     @Test

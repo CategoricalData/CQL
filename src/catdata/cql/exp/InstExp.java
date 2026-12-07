@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.SchExp.SchExpLit;
@@ -199,9 +199,9 @@ public abstract class InstExp<Gen, Sk, X, Y>
     return Kind.INSTANCE;
   }
 
-  public abstract SchExp type(AqlTyping G);
+  public abstract SchExp type(CqlTyping G);
 
-  public abstract Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G);
+  public abstract Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G);
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
@@ -230,7 +230,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
     }
 
     @Override
-    public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+    public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
       return Collections.emptySet();
     }
 
@@ -245,7 +245,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
 
     @Override
     public synchronized Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>
-        eval0(AqlEnv env, boolean isC) {
+        eval0(CqlEnv env, boolean isC) {
       return env.defs.insts.get(var);
     }
 
@@ -269,7 +269,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
     }
 
     @Override
-    public synchronized SchExp type(AqlTyping G) {
+    public synchronized SchExp type(CqlTyping G) {
       if (!G.defs.insts.containsKey(var)) {
         throw new RuntimeException("Not an instance: " + var);
       }
@@ -277,7 +277,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}
@@ -290,7 +290,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
     public final Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> inst;
 
     @Override
-    public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+    public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
       return Collections.emptySet();
     }
 
@@ -314,7 +314,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
 
     @Override
     public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
-        AqlEnv env, boolean isC) {
+        CqlEnv env, boolean isC) {
       return inst;
     }
 
@@ -338,12 +338,12 @@ public abstract class InstExp<Gen, Sk, X, Y>
     }
 
     @Override
-    public SchExp type(AqlTyping G) {
+    public SchExp type(CqlTyping G) {
       return new SchExpLit(inst.schema());
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}

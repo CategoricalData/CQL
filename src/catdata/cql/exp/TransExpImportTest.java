@@ -95,7 +95,7 @@ class TransExpImportTest {
 
     @Test
     void isSkippedAtCompileTime() throws Exception {
-      AqlMultiDriver d = ExpTestHelpers.run(INSTANCES);
+      CqlMultiDriver d = ExpTestHelpers.run(INSTANCES);
       TransExpCsv<?, ?, ?, ?> e = csv("I", "J");
       assertThrows(IgnoreException.class, () -> e.eval0(d.env, true));
     }
@@ -115,7 +115,7 @@ class TransExpImportTest {
       assertEquals(
           Set.of(new Pair<>("I", Kind.INSTANCE), new Pair<>("J", Kind.INSTANCE)),
           Set.copyOf(csv("I", "J").deps()));
-      AqlTyping g = ExpTestHelpers.typing(INSTANCES);
+      CqlTyping g = ExpTestHelpers.typing(INSTANCES);
       assertEquals(new Pair<>(new InstExpVar("I"), new InstExpVar("J")), csv("I", "J").type(g));
       List<Exp<?>> seen = new ArrayList<>();
       TransExpCsv<?, ?, ?, ?> e = csv("I", "J");

@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
@@ -31,7 +31,7 @@ class DistinctInstanceTest {
     @Test
     void constructorSetsSchema() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       assertEquals(inst.schema().ens, distinct.schema().ens);
     }
   }
@@ -42,21 +42,21 @@ class DistinctInstanceTest {
     @Test
     void gensDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       assertNotNull(distinct.gens());
     }
 
     @Test
     void sksDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       assertNotNull(distinct.sks());
     }
 
     @Test
     void dpRejectsNonGroundEquation() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       var dp = distinct.dp();
       assertNotNull(dp.toStringProver());
     }
@@ -64,21 +64,21 @@ class DistinctInstanceTest {
     @Test
     void algebraSizePreservedOrReduced() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       assertTrue(distinct.algebra().size("E") <= inst.algebra().size("E"));
     }
 
     @Test
     void requireConsistencyDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       assertEquals(inst.requireConsistency(), distinct.requireConsistency());
     }
 
     @Test
     void allowUnsafeJavaDelegates() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       assertEquals(inst.allowUnsafeJava(), distinct.allowUnsafeJava());
     }
   }
@@ -89,7 +89,7 @@ class DistinctInstanceTest {
     @Test
     void eqsIncludesOriginalEquations() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var distinct = new DistinctInstance<>(inst, AqlOptions.initialOptions);
+      var distinct = new DistinctInstance<>(inst, CqlOptions.initialOptions);
       // eqs should not throw
       distinct.eqs((l, r) -> {});
     }
@@ -98,7 +98,7 @@ class DistinctInstanceTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> run(
       String program, String name) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     assertNull(d.env.exn);
     return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)

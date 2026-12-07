@@ -7,7 +7,7 @@ import catdata.apg.exp.ApgMapExp.ApgMapExpCoVisitor;
 import catdata.apg.exp.ApgSchExp.ApgSchExpCoVisitor;
 import catdata.apg.exp.ApgTransExp.ApgTransExpCoVisitor;
 import catdata.apg.exp.ApgTyExp.ApgTyExpCoVisitor;
-import catdata.cql.AqlSyntax;
+import catdata.cql.CqlSyntax;
 import catdata.cql.Kind;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -39,7 +39,7 @@ public interface ExpCoVisitor<R, P, E extends Exception>
     for (Kind k : Kind.class.getEnumConstants()) {
       ret.put(k, new THashSet<>());
     }
-    for (AqlSyntax x : AqlSyntax.class.getEnumConstants()) {
+    for (CqlSyntax x : CqlSyntax.class.getEnumConstants()) {
       R r = exp.apply(Unit.unit);
       Exp<?> e = covisit(params, r, x);
       ret.get(e.kind()).add(new Pair<>(r, e));
@@ -47,7 +47,7 @@ public interface ExpCoVisitor<R, P, E extends Exception>
     return ret;
   }
 
-  public default Exp<?> covisit(P params, R exp, AqlSyntax x) {
+  public default Exp<?> covisit(P params, R exp, CqlSyntax x) {
     try {
       Method clazz = this.getClass().getMethod("visit" + x, params.getClass(), exp.getClass());
 

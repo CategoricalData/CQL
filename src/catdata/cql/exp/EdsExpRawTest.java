@@ -10,8 +10,8 @@ import static org.mockito.Mockito.when;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
 import catdata.cql.Kind;
 import catdata.cql.exp.EdsExp.EdsExpVar;
 import catdata.cql.exp.EdsExp.EdsExpVisitor;
@@ -120,7 +120,7 @@ class EdsExpRawTest {
           Set.of(new Pair<>("S", Kind.SCHEMA), new Pair<>("C0", Kind.CONSTRAINTS)),
           Set.copyOf(e.deps()));
       assertEquals(List.of(new EdsExpVar("C0")), new ArrayList<>(e.imports()));
-      AqlTyping g =
+      CqlTyping g =
           ExpTestHelpers.typing(
               SCHEMA
                   + "constraints C0 = literal : S { }\nconstraints C = literal : S { imports C0 }");
@@ -189,13 +189,13 @@ class EdsExpRawTest {
     @Test
     void isAnInertExpression() throws Exception {
       EdExpRaw e = ed(ED);
-      assertEquals(Optional.of(Chc.inRight(Unit.unit)), e.type(new AqlTyping()));
+      assertEquals(Optional.of(Chc.inRight(Unit.unit)), e.type(new CqlTyping()));
       assertNull(e.options());
       assertNull(e.kind());
       assertNull(e.eval0(null, false));
       assertNull(e.deps());
       assertNull(e.Var("v"));
-      assertTrue(e.allowedOptions().containsAll(AqlOptions.proverOptionNames()));
+      assertTrue(e.allowedOptions().containsAll(CqlOptions.proverOptionNames()));
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e), seen);

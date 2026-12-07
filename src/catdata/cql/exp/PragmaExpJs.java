@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.JsPragma;
@@ -21,7 +21,7 @@ public final class PragmaExpJs extends PragmaExp {
   private final Map<String, String> options;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -65,7 +65,7 @@ public final class PragmaExpJs extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -73,8 +73,8 @@ public final class PragmaExpJs extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.js_env_name);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.js_env_name);
   }
 
   @Override

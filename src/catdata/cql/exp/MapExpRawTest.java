@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.exp.MapExp.MapExpVar;
@@ -184,13 +184,13 @@ class MapExpRawTest {
               new Pair<>("T", Kind.SCHEMA),
               new Pair<>("F0", Kind.MAPPING)),
           Set.copyOf(f.deps()));
-      assertTrue(f.allowedOptions().contains(AqlOption.dont_validate_unsafe));
+      assertTrue(f.allowedOptions().contains(CqlOption.dont_validate_unsafe));
     }
 
     @Test
     void isTypedByItsSchemas() throws Exception {
       MapExpRaw f = ExpTestHelpers.exp(mapping(BODY), "F");
-      AqlTyping g = ExpTestHelpers.typing(mapping(BODY));
+      CqlTyping g = ExpTestHelpers.typing(mapping(BODY));
       assertEquals(new Pair<>(new SchExpVar("S"), new SchExpVar("T")), f.type(g));
       List<Exp<?>> seen = new ArrayList<>();
       f.map(seen::add);
@@ -231,7 +231,7 @@ class MapExpRawTest {
     @Test
     void coacceptsTheTypingInversion() throws Exception {
       MapExpRaw f = ExpTestHelpers.exp(mapping(BODY), "F");
-      assertTrue(f.coaccept(Unit.unit, new TypingInversion(), new AqlTyping()) instanceof MapExp);
+      assertTrue(f.coaccept(Unit.unit, new TypingInversion(), new CqlTyping()) instanceof MapExp);
     }
   }
 }

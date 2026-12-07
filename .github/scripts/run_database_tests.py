@@ -398,8 +398,8 @@ def classpath(examples_root: Path) -> str:
 
 
 def render(database: Database, work: Path) -> str:
-    """Render the edited example with AqlExamples and return the page, or a
-    description of the failure if AqlExamples wrote none."""
+    """Render the edited example with CqlExamples and return the page, or a
+    description of the failure if CqlExamples wrote none."""
     examples_root = work / "classpath"
     edited = examples_root / EXAMPLE
     edited.parent.mkdir(parents=True)
@@ -417,7 +417,7 @@ def render(database: Database, work: Path) -> str:
         "-Dpolyglot.engine.WarnInterpreterOnly=false",
         "-cp",
         classpath(examples_root),
-        "catdata.cql.exp.AqlExamples",
+        "catdata.cql.exp.CqlExamples",
     ]
     try:
         done = subprocess.run(
@@ -428,12 +428,12 @@ def render(database: Database, work: Path) -> str:
             timeout=EXAMPLE_TIMEOUT_SECONDS,
             check=False,
         )
-        outcome = f"AqlExamples exited with {done.returncode}"
+        outcome = f"CqlExamples exited with {done.returncode}"
         log = done.stdout + done.stderr
     except subprocess.TimeoutExpired:
-        outcome = f"AqlExamples timed out after {EXAMPLE_TIMEOUT_SECONDS} s"
+        outcome = f"CqlExamples timed out after {EXAMPLE_TIMEOUT_SECONDS} s"
         log = ""
-    (work / "aqlexamples.log").write_text(log, encoding="utf-8")
+    (work / "cqlexamples.log").write_text(log, encoding="utf-8")
     page = site / "examples" / "JDBCSQL.html"
     if page.exists():
         return page.read_text(encoding="utf-8")

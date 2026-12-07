@@ -646,7 +646,7 @@ class SchemaTest {
               Set.of(STR),
               syms,
               Set.of(new Triple<>(Map.of("x", STR), concat, x)),
-              new AqlJs<>(
+              new CqlJs<>(
                   ops(), syms, Map.of(STR, "java.lang.String"), Map.of(STR, "x => x"), Map.of()),
               syntactic(),
               ops());

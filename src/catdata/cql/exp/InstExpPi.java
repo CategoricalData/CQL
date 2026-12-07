@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Term;
@@ -33,23 +33,23 @@ public final class InstExpPi<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.eval_max_temp_size);
-    set.add(AqlOption.eval_reorder_joins);
-    set.add(AqlOption.eval_max_plan_depth);
-    set.add(AqlOption.eval_join_selectivity);
-    set.add(AqlOption.eval_use_indices);
-    set.add(AqlOption.eval_use_sql_above);
-    set.add(AqlOption.eval_approx_sql_unsafe);
-    set.add(AqlOption.eval_sql_persistent_indices);
-    set.add(AqlOption.query_remove_redundancy);
-    set.add(AqlOption.varchar_length);
-    set.add(AqlOption.start_ids_at);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.eval_max_temp_size);
+    set.add(CqlOption.eval_reorder_joins);
+    set.add(CqlOption.eval_max_plan_depth);
+    set.add(CqlOption.eval_join_selectivity);
+    set.add(CqlOption.eval_use_indices);
+    set.add(CqlOption.eval_use_sql_above);
+    set.add(CqlOption.eval_approx_sql_unsafe);
+    set.add(CqlOption.eval_sql_persistent_indices);
+    set.add(CqlOption.query_remove_redundancy);
+    set.add(CqlOption.varchar_length);
+    set.add(CqlOption.start_ids_at);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -102,7 +102,7 @@ public final class InstExpPi<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     SchExp t0 = I.type(G);
     Pair<SchExp, SchExp> t1 = F.type(G);
 
@@ -135,7 +135,7 @@ public final class InstExpPi<Gen, Sk, X, Y>
           Y,
           Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
           Y>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     QueryExp q = new QueryExpDeltaCoEval(F, Util.toList(options));
     InstExpEval<Gen, Sk, X, Y> r = new InstExpEval<>(q, I, Util.toList(options));
 

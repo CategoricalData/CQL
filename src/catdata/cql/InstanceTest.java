@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance.IMap;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
@@ -723,7 +723,7 @@ class InstanceTest {
       Triple<
               LinkedHashMap<String, Chc<String, String>>,
               Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-              AqlOptions>
+              CqlOptions>
           u = i.unfreeze(ops());
       assertEquals(Set.of("v0", "v1", "v2"), u.first.keySet());
       assertEquals(Chc.inRight(COLOR), u.first.get("v2"));
@@ -748,7 +748,7 @@ class InstanceTest {
     void reusesTheFirstResultWithTheNewOptions() {
       var i = oneValue();
       var first = i.unfreeze(ops());
-      AqlOptions other = new AqlOptions(ops(), AqlOption.timeout, 1L);
+      CqlOptions other = new CqlOptions(ops(), CqlOption.timeout, 1L);
       var second = i.unfreeze(other);
       assertSame(first.first, second.first);
       assertSame(first.second, second.second);

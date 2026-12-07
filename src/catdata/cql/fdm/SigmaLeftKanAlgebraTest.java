@@ -8,16 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Mapping;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Collections;
@@ -64,7 +64,7 @@ class SigmaLeftKanAlgebraTest {
   private static SigmaLeftKanAlgebra<
           String, String, Sym, Fk, Att, String, Fk, Att, String, String, Object, Object>
       algebra(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> f =
         (Mapping<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.maps.get("F");
@@ -74,7 +74,7 @@ class SigmaLeftKanAlgebraTest {
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(f.dst.collage());
     i.sks().entrySet((a, b) -> col.sks().put(a, b));
     i.gens().entrySet((a, b) -> col.gens().put(a, f.ens.get(b)));
-    int reduce = (Integer) AqlOptions.initialOptions.getOrDefault(AqlOption.talg_reduction);
+    int reduce = (Integer) CqlOptions.initialOptions.getOrDefault(CqlOption.talg_reduction);
     return new SigmaLeftKanAlgebra<>(f, i, col, reduce);
   }
 
@@ -90,7 +90,7 @@ class SigmaLeftKanAlgebraTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       assertEquals(1, sigma.algebra().size("E"));
     }
   }

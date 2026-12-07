@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.ToJdbcPragmaInstance;
@@ -21,17 +21,17 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
   public final String prefix;
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
-    set.add(AqlOption.start_ids_at);
-    set.add(AqlOption.is_oracle);
-    set.add(AqlOption.emit_ids);
-    set.add(AqlOption.emit_nulls);
-    set.add(AqlOption.id_column_name);
-    set.add(AqlOption.varchar_length);
-    set.add(AqlOption.jdbc_export_truncate_after);
-    set.add(AqlOption.jdbc_quote_char);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
+    set.add(CqlOption.start_ids_at);
+    set.add(CqlOption.is_oracle);
+    set.add(CqlOption.emit_ids);
+    set.add(CqlOption.emit_nulls);
+    set.add(CqlOption.id_column_name);
+    set.add(CqlOption.varchar_length);
+    set.add(CqlOption.jdbc_export_truncate_after);
+    set.add(CqlOption.jdbc_quote_char);
   }
 
   @Override
@@ -44,7 +44,7 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
   public final InstExp<String, String, X, Y> I;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     I.type(G);
     return Unit.unit;
   }
@@ -75,11 +75,11 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
   }
 
   @Override
-  public synchronized Pragma eval0(AqlEnv env, boolean isC) {
+  public synchronized Pragma eval0(CqlEnv env, boolean isC) {
     String toGet = jdbcString;
-    AqlOptions op = new AqlOptions(options, env.defaults);
+    CqlOptions op = new CqlOptions(options, env.defaults);
     if (jdbcString.trim().isEmpty()) {
-      toGet = (String) op.getOrDefault(AqlOption.jdbc_default_string);
+      toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
     }
     if (isC) {
       throw new IgnoreException();

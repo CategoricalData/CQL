@@ -5,11 +5,11 @@ import catdata.Pair;
 import catdata.RuntimeInterruptedException;
 import catdata.Triple;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver;
-import catdata.cql.AqlProver.ProverName;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver;
+import catdata.cql.CqlProver.ProverName;
 import catdata.cql.DP;
 import catdata.cql.ED;
 import catdata.cql.Head;
@@ -261,7 +261,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               String exePath,
               Constraints eds,
               Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I,
-              AqlOptions ops) {
+              CqlOptions ops) {
     // Constraints are over CQL's own names for types, entities and symbols, so the instance is too.
     return (SaturatedInstance<
             Ty, En, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>)
@@ -298,14 +298,14 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
               String exePath,
               Constraints eds,
               Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I,
-              AqlOptions ops) {
+              CqlOptions ops) {
     Session.requireFile(exePath);
-    if (!(Boolean) ops.getOrDefault(AqlOption.egglog_allow_exists_without_unique)) {
+    if (!(Boolean) ops.getOrDefault(CqlOption.egglog_allow_exists_without_unique)) {
       refuseExistsWithoutUnique(eds, ops);
     }
     Schema<String, String, Sym, Fk, Att> schema = I.schema();
     Program program = chaseProgram(eds, I.collage().toKB());
-    boolean consistent = (Boolean) ops.getOrDefault(AqlOption.require_consistency);
+    boolean consistent = (Boolean) ops.getOrDefault(CqlOption.require_consistency);
     // Where the type side has no equations, two different terms without labelled nulls are never
     // equal, so egglog can find a contradiction itself, in the round that makes it.
     Stops stops = consistent ? Stops.of(program.names, schema) : null;
@@ -325,7 +325,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       model = new Model(egglog, program.names, schema);
     }
-    Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(AqlOption.second_prover));
+    Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(CqlOption.second_prover));
     // As CQL's own chase makes each instance on its way: one whose type algebra has equations of
     // its own, such as 1 = 2, is refused unless require_consistency = false. An instance checks
     // this only below 16,384 cells, so the result is asked here, whatever its size. Where egglog
@@ -339,7 +339,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
             ret,
             ret,
             consistent,
-            (Boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe),
+            (Boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe),
             true,
             new HashMap<>());
     // egglog's result maps into every instance that satisfies the constraints, so it is the chase
@@ -364,7 +364,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * exists unique} says; with {@code exists} alone CQL's own chase adds a witness only where none
    * is there, and egglog's result can have rows that it does not add.
    */
-  private static void refuseExistsWithoutUnique(Constraints eds, AqlOptions ops) {
+  private static void refuseExistsWithoutUnique(Constraints eds, CqlOptions ops) {
     for (ED ed : eds.eds) {
       if (!ed.Es.isEmpty() && !eds.eds.contains(Constraints.uniqueness(ed, ops))) {
         throw new RuntimeException(
@@ -1683,7 +1683,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     private final DP<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> values;
 
-    Result(Model model, AqlOptions ops, ProverName prover) {
+    Result(Model model, CqlOptions ops, ProverName prover) {
       schema = model.schema;
       generators = model.generators;
       int rowsBefore = 0;
@@ -1764,11 +1764,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
 
       // The other equations are the type algebra's, apart from those that the type side proves.
-      AqlOptions options =
-          new AqlOptions(
-              new AqlOptions(ops, AqlOption.prover, prover), AqlOption.completion_precedence, null);
+      CqlOptions options =
+          new CqlOptions(
+              new CqlOptions(ops, CqlOption.prover, prover), CqlOption.completion_precedence, null);
       var free =
-          AqlProver.createInstance(
+          CqlProver.createInstance(
               options, talg.toCollage(schema.typeSide, true), Schema.terminal(schema.typeSide));
       var left = remaining(equations, free);
       if (left.isEmpty()) {
@@ -1776,7 +1776,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       } else {
         talg.eqsNoDefns().addAll(left);
         values =
-            AqlProver.createInstance(
+            CqlProver.createInstance(
                 options, talg.toCollage(schema.typeSide, true), Schema.terminal(schema.typeSide));
       }
     }

@@ -4,8 +4,8 @@ import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlTester;
-import catdata.cql.exp.AqlEnv;
+import catdata.cql.CqlTester;
+import catdata.cql.exp.CqlEnv;
 import catdata.cql.gui.CqlCodeEditor;
 import catdata.cql.gui.WarehouseUI;
 import catdata.ide.IdeOptions.IdeOption;
@@ -55,7 +55,7 @@ import javax.swing.filechooser.FileFilter;
 public class GUI extends JPanel {
   private static final long serialVersionUID = 1L;
 
-  public static Pair<AqlEnv, String> getCurrent() {
+  public static Pair<CqlEnv, String> getCurrent() {
     CodeEditor<?, ?, ?> c = getSelectedEditor();
     if (c == null || c.lang() != Language.CQL) {
       return null;
@@ -97,9 +97,9 @@ public class GUI extends JPanel {
     menuBar.add(editMenu);
     menuBar.add(toolsMenu);
 
-    Menu aqlMenu = populateAql();
+    Menu cqlMenu = populateCql();
 
-    menuBar.add(aqlMenu);
+    menuBar.add(cqlMenu);
 
     // Menu legacyMenu = new Menu("Legacy");
     // Menu fqlMenu = new Menu("FQL");
@@ -546,10 +546,10 @@ public class GUI extends JPanel {
     return toolBar;
   }
 
-  private static Menu populateAql() {
+  private static Menu populateCql() {
     Menu menu = new Menu("CQL");
     MenuItem st = new MenuItem("Self-Test");
-    st.addActionListener(x -> AqlTester.doSelfTestGui());
+    st.addActionListener(x -> CqlTester.doSelfTestGui());
     menu.add(st);
 
     MenuItem ih = new MenuItem("Emit HTML");
@@ -568,12 +568,12 @@ public class GUI extends JPanel {
 
     MenuItem formatItem = new MenuItem("Code Format");
     menu.add(formatItem);
-    formatItem.addActionListener(x -> formatActionAql());
+    formatItem.addActionListener(x -> formatActionCql());
 
     /*
      * MenuItem html = new MenuItem("Visual Edit"); html.addActionListener(x -> {
      * CodeEditor<?, ?, ?> c = getSelectedEditor(); if (c == null) { return; } if (c
-     * instanceof AqlCodeEditor) { AqlCodeEditor a = (AqlCodeEditor) c;
+     * instanceof CqlCodeEditor) { CqlCodeEditor a = (CqlCodeEditor) c;
      * a.visualEdit(); } });
      */
     // menu.add(html);
@@ -959,7 +959,7 @@ public class GUI extends JPanel {
 
   private static void delay() {}
 
-  private static void formatActionAql() {
+  private static void formatActionCql() {
     CodeEditor<?, ?, ?> c = getSelectedEditor();
     if (c == null || !c.lang().equals(Language.CQL)) {
       return;

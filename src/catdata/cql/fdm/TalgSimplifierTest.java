@@ -10,9 +10,9 @@ import catdata.Pair;
 import catdata.cql.Head;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ class TalgSimplifierTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, catdata.cql.AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, catdata.cql.CqlOptions.initialOptions);
       // TalgSimplifier is used internally; verify the algebra works
       assertNotNull(sigma.algebra());
     }
@@ -45,15 +45,15 @@ class TalgSimplifierTest {
 
     /** The message of the error that the program stops with, or null when it runs. */
     private String error(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.exn == null ? null : d.env.exn.getMessage();
     }
 
     private Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> instance(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.defs.insts.get("I");
     }
@@ -148,9 +148,9 @@ class TalgSimplifierTest {
             Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>,
             TalgSimplifier<String, String, Sym, Fk, Att, String, String, Integer, Object>>
         simplifier(int reduce) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser()
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser()
                   .parseProgram(
                       """
                       typeside Ty = literal { types String constants x : String

@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import java.util.Collection;
@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public final class TyExpEmpty extends TyExp {
-  public Unit type(AqlTyping t) {
+  public Unit type(CqlTyping t) {
     return Unit.unit;
   }
 
@@ -33,7 +33,7 @@ public final class TyExpEmpty extends TyExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -41,7 +41,7 @@ public final class TyExpEmpty extends TyExp {
   }
 
   @Override
-  public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
+  public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
     return TypeSide.initial(env.defaults);
   }
 

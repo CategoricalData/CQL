@@ -42,16 +42,16 @@ class KBtoDPTest {
     SYMS.put("opaque", new Pair<>(List.of(STR), STR));
   }
 
-  private static final AqlJs<String, String> JAVA =
-      new AqlJs<>(
+  private static final CqlJs<String, String> JAVA =
+      new CqlJs<>(
           ops(),
           SYMS,
           Map.of(STR, "java.lang.String"),
           Map.of(STR, "x => x"),
           Map.of("twice", "x => x + x"));
 
-  private static final AqlJs<String, String> NO_JAVA =
-      new AqlJs<>(ops(), SYMS, Map.of(), Map.of(), Map.of());
+  private static final CqlJs<String, String> NO_JAVA =
+      new CqlJs<>(ops(), SYMS, Map.of(), Map.of(), Map.of());
 
   private static final Term<String, String, String, String, String, String, String> Y =
       Term.Sk("y");
@@ -141,7 +141,7 @@ class KBtoDPTest {
   }
 
   private static KBtoDP<String, String, String, String, String, String, String> dp(
-      AqlJs<String, String> js,
+      CqlJs<String, String> js,
       Function<
               Term<String, String, String, String, String, String, String>,
               Term<String, String, String, String, String, String, String>>
@@ -152,7 +152,7 @@ class KBtoDPTest {
   }
 
   private static KBtoDP<String, String, String, String, String, String, String> dp(
-      AqlJs<String, String> js, Recording dpkb) {
+      CqlJs<String, String> js, Recording dpkb) {
     return dp(js, Function.identity(), dpkb, true);
   }
 

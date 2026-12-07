@@ -68,7 +68,7 @@ class MapExpPseudoTest {
     /** The target in the typing evaluates to the colimit itself, not to the target of M. */
     @Test
     void typesTheTargetAsASchemaThatIsNotTheTarget() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       Pair<SchExp, SchExp> type = exp.type(ExpTestHelpers.typing(PROGRAM));
       assertEquals(new SchExpColim(new ColimSchExpVar("C")), type.first);
       assertEquals(sch, type.second);
@@ -100,7 +100,7 @@ class MapExpPseudoTest {
         e.map(seen::add);
         assertEquals(List.of(e, new ColimSchExpVar("C")), seen);
       }
-      assertSame(sch, sch.resolve(new AqlTyping(), null));
+      assertSame(sch, sch.resolve(new CqlTyping(), null));
     }
 
     @Test

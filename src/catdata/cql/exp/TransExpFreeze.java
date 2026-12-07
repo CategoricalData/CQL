@@ -16,7 +16,7 @@ public class TransExpFreeze {
    * //this.t = t; Q = q; }
    *
    * @Override public Pair<InstExp<Ty, En1, Sym, Fk1, Att1, X1, Y1, X1, Y1>,
-   * InstExp<Ty, En2, Sym, Fk1, Att1, X2, Y2, X2, Y2>> type(AqlTyping G) { if
+   * InstExp<Ty, En2, Sym, Fk1, Att1, X2, Y2, X2, Y2>> type(CqlTyping G) { if
    * (!t.type(G).first.type(G).equals(Q.type(G).first)) { throw new
    * RuntimeException("Source of query is " + t.type(G).first.type(G) +
    * " but transform is on " + t.type(G).first); } return null; // return new
@@ -25,7 +25,7 @@ public class TransExpFreeze {
    *
    * @Override public Transform<Ty, En1, Sym, Fk1, Att1, catdata.cql.Var,
    * catdata.cql.Var, catdata.cql.Var, catdata.cql.Var, ID, Chc<catdata.cql.Var,
-   * Pair<ID, Att1>>, ID, Chc<catdata.cql.Var, Pair<ID, Att1>>> eval0(AqlEnv env)
+   * Pair<ID, Att1>>, ID, Chc<catdata.cql.Var, Pair<ID, Att1>>> eval0(CqlEnv env)
    * { if (t.left) { return Q.eval(env).fks.get(t.l); } else { return
    * Q.eval(env).atts.get(t.r); } }
    *
@@ -50,7 +50,7 @@ public class TransExpFreeze {
    * public <R,P,E extends Exception> R accept(P params, TransExpVisitor<R, P, E>
    * v) throws E { return v.visit(params, this); }
    *
-   * @Override protected void allowedOptions(Set<AqlOption> set) { // TODO
+   * @Override protected void allowedOptions(Set<CqlOption> set) { // TODO
    * Auto-generated method stub
    *
    * }

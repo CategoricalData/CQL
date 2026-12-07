@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.FilterAlgebra;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -36,7 +36,7 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     SchExp x = I.type(G);
     TyExp xx = sch.type(G);
     if (!xx.equals(x.type(G))) {
@@ -46,12 +46,12 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -59,7 +59,7 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public Instance<String, String, Sym, Fk, Att, X, Y, X, Y> eval0(AqlEnv env, boolean isC) {
+  public Instance<String, String, Sym, Fk, Att, X, Y, X, Y> eval0(CqlEnv env, boolean isC) {
     Schema<String, String, Sym, Fk, Att> sch0 = sch.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
     if (isC) {

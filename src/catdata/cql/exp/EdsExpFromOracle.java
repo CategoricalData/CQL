@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -51,7 +51,7 @@ public final class EdsExpFromOracle extends EdsExp {
   }
 
   @Override
-  public Constraints eval0(AqlEnv env, boolean isC) {
+  public Constraints eval0(CqlEnv env, boolean isC) {
     String s =
         """
 								with constraint_colum_list as (select owner, table_name, constraint_name, listagg(column_name,',') WITHIN GROUP(order by position ) as column_list
@@ -191,7 +191,7 @@ public final class EdsExpFromOracle extends EdsExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
@@ -199,7 +199,7 @@ public final class EdsExpFromOracle extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     S.type(G);
     return S;
   }

@@ -9,8 +9,8 @@ import catdata.Chc;
 import catdata.cql.Head;
 import catdata.cql.Term;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Sym;
 import java.util.List;
 import java.util.Map;
@@ -32,9 +32,9 @@ class CongruenceProverTest {
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb(
       String equations) throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(
-            AqlParserFactory.getParser().parseProgram(TYPESIDE + equations + " }\n"), null);
+    CqlMultiDriver d =
+        new CqlMultiDriver(
+            CqlParserFactory.getParser().parseProgram(TYPESIDE + equations + " }\n"), null);
     d.start();
     typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
     return (KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String>)

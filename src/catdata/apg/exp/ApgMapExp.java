@@ -13,10 +13,10 @@ import catdata.apg.ApgSchema;
 import catdata.apg.ApgTerm;
 import catdata.apg.ApgTy;
 import catdata.apg.ApgTypeside;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -80,10 +80,10 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
-  public abstract Pair<ApgSchExp, ApgSchExp> type(AqlTyping G);
+  public abstract Pair<ApgSchExp, ApgSchExp> type(CqlTyping G);
 
   @Override
   protected Map<String, String> options() {
@@ -125,11 +125,11 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     }
 
     @Override
-    public synchronized ApgMapping<Object, Object> eval0(AqlEnv env, boolean isC) {
+    public synchronized ApgMapping<Object, Object> eval0(CqlEnv env, boolean isC) {
       return env.defs.apgmappings.get(var);
     }
 
-    public Pair<ApgSchExp, ApgSchExp> type(AqlTyping G) {
+    public Pair<ApgSchExp, ApgSchExp> type(CqlTyping G) {
       if (!G.defs.apgmappings.containsKey(var)) {
         throw new RuntimeException("Undefined APG schema mapping variable: " + var);
       }
@@ -261,7 +261,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    protected synchronized ApgMapping eval0(AqlEnv env, boolean isCompileTime) {
+    protected synchronized ApgMapping eval0(CqlEnv env, boolean isCompileTime) {
       ApgSchema<Object> s = src.eval(env, isCompileTime);
       ApgSchema<Object> t = dst.eval(env, isCompileTime);
 
@@ -455,7 +455,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     }
 
     @Override
-    public Pair<ApgSchExp, ApgSchExp> type(AqlTyping G) {
+    public Pair<ApgSchExp, ApgSchExp> type(CqlTyping G) {
       ApgTyExp a = src.type(G);
       ApgTyExp b = dst.type(G);
       if (!a.equals(b)) {
@@ -531,7 +531,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     }
 
     @Override
-    public Pair<ApgSchExp, ApgSchExp> type(AqlTyping G) {
+    public Pair<ApgSchExp, ApgSchExp> type(CqlTyping G) {
       Pair<ApgSchExp, ApgSchExp> a = h1.type(G);
       Pair<ApgSchExp, ApgSchExp> b = h2.type(G);
       if (!a.second.equals(b.first)) {
@@ -548,7 +548,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     }
 
     @Override
-    protected ApgMapping<Object, Object> eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgMapping<Object, Object> eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.composeMapping(h1.eval(env, isCompileTime), h2.eval(env, isCompileTime));
     }
 

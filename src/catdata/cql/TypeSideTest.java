@@ -15,7 +15,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -41,8 +41,8 @@ class TypeSideTest {
   private static final String BOOLEAN_CLASS = "java.lang.Boolean";
   private static final String BOOLEAN_PARSER = "x => java.lang.Boolean.parseBoolean(x)";
 
-  private static AqlOptions strictJava() {
-    return new AqlOptions(ops(), AqlOption.allow_java_eqs_unsafe, false);
+  private static CqlOptions strictJava() {
+    return new CqlOptions(ops(), CqlOption.allow_java_eqs_unsafe, false);
   }
 
   private static Term<String, Void, String, Void, Void, Void, Void> v(String name) {
@@ -109,15 +109,15 @@ class TypeSideTest {
     };
   }
 
-  private static AqlJs<String, String> js(
+  private static CqlJs<String, String> js(
       Map<String, Pair<List<String>, String>> syms,
       Map<String, String> javaTys,
       Map<String, String> parsers,
       Map<String, String> fns) {
-    return new AqlJs<>(ops(), syms, javaTys, parsers, fns);
+    return new CqlJs<>(ops(), syms, javaTys, parsers, fns);
   }
 
-  private static AqlJs<String, String> noJava(Map<String, Pair<List<String>, String>> syms) {
+  private static CqlJs<String, String> noJava(Map<String, Pair<List<String>, String>> syms) {
     return js(syms, Map.of(), Map.of(), Map.of());
   }
 
@@ -156,7 +156,7 @@ class TypeSideTest {
       Set<String> tys,
       Map<String, Pair<List<String>, String>> syms,
       Map<String, String> fns,
-      AqlOptions options) {
+      CqlOptions options) {
     return new TypeSide<>(
         tys,
         syms,
@@ -182,7 +182,7 @@ class TypeSideTest {
     void keepsItsComponents() {
       DP<String, Void, String, Void, Void, Void, Void> dp = syntactic();
       Map<String, Pair<List<String>, String>> syms = Map.of("zero", sort(N));
-      AqlJs<String, String> js = noJava(syms);
+      CqlJs<String, String> js = noJava(syms);
       TypeSide<String, String> ts = new TypeSide<>(Set.of(N), syms, Set.of(), js, dp, ops());
       assertEquals(Set.of(N), ts.tys);
       assertSame(syms, ts.syms);
@@ -217,7 +217,7 @@ class TypeSideTest {
     }
 
     /** B with t, f and not, and the ground equations not(t) = f and not(f) = t. */
-    private TypeSide<String, String> groundBools(AqlOptions options) {
+    private TypeSide<String, String> groundBools(CqlOptions options) {
       Map<String, Pair<List<String>, String>> syms = new LinkedHashMap<>();
       syms.put("t", sort(B));
       syms.put("f", sort(B));
@@ -246,7 +246,7 @@ class TypeSideTest {
     @Test
     void buildsTheDecisionProcedureOnDemandWhenValidationIsOff() {
       TypeSide<String, String> ts =
-          groundBools(new AqlOptions(ops(), AqlOption.dont_validate_unsafe, true));
+          groundBools(new CqlOptions(ops(), CqlOption.dont_validate_unsafe, true));
       assertTrue(ts.semantics().eq(Map.of(), app("not", c("t")), c("f")));
       assertSame(ts.semantics(), ts.semantics());
     }
@@ -283,7 +283,7 @@ class TypeSideTest {
                     Term<String, Void, String, Void, Void, Void, Void>,
                     Term<String, Void, String, Void, Void, Void, Void>>>
             eqs,
-        AqlJs<String, String> js) {
+        CqlJs<String, String> js) {
       return assertThrows(
               RuntimeException.class, () -> new TypeSide<>(tys, syms, eqs, js, syntactic(), ops()))
           .getMessage();

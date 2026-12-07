@@ -51,7 +51,7 @@ import catdata.apg.exp.ApgTransExp.ApgTransExpVar;
 import catdata.apg.exp.ApgTyExp;
 import catdata.apg.exp.ApgTyExp.ApgTyExpRaw;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVar;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Kind;
 import catdata.cql.exp.ColimSchExp.ColimSchExpVar;
 import catdata.cql.exp.EdsExp.EdsExpSch;
@@ -94,12 +94,12 @@ import org.jparsec.functors.Tuple4;
 import org.jparsec.functors.Tuple5;
 
 @SuppressWarnings("deprecation")
-public class CombinatorParser implements IAqlParser {
+public class CombinatorParser implements ICqlParser {
 
   public CombinatorParser() {}
 
   // public static Collection<String> getOperations() {
-  // return Collections.synchronizedCollection(Util.list(IAqlParser.ops));
+  // return Collections.synchronizedCollection(Util.list(ICqlParser.ops));
   // }
 
   private static String[] xxx() {
@@ -1074,7 +1074,7 @@ public class CombinatorParser implements IAqlParser {
 
   private static final Parser<String> option =
       Parsers.or(
-          AqlOptions.optionNames().stream()
+          CqlOptions.optionNames().stream()
               .map(x -> token(x).map(y -> y.value().toString()))
               .collect(Collectors.toList()));
 

@@ -21,7 +21,7 @@ import catdata.apg.exp.ApgSchExp.ApgSchExpTimes;
 import catdata.apg.exp.ApgSchExp.ApgSchExpVar;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVar;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import java.util.Collection;
 import java.util.Collections;
@@ -98,13 +98,13 @@ class ApgSchExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       assertThrows(RuntimeException.class, () -> new ApgSchExpVar("missing").type(typing));
     }
 
     @Test
     void typeReturnsExpWhenDefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       ApgTyExpVar tyExp = new ApgTyExpVar("ts1");
       typing.defs.apgschemas.put("s1", tyExp);
       ApgTyExp result = new ApgSchExpVar("s1").type(typing);
@@ -212,7 +212,7 @@ class ApgSchExpTest {
 
     @Test
     void typeReturnsTypeside() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       ApgSchExpRaw raw = createEmptyRaw();
       ApgTyExp result = raw.type(typing);
@@ -262,7 +262,7 @@ class ApgSchExpTest {
 
     @Test
     void typeReturnsTypeside() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       ApgTyExpVar ts = new ApgTyExpVar("ts");
       ApgSchExpInitial init = new ApgSchExpInitial(ts);
@@ -303,7 +303,7 @@ class ApgSchExpTest {
 
     @Test
     void typeReturnsTypeside() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       ApgTyExpVar ts = new ApgTyExpVar("ts");
       assertEquals(ts, new ApgSchExpTerminal(ts).type(typing));
@@ -361,7 +361,7 @@ class ApgSchExpTest {
 
     @Test
     void typeThrowsOnDifferentTypesides() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts1", Unit.unit);
       typing.defs.apgts.put("ts2", Unit.unit);
       typing.defs.apgschemas.put("a", new ApgTyExpVar("ts1"));
@@ -372,7 +372,7 @@ class ApgSchExpTest {
 
     @Test
     void typeSucceedsWithSameTypeside() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       typing.defs.apgschemas.put("a", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("b", new ApgTyExpVar("ts"));
@@ -410,7 +410,7 @@ class ApgSchExpTest {
 
     @Test
     void typeThrowsOnDifferentTypesides() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts1", Unit.unit);
       typing.defs.apgts.put("ts2", Unit.unit);
       typing.defs.apgschemas.put("a", new ApgTyExpVar("ts1"));

@@ -9,8 +9,8 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.TypeSide;
@@ -44,7 +44,7 @@ class EdsExpSqlNullTest {
     TypeSide<String, Sym> ts =
         ExpTestHelpers.eval("typeside Ty = literal { types Bool Int Str }", "Ty", Kind.TYPESIDE);
     Schema<String, String, Sym, Fk, Att> t = Schema.terminal(ts);
-    Constraints c = EdsExpSqlNull.makeEds(t, new AqlOptions(Map.of(), AqlOptions.initialOptions));
+    Constraints c = EdsExpSqlNull.makeEds(t, new CqlOptions(Map.of(), CqlOptions.initialOptions));
     assertEquals(6, c.eds.size());
     assertTrue(c.toString().contains("eq_Int"), c.toString());
     assertFalse(c.toString().contains("eq_Bool"), c.toString());
@@ -52,7 +52,7 @@ class EdsExpSqlNullTest {
 
   @Test
   void isTypedByTheEmptySchemaOfTheNullableTypeside() {
-    assertEquals(new SchExpEmpty(new TyExpSqlNull(new TyExpVar("Ty"))), exp.type(new AqlTyping()));
+    assertEquals(new SchExpEmpty(new TyExpSqlNull(new TyExpVar("Ty"))), exp.type(new CqlTyping()));
   }
 
   @Test

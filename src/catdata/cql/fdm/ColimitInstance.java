@@ -4,10 +4,10 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
@@ -64,7 +64,7 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       DMG<N, E> shape,
       Map<N, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> nodes,
       Map<E, Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y>> edges,
-      AqlOptions options) {
+      CqlOptions options) {
     for (N n : nodes.keySet()) {
       if (!nodes.get(n).schema().equals(schema)) {
         throw new RuntimeException(
@@ -225,8 +225,8 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             l,
             initial.dp(),
             initial,
-            (Boolean) options.getOrDefault(AqlOption.require_consistency),
-            (Boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+            (Boolean) options.getOrDefault(CqlOption.require_consistency),
+            (Boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe));
     //	J.validateMore();
     // validateMore();
   }

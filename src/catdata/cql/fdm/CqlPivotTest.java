@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.List;
@@ -30,28 +30,28 @@ class CqlPivotTest {
     @Test
     void constructorSetsInputInstance() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       assertSame(inst, pivot.I);
     }
 
     @Test
     void constructorCreatesIntermediateSchema() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       assertNotNull(pivot.intI);
     }
 
     @Test
     void constructorCreatesMapping() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       assertNotNull(pivot.F);
     }
 
     @Test
     void constructorCreatesTargetInstance() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       assertNotNull(pivot.J);
     }
   }
@@ -62,7 +62,7 @@ class CqlPivotTest {
     @Test
     void pivotSchemaHasOneEntityPerElement() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       // single entity "E" with one element "e1" -> intermediate schema has entity "e1"
       assertTrue(pivot.intI.ens.contains("e1"));
     }
@@ -70,7 +70,7 @@ class CqlPivotTest {
     @Test
     void pivotInstanceHasData() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       // J should have data corresponding to the pivot
       assertNotNull(pivot.J.algebra());
     }
@@ -78,14 +78,14 @@ class CqlPivotTest {
     @Test
     void pivotMappingSourceIsIntermediateSchema() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       assertSame(pivot.intI, pivot.F.src);
     }
 
     @Test
     void pivotMappingTargetIsOriginalSchema() {
       var inst = FdmTestHelpers.singleElementInstance();
-      var pivot = new CqlPivot<>(inst, AqlOptions.initialOptions);
+      var pivot = new CqlPivot<>(inst, CqlOptions.initialOptions);
       assertSame(inst.schema(), pivot.F.dst);
     }
   }
@@ -107,13 +107,13 @@ class CqlPivotTest {
     @SuppressWarnings("unchecked")
     private CqlPivot<String, String, Sym, Fk, Att, String, String, Object, Object> pivot()
         throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       var i =
           (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
               d.env.defs.insts.get("I");
-      return new CqlPivot<>(i, AqlOptions.initialOptions);
+      return new CqlPivot<>(i, CqlOptions.initialOptions);
     }
 
     private Term<String, String, Sym, Fk, Att, Object, Object> x() {
@@ -173,8 +173,8 @@ class CqlPivotTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> j(String program)
         throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       assertNull(d.env.exn);
       return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)

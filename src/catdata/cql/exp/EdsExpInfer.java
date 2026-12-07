@@ -5,8 +5,8 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Quad;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -57,7 +57,7 @@ public class EdsExpInfer extends EdsExp {
   }
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     List<ED> eds = new LinkedList<>();
     var st = ST.eval(env, isC);
     var s = S.eval(env, isC);
@@ -221,7 +221,7 @@ public class EdsExpInfer extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     var st = ST.type(G);
     var s = S.type(G);
     var t = T.type(G);
@@ -230,7 +230,7 @@ public class EdsExpInfer extends EdsExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

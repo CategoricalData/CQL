@@ -59,7 +59,7 @@ class ExpLitTest {
       constraints C2 = literal : S2 { }
       """;
 
-  private static AqlEnv env;
+  private static CqlEnv env;
 
   @BeforeAll
   static void evaluate() throws Exception {
@@ -90,8 +90,8 @@ class ExpLitTest {
     @Test
     void evaluatesToItsSchema() {
       assertSame(s, lit.eval0(env, false));
-      assertEquals(new TyExpLit(s.typeSide), lit.type(new AqlTyping()));
-      assertSame(lit, lit.resolve(new AqlTyping(), env.prog));
+      assertEquals(new TyExpLit(s.typeSide), lit.type(new CqlTyping()));
+      assertSame(lit, lit.resolve(new CqlTyping(), env.prog));
       assertTrue(lit.toString().startsWith("constant entities"), lit.toString());
       assertInert(lit);
     }
@@ -127,7 +127,7 @@ class ExpLitTest {
     @Test
     void evaluatesToItsTypeside() {
       assertSame(t, lit.eval0(env, false));
-      assertEquals(Unit.unit, lit.type(new AqlTyping()));
+      assertEquals(Unit.unit, lit.type(new CqlTyping()));
       assertTrue(lit.toString().startsWith("constant types"), lit.toString());
       assertInert(lit);
     }
@@ -164,8 +164,8 @@ class ExpLitTest {
     @Test
     void evaluatesToItsInstance() {
       assertSame(i, lit.eval0(env, false));
-      assertEquals(new SchExpLit(i.schema()), lit.type(new AqlTyping()));
-      assertTrue(lit.direct(new AqlTyping()).isEmpty());
+      assertEquals(new SchExpLit(i.schema()), lit.type(new CqlTyping()));
+      assertTrue(lit.direct(new CqlTyping()).isEmpty());
       assertTrue(lit.toString().startsWith("InstExpLit "), lit.toString());
       assertInert(lit);
     }
@@ -204,7 +204,7 @@ class ExpLitTest {
     void evaluatesToItsMapping() {
       assertSame(m, lit.eval0(env, false));
       assertEquals(
-          new Pair<>(new SchExpLit(m.src), new SchExpLit(m.dst)), lit.type(new AqlTyping()));
+          new Pair<>(new SchExpLit(m.src), new SchExpLit(m.dst)), lit.type(new CqlTyping()));
       assertTrue(lit.toString().startsWith("constant "), lit.toString());
       assertInert(lit);
     }
@@ -256,7 +256,7 @@ class ExpLitTest {
     void evaluatesToItsTransform() {
       assertSame(t, lit.eval0(env, false));
       Pair<InstExp<String, String, String, String>, InstExp<String, String, String, String>> type =
-          lit.type(new AqlTyping());
+          lit.type(new CqlTyping());
       assertEquals(new InstExpLit<>(t.src()).toString(), type.first.toString());
       assertEquals(t.toString(), lit.toString());
       assertInert(lit);
@@ -293,7 +293,7 @@ class ExpLitTest {
     @Test
     void evaluatesToItsConstraints() {
       assertSame(c, lit.eval0(env, false));
-      assertEquals(new SchExpLit(c.schema), lit.type(new AqlTyping()));
+      assertEquals(new SchExpLit(c.schema), lit.type(new CqlTyping()));
       assertFalse(lit.isVar());
       assertEquals(c.toString(), lit.toString());
       assertInert(lit);

@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.cql.Instance;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import org.junit.jupiter.api.Nested;
@@ -91,13 +91,13 @@ class DiffInstanceTest {
 
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
-      AqlMultiDriver d, String name) {
+      CqlMultiDriver d, String name) {
     return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
         d.env.defs.insts.get(name);
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -113,7 +113,7 @@ class DiffInstanceTest {
 
     @Test
     void keepsTheRowsThatTheOtherInstanceLacks() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               TYPESIDE
                   + """
@@ -132,7 +132,7 @@ class DiffInstanceTest {
     /** The difference is built with allowUnsafeJava true, but reports its requireConsistency. */
     @Test
     void reportsItsConsistencyFlagForBothFlags() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               TYPESIDE
                   + """
@@ -146,7 +146,7 @@ class DiffInstanceTest {
 
     @Test
     void rejectsAnotherTypeAlgebra() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               TYPESIDE
                   + """
@@ -164,7 +164,7 @@ class DiffInstanceTest {
     @Test
     void failsOnATypeAlgebraWithAnEquation() throws Exception {
       String opts = " options require_consistency = false }";
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               TYPESIDE
                   + "instance I = literal : S { generators a1 a2 : A"

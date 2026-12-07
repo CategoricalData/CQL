@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver.ProverName;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver.ProverName;
 import catdata.cql.exp.Sym;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -100,10 +100,10 @@ class SqlTypeSide2Test {
   }
 
   /** The auto prover finds no prover for a nullified theory with a binary symbol. */
-  private static AqlOptions programProver() {
-    return new AqlOptions(
-        new AqlOptions(ops(), AqlOption.prover, ProverName.program),
-        AqlOption.program_allow_nontermination_unsafe,
+  private static CqlOptions programProver() {
+    return new CqlOptions(
+        new CqlOptions(ops(), CqlOption.prover, ProverName.program),
+        CqlOption.program_allow_nontermination_unsafe,
         true);
   }
 

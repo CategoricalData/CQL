@@ -24,7 +24,7 @@ import catdata.apg.exp.ApgSchExp.ApgSchExpVar;
 import catdata.apg.exp.ApgTransExp.ApgTransExpVar;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVar;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import java.util.Collection;
 import java.util.HashSet;
@@ -94,13 +94,13 @@ class ApgInstExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       assertThrows(RuntimeException.class, () -> new ApgInstExpVar("missing").type(typing));
     }
 
     @Test
     void typeReturnsSchExpWhenDefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       ApgSchExpVar schExp = new ApgSchExpVar("s1");
       typing.defs.apgis.put("i1", schExp);
       assertEquals(schExp, new ApgInstExpVar("i1").type(typing));
@@ -156,7 +156,7 @@ class ApgInstExpTest {
 
     @Test
     void typeReturnsTypeside() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       ApgTyExpVar tyExp = new ApgTyExpVar("ts");
       typing.defs.apgschemas.put("s", tyExp);
       ApgSchExpVar sch = new ApgSchExpVar("s");
@@ -198,7 +198,7 @@ class ApgInstExpTest {
 
     @Test
     void typeReturnsSchExpTerminal() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       ApgTyExpVar ts = new ApgTyExpVar("ts");
       ApgSchExp result = new ApgInstExpTerminal(ts).type(typing);
@@ -249,7 +249,7 @@ class ApgInstExpTest {
 
     @Test
     void typeThrowsOnDifferentTypesides() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("ts1", Unit.unit);
       typing.defs.apgts.put("ts2", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts1"));

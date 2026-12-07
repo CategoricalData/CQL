@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Term;
 import catdata.cql.Transform;
@@ -109,7 +109,7 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
                   Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>,
                   Chc<String, String>>,
               Y2>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<GEn, Sk2, X2, Y2>> x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).first)) {
       throw new RuntimeException(
@@ -156,7 +156,7 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
           Y1,
           Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
           Y2>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     QueryExp q = new QueryExpDeltaCoEval(F, Util.toList(options1));
     return new TransExpEval<>(q, t, Util.toList(options2)).eval0(env, isC);
   }
@@ -176,20 +176,20 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.eval_max_temp_size);
-    set.add(AqlOption.eval_reorder_joins);
-    set.add(AqlOption.eval_max_plan_depth);
-    set.add(AqlOption.eval_join_selectivity);
-    set.add(AqlOption.eval_use_indices);
-    set.add(AqlOption.eval_use_sql_above);
-    set.add(AqlOption.eval_approx_sql_unsafe);
-    set.add(AqlOption.eval_sql_persistent_indices);
-    set.add(AqlOption.query_remove_redundancy);
-    set.add(AqlOption.varchar_length);
-    set.add(AqlOption.start_ids_at);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.eval_max_temp_size);
+    set.add(CqlOption.eval_reorder_joins);
+    set.add(CqlOption.eval_max_plan_depth);
+    set.add(CqlOption.eval_join_selectivity);
+    set.add(CqlOption.eval_use_indices);
+    set.add(CqlOption.eval_use_sql_above);
+    set.add(CqlOption.eval_approx_sql_unsafe);
+    set.add(CqlOption.eval_sql_persistent_indices);
+    set.add(CqlOption.query_remove_redundancy);
+    set.add(CqlOption.varchar_length);
+    set.add(CqlOption.start_ids_at);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

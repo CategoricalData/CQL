@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.fdm.CoEvalTransform;
@@ -44,10 +44,10 @@ public class TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
+  protected void allowedOptions(Set<CqlOption> set) {
 
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
   }
 
   public TransExpCoEval(
@@ -75,7 +75,7 @@ public class TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
               Chc<Triple<String, X2, String>, Y2>,
               Integer,
               Chc<Chc<Triple<String, X2, String>, Y2>, Pair<Integer, Att>>>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     if (!t.type(G).first.type(G).equals(Q.type(G).second)) {
       throw new RuntimeException(
           "Target of query is "
@@ -102,7 +102,7 @@ public class TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
           Chc<Chc<Triple<String, X1, String>, Y1>, Pair<Integer, Att>>,
           Integer,
           Chc<Chc<Triple<String, X2, String>, Y2>, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       Q.eval(env, true);
       t.eval(env, true);
@@ -111,8 +111,8 @@ public class TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     return new CoEvalTransform<>(
         Q.eval(env, false),
         t.eval(env, false),
-        new AqlOptions(options1, env.defaults),
-        new AqlOptions(options2, env.defaults));
+        new CqlOptions(options1, env.defaults),
+        new CqlOptions(options2, env.defaults));
   }
 
   @Override

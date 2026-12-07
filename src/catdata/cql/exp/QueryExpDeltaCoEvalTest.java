@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -153,7 +153,7 @@ class QueryExpDeltaCoEvalTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
       QueryExpDeltaCoEval e = ExpTestHelpers.exp(PROGRAM, "Q");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -177,12 +177,12 @@ class QueryExpDeltaCoEvalTest {
     void dependsOnItsMapping() throws Exception {
       assertEquals(List.of(new Pair<>("F", Kind.MAPPING)), new ArrayList<>(exp.deps()));
       assertEquals(Map.of("timeout", "5"), exp("F", List.of(new Pair<>("timeout", "5"))).options());
-      assertTrue(exp.allowedOptions().contains(AqlOptions.AqlOption.toCoQuery_max_term_size));
-      assertTrue(exp.allowedOptions().containsAll(AqlOptions.proverOptionNames()));
+      assertTrue(exp.allowedOptions().contains(CqlOptions.CqlOption.toCoQuery_max_term_size));
+      assertTrue(exp.allowedOptions().containsAll(CqlOptions.proverOptionNames()));
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(List.of(exp, new MapExpVar("F")), seen);
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new SchExpVar("C"), new SchExpVar("D")), exp.type(g));
     }
 

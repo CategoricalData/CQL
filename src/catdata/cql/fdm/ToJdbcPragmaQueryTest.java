@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Query;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.sql.Connection;
@@ -31,7 +31,7 @@ class ToJdbcPragmaQueryTest {
     @Test
     void toSQLViewsReturnsNonNull() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var result =
           ToJdbcPragmaQuery.toSQLViews("src_", "dst_", "id", "VARCHAR(255)", "\"", query, 255);
       assertNotNull(result);
@@ -42,7 +42,7 @@ class ToJdbcPragmaQueryTest {
     @Test
     void toSQLViewsGeneratesSQLStatements() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var result =
           ToJdbcPragmaQuery.toSQLViews("src_", "dst_", "id", "VARCHAR(255)", "\"", query, 255);
       assertFalse(result.first.isEmpty());
@@ -51,7 +51,7 @@ class ToJdbcPragmaQueryTest {
     @Test
     void toSQLViewsGeneratesDropAndCreate() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var result =
           ToJdbcPragmaQuery.toSQLViews("src_", "dst_", "id", "VARCHAR(255)", "\"", query, 255);
       assertEquals(2, result.first.size());
@@ -62,7 +62,7 @@ class ToJdbcPragmaQueryTest {
     @Test
     void toSQLViewsPopulatesSecondMap() {
       var schema = FdmTestHelpers.singleEntitySchema();
-      var query = Query.id(AqlOptions.initialOptions, schema, schema);
+      var query = Query.id(CqlOptions.initialOptions, schema, schema);
       var result =
           ToJdbcPragmaQuery.toSQLViews("src_", "dst_", "id", "VARCHAR(255)", "\"", query, 255);
       assertTrue(result.second.containsKey("E"));
@@ -81,7 +81,7 @@ class ToJdbcPragmaQueryTest {
   @SuppressWarnings("unchecked")
   private static Query<String, String, Sym, Fk, Att, String, Fk, Att> query(String program)
       throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return (Query<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.qs.get("Q");
   }
@@ -105,9 +105,9 @@ class ToJdbcPragmaQueryTest {
         Statement s = c.createStatement()) {
       s.execute("create table \"s_A\" (\"id\" varchar(64), \"n\" varchar(64))");
       s.execute("insert into \"s_A\" values ('1', 'hello'), ('2', 'bye')");
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser().parseProgram(program.replace("URL", url)), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser().parseProgram(program.replace("URL", url)), null);
       d.start();
       List<String> rows = new ArrayList<>();
       if (d.env.exn == null) {
@@ -207,14 +207,14 @@ class ToJdbcPragmaQueryTest {
     @Test
     void reportsTheErrorOfTheDatabase() throws Exception {
       String program = EXPORT.replace("ATT", "m").replace("URL", "jdbc:h2:mem:jdbcquery_empty");
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       String msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Table \"s_A\" not found"), msg);
       var p =
           new ToJdbcPragmaQuery<>(
-              "s_", "d_", query(program), "jdbc:h2:mem:unused", AqlOptions.initialOptions);
+              "s_", "d_", query(program), "jdbc:h2:mem:unused", CqlOptions.initialOptions);
       assertTrue(p.toString().startsWith("export_jdbc_query drop view"), p.toString());
     }
 

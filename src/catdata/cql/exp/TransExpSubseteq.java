@@ -21,7 +21,7 @@ public class TransExpSubseteq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  public Pair type(AqlTyping G) {
+  public Pair type(CqlTyping G) {
     if (Q1.type(G).equals(Q2.type(G))) {
       return new Pair<>(new InstExpFrozen(Q1, "Q"), new InstExpFrozen(Q2, "Q"));
     }
@@ -49,7 +49,7 @@ public class TransExpSubseteq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
 
   @Override
   protected Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     var q1 = Q1.eval(env, isCompileTime);
     var q2 = Q2.eval(env, isCompileTime);
 

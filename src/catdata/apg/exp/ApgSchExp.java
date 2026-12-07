@@ -9,10 +9,10 @@ import catdata.apg.ApgOps;
 import catdata.apg.ApgSchema;
 import catdata.apg.ApgTy;
 import catdata.apg.ApgTypeside;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
   @Override
-  public abstract ApgTyExp type(AqlTyping G);
+  public abstract ApgTyExp type(CqlTyping G);
 
   public abstract <R, P> R accept(P param, ApgSchExpVisitor<R, P> v);
 
@@ -73,7 +73,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   protected Map<String, String> options() {
@@ -115,11 +115,11 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     }
 
     @Override
-    public synchronized ApgSchema<Object> eval0(AqlEnv env, boolean isC) {
+    public synchronized ApgSchema<Object> eval0(CqlEnv env, boolean isC) {
       return env.defs.apgschemas.get(var);
     }
 
-    public ApgTyExp type(AqlTyping G) {
+    public ApgTyExp type(CqlTyping G) {
       if (!G.defs.apgschemas.containsKey(var)) {
         throw new RuntimeException("Undefined APG schema variable: " + var);
       }
@@ -243,7 +243,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    protected synchronized ApgSchema eval0(AqlEnv env, boolean isCompileTime) {
+    protected synchronized ApgSchema eval0(CqlEnv env, boolean isCompileTime) {
       ApgTypeside ts = typeside.eval(env, isCompileTime);
 
       Map<String, ApgTy<String>> Ls0 = new THashMap<>(Ls);
@@ -355,7 +355,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     }
 
     @Override
-    public ApgTyExp type(AqlTyping G) {
+    public ApgTyExp type(CqlTyping G) {
       typeside.type(G);
       for (Exp<?> z : imports()) {
         if (z.kind() != Kind.APG_schema) {
@@ -427,14 +427,14 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     }
 
     @Override
-    public ApgTyExp type(AqlTyping G) {
+    public ApgTyExp type(CqlTyping G) {
       typeside.type(G);
       return typeside;
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgSchema eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgSchema eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.initialSchema(typeside.eval(env, isCompileTime));
     }
 
@@ -493,14 +493,14 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     }
 
     @Override
-    public ApgTyExp type(AqlTyping G) {
+    public ApgTyExp type(CqlTyping G) {
       typeside.type(G);
       return typeside;
     }
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgSchema eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgSchema eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.terminalSchema(typeside.eval(env, isCompileTime));
     }
 
@@ -565,7 +565,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     }
 
     @Override
-    public ApgTyExp type(AqlTyping G) {
+    public ApgTyExp type(CqlTyping G) {
       ApgTyExp a = l.type(G);
       ApgTyExp b = r.type(G);
       if (!a.equals(b)) {
@@ -576,7 +576,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgSchema eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgSchema eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.productSchema(l.eval(env, isCompileTime), r.eval(env, isCompileTime));
     }
 
@@ -642,12 +642,12 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @SuppressWarnings("rawtypes")
     @Override
-    protected ApgSchema eval0(AqlEnv env, boolean isCompileTime) {
+    protected ApgSchema eval0(CqlEnv env, boolean isCompileTime) {
       return ApgOps.coproductSchema(l.eval(env, isCompileTime), r.eval(env, isCompileTime));
     }
 
     @Override
-    public ApgTyExp type(AqlTyping G) {
+    public ApgTyExp type(CqlTyping G) {
       ApgTyExp a = l.type(G);
       ApgTyExp b = r.type(G);
       if (!a.equals(b)) {

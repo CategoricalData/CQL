@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Term;
@@ -48,7 +48,7 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
   }
 
   @Override
-  public synchronized Constraints eval0(AqlEnv env, boolean isC) {
+  public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     var i = I.eval(env, isC);
     var j = J.eval(env, isC);
     List<ED> ls = new LinkedList<>();
@@ -140,7 +140,7 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     var st = I.type(G);
     var s = J.type(G);
     if (!st.equals(s)) {
@@ -151,7 +151,7 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

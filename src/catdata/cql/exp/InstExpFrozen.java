@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Frozen;
 import catdata.cql.It.ID;
 import catdata.cql.Kind;
@@ -66,12 +66,12 @@ public final class InstExpFrozen extends InstExp<String, String, ID, Chc<String,
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return Q.type(G).first;
   }
 
   @Override
-  public synchronized Frozen<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public synchronized Frozen<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     if (Q.eval(env, isC).ens.containsKey((I))) {
       return Q.eval(env, isC).ens.get((I));
     }
@@ -84,10 +84,10 @@ public final class InstExpFrozen extends InstExp<String, String, ID, Chc<String,
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

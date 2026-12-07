@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.fdm.DeltaTransform;
@@ -67,7 +67,7 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   public synchronized Pair<
           InstExp<Pair<String, X1>, Y1, Pair<String, X1>, Y1>,
           InstExp<Pair<String, X2>, Y2, Pair<String, X2>, Y2>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     Pair<InstExp<Gen, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).second)) {
       throw new RuntimeException(
@@ -98,7 +98,7 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
           Y1,
           Pair<String, X2>,
           Y2>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       F.eval(env, true);
       t.eval(env, true);
@@ -118,5 +118,5 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.fdm.SigmaDeltaCounitTransform;
@@ -27,10 +27,10 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   public final MapExp F;
@@ -91,14 +91,14 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
           Chc<Y, Pair<Integer, Att>>,
           X,
           Y>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       F.eval(env, true);
       I.eval(env, true);
       throw new IgnoreException();
     }
     return new SigmaDeltaCounitTransform<>(
-        F.eval(env, false), I.eval(env, false), new AqlOptions(options, env.defaults));
+        F.eval(env, false), I.eval(env, false), new CqlOptions(options, env.defaults));
   }
 
   @Override
@@ -114,7 +114,7 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
   @Override
   public Pair<
           InstExp<Pair<String, X>, Y, Integer, Chc<Y, Pair<Integer, Att>>>, InstExp<Gen, Sk, X, Y>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     SchExp x = I.type(G);
     if (!G.eq(x, F.type(G).second)) {
       throw new RuntimeException(

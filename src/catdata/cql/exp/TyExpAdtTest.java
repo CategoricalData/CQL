@@ -100,9 +100,9 @@ class TyExpAdtTest {
 
     @Test
     void evaluatesToNothing() throws Exception {
-      assertNull(EXP.eval0(new AqlEnv(ExpTestHelpers.parse("")), false));
+      assertNull(EXP.eval0(new CqlEnv(ExpTestHelpers.parse("")), false));
       assertNull(EXP.toString());
-      assertEquals(Unit.unit, EXP.type(new AqlTyping()));
+      assertEquals(Unit.unit, EXP.type(new CqlTyping()));
     }
 
     @Test
@@ -146,7 +146,7 @@ class TyExpAdtTest {
       TyExpVisitor<String, Unit, RuntimeException> v = mock(TyExpVisitor.class);
       when(v.visit(Unit.unit, EXP)).thenReturn("visited");
       assertEquals("visited", EXP.accept(Unit.unit, v));
-      assertEquals(EXP, EXP.coaccept(Unit.unit, new TypingInversion(), new AqlTyping()));
+      assertEquals(EXP, EXP.coaccept(Unit.unit, new TypingInversion(), new CqlTyping()));
     }
   }
 }

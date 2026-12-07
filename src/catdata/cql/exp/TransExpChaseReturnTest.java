@@ -64,7 +64,7 @@ class TransExpChaseReturnTest {
 
     @Test
     void isTypedFromTheInstanceToItsChase() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(
           new Pair<>(
               new InstExpVar("I"),

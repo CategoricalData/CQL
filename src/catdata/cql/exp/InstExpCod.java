@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import java.util.Collection;
@@ -51,7 +51,7 @@ public class InstExpCod<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen2, Sk2, X2, Y2> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     return t.eval(env, isC).dst();
   }
 
@@ -61,17 +61,17 @@ public class InstExpCod<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     return t.type(G).first.type(G);
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton((InstExp<?, ?, ?, ?>) t.type(G).second);
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

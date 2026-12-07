@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.exp.InstExp.InstExpVar;
@@ -87,7 +87,7 @@ class PragmaExpRdfDirectExportTest {
 
     @Test
     void isSkippedAtCompileTime() throws Exception {
-      AqlEnv env = new AqlEnv(ExpTestHelpers.parse(""));
+      CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
       PragmaExpRdfDirectExport<?, ?> e = exp("f", List.of());
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -109,11 +109,11 @@ class PragmaExpRdfDirectExportTest {
       PragmaExpRdfDirectExport<?, ?> e = exp("f", List.of(new Pair<>("start_ids_at", "1")));
       assertEquals(List.of(new Pair<>("I", Kind.INSTANCE)), new ArrayList<>(e.deps()));
       assertEquals(Map.of("start_ids_at", "1"), e.options());
-      assertTrue(e.allowedOptions().contains(AqlOption.start_ids_at));
+      assertTrue(e.allowedOptions().contains(CqlOption.start_ids_at));
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new InstExpVar("I")), seen);
-      AqlTyping g = ExpTestHelpers.typing(program(Path.of("f")).replace("command c", "command d"));
+      CqlTyping g = ExpTestHelpers.typing(program(Path.of("f")).replace("command c", "command d"));
       assertEquals(Unit.unit, e.type(g));
     }
 

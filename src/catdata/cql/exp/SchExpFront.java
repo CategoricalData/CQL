@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Program;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -58,7 +58,7 @@ public class SchExpFront extends SchExp {
   }
 
   @Override
-  public SchExp resolve(AqlTyping G, Program<Exp<?>> prog) {
+  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
     return this;
   }
 
@@ -73,7 +73,7 @@ public class SchExpFront extends SchExp {
   }
 
   @Override
-  public Schema<String, String, Sym, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     var eds0 = eds.eval(env, isC);
     if (!eds0.schema.fks.isEmpty()) {
       throw new RuntimeException("Front/Back cannot be used with foreign keys.");
@@ -130,7 +130,7 @@ public class SchExpFront extends SchExp {
   }
 
   @Override
-  public TyExp type(AqlTyping G) {
+  public TyExp type(CqlTyping G) {
     return eds.type(G).type(G);
   }
 
@@ -141,5 +141,5 @@ public class SchExpFront extends SchExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

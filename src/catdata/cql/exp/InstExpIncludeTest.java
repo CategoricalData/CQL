@@ -110,13 +110,13 @@ class InstExpIncludeTest {
       assertEquals(
           Set.of(new Pair<>("I", Kind.INSTANCE), new Pair<>("T", Kind.SCHEMA)),
           Set.copyOf(e.deps()));
-      assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(e.direct(new AqlTyping())));
+      assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(e.direct(new CqlTyping())));
       assertTrue(e.options().isEmpty());
       assertEquals(ExpTestHelpers.BASE_OPTIONS, e.allowedOptions());
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new InstExpVar("I"), new SchExpVar("T")), seen);
-      AqlTyping g = ExpTestHelpers.typing(program("generators a : A"));
+      CqlTyping g = ExpTestHelpers.typing(program("generators a : A"));
       assertEquals(new SchExpVar("T"), e.type(g));
     }
 

@@ -8,16 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlProver.ProverName;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlProver.ProverName;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.Map;
@@ -34,26 +34,26 @@ class InitialAlgebraTest {
       var schema = FdmTestHelpers.singleEntitySchema();
       var mapping = FdmTestHelpers.identityMapping(schema);
       var inst = FdmTestHelpers.singleElementInstance();
-      var sigma = new SigmaInstance<>(mapping, inst, AqlOptions.initialOptions);
+      var sigma = new SigmaInstance<>(mapping, inst, CqlOptions.initialOptions);
       // SigmaInstance internally creates an InitialAlgebra
       assertNotNull(sigma.algebra());
       assertTrue(sigma.algebra().size("E") > 0);
     }
   }
 
-  private static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  private static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
-  private static String error(AqlMultiDriver d) {
+  private static String error(CqlMultiDriver d) {
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> instance(
-      AqlMultiDriver d) {
+      CqlMultiDriver d) {
     return (Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>)
         d.env.defs.insts.get("I");
   }
@@ -87,7 +87,7 @@ class InitialAlgebraTest {
 
     @Test
     void acceptsItWithTheSlowCheck() throws Exception {
-      AqlMultiDriver d = run(SLOW + TYPESIDE + REST);
+      CqlMultiDriver d = run(SLOW + TYPESIDE + REST);
       assertEquals("", error(d));
       var alg = instance(d).algebra();
       assertEquals(2, alg.talg().eqsNoDefns().size());
@@ -101,7 +101,7 @@ class InitialAlgebraTest {
               + REST.replace("a.n = ff }", "a.n = ff options require_consistency = false }")
               + "command c = assert_consistent I\n";
       assertTrue(error(run(program)).startsWith("Not necessarily consistent: type algebra is"));
-      AqlMultiDriver d = run(SLOW + program);
+      CqlMultiDriver d = run(SLOW + program);
       assertEquals("", error(d));
       assertEquals("Consistent", d.env.defs.get("c", Kind.PRAGMA).toString());
     }
@@ -171,7 +171,7 @@ class InitialAlgebraTest {
       Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(i.collage());
       var alg =
           new InitialAlgebra<>(
-              AqlOptions.initialOptions,
+              CqlOptions.initialOptions,
               i.schema(),
               col,
               z -> z,

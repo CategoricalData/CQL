@@ -17,14 +17,14 @@ public class KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk
 
   private final DPKB<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> dpkb;
 
-  private final AqlJs<Ty, Sym> js;
+  private final CqlJs<Ty, Sym> js;
 
   private final boolean allowNew;
 
   // private final Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col;
 
   public KBtoDP(
-      AqlJs<Ty, Sym> js,
+      CqlJs<Ty, Sym> js,
       Function<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> simp,
       DPKB<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> dpkb,
       boolean allowNew,

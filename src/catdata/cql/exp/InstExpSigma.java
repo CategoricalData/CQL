@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
@@ -33,7 +33,7 @@ public final class InstExpSigma<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -82,7 +82,7 @@ public final class InstExpSigma<Gen, Sk, X, Y>
   }
 
   @Override
-  public synchronized SchExp type(AqlTyping G) {
+  public synchronized SchExp type(CqlTyping G) {
     SchExp t0 = I.type(G);
     Pair<SchExp, SchExp> t1 = F.type(G);
 
@@ -106,7 +106,7 @@ public final class InstExpSigma<Gen, Sk, X, Y>
 
   @Override
   public synchronized SigmaInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> F =
         this.F.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I = this.I.eval(env, isC);
@@ -124,13 +124,13 @@ public final class InstExpSigma<Gen, Sk, X, Y>
     for (Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> eq : I.eqs()) {
       col.eqs.add(new Eq<>(null, F.trans(eq.first), F.trans(eq.second)));
     }*/
-    return new SigmaInstance<>(F, I, new AqlOptions(options, env.defaults));
+    return new SigmaInstance<>(F, I, new CqlOptions(options, env.defaults));
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

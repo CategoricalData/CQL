@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.provers.EgglogProver;
@@ -27,7 +27,7 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -36,10 +36,10 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
   public final EdsExp eds;
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 
   public final Map<String, String> options;
@@ -89,7 +89,7 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     if (!G.eq(I.type(G), eds.type(G))) {
       throw new RuntimeException(
           "type of "
@@ -107,18 +107,18 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
   @SuppressWarnings("unchecked")
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     if (isC) {
       // eds.eval(env, true);
       // I.eval(env, true);
       throw new IgnoreException();
     }
-    AqlOptions ops = new AqlOptions(options, env.defaults);
-    ops = new AqlOptions(ops, AqlOption.fast_consistency_check, true);
-    ops = new AqlOptions(ops, AqlOption.dont_validate_unsafe, true);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
+    ops = new CqlOptions(ops, CqlOption.fast_consistency_check, true);
+    ops = new CqlOptions(ops, CqlOption.dont_validate_unsafe, true);
 
-    boolean o = (Boolean) ops.getOrDefault(AqlOption.use_egglog_for_chase);
-    String path = (String) ops.getOrDefault(AqlOption.egglog_path);
+    boolean o = (Boolean) ops.getOrDefault(CqlOption.use_egglog_for_chase);
+    String path = (String) ops.getOrDefault(CqlOption.egglog_path);
     if (o) {
       return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
           (Object) EgglogProver.egglogChase(path, eds.eval(env, false), I.eval(env, isC), ops);

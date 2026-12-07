@@ -267,7 +267,7 @@ class QueryExpRawTest {
 
     @Test
     void isTypedByItsSchemas() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(QUERY);
+      CqlTyping g = ExpTestHelpers.typing(QUERY);
       assertEquals(new Pair<>(new SchExpVar("S"), new SchExpVar("T")), query(QUERY).type(g));
       assertEquals(new Pair<>(new SchExpVar("S"), new SchExpVar("T")), g.defs.qs.get("Q"));
     }
@@ -386,7 +386,7 @@ class QueryExpRawTest {
     @Test
     void blocksAndTranslationsAreInertExpressions() throws Exception {
       Block b = blockOf(query(QUERY), "E");
-      assertEquals(Unit.unit, b.type(new AqlTyping()));
+      assertEquals(Unit.unit, b.type(new CqlTyping()));
       assertNull(b.kind());
       assertNull(b.eval0(null, false));
       assertNull(b.deps());
@@ -398,7 +398,7 @@ class QueryExpRawTest {
       assertEquals(List.of(b), seen);
 
       Trans t = b.fks.iterator().next().second;
-      assertEquals(Unit.unit, t.type(new AqlTyping()));
+      assertEquals(Unit.unit, t.type(new CqlTyping()));
       assertNull(t.kind());
       assertNull(t.eval0(null, false));
       assertNull(t.deps());
@@ -531,7 +531,7 @@ class QueryExpRawTest {
     /** {@code plus(a, b) = plus(b, a)} is an instance of an axiom, so the query passes. */
     @Test
     void acceptsAnInstanceOfCommutativityGivenARightUnit() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           ExpTestHelpers.run(program("forall x. plus(x, a) = x", "plus(a, b)", "plus(b, a)"));
       assertNull(d.env.exn);
     }

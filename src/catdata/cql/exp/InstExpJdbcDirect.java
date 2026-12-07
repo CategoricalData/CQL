@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import com.google.common.collect.Iterators;
@@ -30,7 +30,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -65,25 +65,25 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.addAll(AqlOptions.proverOptionNames());
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
-    set.add(AqlOption.jdbc_zero);
-    set.add(AqlOption.import_missing_is_empty);
-    set.add(AqlOption.import_null_on_err_unsafe);
-    set.add(AqlOption.import_col_seperator);
-    set.add(AqlOption.csv_import_prefix);
-    set.add(AqlOption.import_dont_check_closure_unsafe);
-    set.add(AqlOption.prepend_entity_on_ids);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.jdbc_quote_char);
-    set.add(AqlOption.import_sql_direct_prefix);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.addAll(CqlOptions.proverOptionNames());
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
+    set.add(CqlOption.jdbc_zero);
+    set.add(CqlOption.import_missing_is_empty);
+    set.add(CqlOption.import_null_on_err_unsafe);
+    set.add(CqlOption.import_col_seperator);
+    set.add(CqlOption.csv_import_prefix);
+    set.add(CqlOption.import_dont_check_closure_unsafe);
+    set.add(CqlOption.prepend_entity_on_ids);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.jdbc_quote_char);
+    set.add(CqlOption.import_sql_direct_prefix);
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     schema.type(G);
     return schema;
   }
@@ -95,7 +95,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
 
   @Override
   protected Instance<String, String, Sym, Fk, Att, String, String, String, String> eval0(
-      AqlEnv env, boolean isCompileTime) {
+      CqlEnv env, boolean isCompileTime) {
     List<Pair<LocStr, String>> map = new LinkedList<>();
     var sch = schema.eval(env, isCompileTime);
     if (!sch.fks.isEmpty()) {
@@ -103,15 +103,15 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
     }
     String prefix =
         (String)
-            new AqlOptions(options, env.defaults).getOrDefault(AqlOption.import_sql_direct_prefix);
+            new CqlOptions(options, env.defaults).getOrDefault(CqlOption.import_sql_direct_prefix);
     String qu =
-        (String) new AqlOptions(options, env.defaults).getOrDefault(AqlOption.jdbc_quote_char);
-    String zero = (String) new AqlOptions(options, env.defaults).getOrDefault(AqlOption.jdbc_zero);
-    // Boolean oracle = (Boolean) new AqlOptions(options,
-    // env.defaults).getOrDefault(AqlOption.oracle_schema_mode);
+        (String) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.jdbc_quote_char);
+    String zero = (String) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.jdbc_zero);
+    // Boolean oracle = (Boolean) new CqlOptions(options,
+    // env.defaults).getOrDefault(CqlOption.oracle_schema_mode);
 
     var lll = Util.toList(options);
-    lll.add(new Pair<>(AqlOption.id_column_name.toString(), "CQL_ROW_ID"));
+    lll.add(new Pair<>(CqlOption.id_column_name.toString(), "CQL_ROW_ID"));
     for (String en : sch.ens) {
       String[] l = en.split(Pattern.quote("."));
       List<String> eee = new LinkedList<>();

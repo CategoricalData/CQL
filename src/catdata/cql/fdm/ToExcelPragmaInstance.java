@@ -3,8 +3,8 @@ package catdata.cql.fdm;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Pragma;
 import catdata.cql.Term;
@@ -33,10 +33,10 @@ public class ToExcelPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends 
 
   private final Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I;
 
-  private final AqlOptions op;
+  private final CqlOptions op;
 
   public ToExcelPragmaInstance(
-      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, String s, AqlOptions op) {
+      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, String s, CqlOptions op) {
     fil = s;
     this.op = op;
     this.I = I;
@@ -105,7 +105,7 @@ public class ToExcelPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends 
   @Override
   public void execute() {
     try {
-      int startId = (int) op.getOrDefault(AqlOption.start_ids_at);
+      int startId = (int) op.getOrDefault(CqlOption.start_ids_at);
 
       XSSFWorkbook workbook = new XSSFWorkbook();
       XSSFSheet sheet = workbook.createSheet("OLOG");

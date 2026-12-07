@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Transform;
 import catdata.cql.fdm.SigmaTransform;
@@ -88,7 +88,7 @@ public final class TransExpSigma<Gen1, Gen2, Sk1, Sk2, X1, Y1, X2, Y2>
   public Pair<
           InstExp<Gen1, Sk1, Integer, Chc<Sk1, Pair<Integer, Att>>>,
           InstExp<Gen2, Sk2, Integer, Chc<Sk2, Pair<Integer, Att>>>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).first)) {
       throw new RuntimeException(
@@ -121,7 +121,7 @@ public final class TransExpSigma<Gen1, Gen2, Sk1, Sk2, X1, Y1, X2, Y2>
           Chc<Sk1, Pair<Integer, Att>>,
           Integer,
           Chc<Sk2, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       F.eval(env, true);
       t.eval(env, true);
@@ -130,8 +130,8 @@ public final class TransExpSigma<Gen1, Gen2, Sk1, Sk2, X1, Y1, X2, Y2>
     return new SigmaTransform<>(
         F.eval(env, false),
         t.eval(env, false),
-        new AqlOptions(options1, env.defaults),
-        new AqlOptions(options2, env.defaults));
+        new CqlOptions(options1, env.defaults),
+        new CqlOptions(options2, env.defaults));
   }
 
   @Override
@@ -149,9 +149,9 @@ public final class TransExpSigma<Gen1, Gen2, Sk1, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

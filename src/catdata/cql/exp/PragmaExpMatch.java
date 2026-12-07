@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.graph.DMG;
@@ -24,7 +24,7 @@ public final class PragmaExpMatch extends PragmaExp {
   public final GraphExp dst;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     src.type(G);
     dst.type(G);
     return Unit.unit;
@@ -54,7 +54,7 @@ public final class PragmaExpMatch extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -143,5 +143,5 @@ public final class PragmaExpMatch extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

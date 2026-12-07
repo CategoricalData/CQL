@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Schema;
 import catdata.cql.SqlTypeSide;
 import catdata.cql.Term;
@@ -40,7 +40,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -75,7 +75,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
 
   @Override
   protected synchronized Connection start(
-      AqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
+      CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws SQLException {
     for (String s : map.keySet()) {
       sch.getEns().add(s);
@@ -88,7 +88,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
     String toGet = jdbcString;
 
     if (jdbcString.trim().isEmpty()) {
-      toGet = (String) op.getOrDefault(AqlOption.jdbc_default_string);
+      toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
     }
     Connection conn = null;
     synchronized (DriverManager.class) {
@@ -222,7 +222,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
 
   @Override
   protected synchronized void joinedEn(
-      AqlJs<String, Sym> js,
+      CqlJs<String, Sym> js,
       Connection conn,
       String en,
       String s,
@@ -257,7 +257,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
     } catch (SQLException ex) {
       System.out.println("-----");
       ex.printStackTrace();
-      if (!(boolean) op.getOrDefault(AqlOption.import_null_on_err_unsafe)) {
+      if (!(boolean) op.getOrDefault(CqlOption.import_null_on_err_unsafe)) {
         throw new RuntimeException(
             "SQL error (consider option import_null_on_err_unsafe=true\n\n"
                 + ex.getMessage()
@@ -334,20 +334,20 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.addAll(AqlOptions.proverOptionNames());
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
-    set.add(AqlOption.id_column_name);
-    set.add(AqlOption.import_missing_is_empty);
-    set.add(AqlOption.import_null_on_err_unsafe);
-    set.add(AqlOption.import_col_seperator);
-    set.add(AqlOption.csv_import_prefix);
-    set.add(AqlOption.import_dont_check_closure_unsafe);
-    set.add(AqlOption.prepend_entity_on_ids);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.jdbc_quote_char);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.addAll(CqlOptions.proverOptionNames());
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
+    set.add(CqlOption.id_column_name);
+    set.add(CqlOption.import_missing_is_empty);
+    set.add(CqlOption.import_null_on_err_unsafe);
+    set.add(CqlOption.import_col_seperator);
+    set.add(CqlOption.csv_import_prefix);
+    set.add(CqlOption.import_dont_check_closure_unsafe);
+    set.add(CqlOption.prepend_entity_on_ids);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.jdbc_quote_char);
   }
 
   private static <Z> Term<String, Void, Sym, Void, Void, Void, Z> objectToSk(
@@ -363,7 +363,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     schema.type(G);
     return new SchExpInst<>(this);
   }

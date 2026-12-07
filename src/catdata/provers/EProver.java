@@ -35,7 +35,7 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
 
     Path g = null;
     try {
-      g = TemporaryFiles.file("AqlEProver", ".tptp", s);
+      g = TemporaryFiles.file("CqlEProver", ".tptp", s);
       proc = new ProcessBuilder(command(exePath, auto, "--proof-object", seconds, g)).start();
 
       reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
@@ -104,7 +104,7 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
 
     Path g = null;
     try {
-      g = TemporaryFiles.file("AqlEProver", ".tptp", kb.tff(ctx, lhs, rhs));
+      g = TemporaryFiles.file("CqlEProver", ".tptp", kb.tff(ctx, lhs, rhs));
       proc = new ProcessBuilder(command(exePath, auto, "--silent", seconds, g)).start();
 
       reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));

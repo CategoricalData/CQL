@@ -2,8 +2,8 @@ package catdata.cql.fdm;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Pragma;
 import catdata.cql.Term;
@@ -31,15 +31,15 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
 
   private final Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I;
 
-  private final AqlOptions op;
+  private final CqlOptions op;
 
-  public static CSVFormat getFormat(AqlOptions op) {
+  public static CSVFormat getFormat(CqlOptions op) {
     String format0 = "Default";
     CSVFormat format = CSVFormat.valueOf(format0);
 
-    format = format.withDelimiter((Character) op.getOrDefault(AqlOption.csv_field_delim_char));
-    format = format.withQuote((Character) op.getOrDefault(AqlOption.csv_quote_char));
-    format = format.withEscape((Character) op.getOrDefault(AqlOption.csv_escape_char));
+    format = format.withDelimiter((Character) op.getOrDefault(CqlOption.csv_field_delim_char));
+    format = format.withQuote((Character) op.getOrDefault(CqlOption.csv_quote_char));
+    format = format.withEscape((Character) op.getOrDefault(CqlOption.csv_escape_char));
     format = format.withQuoteMode(QuoteMode.MINIMAL);
     format = format.withNullString(null);
 
@@ -47,7 +47,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
   }
 
   public ToCsvPragmaInstance(
-      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, String s, AqlOptions op) {
+      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, String s, CqlOptions op) {
     if (!s.endsWith("/")) {
       s += "/";
     }
@@ -121,11 +121,11 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
     try {
       Map<En, String> ens = new THashMap<>();
 
-      String idCol = (String) op.getOrDefault(AqlOption.id_column_name);
-      int startId = (int) op.getOrDefault(AqlOption.start_ids_at);
-      boolean csv_emit_ids = (boolean) op.getOrDefault(AqlOption.emit_ids);
-      String order = (String) op.getOrDefault(AqlOption.csv_row_sort_order);
-      boolean emit_nulls = (boolean) op.getOrDefault(AqlOption.emit_nulls);
+      String idCol = (String) op.getOrDefault(CqlOption.id_column_name);
+      int startId = (int) op.getOrDefault(CqlOption.start_ids_at);
+      boolean csv_emit_ids = (boolean) op.getOrDefault(CqlOption.emit_ids);
+      String order = (String) op.getOrDefault(CqlOption.csv_row_sort_order);
+      boolean emit_nulls = (boolean) op.getOrDefault(CqlOption.emit_nulls);
 
       for (En en : I.schema().ens) {
         StringBuffer sb = new StringBuffer();
@@ -202,13 +202,13 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
       }
 
       delete();
-      String ext = (String) op.getOrDefault(AqlOption.csv_file_extension);
+      String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
       for (En en : ens.keySet()) {
         if (I.algebra().size(en) > 0) {
           var out =
               new OutputStreamWriter(
                   new FileOutputStream(fil + en + "." + ext), StandardCharsets.UTF_8);
-          if ((Boolean) op.getOrDefault(AqlOption.csv_utf8_bom)) {
+          if ((Boolean) op.getOrDefault(CqlOption.csv_utf8_bom)) {
             out.write('\ufeff');
           }
           out.write(ens.get(en));

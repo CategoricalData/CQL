@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.JdbcPragma;
@@ -22,7 +22,7 @@ public final class PragmaExpSql extends PragmaExp {
   private final String jdbcString;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -75,14 +75,14 @@ public final class PragmaExpSql extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
     String toGet = jdbcString;
-    AqlOptions op = new AqlOptions(options, env.defaults);
+    CqlOptions op = new CqlOptions(options, env.defaults);
     if (jdbcString.trim().isEmpty()) {
-      toGet = (String) op.getOrDefault(AqlOption.jdbc_default_string);
+      toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
     }
     return new JdbcPragma(toGet, sqls);
   }
@@ -109,8 +109,8 @@ public final class PragmaExpSql extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
   }
 }

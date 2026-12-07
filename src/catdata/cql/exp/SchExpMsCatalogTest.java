@@ -85,7 +85,7 @@ class SchExpMsCatalogTest {
 
   @Test
   void isTypedByItsTypeside() throws Exception {
-    AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+    CqlTyping g = ExpTestHelpers.typing(PROGRAM);
     assertEquals(new TyExpVar("Ty"), exp().type(g));
     assertEquals(new TyExpVar("Ty"), g.defs.schs.get("S"));
   }
@@ -93,7 +93,7 @@ class SchExpMsCatalogTest {
   @Test
   void resolvesToItself() throws Exception {
     SchExpMsCatalog e = exp();
-    assertSame(e, e.resolve(new AqlTyping(), null));
+    assertSame(e, e.resolve(new CqlTyping(), null));
   }
 
   /** Like ms_query, the typeside itself is not visited. */
@@ -140,7 +140,7 @@ class SchExpMsCatalogTest {
 
   @Test
   void coacceptBuildsTheSqlInstance() throws Exception {
-    SchExp e = exp().coaccept(Unit.unit, new TypingInversion(), new AqlTyping());
+    SchExp e = exp().coaccept(Unit.unit, new TypingInversion(), new CqlTyping());
     assertEquals(new SchExpMsCatalog(new TyExpSql(), "Other"), e);
   }
 }

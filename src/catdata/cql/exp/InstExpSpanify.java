@@ -4,10 +4,10 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -40,7 +40,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -55,20 +55,20 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
-  public synchronized Schema<String, String, Sym, Fk, Att> makeSchema(AqlEnv env, AqlOptions ops) {
+  public synchronized Schema<String, String, Sym, Fk, Att> makeSchema(CqlEnv env, CqlOptions ops) {
     return type(env.typing).eval(env, false);
   }
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, X, Y, X, Y> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
 
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
     Instance<String, String, Sym, Fk, Att, String, String, X, Y> J = I.eval(env, isC);
 
     if (!J.schema().typeSide.tys.contains("Dom")) {
@@ -310,7 +310,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     I.type(G);
     return new SchExpInst<>(this);
   }

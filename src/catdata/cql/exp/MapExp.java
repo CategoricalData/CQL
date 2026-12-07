@@ -1,7 +1,7 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.exp.SchExp.SchExpLit;
@@ -18,7 +18,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     return Kind.MAPPING;
   }
 
-  public abstract Pair<SchExp, SchExp> type(AqlTyping G);
+  public abstract Pair<SchExp, SchExp> type(CqlTyping G);
 
   @SuppressWarnings({"unchecked", "rawtypes"})
   @Override
@@ -89,7 +89,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public <R, P, E extends Exception> MapExp coaccept(P params, MapExpCoVisitor<R, P, E> v, R r)
@@ -113,7 +113,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
     @Override
     public Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> eval0(
-        AqlEnv env, boolean isC) {
+        CqlEnv env, boolean isC) {
       return env.defs.maps.get(var);
     }
 
@@ -138,7 +138,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
     @SuppressWarnings("unchecked")
     @Override
-    public Pair<SchExp, SchExp> type(AqlTyping G) {
+    public Pair<SchExp, SchExp> type(CqlTyping G) {
       if (!G.defs.maps.containsKey(var)) {
         throw new RuntimeException("Not a mapping: " + var);
       }
@@ -180,7 +180,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+    public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
       return map;
     }
 
@@ -204,12 +204,12 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     }
 
     @Override
-    public Pair<SchExp, SchExp> type(AqlTyping G) {
+    public Pair<SchExp, SchExp> type(CqlTyping G) {
       return new Pair<>(new SchExpLit(map.src), new SchExpLit(map.dst));
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}

@@ -1,7 +1,7 @@
 package catdata;
 
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import gnu.trove.map.hash.THashMap;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -26,8 +26,8 @@ public class Program<X> implements Prog {
   }
 
   public long timeout() {
-    if (options.options.containsKey(AqlOption.timeout)) {
-      return (Long) options.get(AqlOption.timeout);
+    if (options.options.containsKey(CqlOption.timeout)) {
+      return (Long) options.get(CqlOption.timeout);
     }
     return 30;
   }
@@ -60,7 +60,7 @@ public class Program<X> implements Prog {
    * 'options' is a dictionary of the global options. note: options are not
    * considered expressions.
    */
-  public final AqlOptions options;
+  public final CqlOptions options;
   /*
    * 'text' is a copy of the original program.
    */
@@ -118,7 +118,7 @@ public class Program<X> implements Prog {
     }
     this.kindOf = k;
     try {
-      this.options = new AqlOptions(Util.toMapSafely(options), AqlOptions.initialOptions);
+      this.options = new CqlOptions(Util.toMapSafely(options), CqlOptions.initialOptions);
     } catch (Exception ex) {
       ex.printStackTrace();
       throw new ParserException(

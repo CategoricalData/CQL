@@ -15,7 +15,7 @@ import catdata.Unit;
 import catdata.apg.exp.ApgTyExp.ApgTyExpRaw;
 import catdata.apg.exp.ApgTyExp.ApgTyExpVar;
 import catdata.cql.Kind;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlTyping;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -96,7 +96,7 @@ class ApgTyExpTest {
 
     @Test
     void typeReturnsUnitWhenDefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       typing.defs.apgts.put("x", Unit.unit);
       ApgTyExpVar v = new ApgTyExpVar("x");
       assertEquals(Unit.unit, v.type(typing));
@@ -104,7 +104,7 @@ class ApgTyExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      AqlTyping typing = new AqlTyping();
+      CqlTyping typing = new CqlTyping();
       ApgTyExpVar v = new ApgTyExpVar("missing");
       assertThrows(RuntimeException.class, () -> v.type(typing));
     }
@@ -269,7 +269,7 @@ class ApgTyExpTest {
   @Test
   void baseTypeReturnsUnit() {
     ApgTyExpVar v = new ApgTyExpVar("x");
-    AqlTyping typing = new AqlTyping();
+    CqlTyping typing = new CqlTyping();
     typing.defs.apgts.put("x", Unit.unit);
     assertEquals(Unit.unit, v.type(typing));
   }

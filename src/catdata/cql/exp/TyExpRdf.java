@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.TypeSide;
 import java.util.Collection;
@@ -32,7 +32,7 @@ public final class TyExpRdf extends TyExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -40,7 +40,7 @@ public final class TyExpRdf extends TyExp {
   }
 
   @Override
-  public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
+  public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
     List<LocStr> tys = Collections.singletonList(new LocStr(0, "Dom"));
     List<Pair<LocStr, String>> jtys =
         Collections.singletonList(new Pair<>(new LocStr(0, "Dom"), "java.lang.Object"));
@@ -74,7 +74,7 @@ public final class TyExpRdf extends TyExp {
   }
 
   @Override
-  public Object type(AqlTyping G) {
+  public Object type(CqlTyping G) {
     return Unit.unit;
   }
 

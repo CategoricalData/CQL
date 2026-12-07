@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import catdata.LineException;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
@@ -104,7 +104,7 @@ class QueryExpDeltaMigrateTest {
       Mapping<String, String, Sym, Fk, Att, String, Fk, Att> f =
           ExpTestHelpers.eval(PROGRAM, "F", Kind.MAPPING);
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          QueryExpDeltaMigrate.extracted(new AqlOptions(Map.of(), AqlOptions.initialOptions), f);
+          QueryExpDeltaMigrate.extracted(new CqlOptions(Map.of(), CqlOptions.initialOptions), f);
       assertEquals(Set.of("A1", "A2"), q.dst.ens);
       assertEquals(Set.of("A"), Set.copyOf(q.ens.get("A1").gens.values()));
     }
@@ -118,7 +118,7 @@ class QueryExpDeltaMigrateTest {
 
     @Test
     void isTypedFromTheSourceOfTheMappingToTheTargetOfTheQuery() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new SchExp.SchExpVar("S2"), new SchExp.SchExpVar("T")), exp.type(g));
     }
 

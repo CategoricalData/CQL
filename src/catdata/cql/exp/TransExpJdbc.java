@@ -3,7 +3,7 @@ package catdata.cql.exp;
 import catdata.LocStr;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Schema;
 import catdata.cql.Term;
 import java.sql.Connection;
@@ -42,13 +42,13 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.jdbc_default_class);
-    set.add(AqlOption.jdbc_default_string);
-    set.add(AqlOption.prepend_entity_on_ids);
-    set.add(AqlOption.jdbc_query_export_convert_type);
-    set.add(AqlOption.id_column_name);
-    set.add(AqlOption.jdbc_quote_char);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.jdbc_default_class);
+    set.add(CqlOption.jdbc_default_string);
+    set.add(CqlOption.prepend_entity_on_ids);
+    set.add(CqlOption.jdbc_query_export_convert_type);
+    set.add(CqlOption.id_column_name);
+    set.add(CqlOption.jdbc_quote_char);
   }
 
   @Override
@@ -125,11 +125,11 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
     throw new RuntimeException("JDBC import for transforms deprecated and removed.");
     /*	String toGet = jdbcString;
     // if (clazz.trim().isEmpty()) {
-    // String driver = (String) op.getOrDefault(AqlOption.jdbc_default_class);
+    // String driver = (String) op.getOrDefault(CqlOption.jdbc_default_class);
     // Util.checkClass(driver);
     // }
     if (jdbcString.trim().isEmpty()) {
-    	toGet = (String) op.getOrDefault(AqlOption.jdbc_default_string);
+    	toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
     }
     return DriverManager.getConnection(toGet); */
   }

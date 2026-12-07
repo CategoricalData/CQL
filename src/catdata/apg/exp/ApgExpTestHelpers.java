@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockingDetails;
 
 import catdata.LineException;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
-import catdata.cql.exp.AqlTyping;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
+import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;
 import java.util.Arrays;
 import java.util.Collection;
@@ -46,8 +46,8 @@ final class ApgExpTestHelpers {
       """;
 
   /** Type checks the program as the IDE does before running it. */
-  static AqlTyping typing(String program) throws Exception {
-    return new AqlTyping(AqlParserFactory.getParser().parseProgram(program), false);
+  static CqlTyping typing(String program) throws Exception {
+    return new CqlTyping(CqlParserFactory.getParser().parseProgram(program), false);
   }
 
   /** The message of the type error that the definition, added to {@link #BASE}, raises. */
@@ -57,19 +57,19 @@ final class ApgExpTestHelpers {
 
   /** Runs the program and returns the message of its first error, or the empty string. */
   static String runError(String program) throws Exception {
-    AqlMultiDriver d = run(program);
+    CqlMultiDriver d = run(program);
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
-  static AqlMultiDriver run(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+  static CqlMultiDriver run(String program) throws Exception {
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
 
   /** The expressions of the program, by name. */
   static Map<String, Exp<?>> exps(String program) throws Exception {
-    return AqlParserFactory.getParser().parseProgram(program).exps;
+    return CqlParserFactory.getParser().parseProgram(program).exps;
   }
 
   /**

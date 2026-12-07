@@ -76,7 +76,7 @@ class QueryExpReformulateTest {
 
     @Test
     void reformulatesToAQueryWithTheSameAnswer() throws Exception {
-      AqlMultiDriver d = ExpTestHelpers.run(example());
+      CqlMultiDriver d = ExpTestHelpers.run(example());
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> before =
           ExpTestHelpers.value(d, "QoldResult", Kind.INSTANCE);
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> after =
@@ -213,9 +213,9 @@ class QueryExpReformulateTest {
         query QId = identity S
         """;
 
-    private static AqlEnv env;
+    private static CqlEnv env;
 
-    private static AqlEnv env() throws Exception {
+    private static CqlEnv env() throws Exception {
       if (env == null) {
         env = ExpTestHelpers.run(INSTANCES).env;
       }

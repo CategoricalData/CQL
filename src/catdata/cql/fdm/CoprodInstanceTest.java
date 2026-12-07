@@ -12,9 +12,9 @@ import catdata.Pair;
 import catdata.cql.Instance;
 import catdata.cql.SqlTypeSide;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
@@ -110,8 +110,8 @@ class CoprodInstanceTest {
     private CoprodInstance<String, String, Sym, Fk, Att, String, String, Object, Object> coproduct()
         throws Exception {
       if (k == null) {
-        AqlMultiDriver d =
-            new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+        CqlMultiDriver d =
+            new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
         d.start();
         Object o = d.env.defs.insts.get("K");
         assertInstanceOf(CoprodInstance.class, o);
@@ -212,11 +212,11 @@ class CoprodInstanceTest {
 
     private static final Att N = Att.Att("A", "n");
 
-    private AqlMultiDriver driver;
+    private CqlMultiDriver driver;
 
-    private AqlMultiDriver driver() throws Exception {
+    private CqlMultiDriver driver() throws Exception {
       if (driver == null) {
-        driver = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+        driver = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
         driver.start();
       }
       return driver;

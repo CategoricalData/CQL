@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import java.util.ArrayList;
@@ -42,7 +42,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -81,7 +81,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -94,7 +94,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
           return;
         }
         str = "";
-        AqlOptions ops = new AqlOptions(options, env.defaults);
+        CqlOptions ops = new CqlOptions(options, env.defaults);
 
         try {
           str += execGremlin(ops, jss, results -> format(results, jss));
@@ -147,12 +147,12 @@ public final class PragmaExpTinkerpop extends PragmaExp {
    * closed, which stops its threads. The cluster is configured in memory, not from a file, because
    * Tinkerpop never closes a cluster file it reads, which Windows then cannot delete.
    */
-  public static <X> X execGremlin(AqlOptions ops, List<String> jss, GremlinReader<X> reader)
+  public static <X> X execGremlin(CqlOptions ops, List<String> jss, GremlinReader<X> reader)
       throws Exception {
-    String host = (String) ops.getOrDefault(AqlOption.tinkerpop_host);
-    Integer port = (Integer) ops.getOrDefault(AqlOption.tinkerpop_port);
-    long timeout = 1000 * (Long) ops.getOrDefault(AqlOption.timeout);
-    String gname = (String) ops.getOrDefault(AqlOption.tinkerpop_graph_name);
+    String host = (String) ops.getOrDefault(CqlOption.tinkerpop_host);
+    Integer port = (Integer) ops.getOrDefault(CqlOption.tinkerpop_port);
+    long timeout = 1000 * (Long) ops.getOrDefault(CqlOption.timeout);
+    String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
     GraphBinaryMessageSerializerV1 serializer = new GraphBinaryMessageSerializerV1();
     serializer.configure(
         Map.of("ioRegistries", List.of(TinkerIoRegistryV1d0.class.getName())), null);
@@ -221,10 +221,10 @@ public final class PragmaExpTinkerpop extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.tinkerpop_host);
-    set.add(AqlOption.tinkerpop_port);
-    set.add(AqlOption.tinkerpop_graph_name);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.tinkerpop_host);
+    set.add(CqlOption.tinkerpop_port);
+    set.add(CqlOption.tinkerpop_graph_name);
   }
 
   @Override

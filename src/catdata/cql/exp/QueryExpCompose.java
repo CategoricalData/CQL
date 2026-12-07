@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Frozen;
 import catdata.cql.It.ID;
@@ -92,7 +92,7 @@ public final class QueryExpCompose extends QueryExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     if (!G.eq(Q1.type(G).second, Q2.type(G).first)) {
       throw new RuntimeException(
           "Cannot compose: target of first, "
@@ -106,8 +106,8 @@ public final class QueryExpCompose extends QueryExp {
   // private static int i = 0;
 
   public synchronized Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      AqlEnv env, boolean isC) {
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+      CqlEnv env, boolean isC) {
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     Query<String, String, Sym, Fk, Att, String, Fk, Att> q1 = Q1.eval(env, isC);
     Query<String, String, Sym, Fk, Att, String, Fk, Att> q2 = Q2.eval(env, isC);
@@ -120,7 +120,7 @@ public final class QueryExpCompose extends QueryExp {
   }
 
   public static <Ty, En, Sym, Fk, Att> Query<Ty, En, Sym, Fk, Att, En, Fk, Att> doCompose(
-      AqlOptions ops,
+      CqlOptions ops,
       Query<Ty, En, Sym, Fk, Att, En, Fk, Att> q1,
       Query<Ty, En, Sym, Fk, Att, En, Fk, Att> q2) {
     Map<
@@ -128,11 +128,11 @@ public final class QueryExpCompose extends QueryExp {
             Triple<
                 LinkedHashMap<String, Chc<En, Ty>>,
                 Collection<Eq<Ty, En, Sym, Fk, Att, String, String>>,
-                AqlOptions>>
+                CqlOptions>>
         ens = new THashMap<>();
     Map<Att, Chc<Term<Ty, En, Sym, Fk, Att, String, String>, Agg<Ty, En, Sym, Fk, Att>>> atts =
         new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, En, Void, Fk, Void, String, Void>>, AqlOptions>> fks =
+    Map<Fk, Pair<Map<String, Term<Void, En, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new THashMap<>();
     Map<Fk, Map<String, Term<Ty, En, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
@@ -418,8 +418,8 @@ public final class QueryExpCompose extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
-    set.add(AqlOption.query_remove_redundancy);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
   }
 }

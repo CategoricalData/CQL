@@ -352,7 +352,7 @@ class EdsExpFromMsCatalogTest {
 
     @Test
     void isTypedByItsSchema() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(handCatalog(List.of(), List.of(), List.of()) + SCHEMA);
+      CqlTyping g = ExpTestHelpers.typing(handCatalog(List.of(), List.of(), List.of()) + SCHEMA);
       assertEquals(new SchExpVar("S"), g.defs.eds.get("Cs"));
       assertEquals(new SchExpVar("S"), exp.type(g));
     }

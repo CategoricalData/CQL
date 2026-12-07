@@ -5,8 +5,8 @@ import catdata.Pair;
 import catdata.Quad;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.ColimSchExpSimplify;
 import catdata.cql.exp.Fk;
@@ -612,7 +612,7 @@ public class ColimitSchema<N> implements Semantics {
                 Mapping<
                     String, String, Sym, Fk, Att, Set<Pair<N, String>>, Pair<N, Fk>, Pair<N, Att>>>
             mappings,
-        AqlOptions options) {
+        CqlOptions options) {
       this.eqcs = eqcs;
       if (order.size() != 2) {
         throw new RuntimeException("left_bias requires exactly two schemas as input.");
@@ -1011,9 +1011,9 @@ public class ColimitSchema<N> implements Semantics {
                 Mapping<
                     String, String, Sym, Fk, Att, Set<Pair<N, String>>, Pair<N, Fk>, Pair<N, Att>>>
             mappings,
-        AqlOptions options) {
+        CqlOptions options) {
       this.eqcs = eqcs;
-      this.shorten = (boolean) options.getOrDefault(AqlOption.simplify_names);
+      this.shorten = (boolean) options.getOrDefault(CqlOption.simplify_names);
       for (N n : mappings.keySet()) {
         for (String en : nodes.get(n).ens) {
           Set<Pair<N, String>> pp = eqcs.get(new Pair<>(n, en));
@@ -1226,11 +1226,11 @@ public class ColimitSchema<N> implements Semantics {
       Map<N, Schema<String, String, Sym, Fk, Att>> nodes,
       Map<String, Quad<N, String, N, String>> eqEn,
       Collection<Quad<String, Pair<N, String>, RawTerm, RawTerm>> eqTerms,
-      AqlOptions options) {
+      CqlOptions options) {
     this.ty = ty;
     this.nodes = new LinkedHashMap<>(nodes);
     this.warnings = List.of();
-    options = new AqlOptions(options, AqlOption.simplify_names, false);
+    options = new CqlOptions(options, CqlOption.simplify_names, false);
     Set<Pair<N, String>> ens = new LinkedHashSet<>(nodes.keySet().size());
     for (N n : nodes.keySet()) {
       Schema<String, String, Sym, Fk, Att> s = nodes.get(n);
@@ -1488,7 +1488,7 @@ public class ColimitSchema<N> implements Semantics {
       Set<Quad<N, String, N, String>> eqEn,
       Set<Quad<String, String, RawTerm, RawTerm>> eqTerms,
       Set<Pair<List<String>, List<String>>> eqTerms2,
-      AqlOptions options) {
+      CqlOptions options) {
     this.ty = ty;
     this.nodes = new LinkedHashMap<>();
     for (var x : order) {
@@ -1526,7 +1526,7 @@ public class ColimitSchema<N> implements Semantics {
 
     makeCoprodSchema(col, eqcs, this.nodes);
 
-    boolean b = (Boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe);
+    boolean b = (Boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe);
 
     Schema<String, Set<Pair<N, String>>, Sym, Pair<N, Fk>, Pair<N, Att>> schema =
         new Schema<>(ty, col, options);
@@ -1554,7 +1554,7 @@ public class ColimitSchema<N> implements Semantics {
       Schema<String, String, Sym, Fk, Att> sch,
       Collection<Quad<String, Pair<N, String>, RawTerm, RawTerm>> eqTerms,
       Collection<Quad<N, String, List<String>, List<String>>> eqTerms2,
-      AqlOptions options) {
+      CqlOptions options) {
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(sch.collage());
 
     for (Quad<N, String, List<String>, List<String>> t : eqTerms2) {
@@ -1609,7 +1609,7 @@ public class ColimitSchema<N> implements Semantics {
       Schema<String, String, Sym, Fk, Att> sch,
       Set<Quad<String, String, RawTerm, RawTerm>> eqTerms,
       Set<Pair<List<String>, List<String>>> eqTerms2,
-      AqlOptions options) {
+      CqlOptions options) {
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(sch.collage());
 
     for (Pair<List<String>, List<String>> t : eqTerms2) {
@@ -1685,7 +1685,7 @@ public class ColimitSchema<N> implements Semantics {
       TypeSide<String, Sym> ty,
       Map<N, Schema<String, String, Sym, Fk, Att>> nodes,
       Map<E, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> edges,
-      AqlOptions options) {
+      CqlOptions options) {
     this.ty = ty;
     this.nodes = new LinkedHashMap<>();
     for (var x : order) {
@@ -1783,7 +1783,7 @@ public class ColimitSchema<N> implements Semantics {
           List<String>>
       initialUser(
           Collection<N> order,
-          AqlOptions options,
+          CqlOptions options,
           Collage<String, Set<Pair<N, String>>, Sym, Pair<N, Fk>, Pair<N, Att>, Void, Void> col,
           Map<Pair<N, String>, Set<Pair<N, String>>> eqcs,
           Schema<String, Set<Pair<N, String>>, Sym, Pair<N, Fk>, Pair<N, Att>> schema) {
@@ -1824,8 +1824,8 @@ public class ColimitSchema<N> implements Semantics {
       mappings.put(n, m);
     }
 
-    boolean shorten = (boolean) options.getOrDefault(AqlOption.simplify_names);
-    boolean left = (boolean) options.getOrDefault(AqlOption.left_bias);
+    boolean shorten = (boolean) options.getOrDefault(CqlOption.simplify_names);
+    boolean left = (boolean) options.getOrDefault(CqlOption.left_bias);
     if (left && shorten) {
       throw new RuntimeException("simplify_names and left_bias cannot both be true");
     }

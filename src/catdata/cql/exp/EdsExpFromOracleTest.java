@@ -185,7 +185,7 @@ class EdsExpFromOracleTest {
 
     @Test
     void isTypedByItsSchema() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(program("url"));
+      CqlTyping g = ExpTestHelpers.typing(program("url"));
       assertEquals(new SchExpVar("S"), g.defs.eds.get("Cs"));
       assertEquals(new SchExpVar("S"), exp.type(g));
     }

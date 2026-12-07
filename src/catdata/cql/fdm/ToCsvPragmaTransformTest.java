@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.AqlOptions;
+import catdata.cql.CqlOptions;
 import catdata.cql.Transform;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.io.IOException;
@@ -28,19 +28,19 @@ class ToCsvPragmaTransformTest {
 
     @Test
     void getFormatReturnsNonNull() {
-      var format = ToCsvPragmaInstance.getFormat(AqlOptions.initialOptions);
+      var format = ToCsvPragmaInstance.getFormat(CqlOptions.initialOptions);
       assertNotNull(format);
     }
 
     @Test
     void getFormatHasDelimiterString() {
-      var format = ToCsvPragmaInstance.getFormat(AqlOptions.initialOptions);
+      var format = ToCsvPragmaInstance.getFormat(CqlOptions.initialOptions);
       assertNotNull(format.getDelimiterString());
     }
 
     @Test
     void getFormatHasQuoteChar() {
-      var format = ToCsvPragmaInstance.getFormat(AqlOptions.initialOptions);
+      var format = ToCsvPragmaInstance.getFormat(CqlOptions.initialOptions);
       assertNotNull(format.getQuoteCharacter());
     }
   }
@@ -67,9 +67,9 @@ class ToCsvPragmaTransformTest {
             Object,
             Object>
         export(Path target) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser()
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser()
                   .parseProgram(
                       """
                       typeside Ty = literal { types String }
@@ -96,7 +96,7 @@ class ToCsvPragmaTransformTest {
                   Object>)
               d.env.defs.trans.get("t");
       return new ToCsvPragmaTransform<>(
-          t, target.toString(), AqlOptions.initialOptions, AqlOptions.initialOptions);
+          t, target.toString(), CqlOptions.initialOptions, CqlOptions.initialOptions);
     }
 
     @Test

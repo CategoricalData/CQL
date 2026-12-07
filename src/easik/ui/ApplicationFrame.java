@@ -46,8 +46,8 @@ import javax.swing.event.MenuListener;
 import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Util;
-import catdata.cql.exp.AqlEnv;
-import catdata.cql.exp.EasikAql;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.EasikCql;
 import catdata.ide.CodeTextPanel;
 import catdata.ide.Example;
 import catdata.ide.Examples;
@@ -245,22 +245,22 @@ public class ApplicationFrame extends EasikFrame {
     _mainSplitPane.setContinuousLayout(true);
     getContentPane().add(_mainSplitPane, BorderLayout.CENTER);
 
-    JPanel aqlPanel = new JPanel(new GridLayout(1, 4));
-    JButton toAqlButton = new JButton("To CQL");
+    JPanel cqlPanel = new JPanel(new GridLayout(1, 4));
+    JButton toCqlButton = new JButton("To CQL");
     if (GUI.topFrame == null) {
-      toAqlButton.setEnabled(false);
+      toCqlButton.setEnabled(false);
     }
-    toAqlButton.addActionListener(x -> {
+    toCqlButton.addActionListener(x -> {
       // the document is written to a temporary copy for CQL, deleted once it has been read
       Path selFile = null;
       try {
-        selFile = TemporaryFiles.file("aql_easik", Language.CQL.fileExtension());
-        FileSaveAction.saveFileAql(getOverview(), selFile.toFile());
+        selFile = TemporaryFiles.file("cql_easik", Language.CQL.fileExtension());
+        FileSaveAction.saveFileCql(getOverview(), selFile.toFile());
         String str = GuiUtil.readFile(selFile.toFile());
         if (str == null) {
           return;
         }
-        GUI.newAction(getOverview().getDocInfo().getName(), EasikAql.easikToAql(str), Language.CQL);
+        GUI.newAction(getOverview().getDocInfo().getName(), EasikCql.easikToCql(str), Language.CQL);
         GUI.topFrame.toFront();
         GUI.topFrame.requestFocus();
       } catch (IOException e1) {
@@ -271,16 +271,16 @@ public class ApplicationFrame extends EasikFrame {
       }
     });
 
-    JButton fromAqlButton = new JButton("From last run of CQL");
+    JButton fromCqlButton = new JButton("From last run of CQL");
     if (GUI.topFrame == null) {
-      fromAqlButton.setEnabled(false);
+      fromCqlButton.setEnabled(false);
     }
-    fromAqlButton.addActionListener(x -> {
+    fromCqlButton.addActionListener(x -> {
       // the transfer goes through a temporary copy, deleted once it has been read; the document
       // opened from it has no file of its own
       Path selFile = null;
       try {
-        Pair<AqlEnv, String> p = GUI.getCurrent();
+        Pair<CqlEnv, String> p = GUI.getCurrent();
         if (p == null) {
           return;
         } else if (p.first == null) {
@@ -288,8 +288,8 @@ public class ApplicationFrame extends EasikFrame {
           return;
         }
         Set<String> warnings = new HashSet<>();
-        String str = EasikAql.aqlToEasik(p.first, p.second, warnings);
-        selFile = TemporaryFiles.file("aql_easik", "easik", str);
+        String str = EasikCql.cqlToEasik(p.first, p.second, warnings);
+        selFile = TemporaryFiles.file("cql_easik", "easik", str);
         if (!warnings.isEmpty()) {
           JOptionPane.showMessageDialog(null,
               new CodeTextPanel("CQL to EASIK warnings", Util.sep(warnings, "\n")));
@@ -321,7 +321,7 @@ public class ApplicationFrame extends EasikFrame {
       // no file of its own
       Path selFile = null;
       try {
-        selFile = TemporaryFiles.file("aql_easik", ex.lang().fileExtension(), ex.getText());
+        selFile = TemporaryFiles.file("cql_easik", ex.lang().fileExtension(), ex.getText());
         if (ex.lang().equals(Language.EASIK)) {
           getOverview().openOverviewCopy(selFile.toFile());
         } else if (ex.lang().equals(Language.SKETCH)) {
@@ -335,11 +335,11 @@ public class ApplicationFrame extends EasikFrame {
       }
     });
 
-    aqlPanel.add(toAqlButton);
-    aqlPanel.add(fromAqlButton);
-    aqlPanel.add(new JLabel("Load Example", SwingConstants.RIGHT));
-    aqlPanel.add(box);
-    getContentPane().add(aqlPanel, BorderLayout.NORTH);
+    cqlPanel.add(toCqlButton);
+    cqlPanel.add(fromCqlButton);
+    cqlPanel.add(new JLabel("Load Example", SwingConstants.RIGHT));
+    cqlPanel.add(box);
+    getContentPane().add(cqlPanel, BorderLayout.NORTH);
 
   }
 

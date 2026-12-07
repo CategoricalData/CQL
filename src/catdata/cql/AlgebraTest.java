@@ -18,7 +18,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.cql.Algebra.TAlg;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -271,7 +271,7 @@ class AlgebraTest {
                 Term<String, Void, String, Void, Void, Void, Void>>>
         eqs = new LinkedHashSet<>();
     eqs.add(groundEq(Term.Sym("neg", List.of(Term.Sym("t", List.of()))), Term.Sym("f", List.of())));
-    AqlJs<String, String> js = new AqlJs<>(ops(), syms, Map.of(), Map.of(), Map.of());
+    CqlJs<String, String> js = new CqlJs<>(ops(), syms, Map.of(), Map.of(), Map.of());
     return new TypeSide<>(new LinkedHashSet<>(List.of(B)), syms, eqs, js, syntactic(), ops());
   }
 
@@ -302,9 +302,9 @@ class AlgebraTest {
       eqs.add(
           groundEq(Term.Sym("neg", List.of(Term.Sym("t", List.of()))), Term.Sym("f", List.of())));
       eqs.add(groundEq(Term.Sym("not", List.of(Term.Obj(true, BOOL))), Term.Obj(false, BOOL)));
-      AqlOptions options = new AqlOptions(ops(), AqlOption.allow_java_eqs_unsafe, true);
-      AqlJs<String, String> js =
-          new AqlJs<>(
+      CqlOptions options = new CqlOptions(ops(), CqlOption.allow_java_eqs_unsafe, true);
+      CqlJs<String, String> js =
+          new CqlJs<>(
               options,
               syms,
               Map.of(BOOL, "java.lang.Boolean"),

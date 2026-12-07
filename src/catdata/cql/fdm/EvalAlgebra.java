@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Frozen;
 import catdata.cql.Instance;
 import catdata.cql.It.ID;
@@ -213,12 +213,12 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     return Q.dst;
   }
 
-  public final AqlOptions options;
+  public final CqlOptions options;
 
   public EvalAlgebra(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I,
-      AqlOptions options) {
+      CqlOptions options) {
     this.I = I;
     this.options = options;
     if (!I.schema().equals(q.src)) {
@@ -241,8 +241,8 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
             && SqlTypeSide.syms()
                 .keySet()
                 .containsAll(I.schema().typeSide.syms.keySet()) /* && !q.hasAgg() should be fine */;
-    int vlen = (int) options.getOrDefault(AqlOption.varchar_length);
-    boolean chaseActiveDomain = (boolean) options.getOrDefault(AqlOption.active_domain);
+    int vlen = (int) options.getOrDefault(CqlOption.varchar_length);
+    boolean chaseActiveDomain = (boolean) options.getOrDefault(CqlOption.active_domain);
     if (useSql) {
       this.Q = q.unnest();
       Map<En1, List<String>> xx = Collections.emptyMap();
@@ -250,7 +250,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
         Pair<Collection<Fk1>, Collection<Att1>> l = this.Q.fksAndAttsOfWhere();
         xx = I.schema().toSQL_srcIdxs(l);
       }
-      int startId = (Integer) options.getOrDefault(AqlOption.start_ids_at);
+      int startId = (Integer) options.getOrDefault(CqlOption.start_ids_at);
       Pair<TObjectIntMap<X>, TIntObjectMap<X>> J = I.algebra().intifyX(startId);
       if (persistentIndices()) {
         conn = I.algebra().addIndices(J, xx, vlen);
@@ -358,19 +358,19 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   }
 
   private boolean allowUnsafeSql() {
-    return (boolean) options.getOrDefault(AqlOption.eval_approx_sql_unsafe);
+    return (boolean) options.getOrDefault(CqlOption.eval_approx_sql_unsafe);
   }
 
   private boolean useIndices() {
-    return (boolean) options.getOrDefault(AqlOption.eval_use_indices);
+    return (boolean) options.getOrDefault(CqlOption.eval_use_indices);
   }
 
   private boolean persistentIndices() {
-    return (boolean) options.getOrDefault(AqlOption.eval_sql_persistent_indices);
+    return (boolean) options.getOrDefault(CqlOption.eval_sql_persistent_indices);
   }
 
   private int minSizeForSql() {
-    return (int) options.getOrDefault(AqlOption.eval_use_sql_above);
+    return (int) options.getOrDefault(CqlOption.eval_use_sql_above);
   }
 
   public final Map<En2, List<String>> order = new THashMap<>();
@@ -399,7 +399,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
               evalSql(
                   en2,
                   q,
-                  I.algebra().intifyX((int) options.getOrDefault(AqlOption.start_ids_at)),
+                  I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)),
                   conn);
 
       return ret2;

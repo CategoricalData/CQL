@@ -5,8 +5,8 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
@@ -69,13 +69,13 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
   protected Map<Gen1, Term<Void, String, Void, Fk, Void, Gen2, Void>> gens;
   protected Map<Sk1, Term<String, String, Sym, Fk, Att, Gen2, Sk2>> sks;
 
-  protected AqlOptions op;
+  protected CqlOptions op;
   protected Boolean dontValidateEqs;
   protected boolean labelledNulls;
 
   @Override
   public Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y1> src0 = src.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, Gen2, Sk2, X2, Y2> dst0 = dst.eval(env, isC);
     if (!src0.schema().equals(dst0.schema())) {
@@ -96,9 +96,9 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
     gens = new THashMap<>();
     sks = new THashMap<>();
 
-    op = new AqlOptions(options, env.defaults);
-    dontValidateEqs = (Boolean) op.getOrDefault(AqlOption.dont_validate_unsafe);
-    // boolean autoMapNulls = (Boolean) op.getOrDefault(AqlOption.map_nulls_arbitrarily_unsafe);
+    op = new CqlOptions(options, env.defaults);
+    dontValidateEqs = (Boolean) op.getOrDefault(CqlOption.dont_validate_unsafe);
+    // boolean autoMapNulls = (Boolean) op.getOrDefault(CqlOption.map_nulls_arbitrarily_unsafe);
 
     if (src0.sks().size() > 0) {
       throw new RuntimeException("Import of nulls not supported.");
@@ -176,7 +176,7 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
   }
 
   @Override
-  public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(AqlTyping G) {
+  public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(CqlTyping G) {
     SchExp s = src.type(G);
     SchExp t = dst.type(G);
     if (!G.eq(s, t)) {

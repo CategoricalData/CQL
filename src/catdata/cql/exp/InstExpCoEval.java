@@ -4,8 +4,8 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.fdm.CoEvalInstance;
@@ -32,7 +32,7 @@ public final class InstExpCoEval<Gen, Sk, X, Y>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(J);
   }
 
@@ -59,7 +59,7 @@ public final class InstExpCoEval<Gen, Sk, X, Y>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     if (!J.type(G).equals(Q.type(G).second)) { // TODO cql schema equality
       throw new RuntimeException(
           "Schema of instance is " + J.type(G) + " but target of query is " + Q.type(G).second);
@@ -78,14 +78,14 @@ public final class InstExpCoEval<Gen, Sk, X, Y>
           Chc<Triple<String, X, String>, Y>,
           Integer,
           Chc<Chc<Triple<String, X, String>, Y>, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     if (isC) {
       Q.eval(env, true);
       J.eval(env, true);
       throw new IgnoreException();
     }
     return new CoEvalInstance<>(
-        Q.eval(env, false), J.eval(env, false), new AqlOptions(options, env.defaults));
+        Q.eval(env, false), J.eval(env, false), new CqlOptions(options, env.defaults));
   }
 
   @Override
@@ -122,9 +122,9 @@ public final class InstExpCoEval<Gen, Sk, X, Y>
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

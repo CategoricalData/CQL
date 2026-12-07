@@ -10,9 +10,9 @@ import catdata.Pair;
 import catdata.cql.Algebra;
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import org.junit.jupiter.api.Nested;
@@ -173,8 +173,8 @@ class DeltaAlgebraTest {
             Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>,
             Algebra<String, String, Sym, Fk, Att, Object, Object, Object, Object>>
         run() throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       assertNull(d.env.exn);
       var j =

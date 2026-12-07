@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.cql.Instance;
 import catdata.cql.Term;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
@@ -170,9 +170,9 @@ class SaturatedInstanceTest {
   @Nested
   class OfAnAlgebra {
 
-    private AqlMultiDriver run(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    private CqlMultiDriver run(String program) throws Exception {
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
     }
@@ -180,7 +180,7 @@ class SaturatedInstanceTest {
     /** a has the value hello for n and b none, so b's n is a labelled null. */
     @Test
     void readsTheValuesAndNullsOfTheRows() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = sql
@@ -208,7 +208,7 @@ class SaturatedInstanceTest {
 
     @Test
     void checksThePathEquationsOfTheSchema() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = sql

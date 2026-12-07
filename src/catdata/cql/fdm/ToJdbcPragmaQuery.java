@@ -3,8 +3,8 @@ package catdata.cql.fdm;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Frozen;
 import catdata.cql.It.ID;
 import catdata.cql.Pragma;
@@ -42,15 +42,15 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       String prefixDst,
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Q,
       String jdbcString,
-      AqlOptions options) {
+      CqlOptions options) {
     this.jdbcString = jdbcString;
     this.prefixSrc = prefixSrc;
     this.prefixDst = prefixDst;
-    this.ty = (String) options.getOrDefault(AqlOption.jdbc_query_export_convert_type);
+    this.ty = (String) options.getOrDefault(CqlOption.jdbc_query_export_convert_type);
     this.Q = Q;
-    idCol = (String) options.getOrDefault(AqlOption.id_column_name);
-    this.tick = (String) options.getOrDefault(AqlOption.jdbc_quote_char);
-    this.vlen = (int) options.getOrDefault(AqlOption.varchar_length);
+    idCol = (String) options.getOrDefault(CqlOption.id_column_name);
+    this.tick = (String) options.getOrDefault(CqlOption.jdbc_quote_char);
+    this.vlen = (int) options.getOrDefault(CqlOption.varchar_length);
 
     assertDisjoint(idCol);
   }

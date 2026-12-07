@@ -3,10 +3,10 @@ package catdata.cql.gui;
 import catdata.Chc;
 import catdata.Triple;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
 import catdata.cql.Constraints;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.ED;
 import catdata.cql.Instance;
 import catdata.cql.Query;
@@ -52,13 +52,13 @@ public class WarehouseImpl extends Warehouse<String, String> {
   private Constraints rowLinks = null;
   private boolean push = false;
 
-  private static AqlOptions stringToOptions(String s) {
+  private static CqlOptions stringToOptions(String s) {
     var x = CombinatorParser.parseOptions(s);
-    return new AqlOptions(Util.toMapSafely(x), AqlOptions.initialOptions);
+    return new CqlOptions(Util.toMapSafely(x), CqlOptions.initialOptions);
   }
 
   public WarehouseImpl(String prover, String options, boolean p) {
-    super(new AqlOptions(stringToOptions(options), AqlOption.e_path, prover));
+    super(new CqlOptions(stringToOptions(options), CqlOption.e_path, prover));
     push = p;
   }
 

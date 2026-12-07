@@ -70,7 +70,7 @@ class PragmaExpToExcelInstTest {
   private Sheet export(String program) throws Exception {
     File out = dir.resolve("out.xlsx").toFile();
     String command = "command E = export_excel_instance I \"" + inCqlString(out) + "\"\n";
-    AqlMultiDriver d = ExpTestHelpers.run(program + command);
+    CqlMultiDriver d = ExpTestHelpers.run(program + command);
     assertTrue(d.exn.isEmpty(), d.exn.toString());
     assertTrue(d.env.exn == null, String.valueOf(d.env.exn));
     try (XSSFWorkbook book = new XSSFWorkbook(out)) {
@@ -196,7 +196,7 @@ class PragmaExpToExcelInstTest {
               + "command E = export_excel_instance I \""
               + inCqlString(dir.resolve("o.xlsx"))
               + "\"\n";
-      AqlEnv env = ExpTestHelpers.run(program).env;
+      CqlEnv env = ExpTestHelpers.run(program).env;
       PragmaExpToExcelInst<?, ?> e = ExpTestHelpers.exp(program, "E");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -270,7 +270,7 @@ class PragmaExpToExcelInstTest {
     /** The static cache is never filled, so each evaluation builds a new typeside. */
     @Test
     void buildsANewTypesideEachTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run("").env;
+      CqlEnv env = ExpTestHelpers.run("").env;
       assertNotSame(excel.eval0(env, false), excel.eval0(env, false));
     }
 
@@ -283,7 +283,7 @@ class PragmaExpToExcelInstTest {
       assertTrue(excel.deps().isEmpty());
       assertTrue(excel.options().isEmpty());
       assertEquals(ExpTestHelpers.BASE_OPTIONS, excel.allowedOptions());
-      assertEquals(Unit.unit, excel.type(new AqlTyping()));
+      assertEquals(Unit.unit, excel.type(new CqlTyping()));
       List<Exp<?>> seen = new ArrayList<>();
       excel.map(seen::add);
       assertEquals(List.of(excel), seen);
@@ -294,7 +294,7 @@ class PragmaExpToExcelInstTest {
     @SuppressWarnings("unchecked")
     void ignoresItsVisitors() {
       assertNull(excel.accept(Unit.unit, mock(TyExp.TyExpVisitor.class)));
-      assertNull(excel.coaccept(Unit.unit, new TypingInversion(), new AqlTyping()));
+      assertNull(excel.coaccept(Unit.unit, new TypingInversion(), new CqlTyping()));
       assertEquals(Map.of(), excel.options());
     }
   }

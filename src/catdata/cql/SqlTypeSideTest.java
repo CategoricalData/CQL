@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -287,15 +287,15 @@ class SqlTypeSideTest {
     @Test
     void isBuiltOncePerOptions() {
       assertSame(sqlTypeSide(), SqlTypeSide.SqlTypeSide(ops()));
-      assertSame(sqlTypeSide(), SqlTypeSide.SqlTypeSide(new AqlOptions(Map.of(), ops())));
+      assertSame(sqlTypeSide(), SqlTypeSide.SqlTypeSide(new CqlOptions(Map.of(), ops())));
     }
 
     @Test
     void alwaysUsesJavascript() {
-      AqlOptions python = new AqlOptions(ops(), AqlOption.graal_language, "python");
+      CqlOptions python = new CqlOptions(ops(), CqlOption.graal_language, "python");
       SqlTypeSide ts = SqlTypeSide.SqlTypeSide(python);
       assertNotSame(sqlTypeSide(), ts);
-      assertEquals(ExternalCodeUtils.LANG_JS, ts.strat.getOrDefault(AqlOption.graal_language));
+      assertEquals(ExternalCodeUtils.LANG_JS, ts.strat.getOrDefault(CqlOption.graal_language));
       assertSame(ts, SqlTypeSide.SqlTypeSide(python));
     }
   }
@@ -515,7 +515,7 @@ class SqlTypeSideTest {
     }
   }
 
-  /** The javascript bindings of the symbols, run through {@link AqlJs#reduce}. */
+  /** The javascript bindings of the symbols, run through {@link CqlJs#reduce}. */
   @Nested
   class Bindings {
 

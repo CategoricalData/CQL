@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.gui.ColimSchExpLit;
 import java.util.Collection;
@@ -19,11 +19,11 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     return Kind.SCHEMA_COLIMIT;
   }
 
-  public abstract SchExp getNode(String n, AqlTyping G);
+  public abstract SchExp getNode(String n, CqlTyping G);
 
-  public abstract TyExp typeOf(AqlTyping G);
+  public abstract TyExp typeOf(CqlTyping G);
 
-  public abstract Set<String> type(AqlTyping G);
+  public abstract Set<String> type(CqlTyping G);
 
   public abstract Set<Pair<SchExp, SchExp>> gotos(ColimSchExp ths);
 
@@ -90,7 +90,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     }
 
     @Override
-    public SchExp getNode(String n, AqlTyping G) {
+    public SchExp getNode(String n, CqlTyping G) {
       if (!G.prog.exps.containsKey(var)) {
         throw new RuntimeException("Not a named top-level declaration: " + var);
       }
@@ -126,19 +126,19 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     }
 
     @Override
-    public synchronized ColimitSchema<String> eval0(AqlEnv env, boolean isC) {
+    public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
       return env.defs.scs.get(var);
     }
 
     @Override
-    public Set<String> type(AqlTyping G) {
+    public Set<String> type(CqlTyping G) {
       Set<String> v = G.defs.scs.get(var);
       Util.assertNotNull(v);
       return v;
     }
 
     @Override
-    public TyExp typeOf(AqlTyping G) {
+    public TyExp typeOf(CqlTyping G) {
       Exp<?> l = G.prog.exps.get(var);
 
       if (l == null) {
@@ -153,7 +153,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     }
 
     @Override
-    protected void allowedOptions(Set<AqlOption> set) {}
+    protected void allowedOptions(Set<CqlOption> set) {}
 
     @Override
     public void mapSubExps(Consumer<Exp<?>> f) {}

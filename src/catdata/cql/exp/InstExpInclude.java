@@ -4,7 +4,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -32,7 +32,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.singleton(I);
   }
 
@@ -51,7 +51,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     S.type(G);
     I.type(G);
     return S;
@@ -59,7 +59,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
-      AqlEnv env, boolean isC) {
+      CqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
     var s = S.eval(env, isC);
 
@@ -212,5 +212,5 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 }

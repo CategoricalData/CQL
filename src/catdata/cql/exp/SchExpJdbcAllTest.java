@@ -29,9 +29,9 @@ class SchExpJdbcAllTest {
       stmt.execute("create schema xdb");
       stmt.execute("create table xdb.U(i int)");
     }
-    AqlMultiDriver d =
-        new AqlMultiDriver(
-            AqlParserFactory.getParser()
+    CqlMultiDriver d =
+        new CqlMultiDriver(
+            CqlParserFactory.getParser()
                 .parseProgram(
                     options
                         + "schema S = import_jdbc_all \""

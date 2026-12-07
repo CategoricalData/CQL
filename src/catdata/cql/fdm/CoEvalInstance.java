@@ -5,10 +5,10 @@ import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
@@ -61,7 +61,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
   public CoEvalInstance(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Q,
       Instance<Ty, En2, Sym, Fk2, Att2, Gen, Sk, X, Y> J,
-      AqlOptions options) {
+      CqlOptions options) {
     if (!Q.dst.equals(J.schema())) {
       throw new RuntimeException(
           "In co-eval instance, target of query is "
@@ -266,7 +266,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
     }
     // col.validate();
     // System.out.println(col);
-    // AqlOptions strat = new AqlOptions(options, col);
+    // CqlOptions strat = new CqlOptions(options, col);
 
     Function<Triple<String, X, En2>, Object> printGen =
         (x) -> "[" + x.first + "=" + J.algebra().repr(x.third, x.second) + "]";
@@ -316,8 +316,8 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
             z,
             init.dp(),
             init,
-            (Boolean) options.getOrDefault(AqlOption.require_consistency),
-            (Boolean) options.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+            (Boolean) options.getOrDefault(CqlOption.require_consistency),
+            (Boolean) options.getOrDefault(CqlOption.allow_java_eqs_unsafe));
 
     if (size() < 16 * 1024) {
       validate();

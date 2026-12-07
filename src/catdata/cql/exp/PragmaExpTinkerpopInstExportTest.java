@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
@@ -88,7 +88,7 @@ class PragmaExpTinkerpopInstExportTest {
 
   @Test
   void writesAVertexPerRowAndAnEdgePerForeignKey() throws Exception {
-    AqlMultiDriver d = ExpTestHelpers.run(program("ann"));
+    CqlMultiDriver d = ExpTestHelpers.run(program("ann"));
     Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> i =
         ExpTestHelpers.value(d, "I", Kind.INSTANCE);
     assertEquals(Set.of("Dept", "Emp"), values(i, "Vertex", "label"));
@@ -107,7 +107,7 @@ class PragmaExpTinkerpopInstExportTest {
   /** Values are not escaped, so a quote ends the Groovy string. */
   @Test
   void cannotExportAValueWithAQuote() throws Exception {
-    AqlMultiDriver d = ExpTestHelpers.run(program("\"O'Brien\""));
+    CqlMultiDriver d = ExpTestHelpers.run(program("\"O'Brien\""));
     Pragma p = ExpTestHelpers.value(d, "x", Kind.PRAGMA);
     assertTrue(p.toString().startsWith("g.addV('Emp').property('name','O'Brien')"), p.toString());
     Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> i =
@@ -119,7 +119,7 @@ class PragmaExpTinkerpopInstExportTest {
   void isSkippedAtCompileTime() throws Exception {
     PragmaExpTinkerpopInstExport<?, ?, ?, ?> e =
         new PragmaExpTinkerpopInstExport<>(new InstExpVar("J"), List.of());
-    AqlEnv env = new AqlEnv(ExpTestHelpers.parse(""));
+    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
@@ -142,9 +142,9 @@ class PragmaExpTinkerpopInstExportTest {
         e.allowedOptions()
             .containsAll(
                 Set.of(
-                    AqlOption.tinkerpop_host,
-                    AqlOption.tinkerpop_port,
-                    AqlOption.tinkerpop_graph_name)));
+                    CqlOption.tinkerpop_host,
+                    CqlOption.tinkerpop_port,
+                    CqlOption.tinkerpop_graph_name)));
     List<Exp<?>> seen = new ArrayList<>();
     e.map(seen::add);
     // The instance itself is not visited

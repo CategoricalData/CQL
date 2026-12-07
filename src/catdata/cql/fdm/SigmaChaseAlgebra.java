@@ -5,11 +5,11 @@ import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
 import catdata.cql.Algebra;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
-import catdata.cql.AqlProver;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.CqlProver;
 import catdata.cql.DP;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
@@ -56,12 +56,12 @@ public class SigmaChaseAlgebra<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2, Gen, Sk,
 
     @Override
     public boolean requireConsistency() {
-      return (boolean) ops.getOrDefault(AqlOption.require_consistency);
+      return (boolean) ops.getOrDefault(CqlOption.require_consistency);
     }
 
     @Override
     public boolean allowUnsafeJava() {
-      return (boolean) ops.getOrDefault(AqlOption.allow_java_eqs_unsafe);
+      return (boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe);
     }
 
     /*
@@ -95,13 +95,13 @@ public class SigmaChaseAlgebra<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2, Gen, Sk,
 
   private Map<En2, Integer> offset = Collections.synchronizedMap(new LinkedHashMap<>());
   private int size = 0;
-  private AqlOptions ops;
+  private CqlOptions ops;
 
   public SigmaChaseAlgebra(
       Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> f2,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i2,
       Map<En1, Set<Pair<X, X>>> e,
-      AqlOptions ops) {
+      CqlOptions ops) {
     if (!f2.src.equals(i2.schema())) {
       Util.anomaly();
     }
@@ -168,22 +168,22 @@ public class SigmaChaseAlgebra<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2, Gen, Sk,
             this,
             col.eqsAsPairs().iterator(),
             col.sks(),
-            (Integer) ops.getOrDefault(AqlOption.talg_reduction));
+            (Integer) ops.getOrDefault(CqlOption.talg_reduction));
 
     //    talg();
 
     this.dp_ty =
-        AqlProver.createInstance(
+        CqlProver.createInstance(
             ops, talg().toCollage(schema().typeSide, true), Schema.terminal(schema().typeSide));
 
     // System.out.println("theinst " + theInst);
-    //    AqlViewer.makeEnTables(this, false, 99999, new LinkedHashMap<>());
+    //    CqlViewer.makeEnTables(this, false, 99999, new LinkedHashMap<>());
 
-    //    AqlViewer.makeEnTables(this, true, 99999, new LinkedHashMap<>());
+    //    CqlViewer.makeEnTables(this, true, 99999, new LinkedHashMap<>());
 
     theInst.validate();
 
-    //    this.dp_ty = AqlProver.createInstance(ops, talg.talg.out, Schema.terminal(B.typeSide));
+    //    this.dp_ty = CqlProver.createInstance(ops, talg.talg.out, Schema.terminal(B.typeSide));
   }
 
   @Override

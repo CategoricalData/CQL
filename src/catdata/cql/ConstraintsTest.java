@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
@@ -229,7 +229,7 @@ class ConstraintsTest {
   }
 
   /** forall c : Color -> exists x : E where x.a = c. */
-  private static ED everyColorUsed(AqlOptions options) {
+  private static ED everyColorUsed(CqlOptions options) {
     return new ED(
         Map.of("c", Chc.inLeft(COLOR)),
         rows(E, "x"),
@@ -347,7 +347,7 @@ class ConstraintsTest {
     @Test
     void compareValuesWithTheDecisionProcedure() {
       var i = colored();
-      AqlOptions keep = new AqlOptions(ops(), AqlOption.query_remove_redundancy, false);
+      CqlOptions keep = new CqlOptions(ops(), CqlOption.query_remove_redundancy, false);
       var t = new Constraints(i.schema(), List.of(everyColorUsed(keep)), keep).triggers(i, keep);
       assertEquals(1, t.size(), "" + t);
       assertEquals(Term.Sym(GREEN, List.of()), t.iterator().next().second.get("c").r);
@@ -402,7 +402,7 @@ class ConstraintsTest {
     @Test
     void addsARowForAValueWithoutOne() {
       var i = colored();
-      AqlOptions keep = new AqlOptions(ops(), AqlOption.query_remove_redundancy, false);
+      CqlOptions keep = new CqlOptions(ops(), CqlOption.query_remove_redundancy, false);
       Constraints c = new Constraints(i.schema(), List.of(everyColorUsed(keep)), keep);
       var r = c.chase(i, keep);
       assertEquals(3, r.first.algebra().size(E));

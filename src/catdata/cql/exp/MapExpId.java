@@ -2,7 +2,7 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import java.util.Collection;
@@ -25,7 +25,7 @@ public final class MapExpId extends MapExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public Map<String, String> options() {
@@ -83,7 +83,7 @@ public final class MapExpId extends MapExp {
   }
 
   @Override
-  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     if (sch2.isEmpty()) {
       return Mapping.id(sch.eval(env, isC));
     }
@@ -91,7 +91,7 @@ public final class MapExpId extends MapExp {
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     sch.type(G);
     if (sch2.isEmpty()) {
       return new Pair<>(sch, sch);

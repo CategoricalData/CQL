@@ -3,10 +3,10 @@ package catdata.cql.exp;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
@@ -44,7 +44,7 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(AqlTyping G) {
+  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
     return Collections.emptySet();
   }
 
@@ -96,7 +96,7 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   }
 
   @Override
-  public SchExp type(AqlTyping G) {
+  public SchExp type(CqlTyping G) {
     if (!t1.type(G).first.equals(t2.type(G).first)) {
       throw new RuntimeException(
           "Domains do not match: " + t1.type(G).first + " and \n\n" + t2.type(G).first);
@@ -110,7 +110,7 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   @Override
   public synchronized Instance<
           String, String, Sym, Fk, Att, Gen2, Sk2, Integer, Chc<Sk2, Pair<Integer, Att>>>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h1 =
         t1.eval(env, isC);
     Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h2 =
@@ -119,7 +119,7 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       throw new IgnoreException();
     }
     Collage<String, String, Sym, Fk, Att, Gen2, Sk2> col = new CCollage<>(h1.dst().collage());
-    AqlOptions strat = new AqlOptions(options, env.defaults);
+    CqlOptions strat = new CqlOptions(options, env.defaults);
     h1.dst()
         .eqs(
             (a, b) -> {
@@ -152,14 +152,14 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
         col.eqsAsPairs(),
         initial0.dp(),
         initial0,
-        (Boolean) strat.getOrDefault(AqlOption.require_consistency),
-        (Boolean) strat.getOrDefault(AqlOption.allow_java_eqs_unsafe));
+        (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+        (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.require_consistency);
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
   }
 }

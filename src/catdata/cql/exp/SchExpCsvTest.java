@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 import catdata.LineException;
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.exp.SchExp.SchExpVisitor;
@@ -194,16 +194,16 @@ class SchExpCsvTest {
           exp.allowedOptions()
               .containsAll(
                   Set.of(
-                      AqlOption.csv_field_delim_char,
-                      AqlOption.csv_escape_char,
-                      AqlOption.csv_quote_char,
-                      AqlOption.csv_import_prefix,
-                      AqlOption.csv_file_extension)));
+                      CqlOption.csv_field_delim_char,
+                      CqlOption.csv_escape_char,
+                      CqlOption.csv_quote_char,
+                      CqlOption.csv_import_prefix,
+                      CqlOption.csv_file_extension)));
     }
 
     @Test
     void isTypedByItsTypeside() throws Exception {
-      AqlTyping g = ExpTestHelpers.typing(program("dir", ""));
+      CqlTyping g = ExpTestHelpers.typing(program("dir", ""));
       assertEquals(new TyExpVar("Ty"), exp.type(g));
       assertSame(exp, exp.resolve(g, null));
     }
@@ -245,7 +245,7 @@ class SchExpCsvTest {
     @Test
     void coacceptsTheTypingInversion() {
       assertTrue(
-          exp.coaccept(Unit.unit, new TypingInversion(), new AqlTyping()) instanceof SchExpCsv);
+          exp.coaccept(Unit.unit, new TypingInversion(), new CqlTyping()) instanceof SchExpCsv);
     }
   }
 }

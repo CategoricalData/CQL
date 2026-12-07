@@ -75,7 +75,7 @@ class PragmaExpMatchTest {
     /** The first call fails and keeps the message, which every later call returns. */
     @Test
     void keepsTheMessageOfAFailedMatch() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(GRAPHS).env;
+      CqlEnv env = ExpTestHelpers.run(GRAPHS).env;
       Pragma p = exp("best", "G", "H").eval0(env, false);
       RuntimeException e = assertThrows(RuntimeException.class, p::toString);
       assertEquals(e.getMessage(), p.toString());
@@ -83,7 +83,7 @@ class PragmaExpMatchTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      AqlEnv env = ExpTestHelpers.run(GRAPHS).env;
+      CqlEnv env = ExpTestHelpers.run(GRAPHS).env;
       assertThrows(IgnoreException.class, () -> exp("naive", "G", "H").eval0(env, true));
     }
   }

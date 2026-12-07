@@ -18,9 +18,9 @@ import catdata.cql.Head;
 import catdata.cql.Instance;
 import catdata.cql.Term;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.AqlMultiDriver;
-import catdata.cql.exp.AqlParserFactory;
 import catdata.cql.exp.Att;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.nio.file.Files;
@@ -153,8 +153,8 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({"rawtypes", "unchecked"})
   void appliesWhatAPremiseApplies() throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(INITIALS), null);
+    CqlMultiDriver d =
+        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
     d.start();
     assertNull(d.env.exn);
     String text =
@@ -206,7 +206,7 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({"rawtypes", "unchecked"})
   void appliesAnEquationOfTheSchemaToEveryRow() throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(LAW), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(LAW), null);
     d.start();
     assertNull(d.env.exn);
     String text =
@@ -242,8 +242,8 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({"rawtypes", "unchecked"})
   void sendsEachRuleOnce() throws Exception {
-    AqlMultiDriver d =
-        new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
+    CqlMultiDriver d =
+        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
     d.start();
     assertNull(d.env.exn);
     String text =
@@ -286,7 +286,7 @@ class EgglogProverTest {
 
   @SuppressWarnings("unchecked")
   private static TypeSide<String, Sym> typeside(String program) throws Exception {
-    AqlMultiDriver d = new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
   }
@@ -703,11 +703,11 @@ class EgglogProverTest {
               .formatted(READ, persons, names, constants));
     }
 
-    private AqlMultiDriver run(String path) throws Exception {
+    private CqlMultiDriver run(String path) throws Exception {
       return run(path, "");
     }
 
-    private AqlMultiDriver run(String path, String options) throws Exception {
+    private CqlMultiDriver run(String path, String options) throws Exception {
       String program =
           """
           typeside Ty = literal { types String constants Alice Bob : String }
@@ -722,15 +722,15 @@ class EgglogProverTest {
               egglog_allow_exists_without_unique = true %s }
           """
               .formatted(inCqlString(path), options);
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
     }
 
     /** The rows of Person in J, each as the instance shows where it comes from. */
     @SuppressWarnings("unchecked")
-    private <X, Y> List<String> shown(AqlMultiDriver d) {
+    private <X, Y> List<String> shown(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> j =
           (Instance<String, String, Sym, Fk, Att, String, String, X, Y>) d.env.defs.insts.get("J");
       List<String> ret = new ArrayList<>();
@@ -749,7 +749,7 @@ class EgglogProverTest {
      */
     @Test
     void readsTheRowsAndTheirAttributesFromEgglog() throws Exception {
-      AqlMultiDriver d = run(tables(PERSONS, NAMES));
+      CqlMultiDriver d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
       String j = d.env.defs.insts.get("J").toString();
       assertTrue(j.contains(".name = Alice"), j);
@@ -845,7 +845,7 @@ class EgglogProverTest {
           U1_Person,(K0_q (C1_Person 0)),(U1_Person (K0_q (C1_Person 0)))
           U1_Person,(C1_Person 0),(U1_Person (C1_Person 0))
           """;
-      AqlMultiDriver d = run(tables(persons, NAMES));
+      CqlMultiDriver d = run(tables(persons, NAMES));
       assertNull(d.env.exn);
       assertEquals(List.of("R2q(a)", "a"), shown(d));
     }
@@ -857,7 +857,7 @@ class EgglogProverTest {
      */
     @Test
     void asksEgglogNothingOnceTheRowsAreRead() throws Exception {
-      AqlMultiDriver d = run(tables(PERSONS, NAMES));
+      CqlMultiDriver d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
       String sent = input("chase1");
       assertEquals(2, sent.split("\\(sort S0_String\\)", -1).length, sent);
@@ -872,7 +872,7 @@ class EgglogProverTest {
     @Test
     @SuppressWarnings("unchecked")
     void makesTheResultFromTheNumbersOfTheRows() throws Exception {
-      AqlMultiDriver d = run(tables(PERSONS, NAMES));
+      CqlMultiDriver d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
           (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
@@ -907,7 +907,7 @@ class EgglogProverTest {
           C0_String,0,(C0_String 0)
           C0_String,1,(C0_String 0)
           """;
-      AqlMultiDriver d = run(tables(PERSONS, names, constants), "require_consistency = false");
+      CqlMultiDriver d = run(tables(PERSONS, names, constants), "require_consistency = false");
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
           (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
@@ -924,7 +924,7 @@ class EgglogProverTest {
 
     /** Asks J whether its two rows are equal, and whether their names are. */
     @SuppressWarnings("unchecked")
-    private <X, Y> void askAboutItsTwoRows(AqlMultiDriver d) {
+    private <X, Y> void askAboutItsTwoRows(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, X, Y, X, Y> j =
           (Instance<String, String, Sym, Fk, Att, X, Y, X, Y>) d.env.defs.insts.get("J");
       List<X> rows = new ArrayList<>();
@@ -1004,8 +1004,8 @@ class EgglogProverTest {
           instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
           """
               .formatted(inCqlString(stub("computed", "(done)")));
-      AqlMultiDriver d =
-          new AqlMultiDriver(AqlParserFactory.getParser().parseProgram(program), null);
+      CqlMultiDriver d =
+          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       String msg = d.env.exn.getMessage();
       assertTrue(msg.contains("A constraint uses plus, which the type side computes in Java"), msg);
@@ -1014,9 +1014,9 @@ class EgglogProverTest {
 
     /** What a chase says that is refused before egglog starts: the stand-in reads nothing. */
     private String refusedBeforeEgglogStarts(String name, String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser()
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser()
                   .parseProgram(program.formatted(inCqlString(stub(name, "(done)")))),
               null);
       d.start();
@@ -1110,7 +1110,7 @@ class EgglogProverTest {
       Path quiet = dir.resolve("quiet");
       Files.writeString(quiet, "#!/bin/sh\nexit 0\n");
       assertTrue(quiet.toFile().setExecutable(true));
-      AqlMultiDriver d = run(tables(PERSONS, NAMES));
+      CqlMultiDriver d = run(tables(PERSONS, NAMES));
       Constraints c = (Constraints) d.env.defs.eds.get("C");
       assertFalse(EgglogProver.entails(c, c, quiet.toString()));
       String missing = dir.resolve("none").toString();
@@ -1287,10 +1287,10 @@ class EgglogProverTest {
           "CQL_EGGLOG names no egglog executable");
     }
 
-    private AqlMultiDriver run(String program) throws Exception {
-      AqlMultiDriver d =
-          new AqlMultiDriver(
-              AqlParserFactory.getParser().parseProgram(program.formatted(inCqlString(egglog))),
+    private CqlMultiDriver run(String program) throws Exception {
+      CqlMultiDriver d =
+          new CqlMultiDriver(
+              CqlParserFactory.getParser().parseProgram(program.formatted(inCqlString(egglog))),
               null);
       d.start();
       return d;
@@ -1298,7 +1298,7 @@ class EgglogProverTest {
 
     @SuppressWarnings("unchecked")
     private <X, Y> Instance<String, String, Sym, Fk, Att, String, String, X, Y> instance(
-        AqlMultiDriver d, String name) {
+        CqlMultiDriver d, String name) {
       return (Instance<String, String, Sym, Fk, Att, String, String, X, Y>)
           d.env.defs.insts.get(name);
     }
@@ -1308,7 +1308,7 @@ class EgglogProverTest {
      * three foreign keys deep, with a labelled null shown as null. Two instances whose rows differ
      * in these renderings are not isomorphic.
      */
-    private <X, Y> List<String> rows(AqlMultiDriver d, String instance, String en) {
+    private <X, Y> List<String> rows(CqlMultiDriver d, String instance, String en) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> i = instance(d, instance);
       List<String> rows = new ArrayList<>();
       for (X x : i.algebra().en(en)) {
@@ -1335,7 +1335,7 @@ class EgglogProverTest {
     }
 
     /** Asserts that egglog's chase and CQL's own give the same rows in every entity. */
-    private void assertSameRows(AqlMultiDriver d) {
+    private void assertSameRows(CqlMultiDriver d) {
       assertNull(d.env.exn);
       for (String en : instance(d, "Native").schema().ens) {
         assertFalse(rows(d, "Native", en).isEmpty(), en);
@@ -1345,7 +1345,7 @@ class EgglogProverTest {
 
     /** Whether an instance satisfies constraints, found as CQL's check command finds it. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private boolean satisfies(AqlMultiDriver d, String instance, String constraints) {
+    private boolean satisfies(CqlMultiDriver d, String instance, String constraints) {
       Constraints c = (Constraints) d.env.defs.eds.get(constraints);
       return c.triggers((Instance) d.env.defs.insts.get(instance), d.env.defaults).isEmpty();
     }
@@ -1445,7 +1445,7 @@ class EgglogProverTest {
 
     @Test
     void mergesRowsAsTheNativeChaseDoes() throws Exception {
-      AqlMultiDriver d = run(MERGE);
+      CqlMultiDriver d = run(MERGE);
       assertSameRows(d);
       assertEquals(List.of("name = Alice", "name = Bob"), rows(d, "Egg", "Person"));
     }
@@ -1458,7 +1458,7 @@ class EgglogProverTest {
      */
     @Test
     void addsAWitnessThatTheNativeChaseDoesNotNeed() throws Exception {
-      AqlMultiDriver d = run(WITNESS);
+      CqlMultiDriver d = run(WITNESS);
       assertNull(d.env.exn);
       assertEquals(
           List.of(
@@ -1482,7 +1482,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesExistsUniqueAsTheNativeChaseDoes() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               NAMES
                   + """
@@ -1511,7 +1511,7 @@ class EgglogProverTest {
      */
     @Test
     void addsAWitnessOnlyWhereThePremiseHolds() throws Exception {
-      AqlMultiDriver d = run(PREMISE);
+      CqlMultiDriver d = run(PREMISE);
       assertSameRows(d);
       assertEquals(
           List.of(
@@ -1524,7 +1524,7 @@ class EgglogProverTest {
 
     @Test
     void chasesNamesThatEgglogCannotRead() throws Exception {
-      AqlMultiDriver d = run(NAMED);
+      CqlMultiDriver d = run(NAMED);
       assertSameRows(d);
       assertEquals(4, rows(d, "Egg", "datatype").size());
       assertEquals(2, rows(d, "Egg", "Vec").size());
@@ -1533,7 +1533,7 @@ class EgglogProverTest {
     /** The functions of SQL's type side stay where a term applies them, so the chase ends. */
     @Test
     void chasesValuesOfTheSqlTypeSide() throws Exception {
-      AqlMultiDriver d = run(SQL);
+      CqlMultiDriver d = run(SQL);
       assertSameRows(d);
       assertEquals(
           List.of(
@@ -1547,7 +1547,7 @@ class EgglogProverTest {
      * For each person: the name, whether the nickname and the name of the person's department are
      * one value, and n where the nickname is the labelled null n of the instance.
      */
-    private <X, Y> List<String> nicknames(AqlMultiDriver d, String instance) {
+    private <X, Y> List<String> nicknames(CqlMultiDriver d, String instance) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> i = instance(d, instance);
       List<String> ret = new ArrayList<>();
       for (X x : i.algebra().en("Person")) {
@@ -1563,7 +1563,7 @@ class EgglogProverTest {
 
     @Test
     void keepsLabelledNullsAndTheValuesThatRowsShare() throws Exception {
-      AqlMultiDriver d = run(NULLS);
+      CqlMultiDriver d = run(NULLS);
       assertSameRows(d);
       assertEquals(2, rows(d, "Egg", "Person").size());
       assertEquals(List.of("Alice false n", "Carol true"), nicknames(d, "Native"));
@@ -1582,7 +1582,7 @@ class EgglogProverTest {
             forall p q : Person where p.name = q.name -> where p = q }
           """
               + CHASES;
-      AqlMultiDriver d = run(program);
+      CqlMultiDriver d = run(program);
       assertSameRows(d);
       assertEquals(List.of("name = Alice", "name = Bob"), rows(d, "Egg", "Person"));
     }
@@ -1593,7 +1593,7 @@ class EgglogProverTest {
      */
     @Test
     void appliesAnEquationOfTheSchemaThatNothingElseApplies() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               LAW
                   + """
@@ -1613,7 +1613,7 @@ class EgglogProverTest {
     /** Two premises that apply one function to one attribute, and a constraint given twice. */
     @Test
     void chasesPremisesThatApplyOneFunctionToOneAttribute() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               SUCCESSORS
                   + """
@@ -1634,7 +1634,7 @@ class EgglogProverTest {
      */
     @Test
     void keepsALabelledNullThatNoAttributeHas() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal { types Name constants Alice : Name }
@@ -1655,7 +1655,7 @@ class EgglogProverTest {
     /** A premise that applies a function of the type side holds of the rows it should. */
     @Test
     void chasesAPremiseThatAppliesAFunctionOfTheTypeSide() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               INITIALS
                   + """
@@ -1690,7 +1690,7 @@ class EgglogProverTest {
           instance Egg = chase C I {
             options use_egglog_for_chase = true egglog_path = "%1$s" SECOND }
           """;
-      AqlMultiDriver d = run(program.replace("SECOND", "second_prover = egglog"));
+      CqlMultiDriver d = run(program.replace("SECOND", "second_prover = egglog"));
       assertNull(d.env.exn);
       assertEquals(3, rows(d, "I", "E").size());
       assertEquals(2, rows(d, "Egg", "E").size());
@@ -1708,7 +1708,7 @@ class EgglogProverTest {
      */
     @Test
     void refusesAResultThatAOneSidedEquationLeftShortOfTheChase() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal {
@@ -1733,7 +1733,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesWithAOneSidedEquationWhereTheResultSatisfiesTheConstraints() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal {
@@ -1763,7 +1763,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesArithmeticGivenByEquations() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               options prover = completion second_prover = completion
@@ -1817,7 +1817,7 @@ class EgglogProverTest {
      */
     @Test
     void keepsAValueThatAppliesAFunctionToAnotherAttribute() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal { types Int constants one : Int functions succ : Int -> Int }
@@ -1909,7 +1909,7 @@ class EgglogProverTest {
      */
     @Test
     void solvesALabelledNullThatTheChaseMakesAConstant() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               """
               typeside Ty = literal { types Nat constants 1 2 : Nat }
@@ -2015,7 +2015,7 @@ class EgglogProverTest {
               || egg.contains("The chase makes succ(1) = 2: two terms without labelled nulls"),
           egg);
       assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               typeSide
                   + """
@@ -2079,7 +2079,7 @@ class EgglogProverTest {
               || egg.contains("The chase makes 2.0 = 1.0: two terms without labelled nulls"),
           egg);
       assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
-      AqlMultiDriver d = run(program.replace("OTHER", "1.00"));
+      CqlMultiDriver d = run(program.replace("OTHER", "1.00"));
       assertNull(d.env.exn);
       assertEquals(2, instance(d, "J").algebra().size("P"));
       assertTrue(instance(d, "J").algebra().hasFreeTypeAlgebra());
@@ -2091,7 +2091,7 @@ class EgglogProverTest {
      */
     @Test
     void keepsTwoConstantsThatTheChaseEquates() throws Exception {
-      AqlMultiDriver d =
+      CqlMultiDriver d =
           run(
               EQUATED
                   + """

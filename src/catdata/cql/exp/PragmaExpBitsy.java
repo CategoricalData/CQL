@@ -4,8 +4,8 @@ import catdata.Pair;
 import catdata.TemporaryFiles;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import java.io.ByteArrayInputStream;
@@ -31,7 +31,7 @@ public final class PragmaExpBitsy extends PragmaExp {
   }
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     return Unit.unit;
   }
 
@@ -65,7 +65,7 @@ public final class PragmaExpBitsy extends PragmaExp {
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
@@ -79,7 +79,7 @@ public final class PragmaExpBitsy extends PragmaExp {
           return;
         }
 
-        AqlOptions ops = new AqlOptions(options, env.defaults);
+        CqlOptions ops = new CqlOptions(options, env.defaults);
 
         try {
           srv = prepareGremlin(ops);
@@ -97,12 +97,12 @@ public final class PragmaExpBitsy extends PragmaExp {
     };
   }
 
-  private static GremlinServer prepareGremlin(AqlOptions ops) throws Exception {
-    String host = (String) ops.getOrDefault(AqlOption.tinkerpop_host);
-    Integer port = (Integer) ops.getOrDefault(AqlOption.tinkerpop_port);
-    long timeout = 1000 * (Long) ops.getOrDefault(AqlOption.timeout);
-    String path = (String) ops.getOrDefault(AqlOption.bitsy_db_path);
-    String gname = (String) ops.getOrDefault(AqlOption.tinkerpop_graph_name);
+  private static GremlinServer prepareGremlin(CqlOptions ops) throws Exception {
+    String host = (String) ops.getOrDefault(CqlOption.tinkerpop_host);
+    Integer port = (Integer) ops.getOrDefault(CqlOption.tinkerpop_port);
+    long timeout = 1000 * (Long) ops.getOrDefault(CqlOption.timeout);
+    String path = (String) ops.getOrDefault(CqlOption.bitsy_db_path);
+    String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
 
     // The server reads the graph's properties and its script when it starts, and runs until Java
     // ends: those two files, and a folder made for the database, are deleted when Java ends. Its
@@ -182,11 +182,11 @@ public final class PragmaExpBitsy extends PragmaExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.tinkerpop_host);
-    set.add(AqlOption.tinkerpop_port);
-    set.add(AqlOption.tinkerpop_graph_name);
-    set.add(AqlOption.bitsy_db_path);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.tinkerpop_host);
+    set.add(CqlOption.tinkerpop_port);
+    set.add(CqlOption.tinkerpop_graph_name);
+    set.add(CqlOption.bitsy_db_path);
   }
 
   @Override

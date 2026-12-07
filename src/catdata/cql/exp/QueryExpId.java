@@ -2,8 +2,8 @@ package catdata.cql.exp;
 
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Query;
 import catdata.cql.Schema;
@@ -73,20 +73,20 @@ public final class QueryExpId extends QueryExp {
   }
 
   @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(AqlEnv env, boolean isC) {
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
     Schema<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att> s =
         sch.eval(env, isC);
     if (sch2.isEmpty()) {
-      return Query.id(new AqlOptions(env.defaults, AqlOption.dont_validate_unsafe, true), s, s);
+      return Query.id(new CqlOptions(env.defaults, CqlOption.dont_validate_unsafe, true), s, s);
     }
     return Query.id(
-        new AqlOptions(env.defaults, AqlOption.dont_validate_unsafe, true),
+        new CqlOptions(env.defaults, CqlOption.dont_validate_unsafe, true),
         sch2.get().eval(env, isC),
         s);
   }
 
   @Override
-  public Pair<SchExp, SchExp> type(AqlTyping G) {
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
     if (sch2.isEmpty()) {
       return new Pair<>(sch, sch);
     }
@@ -94,7 +94,7 @@ public final class QueryExpId extends QueryExp {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {}
+  protected void allowedOptions(Set<CqlOption> set) {}
 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {

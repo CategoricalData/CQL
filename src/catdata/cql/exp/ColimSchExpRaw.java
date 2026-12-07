@@ -5,9 +5,9 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.ColimitSchema;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Mapping;
 import catdata.cql.Schema;
@@ -60,7 +60,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
   }
 
   @Override
-  public SchExp getNode(String n, AqlTyping G) {
+  public SchExp getNode(String n, CqlTyping G) {
     return nodes.get(n);
   }
 
@@ -174,7 +174,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
   }
 
   @Override
-  public synchronized ColimitSchema<String> eval0(AqlEnv env, boolean isC) {
+  public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     Map<String, Schema<String, String, Sym, Fk, Att>> nodes0 = new THashMap<>(nodes.size());
     for (String n : nodes.keySet()) {
       nodes0.put(n, nodes.get(n).eval(env, isC));
@@ -190,24 +190,24 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
         ty.eval(env, isC),
         nodes0,
         edges0,
-        new AqlOptions(options, env.defaults));
+        new CqlOptions(options, env.defaults));
   }
 
   @Override
-  public Set<String> type(AqlTyping G) {
+  public Set<String> type(CqlTyping G) {
     ty.type(G);
     return nodes.keySet();
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.add(AqlOption.simplify_names);
-    set.add(AqlOption.left_bias);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.simplify_names);
+    set.add(CqlOption.left_bias);
   }
 
   @Override
-  public TyExp typeOf(AqlTyping G) {
+  public TyExp typeOf(CqlTyping G) {
     ty.type(G);
     return ty;
   }

@@ -31,7 +31,7 @@ class PragmaExpProcTest {
 
   @Test
   void makesAProcessCommand() throws Exception {
-    AqlEnv env = ExpTestHelpers.run("").env;
+    CqlEnv env = ExpTestHelpers.run("").env;
     assertInstanceOf(ProcPragma.class, exp.eval0(env, false));
     assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
   }
@@ -48,7 +48,7 @@ class PragmaExpProcTest {
   @Test
   void hasNoDependenciesOrParts() {
     assertTrue(exp.deps().isEmpty());
-    assertEquals(Unit.unit, exp.type(new AqlTyping()));
+    assertEquals(Unit.unit, exp.type(new CqlTyping()));
     assertEquals(
         Map.of("timeout", "5"), exp(List.of(), List.of(new Pair<>("timeout", "5"))).options());
     List<Exp<?>> seen = new ArrayList<>();

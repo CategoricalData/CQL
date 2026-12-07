@@ -3,8 +3,8 @@ package catdata.cql.exp;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.Pragma;
 import catdata.cql.fdm.ToCsvPragmaTransform;
@@ -20,15 +20,15 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
   public final String file;
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.csv_field_delim_char);
-    set.add(AqlOption.csv_escape_char);
-    set.add(AqlOption.csv_quote_char);
-    set.add(AqlOption.csv_file_extension);
-    set.add(AqlOption.csv_generate_ids);
-    set.add(AqlOption.emit_ids);
-    set.add(AqlOption.csv_prepend_entity);
-    set.add(AqlOption.prepend_entity_on_ids);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.csv_field_delim_char);
+    set.add(CqlOption.csv_escape_char);
+    set.add(CqlOption.csv_quote_char);
+    set.add(CqlOption.csv_file_extension);
+    set.add(CqlOption.csv_generate_ids);
+    set.add(CqlOption.emit_ids);
+    set.add(CqlOption.csv_prepend_entity);
+    set.add(CqlOption.prepend_entity_on_ids);
   }
 
   @Override
@@ -42,7 +42,7 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
   public final TransExp<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> trans;
 
   @Override
-  public Unit type(AqlTyping G) {
+  public Unit type(CqlTyping G) {
     trans.type(G);
     return Unit.unit;
   }
@@ -124,12 +124,12 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
   }
 
   @Override
-  public Pragma eval0(AqlEnv env, boolean isC) {
+  public Pragma eval0(CqlEnv env, boolean isC) {
     if (isC) {
       throw new IgnoreException();
     }
-    AqlOptions op1 = new AqlOptions(options1, env.defaults);
-    AqlOptions op2 = new AqlOptions(options2, env.defaults);
+    CqlOptions op1 = new CqlOptions(options1, env.defaults);
+    CqlOptions op2 = new CqlOptions(options2, env.defaults);
     return new ToCsvPragmaTransform<>(trans.eval(env, false), file, op1, op2);
   }
 }

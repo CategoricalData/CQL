@@ -7,10 +7,10 @@ import catdata.LocStr;
 import catdata.Pair;
 import catdata.Raw;
 import catdata.Util;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Term;
@@ -192,7 +192,7 @@ public final class TransExpRaw
           String,
           String,
           String>
-      eval0(AqlEnv env, boolean isC) {
+      eval0(CqlEnv env, boolean isC) {
     Instance<String, String, Sym, Fk, Att, String, String, String, String> src0 =
         src.eval(env, isC);
     Instance<String, String, Sym, Fk, Att, String, String, String, String> dst0 =
@@ -238,7 +238,7 @@ public final class TransExpRaw
       }
     }
 
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     LiteralTransform<
             String,
@@ -260,13 +260,13 @@ public final class TransExpRaw
                 (k, t) -> sks0.get(k),
                 src0,
                 dst0,
-                (Boolean) ops.getOrDefault(AqlOption.dont_validate_unsafe));
+                (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
     return ret;
   }
 
   @Override
   public Pair<InstExp<String, String, String, String>, InstExp<String, String, String, String>>
-      type(AqlTyping G) {
+      type(CqlTyping G) {
     SchExp a = src.type(G);
     SchExp b = dst.type(G);
     if (!G.eq(a, b)) {
@@ -276,8 +276,8 @@ public final class TransExpRaw
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.dont_validate_unsafe);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
   }
 
   @Override

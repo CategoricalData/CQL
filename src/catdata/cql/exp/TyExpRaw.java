@@ -9,11 +9,11 @@ import catdata.Raw;
 import catdata.Triple;
 import catdata.Unit;
 import catdata.Util;
-import catdata.cql.AqlJs;
-import catdata.cql.AqlOptions;
-import catdata.cql.AqlOptions.AqlOption;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
+import catdata.cql.CqlJs;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
 import catdata.cql.Term;
@@ -134,7 +134,7 @@ public final class TyExpRaw extends TyExp implements Raw {
           Chc<String, Void> expected,
           @SuppressWarnings("rawtypes") Collage col,
           String pre,
-          AqlJs<String, Sym> js) {
+          CqlJs<String, Sym> js) {
     return RawTerm.infer1x(Map0, e0, f, (Chc<String, String>) ((Object) expected), col, pre, js)
         .first3();
   }
@@ -381,14 +381,14 @@ public final class TyExpRaw extends TyExp implements Raw {
   }
 
   @Override
-  public synchronized TypeSide<String, Sym> eval0(AqlEnv env, boolean isC) {
-    AqlOptions ops = new AqlOptions(options, env.defaults);
+  public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
+    CqlOptions ops = new CqlOptions(options, env.defaults);
 
     for (TyExp k : imports) {
       col.addAll(k.eval(env, isC).collage());
     }
-    AqlJs<String, Sym> js =
-        new AqlJs<>(ops, col.syms(), col.java_tys(), col.java_parsers(), col.java_fns());
+    CqlJs<String, Sym> js =
+        new CqlJs<>(ops, col.syms(), col.java_tys(), col.java_parsers(), col.java_fns());
 
     for (Triple<List<Pair<String, String>>, RawTerm, RawTerm> eq : eqs) {
       try {
@@ -440,14 +440,14 @@ public final class TyExpRaw extends TyExp implements Raw {
   }
 
   @Override
-  protected void allowedOptions(Set<AqlOption> set) {
-    set.add(AqlOption.allow_java_eqs_unsafe);
-    set.addAll(AqlOptions.proverOptionNames());
-    set.add(AqlOption.graal_language);
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.addAll(CqlOptions.proverOptionNames());
+    set.add(CqlOption.graal_language);
   }
 
   @Override
-  public Object type(AqlTyping G) {
+  public Object type(CqlTyping G) {
     return Unit.unit;
   }
 
