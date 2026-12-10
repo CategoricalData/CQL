@@ -203,24 +203,36 @@ class EvalAlgebraTest {
       assertEquals(List.of("(a=a1)", "(a=a2)"), rows);
     }
 
-    /** The last column is c, a Color, so the entity found for a is null. */
+    /** The last column is c, a Color: each row prints its value, then the row it is paired with. */
     @Test
-    void failsToPrintARowThatPairsARowWithAValue() throws Exception {
+    void printsARowThatPairsARowWithAValue() throws Exception {
       var k = instance(run(PROGRAM), "K").algebra();
       assertEquals(6, k.size("R"));
       Att r = Att.Att("R", "r");
       List<String> values = new ArrayList<>();
+      List<String> rows = new ArrayList<>();
       for (Object x : k.en("R")) {
         values.add(k.att(r, x).toString());
-        RuntimeException e = assertThrows(RuntimeException.class, () -> k.printX("R", x));
-        assertEquals("Anomaly: please report", e.getMessage());
+        rows.add(k.printX("R", x).toString());
       }
       assertTrue(values.containsAll(List.of("red", "green")), values.toString());
+      rows.sort(null);
+      assertEquals(
+          List.of(
+              "(c=a2.n)(a=a1)",
+              "(c=a2.n)(a=a2)",
+              "(c=green)(a=a1)",
+              "(c=green)(a=a2)",
+              "(c=red)(a=a1)",
+              "(c=red)(a=a2)"),
+          rows);
     }
 
-    /** Over a {@code sigma_chase} result, the row 2 of B is printed as a row of A. */
+    /**
+     * Over a {@code sigma_chase} result, each of the two entities is printed as a row of its own.
+     */
     @Test
-    void failsToPrintARowOfTwoEntities() throws Exception {
+    void printsARowOfTwoEntities() throws Exception {
       CqlMultiDriver d =
           run(
               """
@@ -234,10 +246,12 @@ class EvalAlgebraTest {
               """);
       var k = instance(d, "K").algebra();
       assertEquals(2, k.size("R"));
+      List<String> rows = new ArrayList<>();
       for (Object x : k.en("R")) {
-        RuntimeException e = assertThrows(RuntimeException.class, () -> k.printX("R", x));
-        assertTrue(e.getMessage().startsWith("Can't get int 2 at entity A"), e.getMessage());
+        rows.add(k.printX("R", x).toString());
       }
+      rows.sort(null);
+      assertEquals(List.of("(a=a1)(b=b1)", "(a=a2)(b=b1)"), rows);
     }
 
     @Test

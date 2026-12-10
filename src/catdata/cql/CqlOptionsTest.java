@@ -312,12 +312,12 @@ class CqlOptionsTest {
     }
 
     @Test
-    void proverOptionNamesListsTheEgglogOptionsTwice() {
+    void proverOptionNamesListsEachOptionOnce() {
       List<CqlOption> names = new ArrayList<>(CqlOptions.proverOptionNames());
-      assertEquals(24, names.size());
+      assertEquals(22, names.size());
       assertEquals(22, new HashSet<>(names).size());
-      assertEquals(2, names.stream().filter(op -> op == CqlOption.egglog_bound).count());
-      assertEquals(2, names.stream().filter(op -> op == CqlOption.egglog_path).count());
+      assertEquals(1, names.stream().filter(op -> op == CqlOption.egglog_bound).count());
+      assertEquals(1, names.stream().filter(op -> op == CqlOption.egglog_path).count());
       assertTrue(names.contains(CqlOption.prover));
       assertFalse(names.contains(CqlOption.timeout));
     }
