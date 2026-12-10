@@ -181,18 +181,27 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   public TAlg<Ty, Sym, Y> talg0() {
     return I.algebra().talg();
   }
+  
+  public void printTest() {
+	  for (var row : this.allXs0()) {
+		  printX(row.first, row.second);
+	  }
+  }
 
   @Override
   public Object printX(
       En2 en2, Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> x) {
-    return x.toString(
-        (Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> z) -> {
+	  if (!schema().ens.contains(en2)) {
+		  throw new RuntimeException("Asked to print entity at " + en2 + " but that is not an entity in " + Util.sep(schema().ens, ","));
+	  }
+      return x.toString(
+        (Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> z, Chc<En1, Ty> t) -> {
           if (!z.left) {
             return z.r.toString();
           }
-          En1 en1 = x.t.l;
+          En1 en1 = t.l;
           if (!I.schema().ens.contains(en1)) {
-            Util.anomaly();
+            throw new RuntimeException("Anomaly: " + en1 + " not found in " + Util.sep(I.schema().ens, ",") + " : " + x.t + ", " + x + " and z is " + z);
           }
           return I.algebra().printX(en1, z.l).toString();
         });
@@ -355,6 +364,8 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
         }
       }
     }
+    
+    //printTest();
   }
 
   private boolean allowUnsafeSql() {

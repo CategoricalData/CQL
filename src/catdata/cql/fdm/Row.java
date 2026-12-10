@@ -95,8 +95,8 @@ public class Row<En2, X, T> {
     return "(" + v + "=" + x + ")" + tail.toString();
   }
 
-  public String toString(Function<X, String> printX) {
-    return map((x, y) -> printX.apply(x)).toString();
+  public String toString(BiFunction<X, T, String> printX) {
+    return map((x, y) -> printX.apply(x, y)).toString();
   }
 
   @Override

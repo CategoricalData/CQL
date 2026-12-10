@@ -194,7 +194,7 @@ class RowTest {
 
     @Test
     void toStringWithFunctionAppliesTransform() {
-      String str = singleRow().toString(x -> "[" + x + "]");
+      String str = singleRow().toString((x,t) -> "[" + x + "]:" + t);
       assertTrue(str.contains("[1]"));
     }
   }
