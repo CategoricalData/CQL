@@ -1,4 +1,4 @@
-typeside Ty = empty
+typeside Ty = sql
 
 schema University = literal : Ty {
 	entities
@@ -7,6 +7,58 @@ schema University = literal : Ty {
 		worksIn    : Professor -> Department
 		majoringIn : Student -> Department	
 } 
+
+# The same university as its tables keep it, which is how import_csv and import_jdbc give it:
+# attributes only, a professor's department and a student's major written as a department's name.
+schema UniversityTables = literal : Ty {
+	entities
+		Professor Student Department
+	attributes
+		prof_name prof_dept : Professor -> String
+		stu_name stu_major  : Student -> String
+		dept_name           : Department -> String
+}
+
+instance UniversityOfXTables = literal : UniversityTables {
+	generators
+		Gauss Church Euler : Professor
+		Riemann Turing Kleene : Student
+		math cs : Department
+	multi_equations
+		prof_name -> {Gauss "Gauss", Church "Church", Euler "Euler"}
+		prof_dept -> {Gauss "math", Church "cs", Euler "math"}
+		stu_name  -> {Riemann "Riemann", Turing "Turing", Kleene "Kleene"}
+		stu_major -> {Riemann "math", Turing "cs", Kleene "cs"}
+		dept_name -> {math "math", cs "cs"}
+}
+
+# foreign_keys makes those columns foreign keys: a row is joined with the row whose columns on the
+# right equal its columns on the left. The query goes from UniversityTables to UniversityTables
+# with worksIn and majoringIn added.
+query AddForeignKeys = foreign_keys UniversityTables {
+	worksIn    : Professor -> Department where prof_dept = dept_name
+	majoringIn : Student -> Department   where stu_major = dept_name
+}
+
+instance UniversityOfXWithKeys = eval AddForeignKeys UniversityOfXTables
+
+# The attributes are dropped in favor of the foreign keys: delta along the mapping from University
+# into the schema with both keeps the entities and the foreign keys. From here the example
+# proceeds as before.
+mapping KeysOnly = literal : University -> schemaOf UniversityOfXWithKeys {
+	entity
+		Professor -> Professor
+	foreign_keys
+		worksIn -> worksIn
+	entity
+		Student -> Student
+	foreign_keys
+		majoringIn -> majoringIn
+	entity
+		Department -> Department
+}
+
+instance UniversityOfX = delta KeysOnly UniversityOfXWithKeys
 
 schema AdvisorMatches = literal : Ty {
 	imports
@@ -55,15 +107,5 @@ entity
 	#    dont_validate_unsafe=true 
 
 } 
-
-instance UniversityOfX = literal : University {
-	generators
-		Gauss Church Euler : Professor
-		Riemann Turing Kleene : Student
-		math cs : Department
-	multi_equations
-		worksIn -> {Gauss math, Church cs, Euler math}
-		majoringIn -> {Riemann math, Turing cs, Kleene cs}		
-}
 
 instance MatchesForUnivX = eval findMatches UniversityOfX

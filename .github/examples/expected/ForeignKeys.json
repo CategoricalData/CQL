@@ -59,6 +59,56 @@
           ["1"]
         ]
       }
+    },
+    "UniversityOfXTables": {
+      "Department": {
+        "columns": ["dept_name"],
+        "rows": [
+          ["cs"],
+          ["math"]
+        ]
+      },
+      "Professor": {
+        "columns": ["prof_dept", "prof_name"],
+        "rows": [
+          ["cs", "Church"],
+          ["math", "Euler"],
+          ["math", "Gauss"]
+        ]
+      },
+      "Student": {
+        "columns": ["stu_major", "stu_name"],
+        "rows": [
+          ["cs", "Kleene"],
+          ["cs", "Turing"],
+          ["math", "Riemann"]
+        ]
+      }
+    },
+    "UniversityOfXWithKeys": {
+      "Department": {
+        "columns": ["ID", "dept_name"],
+        "rows": [
+          ["0", "math"],
+          ["1", "cs"]
+        ]
+      },
+      "Professor": {
+        "columns": ["prof_dept", "prof_name", "worksIn"],
+        "rows": [
+          ["cs", "Church", "1"],
+          ["math", "Euler", "0"],
+          ["math", "Gauss", "0"]
+        ]
+      },
+      "Student": {
+        "columns": ["majoringIn", "stu_major", "stu_name"],
+        "rows": [
+          ["0", "math", "Riemann"],
+          ["1", "cs", "Kleene"],
+          ["1", "cs", "Turing"]
+        ]
+      }
     }
   },
   "commands": {}
