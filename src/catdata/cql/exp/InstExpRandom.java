@@ -141,6 +141,9 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     Random rand = new Random(seed);
 
     Schema<String, String, Sym, Fk, Att> schema = sch.eval(env, false);
+    if (!schema.eqs.isEmpty() || !schema.typeSide.eqs.isEmpty()) {
+    	throw new RuntimeException("Random instance cannot have equations");
+    }
 
     for (String e : schema.ens) {
       if (!ens.containsKey(e)) {
@@ -206,7 +209,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     BiPredicate<
             Term<String, Void, Sym, Void, Void, Void, Integer>,
             Term<String, Void, Sym, Void, Void, Void, Integer>>
-        talg_dp = (x, y) -> Util.anomaly();
+        talg_dp = (x, y) -> schema.typeSide.js.reduce(x).equals(schema.typeSide.js.reduce(y));
 
     SkeletonExtensionalInstance<String, String, Sym, Fk, Att> J =
         new SkeletonExtensionalInstance<>(

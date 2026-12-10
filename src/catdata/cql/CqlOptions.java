@@ -39,8 +39,6 @@ public final class CqlOptions {
     proverOptionNames.add(CqlOption.vampire_path);
     proverOptionNames.add(CqlOption.triviality_check_best_effort);
     proverOptionNames.add(CqlOption.use_egglog_for_chase);
-    proverOptionNames.add(CqlOption.egglog_bound);
-    proverOptionNames.add(CqlOption.egglog_path);
     proverOptionNames.add(CqlOption.egglog_allow_exists_without_unique);
 
     return proverOptionNames;
