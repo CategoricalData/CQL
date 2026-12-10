@@ -45,18 +45,7 @@ instance UniversityOfXWithKeys = eval AddForeignKeys UniversityOfXTables
 # The attributes are dropped in favor of the foreign keys: delta along the mapping from University
 # into the schema with both keeps the entities and the foreign keys. From here the example
 # proceeds as before.
-mapping KeysOnly = literal : University -> schemaOf UniversityOfXWithKeys {
-	entity
-		Professor -> Professor
-	foreign_keys
-		worksIn -> worksIn
-	entity
-		Student -> Student
-	foreign_keys
-		majoringIn -> majoringIn
-	entity
-		Department -> Department
-}
+mapping KeysOnly = include University schemaOf UniversityOfXWithKeys
 
 instance UniversityOfX = delta KeysOnly UniversityOfXWithKeys
 
