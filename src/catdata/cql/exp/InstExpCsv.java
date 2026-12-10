@@ -163,7 +163,7 @@ public class InstExpCsv
           ss.add(hdrs[i]);
         }
         if (hdrs.length != ss.size()) {
-          throw new RuntimeException("Duplicated field in csv import");
+          throw new RuntimeException("Duplicated field in csv import: " + Util.sep(Arrays.asList(hdrs), ","));
         }
         for (int i = 0; i < hdrs.length; i++) {
           Att att = Att.Att(k, hdrs[i]);
@@ -210,6 +210,7 @@ public class InstExpCsv
         continue;
       }
       try {
+    	  System.out.println(en.getAbsolutePath());
         InputStream is = makeURL(en.getAbsolutePath());
         Reader r = new InputStreamReader(is);
         m.put(en.getName().substring(0, (en.getName().length() - ext.length()) - 1), r);

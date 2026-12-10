@@ -149,7 +149,7 @@ class SlowInitialAlgebraTest {
 
     @Test
     void isItsOwnDecisionProcedure() throws Exception {
-      var alg = (SlowInitialAlgebra<?, ?, ?, ?, ?, ?, ?, ?>) frozen("P").algebra();
+      var alg = (SlowInitialAlgebra<?, ?, ?, ?, ?, ?, ?, ?>) (Object) frozen("P").algebra();
       assertSame(alg, alg.dp());
       assertTrue(
           alg.toStringProver().startsWith("Definitional simplification"), alg.toStringProver());
