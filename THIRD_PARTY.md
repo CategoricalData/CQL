@@ -4,7 +4,7 @@
 
 This inventory lists every binary jar in `lib/`. The second column copies license attributes from each jar's manifest. `Not declared in manifest` means that no license attribute was found there; it does not mean the library has no license. Consult each project's license files and published metadata for a complete redistribution review.
 
-Generated from 85 jar files. Regenerate with:
+Generated from 88 jar files. Regenerate with:
 
 ```bash
 python3 tools/generate_third_party.py
@@ -74,6 +74,7 @@ python3 tools/generate_third_party.py
 | `nativeimage-24.2.0.jar` | Not declared in manifest |
 | `netty-all-4.1.68.Final.jar` | Not declared in manifest |
 | `opencsv-5.10.jar` | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| `opentest4j-1.3.0.jar` | The Apache License, Version 2.0 |
 | `picocli-4.7.6.jar` | Not declared in manifest |
 | `poi-5.4.0.jar` | Not declared in manifest |
 | `poi-5.4.1.jar` | Not declared in manifest |
@@ -88,12 +89,14 @@ python3 tools/generate_third_party.py
 | `slf4j-simple-2.0.17.jar` | https://opensource.org/license/mit |
 | `snakeyaml-2.4.jar` | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | `SparseBitSet-1.3.jar` | Not declared in manifest |
+| `stax2-api-4.3.2.jar` | http://www.opensource.org/licenses/bsd-license.php |
 | `tinkergraph-gremlin-3.6.8.jar` | Not declared in manifest |
 | `titanium-json-ld-1.6.0.jar` | Not declared in manifest |
 | `truffle-api-24.2.0.jar` | Not declared in manifest |
 | `truffle-compiler-24.2.0.jar` | Not declared in manifest |
 | `truffle-runtime-24.2.0.jar` | Not declared in manifest |
 | `txtmark-0.16.jar` | Not declared in manifest |
+| `woodstox-core-7.3.0.jar` | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | `word-24.2.0.jar` | Not declared in manifest |
 | `xmlbeans-5.3.0.jar` | Not declared in manifest |
 | `xz-24.2.0.jar` | Not declared in manifest |
