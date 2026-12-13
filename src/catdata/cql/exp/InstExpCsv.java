@@ -210,11 +210,11 @@ public class InstExpCsv
         continue;
       }
       try {
-    	  System.out.println(en.getAbsolutePath());
         InputStream is = makeURL(en.getAbsolutePath());
         Reader r = new InputStreamReader(is);
         m.put(en.getName().substring(0, (en.getName().length() - ext.length()) - 1), r);
       } catch (Exception ex) {
+    	  System.out.println(en.getAbsolutePath());
         ex.printStackTrace();
         throw new RuntimeException(ex);
       }

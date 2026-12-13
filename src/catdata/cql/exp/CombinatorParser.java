@@ -702,16 +702,7 @@ public class CombinatorParser implements ICqlParser {
                     x ->
                         new InstExpSigma(
                             x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        sigma_chase =
-            Parsers.tuple(
-                    token("sigma_chase"),
-                    map_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new InstExpSigmaChase(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
+       
         frozen =
             Parsers.tuple(token("frozen"), query_ref.lazy(), ident)
                 .map(x -> new InstExpFrozen(x.b, x.c)),
@@ -766,7 +757,6 @@ public class CombinatorParser implements ICqlParser {
     Parser ret =
         Parsers.or(
             queryQuotientExpRaw(),
-            sigma_chase,
             l2,
             pi,
             frozen,

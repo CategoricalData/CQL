@@ -116,8 +116,6 @@ instance UnmergedWarehouse = coproduct LandInstanceForward + WaterInstanceForwar
 instance Warehouse = quotient_query UnmergedWarehouse {
 	entity Amphibian -> {from a:Amphibian b:Amphibian where toUpper(a.land_is.isA.land_species) = toUpper(b.water_is.isA.water_species)}
 
-options
-	quotient_use_chase = false
 }
 
 

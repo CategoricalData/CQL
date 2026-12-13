@@ -276,8 +276,7 @@ instance E = quotient_query CoProd {
 			a.Portfolio_strategy_id = b.Ref_strategy_id
 	}
 
-	options
-		quotient_use_chase = false
+	
 }
 
 ####################################

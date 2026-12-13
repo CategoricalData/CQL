@@ -235,8 +235,6 @@ public class CqlHelp {
             + allProver();
       case query_remove_redundancy:
         return "Sets whether redundant joins (i.e., containing a binding v and an equation v = e where v notin e) should be eliminated.  Note that this only has an effect when specified at the top level of a query, not within each block.";
-      case quotient_use_chase:
-        return "In doing instance quotients, determines whether or not to use chase-based algorithm.";
       case random_seed:
         return "Sets the random number generator seed.";
       case require_consistency:

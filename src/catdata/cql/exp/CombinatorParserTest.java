@@ -70,7 +70,6 @@ class CombinatorParserTest {
         Arguments.of("command X = match \"m\" : G -> H", PragmaExpMatch.class),
         Arguments.of("instance X = pi F I", InstExpPi.class),
         Arguments.of("instance X = spanify I", InstExpSpanify.class),
-        Arguments.of("instance X = sigma_chase F I", InstExpSigmaChase.class),
         Arguments.of("instance X = core I", InstExpCore.class),
         Arguments.of("instance X = pivot I", InstExpPivot.class),
         Arguments.of("instance X = eval Q I", InstExpEval.class),

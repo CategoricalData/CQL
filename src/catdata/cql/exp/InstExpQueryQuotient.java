@@ -24,7 +24,6 @@ import catdata.cql.fdm.EvalInstance;
 import catdata.cql.fdm.InitialAlgebra;
 import catdata.cql.fdm.LiteralInstance;
 import catdata.cql.fdm.SaturatedInstance;
-import catdata.cql.fdm.SigmaChaseAlgebra;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
@@ -164,45 +163,9 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
           I0;
     }
 
-    // System.out.println("q " + q);
-    // System.out.println("I0 " + I0);
     EvalInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Void, Void, X, Y> J =
         new EvalInstance<>(q, I0, op);
-    //  System.out.println("J " + J);
-
-    boolean useChase = (boolean) op.getOrDefault(CqlOption.quotient_use_chase);
-
-    if (useChase) {
-      Map<String, Set<Pair<X, X>>> mm = new THashMap<>(ens.size());
-      J.gens()
-          .keySet(
-              (p) -> {
-                Map<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>> m = p.asMap();
-
-                List<String> vs = new TreeList<>(m.keySet());
-                String v1 = vs.get(0);
-                String v2 = vs.get(1);
-                Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>> x1 = p.get(v1);
-                Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>> x2 = p.get(v2);
-                String en = J.gens().get(p);
-                if (!mm.containsKey(en)) {
-                  mm.put(en, new THashSet<>());
-                }
-                mm.get(en).add(new Pair<>(x1.l, x2.l));
-              });
-
-      //  return  Util.anomaly();
-      SigmaChaseAlgebra<String, String, Sym, Fk, Att, String, Fk, Att, Gen, Sk, X, Y> alg =
-          new SigmaChaseAlgebra<>(Mapping.id(I0.schema()), I0, mm, op);
-
-      return new SaturatedInstance(
-          alg,
-          alg,
-          (Boolean) op.getOrDefault(CqlOption.require_consistency),
-          (Boolean) op.getOrDefault(CqlOption.allow_java_eqs_unsafe),
-          false,
-          null);
-    }
+    
     return evalProver(env, I0, J);
   }
 
@@ -331,30 +294,8 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   protected void allowedOptions(Set<CqlOption> set) {
     set.add(CqlOption.require_consistency);
     set.add(CqlOption.allow_java_eqs_unsafe);
-    set.add(CqlOption.quotient_use_chase);
   }
 
-  /*
-   * public void validate(CqlEnv env) { SchExp sch0 = I.type(env.typing);
-   * Schema<Ty, En, Sym, Fk, Att> sch = sch0.eval0(env, true); Set<En> ensX =
-   * Collections.synchronizedSet(new THashSet<>()); for (Block b : queries) {
-   * ensX.add(b.en); }
-   *
-   * Ctx<En, Triple<Ctx<Var, Chc<En, Ty>>, Collection<Eq<Ty, En, Sym, Fk, Att,
-   * Var, Var>>, CqlOptions>> ens = new Ctx<>(); Ctx<En, Collage<Ty, En, Sym, Fk,
-   * Att, Var, Var>> cols = new Ctx<>();
-   *
-   * for (Block b : queries) { QueryExpRaw.processBlock(b.options, env, sch, ens,
-   * cols, b, new Ctx<>()); }
-   *
-   * CqlOptions op = new CqlOptions(options, null, env.defaults); Schema<Ty, En,
-   * Sym, Void, Void> dst = sch.discretize(ensX);
-   *
-   * Query<Ty, En, Sym, Fk, Att, En, Void, Void> q = Query.makeQuery(ens, new
-   * Ctx<>(), new Ctx<>(), new Ctx<>(), sch, dst, op);
-   * q.validate((boolean)op.getOrDefault(CqlOption.dont_validate_unsafe));
-   *
-   * }
-   */
+
 
 }

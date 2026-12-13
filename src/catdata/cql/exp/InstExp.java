@@ -32,9 +32,6 @@ public abstract class InstExp<Gen, Sk, X, Y>
     public abstract <Gen, Sk, X, Y> InstExpSigma<Gen, Sk, X, Y> visitInstExpSigma(P param, R exp)
         throws E;
 
-    public abstract <Gen, Sk, X, Y> InstExpSigmaChase<Gen, Sk, X, Y> visitInstExpSigmaChase(
-        P param, R exp) throws E;
-
     public abstract InstExpVar visitInstExpVar(P param, R exp) throws E;
 
     public abstract <Gen, Sk, X, Y> InstExpAnonymize<Gen, Sk, X, Y> visitInstExpAnonymize(
@@ -125,8 +122,6 @@ public abstract class InstExp<Gen, Sk, X, Y>
     public abstract R visit(P param, InstExpXmlAll exp) throws E;
 
     public abstract <Gen, Sk, X, Y> R visit(P param, InstExpSigma<Gen, Sk, X, Y> exp) throws E;
-
-    public abstract <Gen, Sk, X, Y> R visit(P param, InstExpSigmaChase<Gen, Sk, X, Y> exp) throws E;
 
     public abstract R visit(P param, InstExpVar exp) throws E;
 

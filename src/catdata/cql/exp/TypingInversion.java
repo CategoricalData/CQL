@@ -778,24 +778,7 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
     return new InstExpSigma(m, i, Collections.emptyMap());
   }
 
-  @Override
-  public <Gen, Sk, X, Y> InstExpSigmaChase<Gen, Sk, X, Y> visitInstExpSigmaChase(
-      Unit param, CqlTyping exp) {
-    SchExp s1 = new SchExpVar("s1");
-    SchExp s2 = new SchExpVar("s2");
-    TyExp t = new TyExpVar("t");
-    InstExp i = new InstExpVar("i");
-    exp.defs.schs.put("s1", t);
-    exp.defs.schs.put("s2", t);
-    exp.defs.tys.put("t", Unit.unit);
-    exp.prog.exps.put("s1", new SchExpEmpty(t));
-    exp.prog.exps.put("s2", new SchExpEmpty(t));
-    exp.prog.exps.put("t", new TyExpEmpty());
-    exp.defs.insts.put("i", s1);
-    MapExpVar m = new MapExpVar("m");
-    exp.defs.maps.put("m", new Pair(s1, s2));
-    return new InstExpSigmaChase(m, i, Collections.emptyMap());
-  }
+  
 
   @Override
   public InstExpVar visitInstExpVar(Unit param, CqlTyping exp) {

@@ -81,7 +81,6 @@ public final class CqlOptions {
     e_use_auto,
     is_oracle,
     check_warn_instead_of_fail,
-    quotient_use_chase,
     chase_style,
     allow_empty_sorts_unsafe,
     program_allow_nonconfluence_unsafe,
@@ -298,7 +297,6 @@ public final class CqlOptions {
       case jdbc_quote_char -> "\"";
       case simple_query_entity -> "Q";
       case program_allow_nonconfluence_unsafe -> false;
-      case quotient_use_chase -> false;
       case jdbc_no_distinct_unsafe -> false;
       case jdbc_export_truncate_after -> -1;
       case prepend_entity_on_ids -> true;
@@ -444,7 +442,6 @@ public final class CqlOptions {
       case simple_query_entity -> op.getString(map);
       case check_command_export_file -> op.getString(map);
       case program_allow_nonconfluence_unsafe -> op.getBoolean(map);
-      case quotient_use_chase -> op.getBoolean(map);
       case jdbc_query_export_convert_type -> op.getString(map);
       case jdbc_no_distinct_unsafe -> op.getBoolean(map);
       case jdbc_export_truncate_after -> op.getInteger(map);

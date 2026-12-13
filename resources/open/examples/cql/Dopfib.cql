@@ -108,6 +108,5 @@ instance I = random : C {
 	#	random_seed = 2
 }
 
-instance J = sigma_chase F I
 
 instance J2 = sigma F I
