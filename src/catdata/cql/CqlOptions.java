@@ -145,8 +145,6 @@ public final class CqlOptions {
     coproduct_allow_entity_collisions_unsafe,
     coproduct_allow_type_collisions_unsafe,
     import_col_seperator,
-    csv_import_prefix,
-    csv_prepend_entity,
     csv_row_sort_order,
     prepend_entity_on_ids,
     jdbc_export_truncate_after,
@@ -300,9 +298,7 @@ public final class CqlOptions {
       case jdbc_no_distinct_unsafe -> false;
       case jdbc_export_truncate_after -> -1;
       case prepend_entity_on_ids -> true;
-      case csv_prepend_entity -> false;
       case import_null_on_err_unsafe -> false;
-      case csv_import_prefix -> "";
       case import_missing_is_empty -> true;
       case import_col_seperator -> "_";
       case toCoQuery_max_term_size -> 3;
@@ -446,9 +442,7 @@ public final class CqlOptions {
       case jdbc_no_distinct_unsafe -> op.getBoolean(map);
       case jdbc_export_truncate_after -> op.getInteger(map);
       case prepend_entity_on_ids -> op.getBoolean(map);
-      case csv_prepend_entity -> op.getBoolean(map);
       case import_null_on_err_unsafe -> op.getBoolean(map);
-      case csv_import_prefix -> op.getString(map);
       case import_missing_is_empty -> op.getBoolean(map);
       case import_col_seperator -> op.getString(map);
       case toCoQuery_max_term_size -> op.getBoolean(map);

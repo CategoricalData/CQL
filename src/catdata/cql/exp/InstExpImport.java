@@ -132,7 +132,6 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     nullOnErr = (Boolean) op.getOrDefault(CqlOption.import_null_on_err_unsafe);
     prepend_entity_on_ids = (Boolean) op.getOrDefault(CqlOption.prepend_entity_on_ids);
     import_col_seperator = (String) op.getOrDefault(CqlOption.import_col_seperator);
-    prefix = (String) op.getOrDefault(CqlOption.csv_import_prefix);
     dont_check_closure = (boolean) op.getOrDefault(CqlOption.import_dont_check_closure_unsafe);
     String last = null;
 

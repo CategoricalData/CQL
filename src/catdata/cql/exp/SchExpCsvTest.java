@@ -197,7 +197,6 @@ class SchExpCsvTest {
                       CqlOption.csv_field_delim_char,
                       CqlOption.csv_escape_char,
                       CqlOption.csv_quote_char,
-                      CqlOption.csv_import_prefix,
                       CqlOption.csv_file_extension)));
     }
 

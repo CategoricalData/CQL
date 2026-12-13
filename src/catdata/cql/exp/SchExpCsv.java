@@ -73,7 +73,6 @@ public class SchExpCsv extends SchExp {
     set.add(CqlOption.csv_escape_char);
     set.add(CqlOption.csv_quote_char);
     //    set.add(CqlOption.id_column_name);
-    set.add(CqlOption.csv_import_prefix);
     set.add(CqlOption.csv_file_extension);
   }
 
@@ -98,8 +97,6 @@ public class SchExpCsv extends SchExp {
     String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
     // String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
     String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
-
-    boolean prepend = (boolean) op.getOrDefault(CqlOption.csv_prepend_entity);
 
     final CSVParser parser =
         new CSVParserBuilder()
@@ -135,7 +132,7 @@ public class SchExpCsv extends SchExp {
           throw new RuntimeException("No header in: " + xx.getPath());
         }
 
-        String en = xx.getName().replaceAll("[\uFEFF-\uFFFF]", "").trim();
+        String en = xx.getName(); //.replaceAll("[\uFEFF-\uFFFF]", "").trim();
         if (en.endsWith("." + ext)) {
           en = en.substring(0, en.length() - (ext.length() + 1));
         }
@@ -150,9 +147,9 @@ public class SchExpCsv extends SchExp {
         col.getEns().add(e);
         for (String c0 : rows) {
           if (c0 == null) continue;
-          String c = c0.replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
-          String d = (prepend ? en + colSep : "").trim() + c;
-          Att att = Att.Att((en), d.trim());
+          String c = c0; //.replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
+          String d = c;
+          Att att = Att.Att((en), d);
           col.atts().put(att, new Pair<>(e, vc));
         }
         reader.close();

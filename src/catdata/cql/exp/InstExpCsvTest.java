@@ -280,7 +280,6 @@ class InstExpCsvTest {
       assertEquals(List.of(new Pair<>("Ty", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertTrue(e.direct(g).isEmpty());
       assertEquals(Map.of("csv_file_extension", "txt"), e.options());
-      assertTrue(e.allowedOptions().contains(CqlOption.csv_import_prefix));
       assertTrue(e.raw().get("imports").isEmpty());
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);

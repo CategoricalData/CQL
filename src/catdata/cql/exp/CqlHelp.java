@@ -141,12 +141,6 @@ public class CqlHelp {
         return "Sets the field delimiter for use in CSV import/export.";
       case csv_file_extension:
         return "Sets the file extension to expect during CSV import.";
-      case csv_generate_ids:
-        return "If no ID column is found, then CQL will create IDs during CSV import.";
-      case csv_import_prefix:
-        return "Controls pre in the CSV file pre + en + ext for entity en.";
-      case csv_prepend_entity:
-        return "In the column mapping for CSV import, controls whether or not to prepend entity names when searching for columns in the CSV file.   After the entity the  import_col_seperator is inserted.  In other words, the attribute en + sep + att in the SQL schema will be mapped to column with header att in the CSV file.";
       case csv_quote_char:
         return "Sets the quote character for use in CSV import/export.";
       case dont_validate_unsafe:

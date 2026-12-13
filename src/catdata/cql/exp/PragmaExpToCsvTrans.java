@@ -27,7 +27,6 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
     set.add(CqlOption.csv_file_extension);
     set.add(CqlOption.csv_generate_ids);
     set.add(CqlOption.emit_ids);
-    set.add(CqlOption.csv_prepend_entity);
     set.add(CqlOption.prepend_entity_on_ids);
   }
 

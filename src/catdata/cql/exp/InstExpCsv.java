@@ -273,11 +273,9 @@ public class InstExpCsv
 
     for (int i = 0; i < rows.get(en0).get(0).length; i++) {
       // System.out.println(rows.get(en0).get(0)[i]);
-      m.put(rows.get(en0).get(0)[i].trim(), i);
+      m.put(rows.get(en0).get(0)[i], i);
     }
-    boolean prepend = (boolean) op.getOrDefault(inner, CqlOption.csv_prepend_entity);
     String sep = (String) op.getOrDefault(inner, CqlOption.import_col_seperator);
-    String pre = (String) op.getOrDefault(inner, CqlOption.csv_import_prefix);
     boolean skol = (boolean) op.getOrDefault(inner, CqlOption.csv_import_skolem_nulls);
 
     Map<String, String> map;
@@ -297,7 +295,7 @@ public class InstExpCsv
       data.get(en0).put(l0, new Pair<>(new THashMap<>(0, 2), new THashMap<>(row.length, 2)));
 
       for (String att : cols) {
-        String zz = mediate(en, prepend, sep, pre, map, att);
+        String zz = mediate(en, false, sep, "", map, att);
         if (!m.containsKey(zz) && !m.isEmpty()) {
           throw new RuntimeException(
               "No column "
@@ -433,14 +431,10 @@ public class InstExpCsv
     set.add(CqlOption.csv_generate_ids);
     set.add(CqlOption.emit_ids);
     set.add(CqlOption.import_col_seperator);
-    set.add(CqlOption.csv_import_prefix);
-    set.add(CqlOption.csv_prepend_entity);
-    set.add(CqlOption.prepend_entity_on_ids);
     set.add(CqlOption.import_missing_is_empty);
     set.add(CqlOption.id_column_name);
     set.add(CqlOption.import_null_on_err_unsafe);
     set.add(CqlOption.prepend_entity_on_ids);
-    set.add(CqlOption.csv_import_prefix);
     set.add(CqlOption.import_dont_check_closure_unsafe);
   }
 

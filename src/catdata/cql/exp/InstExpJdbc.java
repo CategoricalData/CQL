@@ -342,7 +342,6 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
     set.add(CqlOption.import_missing_is_empty);
     set.add(CqlOption.import_null_on_err_unsafe);
     set.add(CqlOption.import_col_seperator);
-    set.add(CqlOption.csv_import_prefix);
     set.add(CqlOption.import_dont_check_closure_unsafe);
     set.add(CqlOption.prepend_entity_on_ids);
     set.add(CqlOption.allow_java_eqs_unsafe);

@@ -42,7 +42,6 @@ public final class PragmaExpToCsvInst<X, Y> extends PragmaExp {
     set.add(CqlOption.csv_file_extension);
     set.add(CqlOption.csv_generate_ids);
     set.add(CqlOption.emit_ids);
-    set.add(CqlOption.csv_prepend_entity);
     set.add(CqlOption.prepend_entity_on_ids);
     set.add(CqlOption.id_column_name);
     set.add(CqlOption.csv_row_sort_order);
