@@ -260,9 +260,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newLhs = eq.first.gen() + "." + idCol;
       } else if (eq.first.sk() != null) {
         newLhs = "?";
-        if (Q.consts.containsKey(eq.first.sk())) {
-          newLhs = Q.consts.get(eq.first.sk()).toStringSql(Q.src, tick, truncate);
-        }
+        
       } else {
         newLhs = eq.first.toStringSql(Q.src, tick, truncate);
       }
@@ -271,9 +269,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newRhs = eq.second.gen() + "." + idCol;
       } else if (eq.second.sk() != null) {
         newRhs = "?";
-        if (Q.consts.containsKey(eq.second.sk())) {
-          newRhs = Q.consts.get(eq.second.sk()).toStringSql(Q.src, tick, truncate);
-        }
+       
       } else {
         newRhs = eq.second.toStringSql(Q.src, tick, truncate);
       }
@@ -311,9 +307,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newLhs = eq.first.gen() + "." + idCol;
       } else if (eq.first.sk() != null) {
         newLhs = "?";
-        if (Q.consts.containsKey(eq.first.sk())) {
-          newLhs = Q.consts.get(eq.first.sk()).toStringSql(Q.src, tick, truncate);
-        }
+        
       } else {
         newLhs = eq.first.toStringSql(Q.src, tick, truncate);
       }
@@ -323,9 +317,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newRhs = eq.second.gen() + "." + idCol;
       } else if (eq.second.sk() != null) {
         newRhs = "?";
-        if (Q.consts.containsKey(eq.second.sk())) {
-          newRhs = Q.consts.get(eq.second.sk()).toStringSql(Q.src, tick, truncate);
-        }
+       
       } else {
         newRhs = eq.second.toStringSql(Q.src, tick, truncate);
       }

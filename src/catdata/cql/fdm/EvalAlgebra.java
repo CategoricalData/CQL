@@ -232,13 +232,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     this.options = options;
     if (!I.schema().equals(q.src)) {
       throw new RuntimeException("Anomaly: please report");
-    } else if (!q.consts.keySet().containsAll(q.params.keySet())) {
-      throw new RuntimeException(
-          "Missing bindings: "
-              + Util.sep(Util.diff(q.params.keySet(), q.consts.keySet()), ",")); // TODO cql
-    } else if (!q.consts.keySet().isEmpty()) {
-      q = q.deParam();
-    }
+    } 
     Connection conn = null;
     boolean safe =
         (I.algebra().talg().sks.isEmpty() && I.algebra().talg().eqsNoDefns().isEmpty())
@@ -300,7 +294,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
             new LinkedList<>();
         Collection<Object> done = new THashSet<>(plan.size());
         Frozen<Ty, En1, Sym, Fk1, Att1> ddd =
-            agg.toFrozen(Q.params, Q.src, options, this.Q.ens.get(en2));
+            agg.toFrozen(Q.src, options, this.Q.ens.get(en2));
         ret.add(row);
         done.addAll(this.Q.ens.get(en2).gens.keySet());
         for (String v : plan) {

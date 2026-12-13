@@ -140,7 +140,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
     Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols = new THashMap<>();
 
     for (Block b : queries) {
-      QueryExpRaw.processBlock(b.options, env, sss, ens, cols, b, Collections.emptyMap());
+      QueryExpRaw.processBlock(b.options, env, sss, ens, cols, b);
     }
 
     CqlOptions op = new CqlOptions(options, env.defaults);

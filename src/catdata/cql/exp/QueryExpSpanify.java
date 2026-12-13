@@ -185,7 +185,7 @@ public class QueryExpSpanify extends QueryExp {
         new Schema<String, String, Sym, Fk, Att>(src.typeSide, col, ops);
 
     return new Query<String, String, Sym, Fk, Att, String, Fk, Att>(
-        Collections.emptyMap(), Collections.emptyMap(), ens, atts, fks, fks2, src, dst, ops);
+       ens, atts, fks, fks2, src, dst, ops);
   }
 
   @Override

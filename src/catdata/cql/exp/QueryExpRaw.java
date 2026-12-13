@@ -64,8 +64,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
   private final Map<String, Block> blocks;
 
-  public final Map<String, String> params;
-  public final Map<String, RawTerm> consts;
 
   private final Map<String, Integer> b1 = new THashMap<>();
   private final Map<Fk, Integer> b2 = new THashMap<>();
@@ -585,8 +583,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
   public int hashCode() {
     int prime = 31;
     int result = 1;
-    result = prime * result + ((params == null) ? 0 : params.hashCode());
-    result = prime * result + ((consts == null) ? 0 : consts.hashCode());
     result = prime * result + ((blocks == null) ? 0 : blocks.hashCode());
     result = prime * result + ((dst == null) ? 0 : dst.hashCode());
     result = prime * result + ((imports == null) ? 0 : imports.hashCode());
@@ -616,12 +612,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
     if (src == null) {
       if (other.src != null) return false;
     } else if (!src.equals(other.src)) return false;
-    if (params == null) {
-      if (other.params != null) return false;
-    } else if (!params.equals(other.params)) return false;
-    if (consts == null) {
-      if (other.consts != null) return false;
-    } else if (!consts.equals(other.consts)) return false;
     return true;
   }
 
@@ -651,8 +641,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
   }
 
   public QueryExpRaw(
-      List<Pair<LocStr, String>> params,
-      List<Pair<LocStr, RawTerm>> consts,
       SchExp c,
       SchExp d,
       List<QueryExp> imports,
@@ -662,8 +650,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
     this.dst = d;
     this.imports = new THashSet<>(imports);
     this.options = Util.toMapSafely(options);
-    this.consts = new THashMap<>(Util.toMapSafely(LocStr.set2(consts)));
-    this.params = new THashMap<>(Util.toMapSafely(LocStr.set2(params)));
 
     Set<Block> bb =
         Util.toSetSafely(list).stream()
@@ -766,12 +752,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     for (QueryExp k : imports) {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> v = k.eval(env, isC);
 
-      for (String var : v.params.keySet()) {
-        xxx.put(var, v.params.get(var)); // allow benign collisions
-      }
-      for (String var : v.consts.keySet()) {
-        yyy.put(var, v.consts.get(var));
-      }
+      
       for (String En : v.ens.keySet()) {
         Set<
                 Pair<
@@ -835,7 +816,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
                   + p.en
                   + " does not actually appear in the target schema");
         }
-        processBlock(options, env, src0, ens0, cols, p, params);
+        processBlock(options, env, src0, ens0, cols, p);
       } catch (RuntimeException ex) {
         ex.printStackTrace();
         throw new LocException(
@@ -849,7 +830,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       }
       for (Pair<Att, Chc<RawTerm, PreAgg>> pp : p.atts) {
         try {
-          processAtt(src0, dst0, ens0, atts0, cols, pp, params, set);
+          processAtt(src0, dst0, ens0, atts0, cols, pp, set);
         } catch (Exception ex) {
           ex.printStackTrace();
           throw new LocException(
@@ -913,7 +894,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
                     catdata.cql.exp.Att,
                     String,
                     String>
-                r = Query.freeze(l, params, set);
+                r = Query.freeze(l, set);
 
             if (!r.hasTypeType()) {
               trans.put(v.first, r.convert());
@@ -934,34 +915,9 @@ public class QueryExpRaw extends QueryExp implements Raw {
       }
     }
 
-    for (String s : params.keySet()) {
-      xxx.put(s, params.get(s));
-    }
-    for (String s : consts.keySet()) {
-      Chc<String, String> required = Chc.inLeft(xxx.get((s)));
-      Term<
-              String,
-              String,
-              catdata.cql.exp.Sym,
-              catdata.cql.exp.Fk,
-              catdata.cql.exp.Att,
-              String,
-              String>
-          term =
-              RawTerm.infer1x(
-                      Collections.emptyMap(),
-                      consts.get(s),
-                      null,
-                      required,
-                      src0.collage().convert(),
-                      "",
-                      src0.typeSide.js)
-                  .second;
-
-      yyy.put((s), term.convert());
-    }
+   
     return Query.makeQuery2(
-        xxx, yyy, ens0, atts0, fks0, sks0, src0, dst0, new CqlOptions(options, env.defaults));
+        ens0, atts0, fks0, sks0, src0, dst0, new CqlOptions(options, env.defaults));
   }
 
   public static synchronized void processAtt(
@@ -982,7 +938,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
           atts0,
       Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols,
       Pair<Att, Chc<RawTerm, PreAgg>> pp,
-      Map<String, String> params,
       Set<String> set) {
     Pair<String, String> z = dst0.atts.get(pp.first);
     if (z == null) {
@@ -1002,11 +957,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     Collage<String, String, Sym, Fk, Att, String, String> col =
         cols.get(dst0.atts.get(pp.first).first);
     Chc<String, String> required = Chc.inLeft(dst0.atts.get(pp.first).second);
-    for (String q : params.keySet()) {
-      String tt = (params.get(q));
-      Map.put(q, Chc.inRight(tt));
-      col.sks().put((q), tt);
-    }
+   
     Map<String, Chc<String, String>> ens1 = Util.map(Map, (y, x) -> new Pair<>(y, x.reverse()));
 
     if (pp.second.left) {
@@ -1028,7 +979,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
                       "",
                       src0.typeSide.js)
                   .second;
-      atts0.put(pp.first, Chc.inLeft(Query.freeze(term.convert(), params, set)));
+      atts0.put(pp.first, Chc.inLeft(Query.freeze(term.convert(), set)));
     } else {
       PreAgg pre = pp.second.r;
       col = new CCollage<>(col);
@@ -1051,7 +1002,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
               catdata.cql.exp.Att,
               String,
               String>
-          zero = Query.freeze(zeroX.convert(), params, set);
+          zero = Query.freeze(zeroX.convert(), set);
 
       Term<String, String, Sym, Fk, Att, String, String> opX =
           RawTerm.infer1x(ens1x, pre.op, null, required, col.convert(), "", src0.typeSide.js)
@@ -1065,7 +1016,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
               catdata.cql.exp.Att,
               String,
               String>
-          op = Query.freezeAgg(opX.convert(), params, setq, pre.ctx.first, pre.ctx.second);
+          op = Query.freezeAgg(opX.convert(), setq, pre.ctx.first, pre.ctx.second);
 
       Map<String, String> lfrom = new THashMap<>();
       // Map<String, Chc<Ty,String>> u = new THashMap<>(ens1);
@@ -1100,7 +1051,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
               catdata.cql.exp.Att,
               String,
               String>
-          ret = Query.freeze(retX.convert(), params, set);
+          ret = Query.freeze(retX.convert(), set);
 
       Set<
               Pair<
@@ -1160,8 +1111,8 @@ public class QueryExpRaw extends QueryExp implements Raw {
                     .first3();
         lwhere.add(
             new Pair<>(
-                Query.freeze(x.second.convert(), params, set),
-                Query.freeze(x.third.convert(), params, set)));
+                Query.freeze(x.second.convert(), set),
+                Query.freeze(x.third.convert(), set)));
       }
 
       Pair<String, String> ctx = new Pair<>((pre.ctx.first), (pre.ctx.second));
@@ -1185,8 +1136,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
                   CqlOptions>>
           ens,
       Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols,
-      Block p,
-      Map<String, String> params) {
+      Block p) {
     Map<String, String> xx = Util.toMapSafely(p.gens);
     LinkedHashMap<String, Chc<String, String>> Map = new LinkedHashMap<>();
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(src0.collage());
@@ -1219,12 +1169,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       }
     }
 
-    for (String q : params.keySet()) {
-      String vv = (q);
-      String tt = (params.get(q));
-      Map.put(vv, Chc.inRight(tt));
-      col.sks().put(vv, tt);
-    }
+   
 
     cols.put(p.en, col);
     Collection<Eq<String, String, Sym, Fk, Att, String, String>> eqs =
@@ -1262,8 +1207,8 @@ public class QueryExpRaw extends QueryExp implements Raw {
       eqs.add(
           new Eq<>(
               null,
-              Query.freeze(x.second.convert(), params, set),
-              Query.freeze(x.third.convert(), params, set)));
+              Query.freeze(x.second.convert(),  set),
+              Query.freeze(x.third.convert(),  set)));
     }
     Map<String, String> uu = new THashMap<>(options);
     uu.putAll(p.options);

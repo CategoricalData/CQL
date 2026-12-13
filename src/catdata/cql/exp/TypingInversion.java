@@ -318,8 +318,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
     SchExp s2 = new SchExpVar("s2");
     // exp.defs.qs.put("q", new Pair(s1, s2));
     return new QueryExpRaw(
-        Collections.emptyList(),
-        Collections.emptyList(),
         s1,
         s2,
         Collections.emptyList(),

@@ -68,14 +68,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
               + Q.dst
               + ", but instance has type "
               + J.schema());
-    } else if (!Q.consts.keySet().containsAll(Q.params.keySet())) {
-      throw new RuntimeException(
-          "Missing bindings: "
-              + Util.sep(Util.diff(Q.params.keySet(), Q.consts.keySet()), ",")); // TODO
-      // cql
-    } else if (!Q.consts.keySet().isEmpty()) {
-      Q = Q.deParam();
-    }
+    } 
 
     // J.algebra().talg();
 

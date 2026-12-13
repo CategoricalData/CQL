@@ -145,7 +145,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
     Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols = new THashMap<>();
 
     QueryExpRaw.processBlock(
-        block.get().options, env, src0, ens0, cols, block.get(), Collections.emptyMap());
+        block.get().options, env, src0, ens0, cols, block.get());
 
     Collage<String, String, Sym, Fk, Att, Void, Void> colForDst =
         new CCollage<>(src0.typeSide.collage());
@@ -196,7 +196,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
         }
       }
       try {
-        QueryExpRaw.processAtt(src0, dst0, ens0, atts0, cols, p, Collections.emptyMap(), set);
+        QueryExpRaw.processAtt(src0, dst0, ens0, atts0, cols, p, set);
       } catch (RuntimeException ex) {
         ex.printStackTrace();
         throw new LocException(

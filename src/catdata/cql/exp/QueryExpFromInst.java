@@ -101,8 +101,6 @@ public class QueryExpFromInst extends QueryExp {
 
     Query<Ty, En1, Sym, Fk1, Att1, String, Fk2, Att2> ret =
         new Query<Ty, En1, Sym, Fk1, Att1, String, Fk2, Att2>(
-            Collections.emptyMap(),
-            Collections.emptyMap(),
             m,
             Collections.emptyMap(),
             Collections.emptyMap(),

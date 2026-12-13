@@ -224,7 +224,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
     }
 
     return new Query<String, String, Sym, Fk, Att, String, Fk, Att>(
-        Collections.emptyMap(), Collections.emptyMap(), ens, atts, fks, fks2, dst, src, ops);
+        ens, atts, fks, fks2, dst, src, ops);
   }
 
   @Override

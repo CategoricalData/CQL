@@ -613,8 +613,6 @@ public class QueryExpForeignKeys extends QueryExp {
     }
 
     return new Query<>(
-        Collections.emptyMap(),
-        Collections.emptyMap(),
         ens,
         atts,
         fks,

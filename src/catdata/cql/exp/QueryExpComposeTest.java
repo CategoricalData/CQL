@@ -124,27 +124,7 @@ class QueryExpComposeTest {
       assertTrue(msg.contains("Incompatible parameters: [{p=String}] and [{p=Int}]"), msg);
     }
 
-    /**
-     * The composed query has the parameter but not its binding, so it cannot be evaluated, and its
-     * attribute reads a fresh variable instead of the parameter.
-     */
-    @Test
-    void losesTheBindingAndTheValueOfAParameter() throws Exception {
-      String program =
-          """
-          query Q1 = literal : S -> S {
-            params p : String bindings p = x entity A -> { from a:A attributes n -> p }
-          }
-          query Q2 = literal : S -> S { entity A -> { from a:A attributes n -> a.n } }
-          query C = [Q1 ; Q2]
-          """;
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> c = query(program);
-      assertEquals(Map.of("p", "String"), c.params);
-      assertTrue(c.consts.isEmpty());
-      assertTrue(attribute(program).matches("vv\\d+"), attribute(program));
-      String msg = ExpTestHelpers.error(BASE + program + "instance K = eval C I\n");
-      assertTrue(msg.contains("Missing bindings: p"), msg);
-    }
+    
 
     @Test
     void rejectsQueriesThatDoNotMeet() {

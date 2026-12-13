@@ -313,21 +313,11 @@ public final class QueryExpCompose extends QueryExp {
       atts.put(Att, Chc.inLeft(xl));
     }
 
-    if (!Util.agreeOnOverlap(q1.params, q2.params)) {
-      throw new RuntimeException(
-          "Incompatible parameters: [" + q1.params + "] and [" + q2.params + "]");
-    }
-    Map<String, Ty> zzz = new THashMap<>(q1.params);
-    for (String v : q2.params.keySet()) {
-      if (!zzz.containsKey(v)) {
-        zzz.put(v, q2.params.get(v));
-      }
-    }
     // System.out.println("ens " + ens);
     // System.out.println("atts " + atts);
     // System.out.println("fks " + fks);
     // System.out.println("sks " + sks);
-    return Query.makeQuery2(zzz, Collections.emptyMap(), ens, atts, fks, sks, q1.src, q2.dst, ops);
+    return Query.makeQuery2(ens, atts, fks, sks, q1.src, q2.dst, ops);
   }
 
   public static synchronized <Ty, En, Sym, Fk, Att>

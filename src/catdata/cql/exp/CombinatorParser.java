@@ -2600,9 +2600,7 @@ public class CombinatorParser implements ICqlParser {
 
   private static Parser<QueryExpRaw> queryExpRaw() {
     Parser<Pair<List<catdata.Pair<LocStr, String>>, List<catdata.Pair<LocStr, RawTerm>>>> q =
-        Parsers.tuple(
-            Parsers.tuple(token("params"), env(ident, ":")).map(x -> x.b).optional(),
-            Parsers.tuple(token("bindings"), env(term(), "=")).map(x -> x.b).optional());
+        Parsers.always();
 
     Parser<
             Tuple4<
@@ -2625,8 +2623,6 @@ public class CombinatorParser implements ICqlParser {
             .map(
                 x ->
                     new QueryExpRaw(
-                        Util.newIfNull(x.b.a.a),
-                        Util.newIfNull(x.b.a.b),
                         x.a.c,
                         x.a.d,
                         x.b.b,

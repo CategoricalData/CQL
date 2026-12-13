@@ -228,9 +228,6 @@ class QueryTest {
 
   /** Assembles the maps the {@link Query} constructor takes. */
   private static final class Builder {
-    private final Map<String, String> params = new HashMap<>();
-    private final Map<String, Term<String, Void, Sym, Void, Void, Void, Void>> consts =
-        new HashMap<>();
     private final Map<String, Block> blocks = new HashMap<>();
     private final Map<
             Att,
@@ -270,15 +267,7 @@ class QueryTest {
       return this;
     }
 
-    Builder param(String p) {
-      params.put(p, TY);
-      return this;
-    }
-
-    Builder bind(String p, String value) {
-      consts.put(p, Term.Obj(Optional.of(value), TY));
-      return this;
-    }
+    
 
     Builder options(CqlOptions o) {
       options = o;
@@ -287,7 +276,7 @@ class QueryTest {
 
     Query<String, String, Sym, Fk, Att, String, Fk, Att> build(
         Schema<String, String, Sym, Fk, Att> src, Schema<String, String, Sym, Fk, Att> dst) {
-      return new Query<>(params, consts, ens(), atts, fks(), sks(), src, dst, options);
+      return new Query<>(ens(), atts, fks(), sks(), src, dst, options);
     }
 
     /** Builds through {@link Query#makeQuery}, which drops params and bindings. */
@@ -299,7 +288,7 @@ class QueryTest {
     /** Builds through {@link Query#makeQuery2}, as the parser does, keeping params and bindings. */
     Query<String, String, Sym, Fk, Att, String, Fk, Att> makeWithParams(
         Schema<String, String, Sym, Fk, Att> src, Schema<String, String, Sym, Fk, Att> dst) {
-      return Query.makeQuery2(params, consts, ens(), atts, fks(), sks(), src, dst, options);
+      return Query.makeQuery2(ens(), atts, fks(), sks(), src, dst, options);
     }
 
     private Map<
@@ -411,13 +400,7 @@ class QueryTest {
       assertEquals(Map.of("x", TY), q.ens.get(ROW).sks);
     }
 
-    @Test
-    void parametersBecomeSkolemsOfEveryBlock() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          rowBuilder().param("p").build(Fixtures.SRC, Fixtures.ROWS);
-      assertEquals(Map.of("p", TY), q.ens.get(ROW).sks);
-    }
-
+   
     @Test
     void foreignKeyTransformsRunFromTheTargetBlockToTheSourceBlock() {
       // A foreign key Person -> Unit becomes a transform from the Unit block to the Person block.
@@ -428,12 +411,7 @@ class QueryTest {
       assertEquals(path("e", WORKS_IN), t.gens().apply("d", DEPT));
     }
 
-    @Test
-    void foreignKeyTransformsFixTheParameters() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          peopleBuilder().param("p").build(Fixtures.SRC, Fixtures.PEOPLE);
-      assertEquals(sk("p"), q.fks.get(EMPLOYER).sks().apply("p", TY));
-    }
+   
 
     @Test
     void foreignKeyTransformsMapTypeSortedVariables() {
@@ -681,7 +659,6 @@ class QueryTest {
     void keepsAWhereClauseOnAParameter() {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
           rowBuilder()
-              .param("p")
               .entity(ROW, from("e", EMP).where(att(NAME, gen("e")), sk("p")))
               .makeWithParams(Fixtures.SRC, Fixtures.ROWS);
       assertEquals(Set.of(eq(att(NAME, gen("e")), sk("p"))), q.ens.get(ROW).eqs);
@@ -692,7 +669,6 @@ class QueryTest {
     void removesATypeVariableEqualToAParameter() {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
           new Builder()
-              .param("p")
               .entity(ROW, from("e", EMP).andType("x").where(sk("p"), sk("x")))
               .attribute(OUT, sk("x"))
               .makeWithParams(Fixtures.SRC, Fixtures.ROWS);
@@ -783,19 +759,7 @@ class QueryTest {
       assertTrue(s.contains("employer -> {"), s);
     }
 
-    @Test
-    void omitsParamsAndBindingsWhenThereAreNone() {
-      String s = rowQuery().toString();
-      assertFalse(s.contains("params"), s);
-      assertFalse(s.contains("bindings"), s);
-    }
-
-    @Test
-    void rendersParamsAndBindings() {
-      String s =
-          rowBuilder().param("p").bind("p", "x").build(Fixtures.SRC, Fixtures.ROWS).toString();
-      assertTrue(s.startsWith("params p:Varchar\n\nbindings p:"), s);
-    }
+    
 
     @Test
     void rendersAggregates() {
@@ -859,12 +823,7 @@ class QueryTest {
       assertNotEquals(hashed(rowQuery()), hashed(other));
     }
 
-    @Test
-    void distinguishesOnTheBindings() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> other =
-          rowBuilder().bind("p", "x").build(Fixtures.SRC, Fixtures.ROWS);
-      assertNotEquals(hashed(rowQuery()), hashed(other));
-    }
+  
 
     @Test
     void distinguishesOnTheTargetSchema() {
@@ -1183,325 +1142,8 @@ class QueryTest {
     }
   }
 
-  @Nested
-  class DeParam {
+ 
 
-    private Query<String, String, Sym, Fk, Att, String, Fk, Att> parameterized() {
-      return rowBuilder()
-          .param("p")
-          .bind("p", "Alice")
-          .entity(ROW, from("e", EMP).where(att(NAME, gen("e")), sk("p")))
-          .build(Fixtures.SRC, Fixtures.ROWS);
-    }
-
-    @Test
-    void substitutesTheBindingsIntoTheWhereClauses() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> d = parameterized().deParam();
-      assertEquals(Set.of(eq(att(NAME, gen("e")), str("Alice"))), d.ens.get(ROW).eqs);
-    }
-
-    @Test
-    void substitutesTheBindingsIntoTheReturnClauses() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> d =
-          new Builder()
-              .param("p")
-              .bind("p", "Alice")
-              .entity(ROW, from("e", EMP))
-              .attribute(OUT, sk("p"))
-              .build(Fixtures.SRC, Fixtures.ROWS)
-              .deParam();
-      assertEquals(str("Alice"), d.atts.get(OUT).l);
-    }
-
-    @Test
-    void dropsTheParamsAndBindings() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> d = parameterized().deParam();
-      assertTrue(d.params.isEmpty());
-      assertTrue(d.consts.isEmpty());
-    }
-
-    /** Issue 116: a parameter left in a from clause would range over its whole type. */
-    @Test
-    void leavesTheParametersOutOfTheFromClauses() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> d = parameterized().deParam();
-      assertEquals(Map.of("e", EMP), d.ens.get(ROW).gens);
-      assertTrue(d.ens.get(ROW).sks.isEmpty());
-    }
-
-    /** Issue 116: employer sends the type-sorted variable x of Unit to the parameter. */
-    @Test
-    void substitutesTheBindingsIntoTheForeignKeys() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> d =
-          new Builder()
-              .param("p")
-              .bind("p", "Alice")
-              .entity(PERSON, from("e", EMP))
-              .entity(UNIT, from("d", DEPT).andType("x"))
-              .attribute(PNAME, att(NAME, gen("e")))
-              .attribute(UNAME, sk("x"))
-              .foreignKey(EMPLOYER, "d", path("e", WORKS_IN))
-              .foreignKeySkolem(EMPLOYER, "x", sk("p"))
-              .build(Fixtures.SRC, Fixtures.PEOPLE)
-              .deParam();
-      assertEquals(str("Alice"), d.fks.get(EMPLOYER).sks().apply("x", TY));
-      assertTrue(d.ens.get(PERSON).sks.isEmpty());
-    }
-
-    @Test
-    void rejectsAggregates() {
-      RuntimeException e = assertThrows(RuntimeException.class, () -> aggQuery().deParam());
-      assertEquals("Anomaly: please report", e.getMessage());
-    }
-  }
-
-  /**
-   * Issue 116: a query with params and bindings selects the same rows as the query with the bound
-   * values written in. The programs run as the IDE's Run button runs them.
-   */
-  @Nested
-  class Parameters {
-
-    private static final String COLORS =
-        """
-        typeside Ty = literal {
-          types
-            Color
-          constants
-            red green blue : Color
-        }
-        schema S = literal : Ty {
-          entities
-            E
-          attributes
-            c : E -> Color
-        }
-        instance I = literal : S {
-          generators
-            x y : E
-          equations
-            x.c = red
-            y.c = green
-        }
-        schema T = literal : Ty {
-          entities
-            F
-          attributes
-            d : F -> Color
-        }
-        query Qplain = literal : S -> T {
-          entity F -> {
-            from e:E
-            where e.c = red
-            attributes d -> e.c
-          }
-        }
-        """;
-
-    /** The program of the issue, with or without the bindings. */
-    private static String withParameter(String bindings) {
-      return COLORS
-          + """
-          query Q = literal : S -> T {
-            params
-              p : Color
-          """
-          + bindings
-          + """
-            entity F -> {
-              from e:E
-              where e.c = p
-              attributes d -> e.c
-            }
-          }
-          """;
-    }
-
-    private static final String BOUND = "  bindings\n    p = red\n";
-
-    private static CqlEnv run(String program) throws ParseException {
-      Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(program);
-      CqlMultiDriver d = new CqlMultiDriver(prog, null);
-      d.start();
-      return d.env;
-    }
-
-    private static Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> instance(CqlEnv env, String name) {
-      assertNull(env.exn);
-      return (Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>) env.defs.get(name, Kind.INSTANCE);
-    }
-
-    /** Each entity's rows, as their attributes and those of the rows their foreign keys reach. */
-    private static <T, E, S, F, A, G, K, X, Y> Map<String, List<String>> rows(
-        Instance<T, E, S, F, A, G, K, X, Y> i) {
-      Map<String, List<String>> ret = new TreeMap<>();
-      for (E en : i.schema().ens) {
-        List<String> rows = new ArrayList<>();
-        for (X x : i.algebra().en(en)) {
-          rows.add(row(i, en, x, true));
-        }
-        Collections.sort(rows);
-        ret.put(en.toString(), rows);
-      }
-      return ret;
-    }
-
-    private static <T, E, S, F, A, G, K, X, Y> String row(
-        Instance<T, E, S, F, A, G, K, X, Y> i, E en, X x, boolean followForeignKeys) {
-      List<String> cols = new ArrayList<>();
-      for (A a : i.schema().attsFrom(en)) {
-        cols.add(a + "=" + i.algebra().att(a, x));
-      }
-      if (followForeignKeys) {
-        for (F f : i.schema().fksFrom(en)) {
-          E target = i.schema().fks.get(f).second;
-          cols.add(f + "=(" + row(i, target, i.algebra().fk(f, x), false) + ")");
-        }
-      }
-      Collections.sort(cols);
-      return String.join(" ", cols);
-    }
-
-    @Test
-    void selectsTheRowsOfTheQueryWithTheValueWrittenIn() throws ParseException {
-      CqlEnv env =
-          run(withParameter(BOUND) + "instance J = eval Q I\ninstance Jplain = eval Qplain I\n");
-      Map<String, List<String>> plain = rows(instance(env, "Jplain"));
-      assertEquals(Map.of("F", List.of("d=red")), plain);
-      assertEquals(plain, rows(instance(env, "J")));
-    }
-
-    /** Over java types, enumerating the parameter failed with "Cannot enumerate". */
-    @Test
-    void evaluatesOverJavaTypesInMemoryAndInSql() throws ParseException {
-      CqlEnv env =
-          run(
-              """
-              typeside Ty = sql
-              schema S = literal : Ty {
-                entities
-                  E
-                attributes
-                  a : E -> Varchar
-              }
-              schema T = literal : Ty {
-                entities
-                  F
-                attributes
-                  b : F -> Varchar
-              }
-              instance I = literal : S {
-                generators
-                  x y : E
-                equations
-                  x.a = hello
-                  y.a = world
-              }
-              query Q = literal : S -> T {
-                params
-                  p : Varchar
-                bindings
-                  p = hello
-                entity F -> {
-                  from e:E
-                  where e.a = p
-                  attributes b -> e.a
-                }
-              }
-              instance Jmemory = eval Q I
-              instance Jsql = eval Q I { options eval_use_sql_above = 0 }
-              """);
-      assertEquals(Map.of("F", List.of("b=hello")), rows(instance(env, "Jmemory")));
-      assertEquals(Map.of("F", List.of("b=hello")), rows(instance(env, "Jsql")));
-    }
-
-    /** G ranges over Color; h sends the one row of F to the G row of the parameter's value. */
-    @Test
-    void substitutesTheBindingInAForeignKey() throws ParseException {
-      String target =
-          """
-          schema T2 = literal : Ty {
-            entities
-              F G
-            foreign_keys
-              h : F -> G
-            attributes
-              d : F -> Color
-              k : G -> Color
-          }
-          """;
-      String queries =
-          """
-          query Q2 = literal : S -> T2 {
-            params
-              p : Color
-            bindings
-              p = red
-            entity G -> {
-              from y:Color
-              attributes k -> y
-            }
-            entity F -> {
-              from e:E
-              where e.c = p
-              attributes d -> e.c
-              foreign_keys h -> {y -> p}
-            }
-          }
-          query Q2plain = literal : S -> T2 {
-            entity G -> {
-              from y:Color
-              attributes k -> y
-            }
-            entity F -> {
-              from e:E
-              where e.c = red
-              attributes d -> e.c
-              foreign_keys h -> {y -> red}
-            }
-          }
-          instance J = eval Q2 I
-          instance Jplain = eval Q2plain I
-          """;
-      CqlEnv env = run(COLORS + target + queries);
-      Map<String, List<String>> plain = rows(instance(env, "Jplain"));
-      assertEquals(
-          Map.of("F", List.of("d=red h=(k=red)"), "G", List.of("k=blue", "k=green", "k=red")),
-          plain);
-      assertEquals(plain, rows(instance(env, "J")));
-    }
-
-    /** coeval used to add a labelled null for the parameter to every block. */
-    @Test
-    void coevaluatesWithoutANullForTheParameter() throws ParseException {
-      CqlEnv env =
-          run(
-              withParameter(BOUND)
-                  + """
-                  instance K = literal : T {
-                    generators
-                      f : F
-                    equations
-                      f.d = red
-                  }
-                  instance C = coeval Q K
-                  instance Cplain = coeval Qplain K
-                  """);
-      Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> c = instance(env, "C");
-      assertEquals(rows(instance(env, "Cplain")), rows(c));
-      assertTrue(c.algebra().talg().sks.isEmpty());
-    }
-
-    /** Without bindings the query cannot be evaluated, but its where clause is kept for SQL. */
-    @Test
-    void keepsTheWhereClauseOfAnUnboundParameter() throws ParseException {
-      CqlEnv env = run(withParameter("") + "instance J = eval Q I\n");
-      String m = env.exn.getMessage();
-      assertTrue(m.endsWith("Missing bindings: p"), m);
-      Query<?, ?, ?, ?, ?, ?, ?, ?> q =
-          (Query<?, ?, ?, ?, ?, ?, ?, ?>) env.defs.get("Q", Kind.QUERY);
-      assertEquals(1, q.ens.values().iterator().next().eqs.size());
-    }
-  }
 
   @Nested
   class Freeze {
@@ -1520,48 +1162,42 @@ class QueryTest {
 
     @Test
     void turnsEntityVariablesIntoGenerators() {
-      assertEquals(gen("x"), Query.freeze(v("x"), Map.of(), Set.of()));
+      assertEquals(gen("x"), Query.freeze(v("x"), Set.of()));
     }
 
     @Test
     void turnsParametersIntoSkolems() {
-      assertEquals(sk("x"), Query.freeze(v("x"), Map.of("x", TY), Set.of()));
+      assertEquals(sk("x"), Query.freeze(v("x"), Set.of()));
     }
 
     @Test
     void turnsTypeVariablesIntoSkolems() {
-      assertEquals(sk("x"), Query.freeze(v("x"), Map.of(), Set.of("x")));
+      assertEquals(sk("x"), Query.freeze(v("x"), Set.of("x")));
     }
 
     @Test
     void freezesUnderApplications() {
       assertEquals(
           att(NAME, fk(WORKS_IN, gen("x"))),
-          Query.freeze(Term.Att(NAME, Term.Fk(WORKS_IN, v("x"))), Map.of(), Set.of()));
+          Query.freeze(Term.Att(NAME, Term.Fk(WORKS_IN, v("x"))),  Set.of()));
     }
 
     @Test
     void leavesClosedTermsAlone() {
-      assertEquals(str("x"), Query.freeze(str("x"), Map.of(), Set.of()));
+      assertEquals(str("x"), Query.freeze(str("x"), Set.of()));
     }
 
-    @Test
-    void freezeAggFreezesTermsWithoutTheLambdaVariables() {
-      assertEquals(
-          pair(gen("x"), sk("y")),
-          Query.freezeAgg(pair(v("x"), v("y")), Map.of("y", TY), Set.of(), "a", "b"));
-    }
-
+   
     @Test
     void freezeAggTreatsTypeVariablesAsSkolems() {
-      assertEquals(sk("x"), Query.freezeAgg(v("x"), Map.of(), Set.of("x"), "a", "b"));
+      assertEquals(sk("x"), Query.freezeAgg(v("x"), Set.of("x"), "a", "b"));
     }
 
     @Test
     void freezeAggLeavesTheLambdaVariablesAsVariables() {
       assertEquals(
           pair(v("a"), v("b")),
-          Query.freezeAgg(pair(v("a"), v("b")), Map.of(), Set.of(), "a", "b"));
+          Query.freezeAgg(pair(v("a"), v("b")), Set.of(), "a", "b"));
     }
 
     @Test
@@ -1569,7 +1205,7 @@ class QueryTest {
       // The loop returns the original term as soon as it meets a or b, so x is not frozen even
       // though it is neither a lambda variable nor a parameter.
       Term<String, String, Sym, Fk, Att, String, String> t = pair(v("a"), v("x"));
-      assertEquals(t, Query.freezeAgg(t, Map.of(), Set.of(), "a", "b"));
+      assertEquals(t, Query.freezeAgg(t, Set.of(), "a", "b"));
     }
   }
 
@@ -1580,7 +1216,7 @@ class QueryTest {
     void toFrozenExtendsTheBlockWithTheLocalFromAndWhere() {
       Frozen<String, String, Sym, Fk, Att> block = rowQuery().ens.get(ROW);
       Frozen<String, String, Sym, Fk, Att> f =
-          agg().toFrozen(Collections.emptyMap(), Fixtures.SRC, ops(), block);
+          agg().toFrozen(Fixtures.SRC, ops(), block);
       assertEquals(Map.of("e", EMP, "d", DEPT), f.gens);
       assertEquals(Set.of(eq(gen("d"), fk(WORKS_IN, gen("e")))), f.eqs);
       assertEquals(List.of("e", "d"), f.order);
@@ -1589,7 +1225,7 @@ class QueryTest {
     @Test
     void toFrozenDoesNotChangeTheBlock() {
       Frozen<String, String, Sym, Fk, Att> block = rowQuery().ens.get(ROW);
-      agg().toFrozen(Collections.emptyMap(), Fixtures.SRC, ops(), block);
+      agg().toFrozen(Fixtures.SRC, ops(), block);
       assertEquals(Map.of("e", EMP), block.gens);
       assertTrue(block.eqs.isEmpty());
     }
@@ -1826,4 +1462,5 @@ class QueryTest {
       assertEquals("Does not support source side fks", e.getMessage());
     }
   }
+  
 }
