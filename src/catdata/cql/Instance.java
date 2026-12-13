@@ -132,15 +132,8 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
           }
         }
         for (Att att : schema().attsFrom(en)) {
-          Ty ty2 = schema().atts.get(att).second;
           Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs = Term.Att(att, q);
           Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs = algebra().reprT(algebra().att(att, x));
-          //	Chc<Ty, En> a = type(lhs);
-          //	Chc<Ty, En> b = type(rhs);
-          // if (!a.equals(b) || !ty2.equals(a.l)) {
-          //	throw new RuntimeException(
-          //				"Equation return type mismatch: " + lhs + " = " + rhs + " has " + a + " and " + b);
-          //	}
           if (!lhs.equals(rhs)) {
             f.accept(lhs, rhs);
           }

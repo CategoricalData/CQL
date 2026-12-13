@@ -1019,6 +1019,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
         result = SearchEngine.replaceAll(topArea, context);
         JOptionPane.showMessageDialog(null, result.getCount() + " occurrences replaced.");
         break;
+	default:
+		break;
     }
   }
 

@@ -90,7 +90,7 @@ class CqlTesterTest {
   class DeleteFilesCreatedDuring {
 
     @Test
-    void deletesNewFilesAndADirectoryAndKeepsTheOldOnes() throws IOException {
+    void deletesNewFilesAndADirectoryAndKeepsTheOldOnes() {
       Path old = base.resolve("old.txt");
       write(old);
       Path dir = base.resolve("new");

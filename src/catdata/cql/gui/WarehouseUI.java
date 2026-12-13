@@ -1,35 +1,5 @@
 package catdata.cql.gui;
 
-import catdata.Pair;
-import catdata.Program;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.Constraints;
-import catdata.cql.CqlOptions.CqlOption;
-import catdata.cql.Instance;
-import catdata.cql.Kind;
-import catdata.cql.Query;
-import catdata.cql.Schema;
-import catdata.cql.exp.Att;
-import catdata.cql.exp.CombinatorParser;
-import catdata.cql.exp.CqlEnv;
-import catdata.cql.exp.CqlMultiDriver;
-import catdata.cql.exp.Exp;
-import catdata.cql.exp.Fk;
-import catdata.cql.exp.SchExpMsCatalog;
-import catdata.cql.exp.Sym;
-import catdata.ide.CodeTextPanel;
-import com.google.common.base.Function;
-import edu.uci.ics.jung.algorithms.layout.CircleLayout;
-import edu.uci.ics.jung.algorithms.layout.Layout;
-import edu.uci.ics.jung.graph.DelegateForest;
-import edu.uci.ics.jung.graph.Graph;
-import edu.uci.ics.jung.visualization.GraphZoomScrollPane;
-import edu.uci.ics.jung.visualization.VisualizationViewer;
-import edu.uci.ics.jung.visualization.control.DefaultModalGraphMouse;
-import edu.uci.ics.jung.visualization.control.ModalGraphMouse.Mode;
-import edu.uci.ics.jung.visualization.renderers.EdgeLabelRenderer;
-import edu.uci.ics.jung.visualization.renderers.VertexLabelRenderer;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -38,14 +8,13 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Paint;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -65,6 +34,37 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
+
+import com.google.common.base.Function;
+
+import catdata.Pair;
+import catdata.Program;
+import catdata.Triple;
+import catdata.cql.Constraints;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.Instance;
+import catdata.cql.Kind;
+import catdata.cql.Query;
+import catdata.cql.Schema;
+import catdata.cql.exp.Att;
+import catdata.cql.exp.CombinatorParser;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.CqlMultiDriver;
+import catdata.cql.exp.Exp;
+import catdata.cql.exp.Fk;
+import catdata.cql.exp.SchExpMsCatalog;
+import catdata.cql.exp.Sym;
+import catdata.ide.CodeTextPanel;
+import edu.uci.ics.jung.algorithms.layout.CircleLayout;
+import edu.uci.ics.jung.algorithms.layout.Layout;
+import edu.uci.ics.jung.graph.DelegateForest;
+import edu.uci.ics.jung.graph.Graph;
+import edu.uci.ics.jung.visualization.GraphZoomScrollPane;
+import edu.uci.ics.jung.visualization.VisualizationViewer;
+import edu.uci.ics.jung.visualization.control.DefaultModalGraphMouse;
+import edu.uci.ics.jung.visualization.control.ModalGraphMouse.Mode;
+import edu.uci.ics.jung.visualization.renderers.EdgeLabelRenderer;
+import edu.uci.ics.jung.visualization.renderers.VertexLabelRenderer;
 
 public class WarehouseUI<N, T> {
 
@@ -1029,7 +1029,7 @@ public class WarehouseUI<N, T> {
     }
   }
 
-  private void doRemoveTargetsWrapper() {
+  /* private void doRemoveTargetsWrapper() {
     var field = new JTextField(Util.sep(warehouse.targets.keySet(), " "));
     int n =
         JOptionPane.showConfirmDialog(
@@ -1053,9 +1053,9 @@ public class WarehouseUI<N, T> {
       ex.printStackTrace();
       JOptionPane.showMessageDialog(null, ex.getMessage());
     }
-  }
+  }*/
 
-  private void doRemoveSourcesWrapper() {
+  /* private void doRemoveSourcesWrapper() {
     var field = new JTextField(Util.sep(warehouse.sources.keySet(), " "));
     int n =
         JOptionPane.showConfirmDialog(
@@ -1079,9 +1079,9 @@ public class WarehouseUI<N, T> {
       ex.printStackTrace();
       JOptionPane.showMessageDialog(null, ex.getMessage());
     }
-  }
+  } */
 
-  private void doRemoveLinksWrapper() {
+/*  private void doRemoveLinksWrapper() {
     var field = new JTextField(Util.sep(warehouse.links.keySet(), " "));
     int n =
         JOptionPane.showConfirmDialog(
@@ -1105,19 +1105,19 @@ public class WarehouseUI<N, T> {
       ex.printStackTrace();
       JOptionPane.showMessageDialog(null, ex.getMessage());
     }
-  }
+  }*/
 
-  private void doRemoveTargets(Collection<String> c) {
-    warehouse.removeTargets(c);
-  }
+  //private void doRemoveTargets(Collection<String> c) {
+   // warehouse.removeTargets(c);
+ // }
 
-  private void doRemoveSources(Collection<String> c) {
-    warehouse.removeSources(c);
-  }
+ // private void doRemoveSources(Collection<String> c) {
+   // warehouse.removeSources(c);
+ // }
 
-  private void doRemoveLinks(Collection<String> c) {
+ /* private void doRemoveLinks(Collection<String> c) {
     warehouse.removeLinks(c);
-  }
+  } */
 
   private void doAddLinksWrapper() {
     CodeTextPanel field = new CodeTextPanel("", printLinks());

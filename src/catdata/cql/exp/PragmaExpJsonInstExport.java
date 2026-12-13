@@ -130,11 +130,11 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
       public synchronized void execute() {
         if (s == null) {
 
-          try {
+          try (var ff = new FileOutputStream(file); var mm = new FileReader(file)) {
             Model m = RdfExporter.xmlExport1(I0, start, map2, map1);
-            RDFDataMgr.write(new FileOutputStream(file), m, RDFFormat.JSONLD_PRETTY);
+            RDFDataMgr.write(ff, m, RDFFormat.JSONLD_PRETTY);
             if (m.size() < 8096) {
-              s = Util.readFile(new FileReader(file));
+              s = Util.readFile(mm);
             }
             s = "Size " + m.size();
             ext.close();

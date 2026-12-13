@@ -330,7 +330,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
       if (src == null) {
         //		System.out.println(pp);
         //		System.out.println(kcu_idx);
-        Util.anomaly();
+        return Util.anomaly();
       }
       var dst =
           kcu_idx.get(
@@ -339,7 +339,7 @@ public final class EdsExpFromMsCatalog extends EdsExp {
         //		System.out.println(new Pair<>(ref_target_constraint_schema0.get(),
         // ref_target_constraint_name0.get()));
         // xs		System.out.println(kcu_idx);
-        Util.anomaly();
+        return Util.anomaly();
       }
       for (String kcu1 : src) {
         Term<String, Void, Sym, Void, Void, Void, Void> w = J.algebra().att(key_column_name, kcu1);

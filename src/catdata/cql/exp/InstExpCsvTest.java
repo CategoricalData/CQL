@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 
 import catdata.Pair;
 import catdata.Unit;
-import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.exp.InstExp.InstExpVisitor;

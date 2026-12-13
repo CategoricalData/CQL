@@ -631,13 +631,7 @@ public class GUI extends JPanel {
         e.lang()); // TODO rsyntaxtextarea parsing
   }
 
-  private static void deployAction() {
-    CodeEditor<?, ?, ?> c = getSelectedEditor();
-    if (c != null) {
-      c.deployAction();
-    }
-  }
-
+  
   /*
    * private static void abortAction() { CodeEditor<?, ?, ?> c =
    * getSelectedEditor(); if (c != null) { c.abortAction(); } }

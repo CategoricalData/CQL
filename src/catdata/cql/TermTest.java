@@ -989,8 +989,8 @@ class TermTest {
     void replaceHeadDoesNotWaitForTheLockOfItsReplacement() throws Exception {
       Term<String, String, String, String, String, String, String> swapped =
           sym("plus", v("b"), v("a"));
-      ExecutorService other = Executors.newSingleThreadExecutor();
-      try {
+    
+      try ( ExecutorService other = Executors.newSingleThreadExecutor()) {
         synchronized (swapped) {
           Future<Term<String, String, String, String, String, String, String>> rewritten =
               other.submit(
@@ -999,9 +999,7 @@ class TermTest {
                           .replaceHead(Head.SymHead("plus"), List.of("a", "b"), swapped));
           assertSame(sym("plus", sym("zero"), v("x")), rewritten.get(10, TimeUnit.SECONDS));
         }
-      } finally {
-        other.shutdownNow();
-      }
+      } 
     }
 
     @Test

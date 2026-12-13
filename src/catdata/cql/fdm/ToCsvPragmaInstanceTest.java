@@ -39,8 +39,7 @@ class ToCsvPragmaInstanceTest {
       throws Exception {
     CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
     d.start();
-    return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-        d.env.defs.insts.get("I");
+    return d.env.defs.insts.get("I");
   }
 
   private ToCsvPragmaInstance<String, String, Sym, Fk, Att, String, String, Object, Object> export(

@@ -158,7 +158,8 @@ public class JDBCUpdateMonitor extends UpdateMonitor {
    * @param table The table from which we will attempt the delete
    * @return The success of the delete
    */
-  @Override
+  @SuppressWarnings("resource")
+@Override
   public boolean deleteFrom(final EntityNode table) {
     final int[] selectedPKs = DatabaseUtil.selectRowPKs(table.getMModel().getFrame(), table);
 
@@ -216,7 +217,8 @@ public class JDBCUpdateMonitor extends UpdateMonitor {
    * @param table The table into which we wish to insert data
    * @return Success of the insertion
    */
-  @Override
+  @SuppressWarnings("resource")
+@Override
   public boolean insert(final EntityNode table) {
     final DialogOptions dOpts = getDialogOptions(table);
     final String lineSep = EasikTools.systemLineSeparator();
@@ -319,7 +321,7 @@ public class JDBCUpdateMonitor extends UpdateMonitor {
                 updateRow(pullback, pk);
               }
             }
-
+            
             return true;
           } catch (SQLException e) {
             JOptionPane.showMessageDialog(null,
@@ -369,6 +371,7 @@ public class JDBCUpdateMonitor extends UpdateMonitor {
                   updateRow(product, result.getInt(1));
                 }
               }
+              result.close();
             } catch (SQLException e) {
               JOptionPane.showMessageDialog(null, e.getMessage());
             }

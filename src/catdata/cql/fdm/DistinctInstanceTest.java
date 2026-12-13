@@ -101,8 +101,7 @@ class DistinctInstanceTest {
     CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     assertNull(d.env.exn);
-    return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-        d.env.defs.insts.get(name);
+    return d.env.defs.insts.get(name);
   }
 
   /**

@@ -37,8 +37,8 @@ class CqlCmdLine {
   }
 
   private static String openCan(String can) {
-    try {
-      String s = Util.readFile(new FileReader(new File(can)));
+    try (var fr = new FileReader(new File(can))) {
+      String s = Util.readFile(fr);
       Program<Exp<?>> program = CqlParserFactory.getParser().parseProgram(s);
       CqlEnv env = new CqlEnv(program);
       env.typing = new CqlTyping(program, false);

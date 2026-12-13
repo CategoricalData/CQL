@@ -332,10 +332,9 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       var z = I.algebra().reprT_prot(y);
       if (z.left) {
         return Chc.inLeft(z.l);
-      } else {
-        return Chc.inRight(
-            new Pair<>(new Pair<>(I.schema().atts.get(z.r.second).first, z.r.first), z.r.second));
       }
+	  return Chc.inRight(
+	      new Pair<>(new Pair<>(I.schema().atts.get(z.r.second).first, z.r.first), z.r.second));
     }
 
     @Override

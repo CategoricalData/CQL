@@ -36,14 +36,12 @@ public class RdfExporter {
             return printer.get(term.ty()).apply(term);
           }
           if (oo1.isPresent()) return oo1.get().toString();
-          else return null;
-        } else {
-
-          if (printer.containsKey(term.ty())) {
+           return null;
+        }
+		if (printer.containsKey(term.ty())) {
             return printer.get(term.ty()).apply(term.obj());
           }
           return term.obj().toString();
-        }
       }
     } catch (Exception ex) {
       ex.printStackTrace();

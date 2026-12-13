@@ -109,11 +109,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
   public SchExp type(CqlTyping G) {
     sch.type(G);
     for (String x : Is) {
-      SchExp t = new InstExpVar(x).type(G);
-      // if (!G.eq(t, sch)) {
-      //	throw new RuntimeException(
-      //			"Instance " + x + " has schema " + t + ",\n\nnot " + sch + "\n\nas expected");
-      // }
+     new InstExpVar(x).type(G);
     }
     return sch;
   }

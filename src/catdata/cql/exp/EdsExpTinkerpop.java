@@ -49,7 +49,6 @@ public class EdsExpTinkerpop extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpTinkerpop other = (EdsExpTinkerpop) obj;
     return true;
   }
 

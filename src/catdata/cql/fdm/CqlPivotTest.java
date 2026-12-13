@@ -111,8 +111,7 @@ class CqlPivotTest {
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       var i =
-          (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-              d.env.defs.insts.get("I");
+          d.env.defs.insts.get("I");
       return new CqlPivot<>(i, CqlOptions.initialOptions);
     }
 
@@ -177,8 +176,7 @@ class CqlPivotTest {
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       assertNull(d.env.exn);
-      return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
-          d.env.defs.insts.get("J");
+      return d.env.defs.insts.get("J");
     }
 
     /**

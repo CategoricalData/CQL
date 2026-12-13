@@ -30,6 +30,7 @@ import easik.view.vertex.QueryNode;
  * @version 12/09/12
  * @author Christian Fiddick
  */
+@SuppressWarnings("resource")
 public abstract class DatabaseUtil {
   /**
    * Pops up a dialog for the user to select records from the table represented by

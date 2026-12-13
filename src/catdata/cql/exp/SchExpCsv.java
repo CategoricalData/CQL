@@ -94,7 +94,7 @@ public class SchExpCsv extends SchExp {
     Character sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
     Character quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
     Character escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
-    String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
+//    String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
     // String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
     String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
 

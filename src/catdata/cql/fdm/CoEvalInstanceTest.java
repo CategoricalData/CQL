@@ -101,8 +101,7 @@ class CoEvalInstanceTest {
         throws Exception {
       CqlMultiDriver d = run(PROGRAM);
       assertEquals("", error(d));
-      return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
-          d.env.defs.insts.get("K");
+      return d.env.defs.insts.get("K");
     }
 
     @Test

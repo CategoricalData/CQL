@@ -239,7 +239,7 @@ class QueryExpReformulateTest {
             Object>
         homI(String i1, String i2) throws Exception {
       return QueryExpReformulate.homI(
-          (Instance) env().defs.insts.get(i1), (Instance) env().defs.insts.get(i2));
+          env().defs.insts.get(i1), env().defs.insts.get(i2));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -258,7 +258,7 @@ class QueryExpReformulateTest {
             Object,
             Object>
         hom(String q1, String q2) throws Exception {
-      return QueryExpReformulate.hom((Query) env().defs.qs.get(q1), (Query) env().defs.qs.get(q2));
+      return QueryExpReformulate.hom(env().defs.qs.get(q1), env().defs.qs.get(q2));
     }
 
     @Test

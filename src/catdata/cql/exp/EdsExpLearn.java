@@ -66,7 +66,6 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
                 Term<String, String, Sym, Fk, Att, Void, Void>>>
         ewh = new HashSet<>();
 
-    int n = 0;
     int w = 0;
     Map<Object, Object> m = new HashMap<>();
     for (String en : i.algebra().schema().ens) {

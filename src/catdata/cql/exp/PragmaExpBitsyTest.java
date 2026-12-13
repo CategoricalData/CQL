@@ -120,7 +120,8 @@ class PragmaExpBitsyTest {
    * The server's settings are read from memory, so no file of them is left. What it reads as it
    * starts, the graph's properties and its script, is its owner's only, and in use until Java ends.
    */
-  @Test
+  @SuppressWarnings("resource")
+@Test
   void keepsOnlyWhatTheServerReads() throws Exception {
     Set<Path> yaml = inTemp("tempfile", ".yaml");
     Set<Path> properties = inTemp("bitsySrc", ".properties");

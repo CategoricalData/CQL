@@ -179,7 +179,7 @@ public final class QueryExpRext extends QueryExp {
           .sks()
           .forEach(
               (g, t) -> {
-                var ss = (String) t;
+                //var ss = (String) t;
                 m.put(
                     "sk" + Integer.toString(((TObjectIntMap) q.first).get(g)),
                     Chc.inRight((String) t));
@@ -187,8 +187,8 @@ public final class QueryExpRext extends QueryExp {
       Collection<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       bInst.eqs(
           (l, r) -> {
-            var ll = Integer.toString(((TObjectIntMap) p.first).get(l));
-            var rr = Integer.toString(((TObjectIntMap) p.first).get(r));
+           // var ll = Integer.toString(((TObjectIntMap) p.first).get(l));
+            // var rr = Integer.toString(((TObjectIntMap) p.first).get(r));
 
             eqs.add(
                 new Eq(
@@ -273,7 +273,7 @@ public final class QueryExpRext extends QueryExp {
           .forEach(
               (g, e) -> {
                 // chc vs string
-                Integer jjj = (Integer) j2.get(bfk.getValue().second).get(g);
+                Integer jjj = j2.get(bfk.getValue().second).get(g);
                 Term jhj = h.reprT(g);
                 Term hh =
                     jhj.mapGenSk(

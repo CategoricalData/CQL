@@ -1,7 +1,6 @@
 package catdata.ide;
 
 import catdata.Util;
-import catdata.ide.Olog.OlogPresentation;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;

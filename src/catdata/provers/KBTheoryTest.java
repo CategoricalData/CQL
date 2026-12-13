@@ -50,7 +50,7 @@ class KBTheoryTest {
     CqlMultiDriver d =
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(TYPESIDE), null);
     d.start();
-    typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
+    typeside = d.env.defs.tys.get("Ty");
     return (KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String>)
         (Object) typeside.collage().toKB();
   }

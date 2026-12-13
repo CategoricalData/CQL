@@ -224,7 +224,8 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
 
   public final CqlOptions options;
 
-  public EvalAlgebra(
+  @SuppressWarnings("resource")
+public EvalAlgebra(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I,
       CqlOptions options) {
@@ -258,7 +259,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
       if (persistentIndices()) {
         conn = I.algebra().addIndices(J, xx, vlen);
       } else {
-
         conn = I.algebra().createAndLoad(xx, J, vlen);
       }
     } else {

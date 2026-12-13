@@ -182,7 +182,8 @@ public abstract class JDBCDriver extends PersistenceDriver {
    *
    * @throws SQLException
    */
-  public ResultSet executeQuery(final String s) throws SQLException {
+  @SuppressWarnings("resource")
+public ResultSet executeQuery(final String s) throws SQLException {
     try {
       return getConnection().createStatement().executeQuery(s);
     } catch (LoadException le) {
@@ -204,7 +205,8 @@ public abstract class JDBCDriver extends PersistenceDriver {
    *
    * @throws SQLException
    */
-  public PreparedStatement prepareStatement(final String sql) throws SQLException {
+  @SuppressWarnings("resource")
+public PreparedStatement prepareStatement(final String sql) throws SQLException {
     try {
       return getConnection().prepareStatement(sql);
     } catch (LoadException le) {
@@ -224,7 +226,10 @@ public abstract class JDBCDriver extends PersistenceDriver {
    */
   public void executeUpdate(final String s) throws SQLException {
     try {
-      getConnection().createStatement().executeUpdate(s);
+    	@SuppressWarnings("resource")
+		var m =  getConnection().createStatement();
+     m.executeUpdate(s);
+     m.close();
     } catch (LoadException le) {
       throw new SQLException("Unable to execute SQL statement: " + le.getMessage()); // ,
                                               // le);
@@ -266,6 +271,7 @@ public abstract class JDBCDriver extends PersistenceDriver {
     }
 
     ps.execute();
+    ps.close();
   }
 
   /**

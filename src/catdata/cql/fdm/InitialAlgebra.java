@@ -128,7 +128,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     // System.out.println(col.eqs);
     // checkTermination(schema, zzz.gens().size(), zzz.eqs().size(), warn, limit);
 
-    this.dp_en = (DP<Void, En, Void, Fk, Void, Gen, Void>) (Object) dp;
+    this.dp_en = (DP<Void, En, Void, Fk, Void, Gen, Void>) dp;
 
     ens = new THashMap<>(schema.ens.size(), 2);
     for (En en : schema.ens) {

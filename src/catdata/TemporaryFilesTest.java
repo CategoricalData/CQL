@@ -19,7 +19,8 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class TemporaryFilesTest {
 
-  private static boolean posix() {
+  @SuppressWarnings("resource")
+private static boolean posix() {
     return FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
   }
 

@@ -129,11 +129,11 @@ public class PragmaExpRdfDirectExport<X, Y> extends PragmaExp {
       @Override
       public synchronized void execute() {
         if (s == null) {
-          try {
+          try (var dos = new FileOutputStream(file); var nn = new FileReader(file)) {
             Model m = RdfExporter.xmlExportRdf(I0);
-            RDFDataMgr.write(new FileOutputStream(file), m, RDFFormat.RDFXML_PRETTY);
+            RDFDataMgr.write(dos, m, RDFFormat.RDFXML_PRETTY);
             if (m.size() < 8096) {
-              s = Util.readFile(new FileReader(file));
+              s = Util.readFile(nn);
             }
             s = "Size " + m.size();
             ext.close();

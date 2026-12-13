@@ -702,16 +702,13 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    TyExp t1 = src.type(G);
-    TyExp t2 = dst.type(G);
+    src.type(G);
+    dst.type(G);
     for (var x : imports) {
 		x.type(G);
 		
 	}
-    //		if (!t1.equals(t2)) {
-    //			throw new RuntimeException("Non-equal typesides: " + t1 + " and " + t2);
-    //		}
-
+    
     return new Pair<>(src, dst);
   }
 
@@ -750,8 +747,6 @@ public class QueryExpRaw extends QueryExp implements Raw {
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks0 =
         new THashMap<>();
 
-    Map<String, String> xxx = new THashMap<>();
-    Map<String, Term<String, Void, Sym, Void, Void, Void, Void>> yyy = new THashMap<>();
 
     for (QueryExp k : imports) {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> v = k.eval(env, isC);

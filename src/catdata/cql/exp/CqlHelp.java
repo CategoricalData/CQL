@@ -1,5 +1,16 @@
 package catdata.cql.exp;
 
+import java.io.File;
+import java.net.URI;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import catdata.Pair;
 import catdata.Program;
 import catdata.Unit;
@@ -16,17 +27,6 @@ import catdata.ide.Examples;
 import catdata.ide.Language;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
-import java.io.File;
-import java.io.FileReader;
-import java.net.URI;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class CqlHelp {
 
@@ -555,7 +555,7 @@ public class CqlHelp {
         List<Pair<CqlTyping, Exp<?>>> ee = new ArrayList<>(z.get(k));
         Collections.sort(ee, (x, y) -> x.second.getKeyword().compareTo(y.second.getKeyword()));
 
-        URL l = ClassLoader.getSystemResource("docs");
+        //URL l = ClassLoader.getSystemResource("docs");
 
         for (Pair<CqlTyping, Exp<?>> pair : ee) {
           if (pair.second.isVar()) {
@@ -572,7 +572,7 @@ public class CqlHelp {
             String vvv = new File(uuu).getAbsolutePath() + "/" + pair.second.getSyntax() + ".md";
 
             //		desc =  Util.readFile(new FileReader(new File(vvv)));
-            desc = Util.readFile(new FileReader(new File(vvv)));
+            desc = Files.readString(new File(vvv).toPath()); 
           } catch (java.lang.Exception fnfe) {
             fnfe.printStackTrace();
             // System.out.println("Missing doc: " + new File(vvv).getAbsolutePath());

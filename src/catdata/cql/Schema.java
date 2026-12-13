@@ -117,19 +117,10 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     }
     for (Eq<Ty, En, Sym, Fk, Att, Object, Object> eq : collage().eqs()) {
       if (checkJava) {
-        Chc<Ty, En> lhs = collage().type(eq.ctx, eq.lhs);
+        collage().type(eq.ctx, eq.lhs);
         if (Collage.defn(eq.ctx, eq.lhs, eq.rhs) || Collage.defn(eq.ctx, eq.rhs, eq.lhs)) {
           continue;
-        }
-        // if (lhs.left && typeSide.js.java_tys.containsKey(lhs.l)) {
-        // throw new RuntimeException("In schema equation " + eq.lhs + " = " + eq.rhs +
-        // ", the return type is "
-        // + lhs.l
-        // + " which is a java type. \n\nPossible solution: add options
-        // allow_java_eqs_unsafe=true ");
-        // }
-        // typeSide.assertNoJava(eq.lhs);
-        // typeSide.assertNoJava(eq.rhs);
+        }  
       }
     }
   }
@@ -329,7 +320,6 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
 
     for (var en : ens) {
       for (var fk : fksFrom(en)) {
-        Term tt = Term.Var("x");
         sb2.append(
             "Parameter "
                 + Mapping.coq(en.toString())
@@ -342,7 +332,6 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
                 + ".\n");
       }
       for (var att : attsFrom(en)) {
-        Term tt = Term.Var("x");
         sb2.append(
             "Parameter "
                 + Mapping.coq(en.toString())

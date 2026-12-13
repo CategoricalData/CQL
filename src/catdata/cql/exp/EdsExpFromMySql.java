@@ -140,12 +140,21 @@ public final class EdsExpFromMySql extends EdsExp {
         map.get(name).add(new Pair<>(tcol, scol));
 
         if (!sowner.toLowerCase().equals(towner.toLowerCase())) {
+        	conn.close();
+        	rs.close();
+        	stmt.close();
           throw new RuntimeException("Different owner in mysql import- please report");
         }
         if (!sch.ens.contains(stbl)) {
+        	conn.close();
+        	rs.close();
+        	stmt.close();
           throw new RuntimeException("Not found: " + stbl + " in " + Util.sep(sch.ens, ", "));
         }
         if (!sch.ens.contains(ttbl)) {
+        	conn.close();
+        	rs.close();
+        	stmt.close();
           throw new RuntimeException("Not found: " + ttbl + " in " + Util.sep(sch.ens, ", "));
         }
       }

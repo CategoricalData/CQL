@@ -13,7 +13,6 @@ import catdata.cql.SqlTypeSide;
 import catdata.cql.SqlTypeSide2;
 import catdata.cql.Term;
 import catdata.cql.TypeSide;
-import catdata.cql.exp.EdsExp.EdsExpVisitor;
 import gnu.trove.map.hash.THashMap;
 import java.util.ArrayList;
 import java.util.Collection;

@@ -862,10 +862,9 @@ public abstract class Algebra<
       if (term.sk() != null) {
         if (forSql.containsKey(term.sk())) {
           return "?" + forSql.get(term.sk());
-        } else {
-          forSql.put(term.sk(), forSql.size());
-          return "?" + forSql.get(term.sk());
         }
+		forSql.put(term.sk(), forSql.size());
+          return "?" + forSql.get(term.sk());
       }
     }
     return null;

@@ -163,6 +163,8 @@ public class InstExpCsv
           ss.add(hdrs[i]);
         }
         if (hdrs.length != ss.size()) {
+        	r.close();
+        	reader.close();
           throw new RuntimeException("Duplicated field in csv import: " + Util.sep(Arrays.asList(hdrs), ","));
         }
         for (int i = 0; i < hdrs.length; i++) {
@@ -181,7 +183,8 @@ public class InstExpCsv
     return ret;
   }
 
-  @Override
+  @SuppressWarnings("resource")
+@Override
   protected Map<String, List<String[]>> start(
       CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws Exception {
@@ -234,7 +237,8 @@ public class InstExpCsv
     return ret;
   }
 
-  private synchronized InputStream makeURL(String x) throws Exception {
+  @SuppressWarnings("resource")
+private synchronized InputStream makeURL(String x) throws Exception {
     if (f.startsWith("file://") || f.startsWith("http://") || f.startsWith("https://")) {
       return new BOMInputStream(new URL(x).openStream());
     }

@@ -1,5 +1,22 @@
 package catdata.cql.fdm;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.util.CellReference;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
 import catdata.Pair;
 import catdata.Triple;
 import catdata.Util;
@@ -10,22 +27,6 @@ import catdata.cql.Pragma;
 import catdata.cql.Term;
 import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.TObjectIntMap;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellType;
-import org.apache.poi.ss.usermodel.FormulaEvaluator;
-import org.apache.poi.ss.util.CellReference;
-import org.apache.poi.xssf.usermodel.XSSFRow;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ToExcelPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pragma {
 
@@ -146,11 +147,11 @@ public class ToExcelPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends 
 
           columnCount = 0;
           cell = row.createCell(columnCount++);
-          cell.setCellValue((Integer) J.first.get(x));
+          cell.setCellValue(J.first.get(x));
 
           for (Fk fk : Util.alphabetical(I.schema().fksFrom(en))) {
             cell = row.createCell(columnCount);
-            cell.setCellValue((Integer) (J.first.get(I.algebra().fk(fk, x))));
+            cell.setCellValue((J.first.get(I.algebra().fk(fk, x))));
             fkRange.put(
                 fk,
                 "$"
@@ -214,7 +215,7 @@ public class ToExcelPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends 
           }
         }
       }
-      FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
+   //   FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
       for (var r : sheet) {
         for (Cell c : r) {
           if (c.getCellType() == CellType.FORMULA) {

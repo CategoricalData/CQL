@@ -92,13 +92,22 @@ public final class EdsExpFromOracle extends EdsExp {
         String towner = rs.getString("towner");
         String[] tlist = rs.getString("tlist").split("\\,");
         if (!sowner.equals(towner)) {
+        	conn.close();
+        	stmt.close();
+        	rs.close();
           throw new RuntimeException("Different owner in oracle import- please report");
         }
         if (!sch.ens.contains(sowner + "." + stbl)) {
+        	conn.close();
+        	stmt.close();
+        	rs.close();
           throw new RuntimeException(
               "Not found: " + sowner + "." + stbl + " in " + Util.sep(sch.ens, ", "));
         }
         if (!sch.ens.contains(towner + "." + ttbl)) {
+        	conn.close();
+        	stmt.close();
+        	rs.close();
           throw new RuntimeException(
               "Not found: " + towner + "." + ttbl + " in " + Util.sep(sch.ens, ", "));
         }

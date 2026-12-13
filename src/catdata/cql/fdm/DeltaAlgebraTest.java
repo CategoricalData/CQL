@@ -178,11 +178,9 @@ class DeltaAlgebraTest {
       d.start();
       assertNull(d.env.exn);
       var j =
-          (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
-              d.env.defs.insts.get("J");
+          d.env.defs.insts.get("J");
       var delta =
-          (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
-              d.env.defs.insts.get("D");
+          d.env.defs.insts.get("D");
       return new Pair<>(j, delta.algebra());
     }
 

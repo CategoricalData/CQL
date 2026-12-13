@@ -159,7 +159,7 @@ class EgglogProverTest {
     assertNull(d.env.exn);
     String text =
         EgglogProver.toEgglog(
-            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+             d.env.defs.eds.get("C"),  d.env.defs.insts.get("I"));
     assertTrue(text.contains("(constructor F0_initial (S0_Name) S0_Name)\n"), text);
     assertTrue(
         text.matches(
@@ -211,7 +211,7 @@ class EgglogProverTest {
     assertNull(d.env.exn);
     String text =
         EgglogProver.toEgglog(
-            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+            d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     assertTrue(
         text.contains("(rule ((U1_P V0_x)) ((union (F2_f (F0_a V0_x)) (F3_g (F1_b V0_x)))))\n"),
         text);
@@ -248,7 +248,7 @@ class EgglogProverTest {
     assertNull(d.env.exn);
     String text =
         EgglogProver.toEgglog(
-            (Constraints) d.env.defs.eds.get("C"), (Instance) d.env.defs.insts.get("I"));
+            d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     List<String> rules = text.lines().filter(line -> line.startsWith("(rule ")).toList();
     assertEquals(rules.stream().distinct().count(), rules.size(), text);
     assertEquals(
@@ -288,7 +288,7 @@ class EgglogProverTest {
   private static TypeSide<String, Sym> typeside(String program) throws Exception {
     CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
-    return (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
+    return d.env.defs.tys.get("Ty");
   }
 
   private static KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String> c(String name) {
@@ -732,7 +732,7 @@ class EgglogProverTest {
     @SuppressWarnings("unchecked")
     private <X, Y> List<String> shown(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> j =
-          (Instance<String, String, Sym, Fk, Att, String, String, X, Y>) d.env.defs.insts.get("J");
+          d.env.defs.insts.get("J");
       List<String> ret = new ArrayList<>();
       for (X x : j.algebra().en("Person")) {
         ret.add(j.algebra().printX("Person", x).toString());
@@ -875,8 +875,7 @@ class EgglogProverTest {
       CqlMultiDriver d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
-          (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
-              (Object) d.env.defs.insts.get("J");
+          d.env.defs.insts.get("J");
       List<Integer> rows = new ArrayList<>();
       j.algebra().en("Person").forEach(rows::add);
       assertEquals(List.of(0, 1), rows);
@@ -910,8 +909,7 @@ class EgglogProverTest {
       CqlMultiDriver d = run(tables(PERSONS, names, constants), "require_consistency = false");
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
-          (Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object>)
-              (Object) d.env.defs.insts.get("J");
+          d.env.defs.insts.get("J");
       Att name = Att.Att("Person", "name");
       assertEquals("Alice", j.algebra().att(name, 1).toString());
       assertEquals(
@@ -926,7 +924,7 @@ class EgglogProverTest {
     @SuppressWarnings("unchecked")
     private <X, Y> void askAboutItsTwoRows(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, X, Y, X, Y> j =
-          (Instance<String, String, Sym, Fk, Att, X, Y, X, Y>) d.env.defs.insts.get("J");
+          d.env.defs.insts.get("J");
       List<X> rows = new ArrayList<>();
       for (X x : j.algebra().en("Person")) {
         rows.add(x);
@@ -1111,13 +1109,13 @@ class EgglogProverTest {
       Files.writeString(quiet, "#!/bin/sh\nexit 0\n");
       assertTrue(quiet.toFile().setExecutable(true));
       CqlMultiDriver d = run(tables(PERSONS, NAMES));
-      Constraints c = (Constraints) d.env.defs.eds.get("C");
+      Constraints c = d.env.defs.eds.get("C");
       assertFalse(EgglogProver.entails(c, c, quiet.toString()));
       String missing = dir.resolve("none").toString();
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> EgglogProver.entails(c, c, missing));
       assertEquals("File does not exist: " + missing, e.getMessage());
-      String theory = EgglogProver.toEgglog(c, (Instance) d.env.defs.insts.get("I"));
+      String theory = EgglogProver.toEgglog(c, d.env.defs.insts.get("I"));
       assertTrue(theory.startsWith("(sort S0_String)\n"), theory);
       assertTrue(theory.contains("(U1_Person (C1_Person 1))\n"), theory);
       String schema = EgglogProver.toEgglog(c, c);
@@ -1299,8 +1297,7 @@ class EgglogProverTest {
     @SuppressWarnings("unchecked")
     private <X, Y> Instance<String, String, Sym, Fk, Att, String, String, X, Y> instance(
         CqlMultiDriver d, String name) {
-      return (Instance<String, String, Sym, Fk, Att, String, String, X, Y>)
-          d.env.defs.insts.get(name);
+      return d.env.defs.insts.get(name);
     }
 
     /**
@@ -1346,8 +1343,8 @@ class EgglogProverTest {
     /** Whether an instance satisfies constraints, found as CQL's check command finds it. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private boolean satisfies(CqlMultiDriver d, String instance, String constraints) {
-      Constraints c = (Constraints) d.env.defs.eds.get(constraints);
-      return c.triggers((Instance) d.env.defs.insts.get(instance), d.env.defaults).isEmpty();
+      Constraints c = d.env.defs.eds.get(constraints);
+      return c.triggers(d.env.defs.insts.get(instance), d.env.defaults).isEmpty();
     }
 
     /** The answer of the prover; a question that egglog has not answered within 30 s fails. */

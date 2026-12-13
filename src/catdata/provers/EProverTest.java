@@ -10,7 +10,6 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.cql.Head;
 import catdata.cql.Term;
-import catdata.cql.TypeSide;
 import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Sym;
@@ -67,9 +66,8 @@ class EProverTest {
                 .parseProgram("typeside Ty = literal { types T constants a b : T }\n"),
             null);
     d.start();
-    var ts = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
-    return (KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String>)
-        (Object) ts.collage().toKB();
+    var ts = d.env.defs.tys.get("Ty");
+    return ts.collage().toKB();
   }
 
   @SuppressWarnings("unchecked")

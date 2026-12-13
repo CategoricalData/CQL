@@ -62,6 +62,7 @@ class JsonExporterTest {
             new Pair<>(Term.Fk(F, gen("e2")), gen("d")),
             new Pair<>(Term.Att(N, gen("e1")), Term.Obj(Optional.of("ann"), VARCHAR))));
   }
+  @SuppressWarnings("resource")
 
   private static JsonObject parse(String s) {
     return Json.createReader(new StringReader(s)).readObject();

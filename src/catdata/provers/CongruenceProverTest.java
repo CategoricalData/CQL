@@ -36,7 +36,7 @@ class CongruenceProverTest {
         new CqlMultiDriver(
             CqlParserFactory.getParser().parseProgram(TYPESIDE + equations + " }\n"), null);
     d.start();
-    typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
+    typeside = d.env.defs.tys.get("Ty");
     return (KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String>)
         (Object) typeside.collage().toKB();
   }

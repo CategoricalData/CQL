@@ -115,8 +115,7 @@ public final class CqlExamples {
       }
       for (String k : Util.alphabetical(dr.env.defs.insts.keySet())) {
         Instance<String, String, Sym, Fk, Att, String, String, Object, Object> i =
-            (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-                dr.env.defs.insts.get(k);
+            dr.env.defs.insts.get(k);
         sb.append("<hr/><h3>instance ").append(k).append("</h3>");
         sb.append(CqlInACan.toHtml(dr.env, i));
       }

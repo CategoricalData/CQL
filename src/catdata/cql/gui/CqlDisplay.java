@@ -259,10 +259,9 @@ public final class CqlDisplay implements Disp {
       Program<Exp<?>> prog, CqlEnv env, List<String> order, float c1, float c2, String pre) {
     DecimalFormat df = new DecimalFormat("#.#");
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     df.setRoundingMode(RoundingMode.CEILING);
     List<String> l = new LinkedList<>();
     Object[][] rowData = new Object[env.defs.insts.size()][3];

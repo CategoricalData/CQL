@@ -10,7 +10,6 @@ import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.Term;
-import catdata.cql.exp.EdsExp.EdsExpVisitor;
 import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collection;

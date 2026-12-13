@@ -254,6 +254,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
           }
         }
       }
+      rs.close();
     } catch (SQLException ex) {
       System.out.println("-----");
       ex.printStackTrace();
@@ -265,7 +266,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
                 + s);
       }
       //      System.out.println("\n\nQuery " + s);
-
+      
     }
   }
 
@@ -355,8 +356,8 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
       return Term.Obj(Optional.empty(), ty);
     }
     if (rhs instanceof Float) {
-      double d = (double) (float) ((Float) rhs);
-      rhs = (Double) d; // No floats in nashorn for only god knows why
+      double d = ((Float) rhs);
+      rhs = d; // No floats in nashorn for only god knows why
     }
     return Term.Obj(Optional.of(rhs), ty);
   }

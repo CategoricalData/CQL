@@ -7,28 +7,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.ParseException;
-import catdata.Program;
 import catdata.Triple;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Query.Agg;
 import catdata.cql.exp.Att;
-import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
-import catdata.cql.exp.Exp;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -36,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -1413,7 +1406,7 @@ class QueryTest {
       CqlMultiDriver d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
-      return (Query<?, ?, ?, ?, ?, ?, ?, ?>) d.env.defs.qs.get(name);
+      return d.env.defs.qs.get(name);
     }
 
     @Test

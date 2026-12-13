@@ -55,9 +55,6 @@ public abstract class PragmaExp extends Exp<Pragma> {
 
     public <X, Y> PragmaExpToJdbcInst<X, Y> visitPragmaExpToJdbcInst(P params, R exp) throws E;
 
-    public <Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2>
-        PragmaExpToJdbcTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> visitPragmaExpToJdbcTrans(
-            P params, R exp) throws E;
 
     public PragmaExpToJdbcQuery visitPragmaExpToJdbcQuery(P params, R exp) throws E;
 
@@ -99,8 +96,6 @@ public abstract class PragmaExp extends Exp<Pragma> {
 
     public <X, Y> R visit(P params, PragmaExpToJdbcInst<X, Y> exp) throws E;
 
-    public <Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> R visit(
-        P params, PragmaExpToJdbcTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> exp) throws E;
 
     public R visit(P params, PragmaExpToJdbcQuery exp) throws E;
 

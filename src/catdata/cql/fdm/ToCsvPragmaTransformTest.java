@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.cql.CqlOptions;
-import catdata.cql.Transform;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
@@ -80,21 +79,7 @@ class ToCsvPragmaTransformTest {
               null);
       d.start();
       var t =
-          (Transform<
-                  String,
-                  String,
-                  Sym,
-                  Fk,
-                  Att,
-                  String,
-                  String,
-                  String,
-                  String,
-                  Object,
-                  Object,
-                  Object,
-                  Object>)
-              d.env.defs.trans.get("t");
+          d.env.defs.trans.get("t");
       return new ToCsvPragmaTransform<>(
           t, target.toString(), CqlOptions.initialOptions, CqlOptions.initialOptions);
     }

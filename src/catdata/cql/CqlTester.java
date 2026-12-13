@@ -62,11 +62,12 @@ public class CqlTester {
   }
 
   /** Return a map of test name to error on that test, empty if all tests are successful. */
+  @SuppressWarnings("resource")
   public static Map<String, Throwable> doSelfTestSilent() {
     return deleteFilesCreatedDuring(
         () -> {
           // silence output
-          PrintStream out = System.out, err = System.err;
+          PrintStream out = System.out;
           PrintStream nul =
               new PrintStream(
                   new OutputStream() {
@@ -114,7 +115,8 @@ public class CqlTester {
     }
   }
 
-  private static Set<Path> walkPwd() throws IOException {
+  @SuppressWarnings("resource")
+private static Set<Path> walkPwd() throws IOException {
     return Files.walk(Paths.get("")).collect(java.util.stream.Collectors.toSet());
   }
 

@@ -180,6 +180,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
       } finally {
         pool.shutdownNow();
       }
+      pool.close();
       return reader.read(ret);
     } finally {
       cluster.close();

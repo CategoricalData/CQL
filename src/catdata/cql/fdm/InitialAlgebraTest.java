@@ -54,8 +54,7 @@ class InitialAlgebraTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> instance(
       CqlMultiDriver d) {
-    return (Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>)
-        d.env.defs.insts.get("I");
+    return d.env.defs.insts.get("I");
   }
 
   /**

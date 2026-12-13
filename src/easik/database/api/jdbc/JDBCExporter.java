@@ -100,7 +100,8 @@ public abstract class JDBCExporter extends SketchExporter {
    *
    * @throws PersistenceDriver.LoadException
    */
-  @Override
+  @SuppressWarnings("resource")
+@Override
   public void exportToNative() throws PersistenceDriver.LoadException {
     mode = Mode.DATABASE;
     $ = ""; // We don't want statement terminators
@@ -128,6 +129,7 @@ public abstract class JDBCExporter extends SketchExporter {
           dbDriver.executeUpdate(statement);
         } catch (SQLException e) {
           if (!ignoreError(e)) {
+        	  conn.close();
             throw e;
           }
         }
@@ -163,6 +165,14 @@ public abstract class JDBCExporter extends SketchExporter {
           aborted(conn);
         } catch (SQLException e2) {
         }
+      }
+      if (conn != null) {
+      try {
+		conn.close();
+	} catch (SQLException e) {
+		// TODO Auto-generated catch block
+		e.printStackTrace();
+	}
       }
       throw new PersistenceDriver.LoadException(sqle.getMessage());
     }

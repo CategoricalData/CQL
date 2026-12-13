@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Pair;
 import catdata.cql.Instance;
-import catdata.cql.Mapping;
 import catdata.cql.Term;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.CqlMultiDriver;
@@ -187,7 +186,7 @@ class ChaseTest {
           String, String, Sym, Fk, Att, String, Fk, Att, String, String, Object, Object>
       chase(CqlMultiDriver d, Map<String, Set<Pair<Object, Object>>> extra) {
     return new Chase<>(
-        (Mapping<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.maps.get("F"),
+        d.env.defs.maps.get("F"),
         instance(d),
         extra);
   }
@@ -207,8 +206,7 @@ class ChaseTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
       CqlMultiDriver d) {
-    return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-        d.env.defs.insts.get("I");
+    return d.env.defs.insts.get("I");
   }
 
   private static int size(Chase<?, ?, ?, ?, ?, String, ?, ?, ?, ?, ?, ?> c, String en) {

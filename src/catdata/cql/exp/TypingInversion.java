@@ -594,23 +594,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
     return new PragmaExpToJdbcInst(i, "jdbc_string", "prefix", new LinkedList());
   }
 
-  @Override
-  public <Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2>
-      PragmaExpToJdbcTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> visitPragmaExpToJdbcTrans(
-          Unit params, CqlTyping exp) {
-    SchExp s = new SchExpVar("s");
-    TyExp t = new TyExpVar("t");
-    InstExp<Object, Object, Object, Object> i1 = new InstExpVar("i1");
-    exp.defs.schs.put("s", t);
-    exp.defs.tys.put("t", Unit.unit);
-    exp.defs.insts.put("i1", s);
-    exp.defs.insts.put("i2", s);
-    InstExp<Object, Object, Object, Object> i2 = new InstExpVar("i2");
-    TransExp<Object, Object, Object, Object, Object, Object, Object, Object> h =
-        new TransExpVar("h");
-    exp.defs.trans.put("h", new Pair(i1, i2));
-    return new PragmaExpToJdbcTrans(h, "jdbc_string", "prefix", new LinkedList(), new LinkedList());
-  }
 
   @Override
   public PragmaExpToJdbcQuery visitPragmaExpToJdbcQuery(Unit params, CqlTyping exp) {

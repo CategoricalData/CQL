@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import catdata.cql.CqlOptions;
 import catdata.cql.DP;
 import catdata.cql.Frozen;
-import catdata.cql.Query;
 import catdata.cql.Schema;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.CqlMultiDriver;
@@ -126,8 +125,8 @@ class SlowInitialAlgebraTest {
       CqlMultiDriver d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
-      var q = (Query<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.qs.get("Q");
-      return q.ens.get(en);
+      var q = d.env.defs.qs.get("Q");
+      return (Frozen<String, String, Sym, Fk, Att>) q.ens.get(en);
     }
 
     @Test

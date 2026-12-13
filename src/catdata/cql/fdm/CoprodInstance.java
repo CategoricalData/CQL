@@ -315,9 +315,8 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
           if (xx) {
             return Term.Sym(SqlTypeSide.t, Collections.EMPTY_LIST);
-          } else {
-            return Term.Sym(SqlTypeSide.f, Collections.EMPTY_LIST);
           }
+		  return Term.Sym(SqlTypeSide.f, Collections.EMPTY_LIST);
         } else if (l.get(0).att() != null) {
 
           Pair<String, X> sk = algebra().intoX(l.get(0).arg);
@@ -336,9 +335,8 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           // Optional<Object> o = (Optional<Object>) ret.obj();
           if (xx) {
             return Term.Sym(SqlTypeSide.t, Collections.EMPTY_LIST);
-          } else {
-            return Term.Sym(SqlTypeSide.f, Collections.EMPTY_LIST);
           }
+		  return Term.Sym(SqlTypeSide.f, Collections.EMPTY_LIST);
 
         } else {
           Util.anomaly();

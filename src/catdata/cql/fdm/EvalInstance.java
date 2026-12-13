@@ -149,9 +149,8 @@ public class EvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
     }
     if (atType(lhs)) {
       return I.dp().eq(null, I.reprT(alg.intoY(lhs)), I.reprT(alg.intoY(rhs)));
-    } else {
-      return alg.intoX(lhs).equals(alg.intoX(rhs));
     }
+	return alg.intoX(lhs).equals(alg.intoX(rhs));
   }
 
   private boolean atType(

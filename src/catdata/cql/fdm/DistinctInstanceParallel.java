@@ -142,9 +142,11 @@ public class DistinctInstanceParallel<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         }
       } catch (InterruptedException e) {
         e.printStackTrace();
+        exec.close();
         throw new RuntimeInterruptedException(e);
       } catch (ExecutionException e) {
         e.printStackTrace();
+        exec.close();
         throw new RuntimeException(e.getMessage());
       }
 
@@ -190,7 +192,7 @@ public class DistinctInstanceParallel<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     //    algebra().validateMore();
     // System.out.println(algebra());
     // System.out.println(this);
-
+    exec.close();
     algebra = new InnerAlgebra();
 
     validate();

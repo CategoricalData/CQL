@@ -234,17 +234,7 @@ class CoprodInstanceTest {
             Object,
             Object>
         k() throws Exception {
-      return (Instance<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              Pair<String, String>,
-              Pair<String, String>,
-              Object,
-              Object>)
-          driver().env.defs.insts.get("K");
+      return driver().env.defs.insts.get("K");
     }
 
     private static Term<String, String, Sym, Fk, Att, Pair<String, String>, Pair<String, String>>

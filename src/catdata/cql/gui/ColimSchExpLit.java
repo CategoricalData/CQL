@@ -6,7 +6,6 @@ import catdata.cql.ColimitSchema;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
 import catdata.cql.exp.ColimSchExp;
-import catdata.cql.exp.ColimSchExp.ColimSchExpVisitor;
 import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.CqlTyping;
 import catdata.cql.exp.Exp;

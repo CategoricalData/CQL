@@ -35,6 +35,7 @@ import java.util.regex.Pattern;
  * @version 12/09/12
  * @author Christian Fiddick
  */
+
 public class EasikSettings extends Properties {
   /**
    *    
@@ -54,7 +55,8 @@ public class EasikSettings extends Properties {
    * of defaults, then also loads .easik.properties from the user's home
    * directory.
    */
-  public EasikSettings() {
+  @SuppressWarnings("resource")
+public EasikSettings() {
     try {
       defaults = new Properties();
 

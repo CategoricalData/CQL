@@ -4,13 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import catdata.cql.Instance;
 import catdata.cql.Term;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
-import catdata.cql.exp.Fk;
-import catdata.cql.exp.Sym;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -191,8 +188,7 @@ class SaturatedInstanceTest {
               """);
       @SuppressWarnings("unchecked")
       var i =
-          (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-              d.env.defs.insts.get("I");
+          d.env.defs.insts.get("I");
       var alg = i.algebra();
       assertEquals(2, alg.size("A"));
       Att n = Att.Att("A", "n");

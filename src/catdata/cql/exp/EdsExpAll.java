@@ -91,9 +91,8 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       throw new IgnoreException();
     }
     var i = I.eval(env, isC);
-    var t = T.eval(env, isC);
+   // var t = T.eval(env, isC);
     List<ED> ls = new LinkedList<>();
-    int sss = 0;
     for (var l : gt(new LinkedList<>(i.schema().ens))) {
 
       Map<String, Chc<String, String>> as = new HashMap<>();
@@ -253,6 +252,8 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
     return y;
   }
 
+  @SuppressWarnings("unused")
+
   private boolean srcToTgt(Set<String> as, Set<String> es, Collection<String> ts) {
     for (var a : as) {
       if (ts.contains(a)) {
@@ -325,12 +326,15 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
     return new Pair(a, d);
   }
 
-  private boolean tauto(
+  @SuppressWarnings("unused")
+private boolean tauto(
       ED e1, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {
     var e1x = foo(env, e1, schema, false, isC);
     var e3x = foo(env, e1, schema, true, isC);
     return QueryExpReformulate.hom(e3x, e1x) != null;
   }
+
+  @SuppressWarnings("unused")
 
   private boolean equiv(
       ED e1, ED e2, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {

@@ -513,7 +513,7 @@ class MonoidalFreeDPFixedTest {
     private int rows(String program) throws Exception {
       CqlMultiDriver d = run(program);
       assertNull(d.env.exn, () -> String.valueOf(d.env.exn));
-      Instance j = (Instance) d.env.defs.insts.get("J");
+      Instance j = d.env.defs.insts.get("J");
       int n = 0;
       for (Object en : j.schema().ens) {
         n += j.algebra().size(en);

@@ -112,13 +112,17 @@ public class MySQL extends JDBCDriver {
     }
 
     if (drop) {
-      conn.createStatement().executeUpdate("DROP DATABASE IF EXISTS " + options.get("database"));
+    	var k=   conn.createStatement();
+    	k.executeUpdate("DROP DATABASE IF EXISTS " + options.get("database"));
+    	k.close();
     }
 
-    conn.createStatement().executeUpdate("CREATE DATABASE " + options.get("database"));
+    var k = conn.createStatement();
+    k.executeUpdate("CREATE DATABASE " + options.get("database"));
+    k.close();
     sqlConn.setCatalog((String) getOption("database"));
     options.remove("createDatabase"); // okay?
-
+    conn.close();
     return true;
   }
 

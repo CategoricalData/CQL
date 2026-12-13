@@ -161,9 +161,8 @@ class TalgSimplifierTest {
                       """),
               null);
       d.start();
-      var i =
-          (Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>)
-              d.env.defs.insts.get("I");
+      Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> i =
+    	      d.env.defs.insts.get("I");
       List<
               Pair<
                   Term<String, String, Sym, Fk, Att, String, String>,

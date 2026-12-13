@@ -75,9 +75,8 @@ public abstract class Warehouse<N, T> {
       TypeSide ty2 = x.getValue().first.typeSide;
       if (ty != null && ty != ty2) {
         throw new RuntimeException("Typeside mismatch");
-      } else {
-        ty = ty2;
       }
+	  ty = ty2;
     }
     this.typeside = ty;
   }

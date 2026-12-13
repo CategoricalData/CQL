@@ -83,7 +83,7 @@ class ToJdbcPragmaQueryTest {
       throws Exception {
     CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
-    return (Query<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.qs.get("Q");
+    return d.env.defs.qs.get("Q");
   }
 
   private static List<String> views(Query<String, String, Sym, Fk, Att, String, Fk, Att> q) {

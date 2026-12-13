@@ -212,12 +212,11 @@ public interface KBExp<C, V> {
   public default String toEgglog() {
     if (isVar()) {
       return getVar().toString();
-    } else {
-      return "("
+    }
+	return "("
           + f()
           + " "
           + Util.sep(getArgs().stream().map(z -> z.toEgglog()).collect(Collectors.toList()), " ")
           + ")";
-    }
   }
 }

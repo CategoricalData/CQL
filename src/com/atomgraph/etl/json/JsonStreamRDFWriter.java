@@ -44,12 +44,14 @@ public class JsonStreamRDFWriter
     private final StreamRDF rdfStream ;
     private final IRIxResolver iriResolver ;
 
-    public JsonStreamRDFWriter(Reader reader, StreamRDF rdfStream, String baseURI)
+    @SuppressWarnings("resource")
+	public JsonStreamRDFWriter(Reader reader, StreamRDF rdfStream, String baseURI)
     {
         this(Json.createParser(reader), rdfStream, baseURI);
     }
 
-    public JsonStreamRDFWriter(InputStream is, StreamRDF rdfStream, String baseURI)
+    @SuppressWarnings("resource")
+	public JsonStreamRDFWriter(InputStream is, StreamRDF rdfStream, String baseURI)
     {
         this(Json.createParser(is), rdfStream, baseURI);
     }
@@ -64,10 +66,10 @@ public class JsonStreamRDFWriter
     public void convert()
     {
         getStreamRDF().start();
-        
-        write(getParser(), getStreamRDF(), getIRIResolver());
-        
+        var mm = getParser();
+        write(mm, getStreamRDF(), getIRIResolver());       
         getStreamRDF().finish();
+        mm.close();
     }
     
     public static void write(JsonParser parser, StreamRDF rdfStream, IRIxResolver iriResolver)
@@ -123,6 +125,7 @@ public class JsonStreamRDFWriter
                 break;
                 case VALUE_NULL:
                 break;
+                default: break;
             }
         }
     }

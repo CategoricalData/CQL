@@ -43,6 +43,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+@SuppressWarnings("resource")
 
 class AlgebraTest {
 
@@ -1249,7 +1250,7 @@ class AlgebraTest {
       String emp = s.truncate(EMP, true);
       String index =
           "create index emp_name on " + emp + "(" + s.truncate(Chc.inRight(SQL_NAME), true) + ")";
-      Connection conn =
+	  Connection conn =
           alg.createAndLoad(Map.of(EMP, List.of(index), DEPT, List.of()), alg.intifyX(0), 32);
       try {
         assertTrue(indexNames(conn, emp).contains("EMP_NAME"), indexNames(conn, emp).toString());

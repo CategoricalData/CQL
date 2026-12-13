@@ -147,11 +147,11 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
   private void resolveImports(Program<Exp<?>> prog) {
     for (String i : prog.imports) {
-      try {
 
         File f = new File(i);
-        Program<Exp<?>> p = new CombinatorParser().parseProgram(new FileReader(f));
-        resolveImports(p);
+        try (var ff = new FileReader(f)) {
+          Program<Exp<?>> p = new CombinatorParser().parseProgram(ff);
+          resolveImports(p);
 
         for (Entry<CqlOption, Object> s : p.options.options.entrySet()) {
           if (prog.options.options.containsKey(s.getKey())

@@ -115,10 +115,10 @@ public class SqlTypeSideSkolem extends TypeSide<String, Sym> {
         return Types.OTHER;
       case "clob":
         return Types.CLOB;
+      default:
+    	  throw new RuntimeException("Unknown sql type: " + s);
         // case "long": return Types.Lo
     }
-    // Types.
-    throw new RuntimeException("Unknown sql type: " + s);
   }
 
   public static Map<String, String> jts() {
@@ -412,16 +412,7 @@ public class SqlTypeSideSkolem extends TypeSide<String, Sym> {
         Sym.Sym("or", new Pair<>(Util.list("Boolean", "Boolean"), "Boolean")),
         new Pair<>(Util.list("Boolean", "Boolean"), "Boolean"));
 
-    for (String k : jps().keySet()) {
-      Pair<List<String>, String> x = new Pair<>(Collections.emptyList(), k);
-      //	m.put(Sym.Sym("null", x), x);
-      //	m.put(Sym.Sym("eq", new Pair<>(Util.list(k, k), "Boolean")), new Pair<>(Util.list(k, k),
-      // "Boolean"));
-      //	m.put(Sym.Sym("isNull", new Pair<>(Collections.singletonList(k), "Boolean")),
-      //			new Pair<>(Collections.singletonList(k), "Boolean"));
-      //	m.put(Sym.Sym("isFalse", new Pair<>(Collections.singletonList(k), "Boolean")),
-      //			new Pair<>(Collections.singletonList(k), "Boolean"));
-    }
+  
 
     List<String> l = new LinkedList<>();
     l.add("Float");
@@ -480,8 +471,9 @@ public class SqlTypeSideSkolem extends TypeSide<String, Sym> {
         return "varchar(" + len + ")";
       case "string":
         return "varchar(" + len + ")";
+      default:
+      	return t;
     }
-    return t;
   }
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {

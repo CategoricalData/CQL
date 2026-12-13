@@ -145,8 +145,7 @@ class SubInstanceTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> instance(
       CqlMultiDriver d, String name) {
-    return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
-        d.env.defs.insts.get(name);
+    return d.env.defs.insts.get(name);
   }
 
   /**

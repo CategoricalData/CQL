@@ -71,8 +71,7 @@ class EvalAlgebraTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> instance(
       CqlMultiDriver d, String name) {
-    return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
-        d.env.defs.insts.get(name);
+    return d.env.defs.insts.get(name);
   }
 
   private static String error(CqlMultiDriver d) {
@@ -279,7 +278,7 @@ class EvalAlgebraTest {
               """);
       @SuppressWarnings("unchecked")
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          (Query<String, String, Sym, Fk, Att, String, Fk, Att>) d.env.defs.qs.get("Q");
+          d.env.defs.qs.get("Q");
       var i = instance(d, "I");
       RuntimeException e =
           assertThrows(

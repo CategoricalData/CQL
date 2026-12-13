@@ -73,8 +73,8 @@ public class MapExpPseudo extends MapExp {
 
   @Override
   public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z =
-        exp.eval(env, isC).mappingsStr;
+    //Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z =
+      //  exp.eval(env, isC).mappingsStr;
 
     ColimitSchema<String> x = exp.eval(env, isC);
     if (x.fromPsuedo == null) {

@@ -435,8 +435,8 @@ public final class MapExpRaw extends MapExp implements Raw {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    TyExp t1 = src.type(G);
-    TyExp t2 = dst.type(G);
+    src.type(G);
+    dst.type(G);
     for (var x : imports) {
     	x.type(G);
     }

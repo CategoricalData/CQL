@@ -99,11 +99,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
           //	System.out.println("Trigger");
           return Optional.empty();
-        } else {
-          //	System.out.println("Trigger");
-          //	System.out.println(a + " and " + b + " is " + dd + " vs " +  Math.abs(cc.doubleValue()
-          // / aa.add(bb).doubleValue()));
-        }
+        } 
       }
       if (a.obj() != null && b.obj() != null) {
         if (!a.equals(b)) {

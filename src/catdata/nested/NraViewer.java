@@ -490,10 +490,10 @@ public class NraViewer {
 
   private static final Parser<?> TOKENIZER =
       Parsers.or(
-          (Parser<?>) StringLiteral.DOUBLE_QUOTE_TOKENIZER,
+          StringLiteral.DOUBLE_QUOTE_TOKENIZER,
           RESERVED.tokenizer(),
-          (Parser<?>) Identifier.TOKENIZER,
-          (Parser<?>) IntegerLiteral.TOKENIZER);
+          Identifier.TOKENIZER,
+          IntegerLiteral.TOKENIZER);
 
   private static Parser<?> term(String... names) {
     return RESERVED.token(names);

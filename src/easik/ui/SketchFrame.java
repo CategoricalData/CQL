@@ -378,7 +378,8 @@ public class SketchFrame extends ModelFrame<SketchFrame, SketchGraphModel, Sketc
    * sketch layout. If we can't get a connection, or the user cannot confirm that
    * the sketch indeed represents the db, we do nothing.
    */
-  public void enableDataManip(boolean show) {
+  @SuppressWarnings("resource")
+public void enableDataManip(boolean show) {
     final String lineSep = EasikTools.systemLineSeparator();
 
     if (!getMModel().getDatabase().hasConnection()) {

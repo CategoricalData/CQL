@@ -34,7 +34,7 @@ public class QueryExpSpanify extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    TyExp u = rel.type(G);
+    rel.type(G);
     TyExp t = InstExpRdfAll.makeSch(new TyExpSch(rel)).type(G);
 
     return new Pair<>(new SchExpRdf(t), new SchExpSpan(rel));

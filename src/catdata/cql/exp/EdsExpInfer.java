@@ -222,9 +222,9 @@ public class EdsExpInfer extends EdsExp {
 
   @Override
   public SchExp type(CqlTyping G) {
-    var st = ST.type(G);
-    var s = S.type(G);
-    var t = T.type(G);
+    ST.type(G);
+    S.type(G);
+    T.type(G);
     // todo real checking
     return ST;
   }

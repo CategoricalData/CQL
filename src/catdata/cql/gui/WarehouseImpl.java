@@ -188,12 +188,11 @@ public class WarehouseImpl extends Warehouse<String, String> {
       Util.anomaly();
     }
 
-    return (Instance)
-        getSources()
-            .get(t)
-            .second
-            .chase(new DeltaInstance<>(getInclusionMapping(t), getUniversalInstance()), options)
-            .first;
+    return getSources()
+	    .get(t)
+	    .second
+	    .chase(new DeltaInstance<>(getInclusionMapping(t), getUniversalInstance()), options)
+	    .first;
   }
 
   @Override

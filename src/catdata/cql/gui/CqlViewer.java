@@ -860,10 +860,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t) {
     List<JComponent> list = new LinkedList<>();
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     List<En> ens = Util.alphabetical(t.src().schema().ens);
     List<Ty> tys = Util.alphabetical(t.src().schema().typeSide.tys);
 
@@ -1715,10 +1714,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       String k, JTabbedPane ret, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I) {
     final float perf = env.performance.containsKey(k) ? env.performance.get(k) : 1;
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
 
     if (I.algebra().talg().sks.size() < (1024 * 8)) {
       ret.addTab(
@@ -1787,10 +1785,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t) {
     List<JComponent> list = new LinkedList<>();
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     List<En> ens = Util.alphabetical(t.src().schema().ens);
 
     for (En en : ens) {
@@ -2018,10 +2015,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   @Override
   public Unit visit(String k, JTabbedPane pane, ApgTypeside t) {
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     Object[][] rowData = new Object[t.Bs.size()][3];
     Object[] colNames = new Object[2];
     colNames[0] = "Base Type";
@@ -2140,10 +2136,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   private <e, L> void apgInst0(JTabbedPane pane, ApgInstance<L, e> G) {
     List<JComponent> list = new LinkedList<>();
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     Object[][] rowData;
     Object[] colNames;
 
@@ -2186,10 +2181,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
     Map<L, Set<e>> map = Util.revS(Util.map(G.Es, (w, v) -> new Pair<>(w, v.first)));
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     for (Entry<L, ApgTy<L>> lt : G.Ls.entrySet()) {
       ApgTy<L> t = lt.getValue();
       L l = lt.getKey();
@@ -2259,10 +2253,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   public <l1, e1, l2, e2> Unit visit(String k, JTabbedPane pane, ApgTransform<l1, e1, l2, e2> t) {
     List<JComponent> list = new LinkedList<>();
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     Object[][] rowData = new Object[t.lMap.size()][2];
     Object[] colNames = new Object[2];
     colNames[0] = "Input Label";
@@ -2312,10 +2305,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   private <L> void apgSch0(JTabbedPane pane, ApgSchema<L> Ls) {
     List<JComponent> list = new LinkedList<>();
     var align =
-        (int)
-            ((boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-                ? JLabel.CENTER
-                : JLabel.LEFT);
+        (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
+	    ? JLabel.CENTER
+	    : JLabel.LEFT;
     Object[][] rowData = new Object[Ls.size()][2];
     Object[] colNames = new Object[2];
     colNames[0] = "Label";

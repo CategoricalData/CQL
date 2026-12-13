@@ -70,8 +70,8 @@ public class InstExpXmlAll extends InstExp<String, Null<?>, String, Null<?>> {
     }
 
     Path f = null;
-    try {
-      String in = Util.readFile(new FileReader(new File(jdbcString)));
+    try (var ff = new FileReader(new File(jdbcString))) {
+      String in = Util.readFile(ff);
       JSONObject json = XML.toJSONObject(in); // converts xml to json
       String s = json.toString(4); // json pretty print
 

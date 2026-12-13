@@ -167,9 +167,8 @@ public final class QueryExpFront extends QueryExp {
         Optional o = (Optional) t.obj();
         if (o.isEmpty()) {
           return new RawTerm("null", t.ty());
-        } else {
-          return new RawTerm(o.get().toString(), t.ty());
         }
+		return new RawTerm(o.get().toString(), t.ty());
       }
       return new RawTerm(t.obj().toString(), t.ty());
     }

@@ -46,7 +46,7 @@ class LPOUKBTest {
             null);
     d.start();
     assertNull(d.env.exn);
-    typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
+    typeside = d.env.defs.tys.get("Ty");
     return typeside.semantics();
   }
 
@@ -124,7 +124,7 @@ class LPOUKBTest {
               null);
       d.start();
       assertNull(d.env.exn);
-      typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
+      typeside = d.env.defs.tys.get("Ty");
       return typeside.semantics();
     }
 
@@ -202,7 +202,7 @@ class LPOUKBTest {
                 options prover = completion }
               """);
       assertNull(d.env.exn);
-      typeside = (TypeSide<String, Sym>) d.env.defs.tys.get("Ty");
+      typeside = d.env.defs.tys.get("Ty");
       var dp = typeside.semantics();
       Term<String, Void, Sym, Void, Void, Void, Void> c1 = c("c1");
       assertTrue(dp.eq(Map.of(), u("u2", u("u2", u("u1", c1))), u("u2", u("u1", c1))));

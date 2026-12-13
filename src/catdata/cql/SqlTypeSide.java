@@ -145,10 +145,10 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
         return Types.TIME_WITH_TIMEZONE;
       case "timestamp_with_timezone":
         return Types.TIMESTAMP_WITH_TIMEZONE;
-        // case "long": return Types.Lo
+      default:
+    	  throw new RuntimeException("Unknown sql type: " + s);
     }
-    // Types.
-    throw new RuntimeException("Unknown sql type: " + s);
+   
   }
 
   /**
@@ -350,21 +350,21 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     if (x.isEmpty() || y.isEmpty()) {
       return Optional.empty();
     }
-    return Optional.of((BigDecimal) x.get().add(y.get()));
+    return Optional.of(x.get().add(y.get()));
   }
 
   public static Optional<Integer> plusInteger(Optional<Integer> x, Optional<Integer> y) {
     if (x.isEmpty() || y.isEmpty()) {
       return Optional.empty();
     }
-    return Optional.of((Integer) x.get() + y.get());
+    return Optional.of(x.get() + y.get());
   }
 
   public static Optional<Double> plusDouble(Optional<Double> x, Optional<Double> y) {
     if (x.isEmpty() || y.isEmpty()) {
       return Optional.empty();
     }
-    return Optional.of((Double) (x.get() + y.get()));
+    return Optional.of(x.get() + y.get());
   }
 
   public static <X> Optional<Boolean> isNull(Optional<X> x) {
@@ -579,7 +579,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
         new Pair<>(Collections.singletonList("Boolean"), "Boolean"));
 
     for (String k : jps().keySet()) {
-      Pair<List<String>, String> x = new Pair<>(Collections.emptyList(), k);
+     // Pair<List<String>, String> x = new Pair<>(Collections.emptyList(), k);
       //	m.put(Sym.Sym("null", x), x);
       m.put(
           Sym.Sym("eq", new Pair<>(Util.list(k, k), "Boolean")),
@@ -648,8 +648,10 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
         return "varchar(" + len + ")";
       case "numeric":
         if (isOracle) return "Number";
+		return t;
+      default:
+      	return t;
     }
-    return t;
   }
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {

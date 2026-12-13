@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
-import java.util.function.Function;
 
 // these have to be tagged with the entity to be unique across entities
 public class Row<En2, X, T> {

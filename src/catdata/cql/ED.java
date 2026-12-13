@@ -701,6 +701,8 @@ public class ED {
     asTransform(h.src().schema());
   }
 
+  @SuppressWarnings("unused")
+
   private static Set<
           Pair<
               Term<String, String, Sym, Fk, Att, Void, Void>,

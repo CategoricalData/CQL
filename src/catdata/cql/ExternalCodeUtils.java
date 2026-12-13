@@ -32,7 +32,8 @@ public class ExternalCodeUtils implements AutoCloseable {
     context.getBindings(lang).putMember(var, value);
   }
 
-  public Optional<String> getLanguageName(String id) {
+  @SuppressWarnings("resource")
+public Optional<String> getLanguageName(String id) {
     return Optional.ofNullable(context.getEngine().getLanguages().get(id)).map(Language::getName);
   }
 

@@ -24,7 +24,8 @@ public class CqlJs<Ty, Sym> {
 
   private final String languageId, languageName;
 
-  public CqlJs(
+  @SuppressWarnings("resource")
+public CqlJs(
       String languageId,
       Map<Sym, Pair<List<Ty>, Ty>> syms,
       Map<Ty, String> java_tys,

@@ -550,7 +550,8 @@ public final class CqlOptions {
 
   static String msg0 = "completion_precedence = \"a b c\" means a < b < c";
   static String msg1 = msg0 + "\n\nAvailable provers: " + Arrays.toString(ProverName.values());
-  static String msg2 =
+  @SuppressWarnings("resource")
+static String msg2 =
       msg1
           + "\n\nAvailable Graal languages: "
           + org.graalvm.polyglot.Engine.create().getLanguages().keySet();

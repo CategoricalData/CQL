@@ -585,22 +585,7 @@ public class CombinatorParser implements ICqlParser {
                             x.b.b,
                             x.b.c,
                             x.c == null ? Collections.emptyList() : x.c)),
-        jdbcTrans =
-            Parsers.tuple(
-                    Parsers.tuple(token("export_jdbc_transform"), trans_ref.lazy()),
-                    ident,
-                    ident,
-                    Parsers.tuple(
-                        options.between(token("{"), token("}")).optional(),
-                        options.between(token("{"), token("}")).optional()))
-                .map(
-                    x ->
-                        new PragmaExpToJdbcTrans(
-                            x.a.b,
-                            x.b,
-                            x.c,
-                            x.d.a == null ? Collections.emptyList() : x.d.a,
-                            x.d.b == null ? Collections.emptyList() : x.d.b)),
+       
         match =
             Parsers.tuple(
                     token("match"),
@@ -642,7 +627,6 @@ public class CombinatorParser implements ICqlParser {
                 js,
                 proc,
                 jdbcInst,
-                jdbcTrans,
                 match,
                 excelInst,
                 rdfInst,

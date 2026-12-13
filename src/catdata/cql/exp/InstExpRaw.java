@@ -543,12 +543,7 @@ public final class InstExpRaw
       if (z.kind() != Kind.INSTANCE) {
         throw new RuntimeException("Import of wrong kind: " + z);
       }
-       SchExp u = ((InstExp) z).type(G);
-
-      // if (!schema.equals(u)) {
-      // throw new RuntimeException("Import instance schema mismatch on " + z + ", is
-      // " + u + " and not " + schema + " as expected.");
-      // }
+       ((InstExp) z).type(G);
     }
     return schema;
   }

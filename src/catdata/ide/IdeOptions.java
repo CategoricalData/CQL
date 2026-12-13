@@ -849,8 +849,10 @@ public class IdeOptions {
           return "Braces color";
         case OPERATOR_COLOR:
           return "Operator color";
+        default:
+          return Util.anomaly();
       }
-      return Util.anomaly();
+     
     }
   }
 

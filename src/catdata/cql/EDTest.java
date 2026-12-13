@@ -606,7 +606,7 @@ class EDTest {
       CqlMultiDriver d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
-      return (Transform) d.env.defs.trans.get(name);
+      return d.env.defs.trans.get(name);
     }
 
     @SuppressWarnings("unchecked")
@@ -655,7 +655,7 @@ class EDTest {
     void buildsItsFrontTwoWays() throws Exception {
       var h = transform("idj");
       ED e = new ED(ops(), h);
-      Schema<String, String, Sym, Fk, Att> s = (Schema) h.src().schema();
+      Schema<String, String, Sym, Fk, Att> s = h.src().schema();
       assertEquals(e.front(s).gens().toString(), e.frontQ(s).gens().toString());
       assertEquals(e.front(s).size(), e.frontQ(s).size());
     }

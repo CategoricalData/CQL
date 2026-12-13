@@ -120,8 +120,7 @@ class AnonymizedTest {
       CqlMultiDriver d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
-      return (Instance<String, String, Sym, Fk, Att, String, String, Object, Object>)
-          d.env.defs.insts.get("I");
+      return d.env.defs.insts.get("I");
     }
 
     private Object value(

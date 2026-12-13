@@ -1,12 +1,21 @@
 package catdata.cql;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+
 import catdata.Chc;
 import catdata.Pair;
-import catdata.Program;
 import catdata.Util;
 import catdata.cql.It.ID;
 import catdata.cql.exp.Att;
-import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import catdata.cql.fdm.ColimitInstance;
@@ -19,16 +28,6 @@ import catdata.graph.DMG;
 import catdata.provers.KBTheory;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
 
 public class Constraints implements Semantics {
 
@@ -126,7 +125,7 @@ public class Constraints implements Semantics {
     this.eds = desugar(eds, options);
     this.schema = schema;
     for (ED ed : this.eds) {
-      //	ed.validate(schema);
+      	ed.validate(schema);
     }
   }
 
@@ -203,19 +202,9 @@ public class Constraints implements Semantics {
 
     Transform t = new IdentityTransform<>(ret, Optional.empty());
 
-    CqlEnv env = new CqlEnv(new Program<>(Collections.emptyList(), ""));
-    int iii = 0;
+//    CqlEnv env = new CqlEnv(new Program<>(Collections.emptyList(), ""));
     for (; ; ) {
 
-      //	CqlViewer v = new CqlViewer(1024, env, true);
-      //	JTabbedPane p = new JTabbedPane();
-      //	v.visit("Round " + i , p, ret);
-      //	JFrame f = new JFrame("Chase " + (iii++));
-      //	f.add(p);
-      //	f.setLocationRelativeTo(null);
-      //		f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-      //		f.pack();
-      //		f.setVisible(true);
 
       var x = step(ret, options);
 

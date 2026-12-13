@@ -57,6 +57,7 @@ import easik.view.View;
  * 
  *          ****MAY NOT NEED ANYMORE******
  */
+@SuppressWarnings("resource")
 public class JDBCViewUpdateMonitor extends UpdateMonitor {
   /** The view within which our editing takes place */
   @SuppressWarnings("unused")

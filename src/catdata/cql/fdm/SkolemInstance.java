@@ -204,9 +204,8 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           Optional<Object> o = (Optional<Object>) ret.obj();
           if (o.isPresent()) {
             return SqlTypeSide.f.convert();
-          } else {
-            return SqlTypeSide.t.convert();
           }
+		  return SqlTypeSide.t.convert();
         } else if (l.get(0).att() != null) {
           X x = algebra().intoX(l.get(0).arg);
           //					En en = schema().atts.get(l.get(0).att()).first;
@@ -218,9 +217,8 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           Optional<Object> o = (Optional<Object>) ret.obj();
           if (o.isPresent()) {
             return SqlTypeSide.f.convert();
-          } else {
-            return SqlTypeSide.t.convert();
           }
+		  return SqlTypeSide.t.convert();
         }
       } else {
         return Term.Sym(t.sym(), l);

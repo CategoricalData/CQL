@@ -2182,7 +2182,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return table(file, table, columns, true);
     }
 
-    private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
+    @SuppressWarnings("resource")
+	private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
         throws IOException {
       List<Sexp[]> ret = new ArrayList<>();
       try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -2365,7 +2366,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
 
-    private Session(String path, Process process) {
+    @SuppressWarnings("resource")
+	private Session(String path, Process process) {
       this.path = path;
       this.process = process;
       commands =
