@@ -629,7 +629,6 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   }
 
   public Set<List<Fk>> maxPathsFrom(Set<List<Fk>> x) {
-
     Set<List<Fk>> in = new HashSet<>(x);
     Set<List<Fk>> ret = new HashSet<>(in);
 
@@ -649,11 +648,16 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     ret.add(new LinkedList<>());
     Map<String, Chc<Ty, En>> ctx = Collections.singletonMap("v", Chc.inRight(en));
     Term<Ty, En, Sym, Fk, Att, Void, Void> v = Term.Var("v");
+    var time = System.currentTimeMillis();
     while (true) {
       Set<List<Fk>> ret2 = new HashSet<>(ret);
 
       for (var path : ret) {
         var exts = prod(en, path);
+        long time2 = System.currentTimeMillis();
+        if (time2 - time > 10 * 1000) {
+      	  throw new RuntimeException("Timeout");
+        }
         outer:
         for (var m : exts) {
           var mm = Term.Fks(m, v);

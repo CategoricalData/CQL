@@ -1522,6 +1522,22 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     return ret;
   }
 
+  public <Ty, En, Sym, Fk, Att>  JPanel makeIsFinite(Schema<Ty, En, Sym, Fk, Att> S) {
+	  JButton b = new JButton("Is Finite?");
+      ProgressPanel pp = new ProgressPanel(b, b, x -> {
+    	  int m = 0;
+    	  try {
+    		  for (En en2 : S.ens) {
+    			  m += S.pathsFrom(en2).size();
+    		  }	  
+    		  return new CodeTextPanel(BorderFactory.createEmptyBorder(), "", m + " paths.");
+    	  } catch (Exception ex) {
+    		  return new CodeTextPanel(BorderFactory.createEmptyBorder(), "", "Timeout, paths was " + m);
+    	  }    	  
+      });
+      return pp;
+  }
+  
   @SuppressWarnings("hiding")
   @Override
   public <Ty, En, Sym, Fk, Att> Unit visit(
@@ -1543,6 +1559,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
     ret.addTab("Dot", viewDot(S));
     ret.addTab("Dot2", viewDot2(S));
+    ret.addTab("IsFinite", makeIsFinite(S));
 
     try {
       ret.addTab("Coq", new CodeTextPanel("", S.toCoq()));
