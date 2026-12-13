@@ -448,6 +448,9 @@ public final class TyExpRaw extends TyExp implements Raw {
 
   @Override
   public Object type(CqlTyping G) {
+	  for (var x : imports) {
+		  x.type(G);
+	  }
     return Unit.unit;
   }
 

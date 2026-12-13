@@ -272,6 +272,9 @@ public final class TransExpRaw
     if (!G.eq(a, b)) {
       throw new RuntimeException("Mismatched schemas:\n\n" + a + "\n\nand\n\n" + b);
     }
+    for (var x : imports) {
+    	x.type(G);
+    }
     return new Pair<>(src, dst);
   }
 

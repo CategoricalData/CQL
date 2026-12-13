@@ -493,7 +493,7 @@ public final class SchExpRaw extends SchExp implements Raw {
       if (z.kind() != Kind.SCHEMA) {
         throw new RuntimeException("Import of wrong kind: " + z);
       }
-      // TyExp u = ((SchExp)z).type(G);
+      TyExp u = ((SchExp)z).type(G);
       // if (!typeSide.equals(u)) {
       // throw new RuntimeException("Import schema typeside mismatch on " + z + ", is
       // " + u + " and not " + typeSide + " as expected.");

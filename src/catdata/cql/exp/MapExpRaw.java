@@ -437,6 +437,9 @@ public final class MapExpRaw extends MapExp implements Raw {
   public Pair<SchExp, SchExp> type(CqlTyping G) {
     TyExp t1 = src.type(G);
     TyExp t2 = dst.type(G);
+    for (var x : imports) {
+    	x.type(G);
+    }
     // if (!t1.equals(t2)) {
     //	throw new RuntimeException("Non-equal typesides: " + t1 + " and " + t2);
     // }
