@@ -131,6 +131,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
   // public final String[] toUpdate;
   public final CqlEnv last_env;
+  public long start_time;
 
   public final List<RuntimeException> exn = Collections.synchronizedList(new TreeList<>());
 
@@ -239,6 +240,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
   public void start() {
     System.gc();
+    start_time = System.currentTimeMillis();
     long f = Runtime.getRuntime().freeMemory();
     long m = Runtime.getRuntime().totalMemory();
     long u = m - f;
@@ -297,14 +299,20 @@ public final class CqlMultiDriver implements Callable<Unit> {
     sb.append(f / (1024 * 1024));
     sb.append(" MB Free, ");
     sb.append(t / (1024 * 1024));
-    sb.append(" MB Total");
+    sb.append(" MB Total. ");
+    long time = System.currentTimeMillis();
+    int done = 1 + completed.size();
+    int todo = this.todo.size() + this.processing.size();
+    
+    var m = ((time - start_time)/1000);
+    long est = (m * (todo + done) / done);
+    if (est > 999) {
+    	
+    }
+    sb.append("Elapsed: " + (m < 0 ? "?" : m) + "(s). ETA: " + (est > 999 ? "?" : est)  + "(s).");
+    
     mem.setText(sb.toString());
-    // all.removeAll();
-    // if (!exn.isEmpty()) {
-    // all.add(new CodeTextPanel("", "Exceptions encountered, stopping."));
-    // }
-    // all.add(toComponent());
-    // all.revalidate();
+   
   }
 
   private final IntRef ended = new IntRef(0);
