@@ -75,6 +75,12 @@ public class Util {
     }
   }
 
+  /** Creates the missing directories above file, and returns file. */
+  public static String withParentDirectories(String file) {
+    createParentDirectories(new File(file));
+    return file;
+  }
+
   /** Escapes the backslashes of a properties value, such as a Windows path. */
   public static String escapeProperty(String value) {
     return value.replace("\\", "\\\\");

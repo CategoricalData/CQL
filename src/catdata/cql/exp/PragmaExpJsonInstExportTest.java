@@ -92,9 +92,17 @@ class PragmaExpJsonInstExportTest {
     /** A file that cannot be written is reported in the result, and the command still succeeds. */
     @Test
     void reportsAFileItCannotWrite() throws Exception {
-      Path file = dir.resolve("missing").resolve("out.json");
+      Path file = Files.writeString(dir.resolve("plain"), "x").resolve("out.json");
       Pragma p = export(program("sql", "hello", file, ""));
       assertTrue(p.toString().startsWith(file + "\n\n"), p.toString());
+    }
+
+    /** Like the CSV exports, it creates the directories it needs (#180). */
+    @Test
+    void createsAMissingDirectory() throws Exception {
+      Path file = dir.resolve("missing").resolve("out.json");
+      export(program("sql", "hello", file, ""));
+      assertTrue(Files.exists(file));
     }
 
     @Test
