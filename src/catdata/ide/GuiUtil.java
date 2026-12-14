@@ -179,11 +179,11 @@ public class GuiUtil {
       Border b, String border, Object[][] rowData, int align, Object... colNames) {
     JTable t =
         new JTable(new DefaultTableModel(rowData, colNames)) {
-          @Override
-          public Dimension getPreferredScrollableViewportSize() {
-            Dimension d = getPreferredSize();
-            return new Dimension(Integer.max(640, d.width), (d.height));
-          }
+        //  @Override
+          //public Dimension getPreferredScrollableViewportSize() {
+          //  Dimension d = getPreferredSize();
+           // return new Dimension(Integer.max(640, d.width), (d.height));
+         // }
 
           @Override
           public TableCellRenderer getCellRenderer(int row, int col) {
@@ -228,7 +228,7 @@ public class GuiUtil {
     //		t.setDefaultRenderer(Object.class, centerRenderer);
     JLabel headerLabel = (JLabel) t.getTableHeader().getDefaultRenderer();
     headerLabel.setHorizontalAlignment(align);
-
+    t.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
     JPanel p = new JPanel(new GridLayout(1, 1));
     TableRowSorter<?> sorter = new MyTableRowSorter(t.getModel());
     if (colNames.length > 0) {
