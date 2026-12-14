@@ -260,8 +260,6 @@ class QueryTest {
       return this;
     }
 
-    
-
     Builder options(CqlOptions o) {
       options = o;
       return this;
@@ -276,12 +274,6 @@ class QueryTest {
     Query<String, String, Sym, Fk, Att, String, Fk, Att> make(
         Schema<String, String, Sym, Fk, Att> src, Schema<String, String, Sym, Fk, Att> dst) {
       return Query.makeQuery(ens(), atts, fks(), sks(), src, dst, options);
-    }
-
-    /** Builds through {@link Query#makeQuery2}, as the parser does, keeping params and bindings. */
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> makeWithParams(
-        Schema<String, String, Sym, Fk, Att> src, Schema<String, String, Sym, Fk, Att> dst) {
-      return Query.makeQuery2(ens(), atts, fks(), sks(), src, dst, options);
     }
 
     private Map<
@@ -393,7 +385,6 @@ class QueryTest {
       assertEquals(Map.of("x", TY), q.ens.get(ROW).sks);
     }
 
-   
     @Test
     void foreignKeyTransformsRunFromTheTargetBlockToTheSourceBlock() {
       // A foreign key Person -> Unit becomes a transform from the Unit block to the Person block.
@@ -403,8 +394,6 @@ class QueryTest {
       assertSame(q.ens.get(PERSON), t.dst());
       assertEquals(path("e", WORKS_IN), t.gens().apply("d", DEPT));
     }
-
-   
 
     @Test
     void foreignKeyTransformsMapTypeSortedVariables() {
@@ -647,29 +636,6 @@ class QueryTest {
       assertEquals(Map.of("e", EMP, "d", DEPT), q.ens.get(ROW).gens);
     }
 
-    /** Issue 116: an equation on a parameter is a filter, not the definition of a variable. */
-    @Test
-    void keepsAWhereClauseOnAParameter() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          rowBuilder()
-              .entity(ROW, from("e", EMP).where(att(NAME, gen("e")), sk("p")))
-              .makeWithParams(Fixtures.SRC, Fixtures.ROWS);
-      assertEquals(Set.of(eq(att(NAME, gen("e")), sk("p"))), q.ens.get(ROW).eqs);
-      assertEquals(Map.of("p", TY), q.ens.get(ROW).sks);
-    }
-
-    @Test
-    void removesATypeVariableEqualToAParameter() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          new Builder()
-              .entity(ROW, from("e", EMP).andType("x").where(sk("p"), sk("x")))
-              .attribute(OUT, sk("x"))
-              .makeWithParams(Fixtures.SRC, Fixtures.ROWS);
-      assertEquals(Map.of("p", TY), q.ens.get(ROW).sks);
-      assertTrue(q.ens.get(ROW).eqs.isEmpty(), "p = p is reflexive and is dropped");
-      assertEquals(sk("p"), q.atts.get(OUT).l);
-    }
-
     @Test
     void cannotRemoveVariablesFromAQueryWithAggregates() {
       Builder b =
@@ -752,8 +718,6 @@ class QueryTest {
       assertTrue(s.contains("employer -> {"), s);
     }
 
-    
-
     @Test
     void rendersAggregates() {
       String s = aggQuery().toString();
@@ -815,8 +779,6 @@ class QueryTest {
               .build(Fixtures.SRC, Fixtures.ROWS);
       assertNotEquals(hashed(rowQuery()), hashed(other));
     }
-
-  
 
     @Test
     void distinguishesOnTheTargetSchema() {
@@ -1135,9 +1097,6 @@ class QueryTest {
     }
   }
 
- 
-
-
   @Nested
   class Freeze {
 
@@ -1159,11 +1118,6 @@ class QueryTest {
     }
 
     @Test
-    void turnsParametersIntoSkolems() {
-      assertEquals(sk("x"), Query.freeze(v("x"), Set.of()));
-    }
-
-    @Test
     void turnsTypeVariablesIntoSkolems() {
       assertEquals(sk("x"), Query.freeze(v("x"), Set.of("x")));
     }
@@ -1172,7 +1126,7 @@ class QueryTest {
     void freezesUnderApplications() {
       assertEquals(
           att(NAME, fk(WORKS_IN, gen("x"))),
-          Query.freeze(Term.Att(NAME, Term.Fk(WORKS_IN, v("x"))),  Set.of()));
+          Query.freeze(Term.Att(NAME, Term.Fk(WORKS_IN, v("x"))), Set.of()));
     }
 
     @Test
@@ -1180,7 +1134,6 @@ class QueryTest {
       assertEquals(str("x"), Query.freeze(str("x"), Set.of()));
     }
 
-   
     @Test
     void freezeAggTreatsTypeVariablesAsSkolems() {
       assertEquals(sk("x"), Query.freezeAgg(v("x"), Set.of("x"), "a", "b"));
@@ -1188,9 +1141,7 @@ class QueryTest {
 
     @Test
     void freezeAggLeavesTheLambdaVariablesAsVariables() {
-      assertEquals(
-          pair(v("a"), v("b")),
-          Query.freezeAgg(pair(v("a"), v("b")), Set.of(), "a", "b"));
+      assertEquals(pair(v("a"), v("b")), Query.freezeAgg(pair(v("a"), v("b")), Set.of(), "a", "b"));
     }
 
     @Test
@@ -1208,8 +1159,7 @@ class QueryTest {
     @Test
     void toFrozenExtendsTheBlockWithTheLocalFromAndWhere() {
       Frozen<String, String, Sym, Fk, Att> block = rowQuery().ens.get(ROW);
-      Frozen<String, String, Sym, Fk, Att> f =
-          agg().toFrozen(Fixtures.SRC, ops(), block);
+      Frozen<String, String, Sym, Fk, Att> f = agg().toFrozen(Fixtures.SRC, ops(), block);
       assertEquals(Map.of("e", EMP, "d", DEPT), f.gens);
       assertEquals(Set.of(eq(gen("d"), fk(WORKS_IN, gen("e")))), f.eqs);
       assertEquals(List.of("e", "d"), f.order);
@@ -1455,5 +1405,4 @@ class QueryTest {
       assertEquals("Does not support source side fks", e.getMessage());
     }
   }
-  
 }

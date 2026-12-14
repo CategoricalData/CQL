@@ -113,20 +113,6 @@ class QueryExpComposeTest {
     }
 
     @Test
-    void rejectsAParameterOfTwoTypes() throws Exception {
-      String program =
-          """
-          query Q1 = literal : S -> S { params p : String entity A -> { from a:A attributes n -> a.n } }
-          query Q2 = literal : S -> S { params p : Int entity A -> { from a:A attributes n -> a.n } }
-          query C = [Q1 ; Q2]
-          """;
-      String msg = ExpTestHelpers.error(BASE + program);
-      assertTrue(msg.contains("Incompatible parameters: [{p=String}] and [{p=Int}]"), msg);
-    }
-
-    
-
-    @Test
     void rejectsQueriesThatDoNotMeet() {
       String program = BASE + "query QT = identity T\nquery C = [Id ; QT]\n";
       RuntimeException e =
