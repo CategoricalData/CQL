@@ -122,7 +122,6 @@ public enum CqlSyntax {
   PragmaExpToCsvTrans,
   PragmaExpToJdbcInst,
   PragmaExpToJdbcQuery,
-  PragmaExpToJdbcTrans,
   PragmaExpVar,
   PragmaExpCheck2,
   QueryExpFromEds,

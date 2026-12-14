@@ -182,7 +182,6 @@ public interface ICqlParser {
         "import_rdf_all",
         "learn",
         "import_jdbc_all",
-        "export_jdbc_transform",
         "export_jdbc_instance",
         "export_jdbc_query",
         "unit_query",
