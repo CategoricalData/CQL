@@ -704,12 +704,13 @@ class SqlTypeSideTest {
           .collect(Collectors.toList());
     }
 
+    /** Boolean has none, since the sql typeside axiomatizes it. */
     @Test
-    void stateThreePropertiesOfEqPerType() {
+    void stateThreePropertiesOfEqPerTypeButBoolean() {
       assertSame(schema, eds.schema);
-      assertEquals(3 * TYPES.size(), eds.eds.size());
+      assertEquals(3 * (TYPES.size() - 1), eds.eds.size());
       for (String ty : TYPES) {
-        assertEquals(3, over(ty).size(), ty);
+        assertEquals(ty.equals("Boolean") ? 0 : 3, over(ty).size(), ty);
       }
     }
 

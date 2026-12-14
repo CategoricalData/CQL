@@ -40,7 +40,7 @@ class TyExpSqlNullTest {
     void failsOnATypesideWithoutBooleans() throws Exception {
       String msg =
           ExpTestHelpers.error("typeside Ty = literal { types String }\ntypeside T = sqlNull Ty\n");
-      assertTrue(msg.contains(", not a declared type: boolean"), msg);
+      assertTrue(msg.contains(", not a declared type: Boolean"), msg);
     }
   }
 

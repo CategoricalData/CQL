@@ -38,7 +38,7 @@ class EdsExpSqlNullTest {
     String msg =
         ExpTestHelpers.error(
             "typeside Ty = literal { types String }\nconstraints C = sqlNull Ty\n");
-    assertTrue(msg.contains("not a declared type: boolean"), msg);
+    assertTrue(msg.contains("not a declared type: Boolean"), msg);
   }
 
   /**
