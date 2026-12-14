@@ -157,9 +157,7 @@ class EgglogProverTest {
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
     d.start();
     assertNull(d.env.exn);
-    String text =
-        EgglogProver.toEgglog(
-             d.env.defs.eds.get("C"),  d.env.defs.insts.get("I"));
+    String text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     assertTrue(text.contains("(constructor F0_initial (S0_Name) S0_Name)\n"), text);
     assertTrue(
         text.matches(
@@ -209,9 +207,7 @@ class EgglogProverTest {
     CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(LAW), null);
     d.start();
     assertNull(d.env.exn);
-    String text =
-        EgglogProver.toEgglog(
-            d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
+    String text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     assertTrue(
         text.contains("(rule ((U1_P V0_x)) ((union (F2_f (F0_a V0_x)) (F3_g (F1_b V0_x)))))\n"),
         text);
@@ -246,9 +242,7 @@ class EgglogProverTest {
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
     d.start();
     assertNull(d.env.exn);
-    String text =
-        EgglogProver.toEgglog(
-            d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
+    String text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     List<String> rules = text.lines().filter(line -> line.startsWith("(rule ")).toList();
     assertEquals(rules.stream().distinct().count(), rules.size(), text);
     assertEquals(
@@ -731,8 +725,7 @@ class EgglogProverTest {
     /** The rows of Person in J, each as the instance shows where it comes from. */
     @SuppressWarnings("unchecked")
     private <X, Y> List<String> shown(CqlMultiDriver d) {
-      Instance<String, String, Sym, Fk, Att, String, String, X, Y> j =
-          d.env.defs.insts.get("J");
+      Instance<String, String, Sym, Fk, Att, String, String, X, Y> j = d.env.defs.insts.get("J");
       List<String> ret = new ArrayList<>();
       for (X x : j.algebra().en("Person")) {
         ret.add(j.algebra().printX("Person", x).toString());
@@ -923,8 +916,7 @@ class EgglogProverTest {
     /** Asks J whether its two rows are equal, and whether their names are. */
     @SuppressWarnings("unchecked")
     private <X, Y> void askAboutItsTwoRows(CqlMultiDriver d) {
-      Instance<String, String, Sym, Fk, Att, X, Y, X, Y> j =
-          d.env.defs.insts.get("J");
+      Instance<String, String, Sym, Fk, Att, X, Y, X, Y> j = d.env.defs.insts.get("J");
       List<X> rows = new ArrayList<>();
       for (X x : j.algebra().en("Person")) {
         rows.add(x);
@@ -2053,13 +2045,12 @@ class EgglogProverTest {
     }
 
     /**
-     * A type computed in Java: two of its constants that are different values stop the chase, as
-     * 1.0 and 2.0 do. Two that CQL's type algebra holds as one value, the same number written
-     * differently such as 1.0 and 1.00, leave their type out of the stop, and the chase ends as it
-     * did without it.
+     * A type computed in Java: two of its constants that are two values by Java's equals stop the
+     * chase, 1.0 and 1.00 as 1.0 and 2.0, since 1.0 and 1.00 are two BigDecimals (#201). Two equal
+     * constants do not.
      */
     @Test
-    void stopsAtTwoValuesOfAJavaTypeUnlessCqlHoldsThemAsOne() throws Exception {
+    void stopsAtTwoValuesOfAJavaType() throws Exception {
       String program =
           """
           typeside Ty = literal {
@@ -2070,16 +2061,64 @@ class EgglogProverTest {
           constraints C = literal : S { forall p q : P -> where p.v = q.v }
           """
               + BY_EGGLOG;
-      String egg = run(program.replace("OTHER", "2.0")).env.exn.getMessage();
-      assertTrue(
-          egg.contains("The chase makes 1.0 = 2.0: two terms without labelled nulls")
-              || egg.contains("The chase makes 2.0 = 1.0: two terms without labelled nulls"),
-          egg);
-      assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
-      CqlMultiDriver d = run(program.replace("OTHER", "1.00"));
+      for (String other : List.of("2.0", "1.00")) {
+        String egg = run(program.replace("OTHER", other)).env.exn.getMessage();
+        assertTrue(
+            egg.contains("The chase makes 1.0 = " + other + ": two terms without labelled nulls")
+                || egg.contains(
+                    "The chase makes " + other + " = 1.0: two terms without labelled nulls"),
+            egg);
+        assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
+      }
+      CqlMultiDriver d = run(program.replace("OTHER", "1.0"));
       assertNull(d.env.exn);
       assertEquals(2, instance(d, "J").algebra().size("P"));
       assertTrue(instance(d, "J").algebra().hasFreeTypeAlgebra());
+    }
+
+    /**
+     * egglog's chase refuses the instances that CQL's own chase refuses, and gives the same rows
+     * where both end: egglog numbers the values of a type by Java's equals, as CQL compares them,
+     * not by how they print. 1.0 and 1.00 are two values (#201), and so are two dates a millisecond
+     * apart, which print alike.
+     */
+    @Test
+    void refusesWhatTheNativeChaseRefuses() throws Exception {
+      String decimals = "java.math.BigDecimal|x => new java.math.BigDecimal(x)";
+      String dates = "java.util.Date|x => new java.util.Date(java.lang.Long.parseLong(x))";
+      List<String> cases =
+          List.of(
+              decimals + "|1.0|1.00",
+              decimals + "|1.0|2.0",
+              decimals + "|1.0|1.0",
+              dates + "|0|1",
+              dates + "|0|0");
+      for (String c : cases) {
+        String[] t = c.split("\\|");
+        String program =
+            """
+            typeside Ty = literal { external_types V -> "TYPE" external_parsers V -> "PARSER" }
+            schema S = literal : Ty { entities P attributes v : P -> V }
+            instance I = literal : S { generators a b : P equations a.v = "A" b.v = "B" }
+            constraints C = literal : S { forall p q : P -> where p.v = q.v }
+            """
+                .replace("TYPE", t[0])
+                .replace("PARSER", t[1])
+                .replace("\"A\"", "\"" + t[2] + "\"")
+                .replace("\"B\"", "\"" + t[3] + "\"");
+        CqlMultiDriver own = run(program + "instance J = chase C I\n");
+        CqlMultiDriver egg = run(program + BY_EGGLOG);
+        String name = t[0] + " " + t[2] + " = " + t[3];
+        boolean twoValues = !t[2].equals(t[3]);
+        assertEquals(twoValues, own.env.exn != null, name + ": " + own.env.exn);
+        assertEquals(twoValues, egg.env.exn != null, name + ": " + egg.env.exn);
+        if (twoValues) {
+          assertTrue(egg.env.exn.getMessage().contains("The chase makes"), name);
+        } else {
+          assertEquals(
+              instance(own, "J").algebra().size("P"), instance(egg, "J").algebra().size("P"), name);
+        }
+      }
     }
 
     /**

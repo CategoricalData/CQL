@@ -31,7 +31,6 @@ import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
 import java.lang.ref.Cleaner;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -869,9 +868,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       Stops stops = new Stops(names);
       List<String> lines = stops.lines;
       lines.add("(relation " + FLAG + " ())");
-      // A type in which two constants are one value once computed, or the same number written
-      // differently, such as 1.0 and 1.00, is left out: CQL's type algebra holds those as one value
-      // (TalgSimplifier), so the check once egglog has ended decides, as before.
+      // A type in which two constants are one value once computed is left out: CQL's type algebra
+      // holds those as one value, so the check once egglog has ended decides, as before. Two
+      // constants that are two values by Java's equals, such as 1.0 and 1.00, keep their type in.
       Set<String> types = new LinkedHashSet<>();
       for (String ty : schema.typeSide.tys) {
         if (!twins(names, schema, ty)) {
@@ -968,10 +967,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return stops;
     }
 
-    /**
-     * Whether two constants of a type are one value once CQL has computed them, or the same decimal
-     * number written differently.
-     */
+    /** Whether two constants of a type are one value once CQL has computed them. */
     private static boolean twins(
         Names names, Schema<String, String, Sym, Fk, Att> schema, String ty) {
       Set<Object> values = new HashSet<>();
@@ -982,8 +978,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 ? Term.Obj(h.obj(), ty)
                 : Term.Sym((Sym) h.sym(), Collections.emptyList());
         term = schema.typeSide.js.reduce(term);
-        Object value = term.obj() instanceof BigDecimal d ? d.stripTrailingZeros() : term;
-        if (!values.add(value)) {
+        if (!values.add(term)) {
           return true;
         }
       }
@@ -1878,7 +1873,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         var r = substitute(equation.second);
         var a = schema.typeSide.js.reduce(l);
         var b = schema.typeSide.js.reduce(r);
-        if (l.equals(r) || a.equals(b) || equalNumbers(a, b)) {
+        if (l.equals(r) || a.equals(b)) {
           continue;
         }
         if (a.obj() != null && b.obj() != null) {
@@ -1944,13 +1939,6 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private String shown(
         Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> value) {
       return value.toString(y -> String.valueOf(printY(null, y)), String::valueOf, false);
-    }
-
-    /** Whether two values are the same decimal number, written differently. */
-    private static boolean equalNumbers(Term<?, ?, ?, ?, ?, ?, ?> a, Term<?, ?, ?, ?, ?, ?, ?> b) {
-      return a.obj() instanceof BigDecimal x
-          && b.obj() instanceof BigDecimal y
-          && x.compareTo(y) == 0;
     }
 
     /**
@@ -2183,7 +2171,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     @SuppressWarnings("resource")
-	private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
+    private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
         throws IOException {
       List<Sexp[]> ret = new ArrayList<>();
       try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -2367,7 +2355,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     @SuppressWarnings("resource")
-	private Session(String path, Process process) {
+    private Session(String path, Process process) {
       this.path = path;
       this.process = process;
       commands =
