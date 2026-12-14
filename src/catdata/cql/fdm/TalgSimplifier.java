@@ -87,20 +87,6 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       if (a.equals(b)) {
         return Optional.empty();
       }
-      if (a.obj() instanceof BigDecimal && b.obj() instanceof BigDecimal) {
-        BigDecimal aa = (BigDecimal) a.obj();
-        BigDecimal bb = (BigDecimal) b.obj();
-        BigDecimal cc = aa.subtract(bb);
-        double dd = Math.abs(cc.doubleValue());
-
-        if (dd
-            == 0) { // < .00001  /* || Math.abs(dd / aa.add(bb).doubleValue()) < .01 */ ) { //TODO:
-          // floating point
-
-          //	System.out.println("Trigger");
-          return Optional.empty();
-        } 
-      }
       if (a.obj() != null && b.obj() != null) {
         if (!a.equals(b)) {
           errs.add(a + " = " + b);
@@ -266,7 +252,6 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     // subst.putAll(talg.subst);
 
     for (int i = 0; i < reduce; i++) {
-      // System.out.println("** " + talg);
       talg = new Step(talg);
       if (!talg.changed) {
         return;
