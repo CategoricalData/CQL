@@ -239,7 +239,7 @@ public class IdeOptions {
     for (IdeOption o : IdeOption.values()) {
       if (o.type == IdeOptionType.COLOR) {
         p1.add(new JLabel(o.toString()));
-        p2.add(viewerFor(o));
+        p2.add(viewerFor(o, p2));
       }
     }
     // p.setPreferredSize(theD);
@@ -259,7 +259,7 @@ public class IdeOptions {
     for (IdeOption o : IdeOption.values()) {
       if (o.type != IdeOptionType.COLOR && !o.name().contains("OUTLINE")) {
         p1.add(new JLabel(o.toString()));
-        p2.add(viewerFor(o));
+        p2.add(viewerFor(o, p2));
       }
     }
     //    p.setPreferredSize(theD);
@@ -279,7 +279,7 @@ public class IdeOptions {
     for (IdeOption o : IdeOption.values()) {
       if (o.name().contains("OUTLINE")) {
         p1.add(new JLabel(o.toString()));
-        p2.add(viewerFor(o));
+        p2.add(viewerFor(o, p2));
       }
     }
 
@@ -305,7 +305,7 @@ public class IdeOptions {
     return pan;
   }
 
-  private JComponent viewerFor(IdeOption o) {
+  private JComponent viewerFor(IdeOption o, JPanel p2) {
     switch (o.type) {
       case BOOL:
         JCheckBox b = new JCheckBox("", getBool(o));
@@ -320,7 +320,7 @@ public class IdeOptions {
         // l.revalidate();
         button.addActionListener(
             x -> {
-              Color c = JColorChooser.showDialog(null, "Set " + o.toString(), getColor(o));
+              Color c = JColorChooser.showDialog(p2, "Set " + o.toString(), getColor(o));
               if (c != null) {
                 setColor(o, c);
                 l.setBackground(getColor(o));
