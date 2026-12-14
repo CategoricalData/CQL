@@ -44,9 +44,11 @@ import org.apache.commons.lang3.StringUtils;
 
 public class Util {
 
+  /** Writes text to file, creating the directories of its path that do not exist yet. */
   public static void writeFile(String text, String file) throws IOException {
     assertNotNull(text);
     File f = new File(file);
+    createParentDirectories(f);
     if (!f.exists()) {
       f.createNewFile();
     }
@@ -54,6 +56,23 @@ public class Util {
     // System.out.println( new File(file).getAbsolutePath() );
     w.write(text);
     w.close();
+  }
+
+  /**
+   * Creates the missing directories above file, so that an export or example can name a file in a
+   * subdirectory that does not exist yet. Unchecked, so that pragmas whose execute declares no
+   * exception can call it before they open the file.
+   */
+  public static void createParentDirectories(File file) {
+    File parent = file.getAbsoluteFile().getParentFile();
+    if (parent == null) {
+      return;
+    }
+    try {
+      Files.createDirectories(parent.toPath());
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
   }
 
   /** Escapes the backslashes of a properties value, such as a Windows path. */

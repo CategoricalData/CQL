@@ -130,6 +130,7 @@ public class PragmaExpRdfInstExport<X, Y> extends PragmaExp {
       @Override
       public synchronized void execute() {
         if (s == null) {
+          Util.createParentDirectories(new java.io.File(file));
           try (var vv = new FileOutputStream(file); var mm = new FileReader(file)) {
             Model m = RdfExporter.xmlExport1(I0, start, map2, map1);
             RDFDataMgr.write(vv, m, RDFFormat.RDFXML_PRETTY);

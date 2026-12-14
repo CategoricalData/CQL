@@ -246,6 +246,14 @@ class UtilTest {
       File f = Files.writeString(dir.resolve("x.txt"), "hello").toFile();
       assertEquals("hello", Util.readFile2(f));
     }
+
+    /** The built-in examples write their input files into a subdirectory of their own (#180). */
+    @Test
+    void writesAFileInDirectoriesThatDoNotExistYet() throws Exception {
+      Path file = dir.resolve("a").resolve("b").resolve("x.csv");
+      Util.writeFile("pId\n0", file.toString());
+      assertEquals("pId\n0", Files.readString(file));
+    }
   }
 
   @Nested

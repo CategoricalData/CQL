@@ -35,11 +35,11 @@ instance I = literal : S {
 		age(manager(a)) = "1"
 }
 
-command exportRdfData = export_rdf_instance_xml I "file.xml" {
+command exportRdfData = export_rdf_instance_xml I "rdfexample/file.xml" {
 	external_types
 		Integer -> "http://www.w3.org/2001/XMLSchema#Integer" "x => x.toString()"
 }
 
-instance J = import_rdf_all "file.xml" : rdf #can import from .ttl too
+instance J = import_rdf_all "rdfexample/file.xml" : rdf #can import from .ttl too
 
 instance K = spanify J

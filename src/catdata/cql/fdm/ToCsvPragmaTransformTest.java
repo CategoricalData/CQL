@@ -1,10 +1,8 @@
 package catdata.cql.fdm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.cql.CqlOptions;
 import catdata.cql.exp.Att;
@@ -12,7 +10,6 @@ import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -100,12 +97,12 @@ class ToCsvPragmaTransformTest {
       assertEquals("Cannot delete directory: " + dir, e.getMessage());
     }
 
+    /** Like export_csv_instance, it creates the directories it needs (#180). */
     @Test
-    void failsInAMissingDirectory() throws Exception {
-      var p = export(dir.resolve("missing").resolve("t.csv"));
-      RuntimeException e = assertThrows(RuntimeException.class, p::execute);
-      assertInstanceOf(IOException.class, e.getCause());
-      assertTrue(Files.notExists(dir.resolve("missing")));
+    void createsAMissingDirectory() throws Exception {
+      Path file = dir.resolve("missing").resolve("t.csv");
+      export(file).execute();
+      assertEquals(List.of("0,0", "1,1"), Files.readAllLines(file));
     }
   }
 }

@@ -130,6 +130,7 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
       public synchronized void execute() {
         if (s == null) {
 
+          Util.createParentDirectories(new java.io.File(file));
           try (var ff = new FileOutputStream(file); var mm = new FileReader(file)) {
             Model m = RdfExporter.xmlExport1(I0, start, map2, map1);
             RDFDataMgr.write(ff, m, RDFFormat.JSONLD_PRETTY);
