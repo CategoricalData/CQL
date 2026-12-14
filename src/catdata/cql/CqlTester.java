@@ -118,7 +118,7 @@ public class CqlTester {
   }
 
   @SuppressWarnings("resource")
-private static Set<Path> walkPwd() throws IOException {
+  private static Set<Path> walkPwd() throws IOException {
     return Files.walk(Paths.get("")).collect(java.util.stream.Collectors.toSet());
   }
 

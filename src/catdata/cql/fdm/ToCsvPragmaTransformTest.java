@@ -75,8 +75,7 @@ class ToCsvPragmaTransformTest {
                       """),
               null);
       d.start();
-      var t =
-          d.env.defs.trans.get("t");
+      var t = d.env.defs.trans.get("t");
       return new ToCsvPragmaTransform<>(
           t, target.toString(), CqlOptions.initialOptions, CqlOptions.initialOptions);
     }
