@@ -294,7 +294,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		// doNotCheckPathEqs);
 
 		Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b = new Blob<>(ens2, atts, map, map2, src2, dst2);
-		b = removeRedundantVars(b, new HashSet<>());
+		b = removeRedundantVars(b);
 
 		// for testing
 		// b = unfoldNestedApplications(b);
@@ -331,23 +331,16 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	// equation on a parameter is a filter, so it must survive until deParam
 	// substitutes the binding
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> removeRedundantVars(
-			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b, Set<String> params) {
+			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b) {
 		for (;;) {
 			Triple<String, En2, Term<Void, En1, Void, Fk1, Void, String, Void>> p = findRedundant(b);
 			if (p == null) {
-
 				for (;;) {
-					p = findRedundantT(b, params);
+					p = findRedundantT(b);
 					// System.out.println("found1 " + p);
 					if (p == null) {
 						return b;
 					}
-					// try {
-					// Thread.sleep(1000);
-					// } catch (InterruptedException e) {
-					// TODO Auto-generated catch block
-					// e.printStackTrace();
-					// }
 
 					b = elimRedundant(p.first, p.second, b, p.third);
 					// System.out.println("now1 " + b);
@@ -356,7 +349,6 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			// System.out.println("found2 " + p);
 			b = elimRedundant(p.first, p.second, b, p.third);
 			// System.out.println("now2 " + b);
-
 		}
 	}
 
@@ -584,12 +576,12 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	}
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Triple<String, En2, Term<Void, En1, Void, Fk1, Void, String, Void>> findRedundantT(
-			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b, Set<String> params) {
+			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b) {
 		for (En2 en2 : b.ens.keySet()) {
 			for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> eq : b.ens.get(en2).second) {
-				if (eq.lhs.sk() != null && !params.contains(eq.lhs.sk()) && !eq.rhs.sks().contains(eq.lhs.sk())) {
+				if (eq.lhs.sk() != null) {
 					return new Triple<>(eq.lhs.sk(), en2, eq.rhs.convert());
-				} else if (eq.rhs.sk() != null && !params.contains(eq.rhs.sk())
+				} else if (eq.rhs.sk() != null 
 						&& !eq.lhs.sks().contains(eq.rhs.sk())) {
 					return new Triple<>(eq.rhs.sk(), en2, eq.lhs.convert());
 				}
@@ -716,7 +708,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			try {
 				List<String> order = new LinkedList<>(ens.get(en2).first.keySet());
 				this.ens.put(en2,
-						new Frozen<>(new HashMap<>(), (ens.get(en2).first), ens.get(en2).second, src, ens.get(en2).third, order));
+						new Frozen<>(ens.get(en2).first, ens.get(en2).second, src, ens.get(en2).third, order));
 			} catch (Throwable thr) {
 				thr.printStackTrace();
 				throw new RuntimeException("In block for entity " + en2 + ", " + thr.getMessage());
@@ -724,7 +716,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		}
 
 		for (Ty ty : src.typeSide.tys) {
-			this.tys.put(ty, new Frozen<>(new HashMap<>(), Collections.singletonMap(("_y_"), Chc.inRight(ty)),
+			this.tys.put(ty, new Frozen<>(Collections.singletonMap(("_y_"), Chc.inRight(ty)),
 					Collections.emptyList(), src, doNotCheckPathEqs, Collections.singletonList("_y_")));
 		}
 

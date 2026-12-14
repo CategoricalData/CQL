@@ -683,7 +683,8 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     lxz.add(Term.Var(z));
 
     for (String ty : schT.typeSide.tys) {
-      if (ty.equals("Bool")) {
+      if (ty.equals("Boolean")) {
+    	  //we're axiomatize boolean, so strange things happen when we use boolean as ty
         continue;
       }
       var ll = new ArrayList<String>(2);

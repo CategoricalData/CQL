@@ -26,7 +26,7 @@ public class SqlTypeSide2<Ty> {
     this.boolTy = boolTy;
   }
 
-  public static final SqlTypeSide2<String> FOR_TY = new SqlTypeSide2<>(ty -> ty, ("boolean"));
+  public static final SqlTypeSide2<String> FOR_TY = new SqlTypeSide2<>(ty -> ty, ("Boolean"));
 
   public synchronized TypeSide<Ty, Sym> make(TypeSide<Ty, Sym> parent, CqlOptions ops) {
     if (!parent.js.java_tys.isEmpty()) {
@@ -61,13 +61,13 @@ public class SqlTypeSide2<Ty> {
 
   public Sym typedEq(Ty ty) {
     var xx = toCql.apply(ty);
-    return Sym.Sym("eq_" + xx, new Pair<>(Util.list(xx, xx), "boolean"));
+    return Sym.Sym("eq_" + xx, new Pair<>(Util.list(xx, xx), "Boolean"));
   }
 
   public Sym typedIsNull(Ty ty) {
     var xx = toCql.apply(ty);
     return Sym.Sym(
-        "isNull_" + toCql.apply(ty), new Pair<>(Collections.singletonList(xx), "boolean"));
+        "isNull_" + toCql.apply(ty), new Pair<>(Collections.singletonList(xx), "Boolean"));
   }
 
   private List<Pair<Sym, Pair<List<Ty>, Ty>>> genSymsForTy(Ty ty) {
@@ -138,9 +138,9 @@ public class SqlTypeSide2<Ty> {
   }
 
   public Term<Ty, Void, Sym, Void, Void, Void, Void> t =
-      Term.Obj(Optional.of(true), "boolean").convert();
+      Term.Obj(Optional.of(true), "Boolean").convert();
   public Term<Ty, Void, Sym, Void, Void, Void, Void> f =
-      Term.Obj(Optional.of(false), "boolean").convert();
+      Term.Obj(Optional.of(false), "Boolean").convert();
 
   private Set<
           Triple<

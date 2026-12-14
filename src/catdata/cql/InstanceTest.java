@@ -832,6 +832,7 @@ class InstanceTest {
       assertEquals(List.of("b2", "c3"), seen);
     }
 
+    /* we might want transform values back, but for now, no one uses it
     @Test
     void transformValuesMapsAndFiltersWithoutCopying() {
       Map<String, Integer> m = new LinkedHashMap<>();
@@ -854,9 +855,9 @@ class InstanceTest {
           Instance.transformValues(Instance.mapToIMap(m), (k, v) -> v, k -> false, 0).isEmpty());
       m.clear();
       assertTrue(all.isEmpty());
-    }
+    } 
 
-    /** Its only caller (SigmaChaseAlgebra.java:48) passes no predicate. */
+    /** Its only caller (SigmaChaseAlgebra.java:48) passes no predicate. 
     @Test
     void transformValuesFiltersOnlyItsEntries() {
       IMap<String, Integer> some =
@@ -864,8 +865,8 @@ class InstanceTest {
               Instance.mapToIMap(Map.of("a", 1, "b", 2)), (k, v) -> v * 10, k -> k.equals("b"), 1);
       assertTrue(some.containsKey("a"));
       assertEquals(10, some.get("a"));
-    }
-
+    } */
+/*
     @Test
     void transformValuesIsReadOnly() {
       IMap<String, Integer> t =
@@ -873,7 +874,7 @@ class InstanceTest {
               Instance.mapToIMap(new HashMap<String, Integer>()), (k, v) -> v, null, -1);
       assertEquals("Anomaly: please report", message(() -> t.put("a", 1)));
       assertEquals("Anomaly: please report", message(() -> t.remove("a")));
-    }
+    } */
 
     @Test
     void imapToMapNoScanReadsThroughTheIMap() {

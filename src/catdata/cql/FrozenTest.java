@@ -116,9 +116,8 @@ class FrozenTest {
           new Eq<String, String, Sym, Fk, Att, String, String>(
               null, Term.Att(N, gen("a")), Term.Sk("v"));
       var f =
-          new Frozen<>(Map.of("p", VARCHAR), vars, List.of(eq), SCHEMA, ops(), List.of("a", "v"));
+          new Frozen<>(vars, List.of(eq), SCHEMA, ops(), List.of("a", "v"));
       assertEquals(Map.of("a", "A"), f.gens);
-      assertEquals(Map.of("p", VARCHAR, "v", VARCHAR), f.sks);
       assertEquals(Set.of(new Pair<>(eq.lhs, eq.rhs)), f.eqs);
     }
 

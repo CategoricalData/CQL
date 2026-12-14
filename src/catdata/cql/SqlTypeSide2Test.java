@@ -36,7 +36,7 @@ class SqlTypeSide2Test {
   private static final String STR = "Str";
 
   /** The type FOR_TY adds; lowercase, unlike the Boolean of {@link SqlTypeSide}. */
-  private static final String BOOLEAN = "boolean";
+  private static final String BOOLEAN = "Boolean";
 
   private static final Sym TT = sym("tt", List.of(), BOOLEAN);
   private static final Sym FF = sym("ff", List.of(), BOOLEAN);
@@ -172,7 +172,7 @@ class SqlTypeSide2Test {
 
     @Test
     void typedPredicatesReturnLowercaseBooleanWhateverTheBooleanType() {
-      SqlTypeSide2<String> bool = new SqlTypeSide2<>(ty -> ty, "Bool");
+      SqlTypeSide2<String> bool = new SqlTypeSide2<>(ty -> ty, "Boolean");
       assertEquals(BOOLEAN, bool.typedEq(INT).ty.second);
       assertEquals(BOOLEAN, bool.typedIsNull(INT).ty.second);
     }

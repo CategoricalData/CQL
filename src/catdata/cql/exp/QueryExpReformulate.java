@@ -167,7 +167,7 @@ public class QueryExpReformulate extends QueryExp {
     }
 
     return new Frozen<String, String, Sym, Fk, Att>(
-        Collections.emptyMap(), gens, eqs, i.schema, i.options, order);
+        gens, eqs, i.schema, i.options, order);
   }
 
   public static List<Pair<Att, Term<String, String, Sym, Fk, Att, String, String>>> helper2(

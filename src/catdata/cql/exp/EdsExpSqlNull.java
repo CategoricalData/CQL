@@ -91,8 +91,10 @@ public final class EdsExpSqlNull extends EdsExp {
     lxz.add(Term.Var(z));
 
     for (String ty : schT.typeSide.tys) {
-      if (ty.equals("Bool")) {
+      if (ty.equals("Boolean")) {
         continue;
+        //we're axiomatizing Boolean, and so strange things happen when
+        //we use Boolean here for ty
       }
       var ll = new ArrayList<String>(2);
       ll.add(ty);

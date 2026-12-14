@@ -1,13 +1,5 @@
 package catdata.cql;
 
-import catdata.Chc;
-import catdata.IntRef;
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.Collage.CCollage;
-import com.google.common.collect.Iterators;
-import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -20,10 +12,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Predicate;
+
+import com.google.common.collect.Iterators;
+
+import catdata.Chc;
+import catdata.IntRef;
+import catdata.Pair;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.Collage.CCollage;
+import gnu.trove.set.hash.THashSet;
 
 public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements Semantics {
 
@@ -418,6 +418,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
     return collage.equals(other.collage);
   }
 
+  /* let's keep this 
   public static <X, Y, Z> IMap<X, Z> transformValues(
       IMap<X, Y> map, BiFunction<X, Y, Z> g, Predicate<X> p, int size) {
     return new IMap<>() {
@@ -468,7 +469,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
         return Util.anomaly();
       }
     };
-  }
+  } */
 
   public static <X, Y> Map<X, Y> imapToMapNoScan(IMap<X, Y> map) {
     return new Map<X, Y>() {

@@ -60,7 +60,6 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   }
 
   public Frozen(
-      Map<String, Ty> params,
       Map<String, Chc<En1, Ty>> gens,
       Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs,
       Schema<Ty, En1, Sym, Fk1, Att1> schema,
@@ -68,10 +67,9 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
       List<String> order) {
     Util.assertNotNull(options);
     this.gens = new LinkedHashMap<>();
-    this.sks = new LinkedHashMap<>(params);
-    this.sks.putAll(params);
+    this.sks = new LinkedHashMap<>();
     this.order = order; // new ArrayList<>(order);
-    // Collections.reverse(this.order); //TODO sigh
+    // Collections.reverse(this.order); 
     for (String v : gens.keySet()) {
       Chc<En1, Ty> t = gens.get(v);
       if (t.left) {
