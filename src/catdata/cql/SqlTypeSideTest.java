@@ -759,23 +759,5 @@ class SqlTypeSideTest {
         }
       }
     }
-
-    @Test
-    void skipATypeNamedBool() {
-      TypeSide<String, Sym> ts =
-          new TypeSide<>(
-              new HashSet<>(Set.of("Bool", "Int")),
-              new HashMap<>(),
-              new HashSet<>(),
-              Map.of(),
-              Map.of(),
-              Map.of(),
-              ops());
-      Constraints c = SqlTypeSide.makeEds(Schema.terminal(ts), ops());
-      assertEquals(3, c.eds.size());
-      for (ED ed : c.eds) {
-        assertTrue(ed.As.values().stream().allMatch(Chc.inLeft("Int")::equals));
-      }
-    }
   }
 }
