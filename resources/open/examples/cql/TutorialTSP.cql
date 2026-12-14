@@ -1,9 +1,6 @@
 options
-	prepend_entity_on_ids = false
-	jdbc_default_string = "jdbc:h2:mem:db1;DB_CLOSE_DELAY=-1"
 	talg_reduction=1
 	simplify_names=false
-	jdbc_quote_char = ""
 
 html { (* "
 <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">
@@ -27,9 +24,8 @@ md { (* "
 md { (* "
 ## PREFACE - CQL and SQL
 
-This CQL file interacts with a MySQL database running on <a href=\"http://conexus.ai\">conexus.ai</a>.  To run the tutorial, it
-is necessary to <a href=\"https://dev.mysql.com/downloads/connector/j/5.1.html\">download the
-MySQL JDBC driver</a> and place it on the java classpath as described in the CQL manual.
+This CQL file is self-contained: its examples use data declared in this file. No external
+database or JDBC driver is required.
 	" *) }
 
 
@@ -75,10 +71,8 @@ where the results of each construction will be displayed.
      the category of schemas rather than the category of instances of a schema. Generally
      formalizes a diagram of schemas connected by mappings that can be used to assemble
      source schemas into a single target schema.
- 13. jdbc pragmas, imports and exports -- Integration of CQL with external data sources and
-     targets. Pragmas are a kind that allows commands to be submitted to a JDBC driver to be
-     executed against an external repository. Imports and exports are features that provide a
-     mechanism for translating between traditional data repositories and CQL semantics.
+ 13. imports and exports -- How CQL examples reuse in-file data and where to find the separate
+     CSV import and export examples.
  14. Migrating data between schemas -- This is the problem of Extracting - Transforming -
      Loading or ETL. This is where we tackle problems that involve moving data between
      schemas and the larger problem of bringing multiple source schemas together and
@@ -101,9 +95,9 @@ added to further restrict the values over which a particular column may vary.
 In contrast, CQL provides a declarative structure that allows the user to define an algebraic
 definition of the type side. In its current implementation CQL defines this algebra by wrapping
 a selection of Java types and functions. In this sequence of files we will restrict the type side
-to a string type compatible with a MySQL String. This will allow us to label records in a way
+to a string type compatible with a SQL String. This will allow us to label records in a way
 that will provide human readable output associated with the sequence of models we produce. This
-will also allow us to integrate with an external RDBMS by exporting and importing various CQL
+will also allow us to integrate with external data sources by exporting and importing CQL
 constructions.
 
 CQL models always begin with a type side declaration. The type side defines a foundation that can
@@ -119,8 +113,8 @@ Type sides are an CQL construction that extends the built in types typically fou
 provides the possibility of introducing programming language features that can be used to enhance
 the power of a database. These features are roughly analogous to stored functions that can be
 invoked inline within an SQL statement. To illustrate how this capability works we will create a
-type side that exposes a string type which we label String in anticipation of later integration
-with an external RDBMS. To this we add the Java string matches method to illustrate how Java
+type side that exposes a string type which we label String for use in the examples that follow.
+To this we add the Java string matches method to illustrate how Java
 functions can be exposed to the CQL framework. For more details we refer the reader to the
 examples available by selecting the dropdown in the upper right hand corner of the application.
 Specifically, the CQL Tutorial example.
@@ -569,7 +563,7 @@ mapping each link generator to a `iSklExt` Skolem term and the second mapping ea
 to our `iSklCls` generators. The new universal construction is known as a coequalizer. An instance
 coequalizer uses a pair of transforms to define collections of records that are identified as
 equal. This approach has the advantage that linking instances and transforms can be imported from
-an external database using SQL queries.
+CSV files using the import commands shown in the CSV example.
 
 This construction is a generalization of the notion of partitioning a set into equivalence
 classes. Later we will see how these constructions can be applied to other categories in CQL.
@@ -1019,62 +1013,21 @@ instance iSTSpn = eval qS_T_SnT_SumToSTSpn iS_T_SnT_Sum
 md { (* "
 ---
 
-## JDBC Pragmas, Imports and Exports
+## Reusing the In-File Instance
 
-This first sequence exports the `iSTSpn` created above. Exporting a JDBC instance consolidates
-several sets of commands. First the export issues data definition (DDL) commands against the
-target RDBMS that create tables and foreign keys that are as close as possible to the associated
-CQL schema kind. The second sequence of commands inserts instance records into the tables just
-created. Since this file can be executed several times we must first check to see if the table
-structure already exists and if so drop those tables. This task is performed using the pragma
-`pCleanUp`. In order to display the results of these commands the set of tables in the target schema
-are listed using the `pShwTbls` pragma.
+The `iSTSpn` instance constructed above is declared entirely in this file. The rest of the tutorial
+reuses it as `iSTSpnImp`; no external database or JDBC driver is required. The separate `CSV`
+example demonstrates CSV import and export.
 
 " *) }
 
-
-md { (* "
-Export the results of the above construction of the span and its representative instance. The
-`export_jdbc_instance` defaults strings String(64). In this case we illustrate how that default
-can be overridden using the String_length option.
-" *) }
-command pCleanUp2 = exec_jdbc "" {
-"DROP TABLE IF EXISTS sts_SkillNdFrTask"
-"DROP TABLE IF EXISTS sts_Skill"
-"DROP TABLE IF EXISTS sts_SkillClass"
-"DROP TABLE IF EXISTS sts_Task"}
-command eSTS = export_jdbc_instance iSTSpn "" "sts_"
-  { options varchar_length = 256 }
-
-md { (* "
-Display the contents of the `ci_test` schema.
-" *) }
-command pShwTbls = exec_jdbc "" {"SHOW  TABLES"}
-
-md { (* "
-The default CQL import process from a relational database submits an SQL query through the JDBC
-driver for the source RDBMS for each entity declared in the target schema `sSTSpn` above. Due to
-the extensive differences between CQL and RDBMS semantics, the translation process has a number
-of different options that can be used to provide flexibility. We make use of the default behavior
-for this import but will return to import options in a later example. The import defaults require
-a complete specification of all foreign key and attribute columns.
-" *) }
-instance iSTSpnImp = import_jdbc "" : sSTSpn {
-   Skill -> "select id, fk_HasClass, SName, SCNameOnSkl from sts_Skill"
-   SkillClass -> "select id, SCName from sts_SkillClass"
-   Task -> "select id, TName from sts_Task"
-   SkillNdFrTask -> "select id, fk_SkillNeeded, fk_ForTask, skill, task, skillclass from sts_SkillNdFrTask"
-}
+instance iSTSpnImp = iSTSpn
 
 md { (* "
 Having constructed a span modeling the way skills are related to tasks, we now turn to another
 model involving a span relating skills to people. We could build this model up piece by piece as
-we did above, but CQL's schema declaration can build such a schema in one step. To illustrate a
-more elaborate example of CQL's integration capabilities the set of tables used to model skills
-for this schema has an additional level to the taxonomy. The creation of this schema is a
-precondition for the upcoming import. In order to extract existing data from a relational
-database into an CQL schema we must first define an CQL schema that is compatible with the
-external SQL system. The schema below defines the structure into which we target our import.
+we did above, but CQL's schema declaration can build such a schema in one step. The schema below
+defines the additional structure used by the following colimit example.
 " *) }
 schema sSPSpn = literal : TypeSide {
     entities
@@ -1101,20 +1054,10 @@ schema sSPSpn = literal : TypeSide {
 }
 
 md { (* "
-We have already set up a set of tables and associated instance in our source RDBMS so we import
-that instance using a command analogous to the `iSTSpnImp` imported instance.
+The second schema below is not populated in this tutorial; `iSPSpnImp` stays empty so the
+following colimit example can show how missing entities are handled.
 " *) }
 instance iSPSpnImp = empty : sSPSpn
-
-#import_jdbc "jdbc:mysql://mysql.conexus.ai:3306/ci_test?user=catinfcom&password=FDiUY!pr&serverTimezone=America/New_York" : sSPSpn {
-#   SpecificSkill -> "select id, fk_IsType, SSName, SSGSName, SSSCName from sps_SpecificSkill"
-#   GeneralSkill -> "select id, fk_HasClass, GSName, GSSCName from sps_GeneralSkill"
-#   SkillClass -> "select id, SCName from sps_SkillClass"
-#   Person -> "select id, PName from sps_Person"
-#   SkillPrvdByPerson -> "select id, fk_SpP_S, fk_SpP_P, skill, person from sps_SkillPrvdByPerson"
-#   options
-#   	jdbc_quote_char = "`"
-#
 
 md { (* "
 In this example we begin to see for the first time a more representative example of the full
@@ -1212,7 +1155,7 @@ mapping mSPSpnToSTSpn_SPSpn_CoLim = getMapping STSpn_SPSpn_CoLim sSPSpn
 
 md { (* "
 Again as we did with the instances coming from the disjoint schemas `sS`, `sT`, and `sSnT`, we must deal
-with the instance data coming from the two imports. We use `coproduct_sigma` to land those two
+with the instance data constructed above. We use `coproduct_sigma` to land those two
 instances into the assembled `colimit_schema` of the two sources schemas `sSTSpn` and `sSPSpn`.
 " *) }
 
@@ -1225,12 +1168,12 @@ instance iST_SP_Sum = literal : sSTSpn_SPSpn_CoLim {
 md { (* "
 In order to make instance assembly clear we illustrate two equivalent methods. The second method
 has the same preconditions as the first but performs the record linking transparently as part of
-the import process.
+the construction.
 
-Merging records by importing a link table and transforms from tables constructed externally.
+Merging records by importing a link table and transforms built from the instance data.
 
-In this sequence we create external tables using SQL statements against the tables generated in
-the export. The essence of this approach is matching records based on attributes. Clearly this
+In this sequence we build the matching tables from the instance data. The essence of
+this approach is matching records based on attributes. Clearly this
 will only work if we can get exact string matches. This process can be generalized using any
 number of technical enhancements to include fuzzing matching using things like edit distance or
 matching through machine learning approaches.
@@ -1244,35 +1187,6 @@ instance iSTSpn_SPSpn_Merge2 = quotient_query iST_SP_Sum {
 
 
 }
-
-# Set up the SkillMatch and SkillClassMatch tables based on the exports.
-#command pSetUpSkillMatch = exec_jdbc "" {
-#"DROP TABLE IF EXISTS SkillMatch"
-#"DROP TABLE IF EXISTS SkillClassMatch"
-#
-#"create table SkillMatch as
-#select
-#  concat('s', t.id) as sm_id,
-#  p.id as ps_id,
-#  t.id as ts_id,
-#  t.fk_HasClass
-#from
-#  sps_SpecificSkill p
-#  join sts_Skill t
-#    on p.SSName = t.SName
-#  join sps_GeneralSkill gs
-#    on p.fk_IsType = gs.id"
-#
-#"create table SkillClassMatch as
-#select
-#  concat('sc', t.id) as scm_id,
-#  p.id as psc_id,
-#  t.id as tsc_id
-#from
-#  sps_SkillClass as p
-#  join sts_SkillClass as t
-#    on p.SCName = t.SCName"
-#}
 
 
 md { (* "
@@ -1298,7 +1212,7 @@ pulled the result back through the same schema map.
 instance iSgmDltSTSpnImp = delta mSTSpnToSTSpn_SPSpn_CoLim iSTSpnImpInCoLim
 
 md { (* "
-We see an instance that looks the same as `iSTSpnImp` originally imported. Intuitively we can think
+We see an instance that looks the same as `iSTSpnImp` constructed above. Intuitively we can think
 of this as delta projecting the part of the colimit schema instance back into the schema from
 which it came. It should not be surprising that this would yield the identity. This can be
 verified by looking at the unit transform and comparing it to the identity transform.
@@ -1308,59 +1222,26 @@ transform tIdSTSpnImp = identity iSTSpnImp
 
 md { (* "
 The `SkillClass` transform output is not immediately obviously the identity, but if you unravel the
-provenance you will find that it is. Start by looking at instance `iSTSpnImp` and you will see for
-entity Skill:
+provenance you will find that it is. Inspect `iSTSpnImp` and `iSgmDltSTSpnImp` in the runtime
+viewer to compare the `SkillClass` rows. A fresh run assigns generated IDs starting at 0, so the
+concrete IDs depend on the run.
 
-    ID     SCNameOnSkl    fk_HasClass
-    ---    -----------    -----------
-    100    Cognitive      122
-    ...    ...            ...
-    102    Social         120
-    ...    ...            ...
-    105    Psychomotor    121
-
-Now look at the result of the quotient on the schema colimit in any of the three instances above,
-say `iSTSpn_SPSpn_Merge3`. Specifically the `SkillClass` entity:
-
-    ID                             ST_SCName
-    ---------------------------    -----------
-    [100.fk_IsType.fk_HasClass]    Cognitive
-    [102.fk_IsType.fk_HasClass]    Social
-    [105.fk_IsType.fk_HasClass]    Psychomotor
-
-Finally look at the instance `iSgmDltSTSpnImp` and you will see for `SkillClass`:
-
-    ID                                         ST_SCName
-    ---------------------------------------    -----------
-    <SkillClass[100.fk_IsType.fk_HasClass]>    Cognitive
-    <SkillClass[102.fk_IsType.fk_HasClass]>    Social
-    <SkillClass[105.fk_IsType.fk_HasClass]>    Psychomotor
-
-We can conclude:
-
-    <SkillClass[100.fk_IsType.fk_HasClass]>    -> 122
-    <SkillClass[102.fk_IsType.fk_HasClass]>    -> 120
-    <SkillClass[105.fk_IsType.fk_HasClass]>    -> 121
-
-Let's try the other direction. We start with the merged instance in the schema colimit and use
-delta to project back through the mapping that inserted the schema `sSTSpn` into the schema
-colimit. As you would expect you loose almost all of the data that was supplied by `iSPSpnImp`. We
-now have 11 skills rather than the 10 skills provided by `iSTSpnImp` and so have picked up an
-additional Skolem term due to the \"dancing\" skill that came from `iSPSpnImp`.
+The second direction starts with the merged instance in the schema colimit and uses delta to
+project back through the mapping that inserted `sSTSpn`. Because `iSPSpnImp` is empty, the
+`sSPSpn` entities in the colimit are empty, so this round trip returns the same ten skills as
+`iSTSpnImp` and still shows the sigma/delta structure.
 " *) }
 instance iCoLimInSTSpn = delta mSTSpnToSTSpn_SPSpn_CoLim iSTSpn_SPSpn_Merge2
 
 md { (* "
-Sigma then pushes this projected instance back into the schema colimit and we end up with an
-instance that looks like the one sigma pushed forward from `iSTSpnImp` but with the extra skill
-record. The round trip has eliminated all traces of `iSTSpn_SPSpn_Merge3` that came from `iSPSpnImp`
-except the record that additional \"Dancing\" skill that is now Skolemized.
+Sigma then pushes this projected instance back into the schema colimit. The result matches the
+instance sigma produced from `iSTSpnImp`.
 " *) }
 instance iDltSgmCoLim = sigma mSTSpnToSTSpn_SPSpn_CoLim iCoLimInSTSpn
 transform tCounit = counit mSTSpnToSTSpn_SPSpn_CoLim iSTSpn_SPSpn_Merge2
 
 md { (* "
-The counit transform injects `iDltSgmColim` back into the merged instance `iSTSpn_SPSpn_Merge3`.
+The counit transform injects `iDltSgmCoLim` back into the merged instance `iSTSpn_SPSpn_Merge2`.
 " *) }
 
 
