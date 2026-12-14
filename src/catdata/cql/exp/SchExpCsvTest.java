@@ -4,13 +4,11 @@ import static catdata.PathTestHelpers.inCqlString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import catdata.LineException;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.cql.CqlOptions.CqlOption;
@@ -82,31 +80,25 @@ class SchExpCsvTest {
     void readsTheOptions() throws Exception {
       var s =
           ExpTestHelpers.<Schema<String, String, Sym, Fk, Att>>eval(
-              "options csv_prepend_entity = true\n"
-                  + program(
-                      folder("People.txt", "id;name\n"),
-                      "{ options csv_field_delim_char = \";\" csv_file_extension = \"txt\" }"),
+              program(
+                  folder("People.txt", "id;name\n"),
+                  "{ options csv_field_delim_char = \";\" csv_file_extension = \"txt\" }"),
               "S",
               Kind.SCHEMA);
       assertEquals(Set.of("People"), s.ens);
-      assertEquals(Map.of("People.People_id", "String", "People.People_name", "String"), atts(s));
+      assertEquals(Map.of("People.id", "String", "People.name", "String"), atts(s));
     }
 
-    /** csv_prepend_entity is read but not allowed in the expression's own options. */
+    /**
+     * Column names are kept as written, as the CSV data import keeps them (#87): spaces, tabs and a
+     * byte order mark stay, and an empty name is skipped.
+     */
     @Test
-    void doesNotAllowPrependingTheEntityLocally() throws Exception {
-      String program =
-          program(folder("People.csv", "id\n"), "{ options csv_prepend_entity = true }");
-      LineException e = assertThrows(LineException.class, () -> ExpTestHelpers.run(program));
-      assertTrue(
-          e.getMessage().startsWith("Option not allowed: csv_prepend_entity."), e.getMessage());
-    }
-
-    @Test
-    void cleansColumnNames() throws Exception {
-      var s = schema(folder("People.csv", "﻿id, a\tb ,,name\n"), "");
+    void keepsColumnNamesAsWritten() throws Exception {
+      var s = schema(folder("People.csv", "\ufeffid, a\tb ,,name\n"), "");
       assertEquals(
-          Map.of("People.id", "String", "People.a b", "String", "People.name", "String"), atts(s));
+          Map.of("People.\ufeffid", "String", "People. a\tb ", "String", "People.name", "String"),
+          atts(s));
     }
 
     @Test

@@ -256,7 +256,6 @@ constraints cx = fromSchema s1
 #exec_jdbc - see JDBC example
 #export_jdbc_instance - see JDBC example
 #export_jdbc_query - see JDBC example
-#export_jdbc_transform - see JDBC example
 
 #export_instance_csv - see FinanceColim1 example
 #export_transform_csv - see FinanceColim1 example

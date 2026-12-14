@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import catdata.Chc;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.cql.Constraints;
 import catdata.cql.CqlOptions;
+import catdata.cql.ED;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.TypeSide;
@@ -36,18 +38,38 @@ class EdsExpSqlNullTest {
     String msg =
         ExpTestHelpers.error(
             "typeside Ty = literal { types String }\nconstraints C = sqlNull Ty\n");
-    assertTrue(msg.contains("not a declared type: boolean"), msg);
+    assertTrue(msg.contains("not a declared type: Boolean"), msg);
   }
 
+  /**
+   * Boolean gets no constraints, since they axiomatize it. Each constraint is checked against the
+   * typeside when built, so the typeside has the symbols they name: eq_T for each other type T,
+   * isFalse, and Boolean, whose values are Optionals.
+   */
   @Test
-  void makesThreeConstraintsPerTypeButBool() throws Exception {
+  void makesThreeConstraintsPerTypeButBoolean() throws Exception {
     TypeSide<String, Sym> ts =
-        ExpTestHelpers.eval("typeside Ty = literal { types Bool Int Str }", "Ty", Kind.TYPESIDE);
+        ExpTestHelpers.eval(
+            """
+            typeside Ty = literal {
+              types Int Str Boolean
+              functions
+                eq_Int : Int, Int -> Boolean
+                eq_Str : Str, Str -> Boolean
+                isFalse : Boolean -> Boolean
+              external_types Boolean -> "java.util.Optional"
+              external_parsers Boolean -> "x => java.util.Optional.of(java.lang.Boolean.parseBoolean(x))"
+            }
+            """,
+            "Ty",
+            Kind.TYPESIDE);
     Schema<String, String, Sym, Fk, Att> t = Schema.terminal(ts);
     Constraints c = EdsExpSqlNull.makeEds(t, new CqlOptions(Map.of(), CqlOptions.initialOptions));
     assertEquals(6, c.eds.size());
     assertTrue(c.toString().contains("eq_Int"), c.toString());
-    assertFalse(c.toString().contains("eq_Bool"), c.toString());
+    for (ED ed : c.eds) {
+      assertFalse(ed.As.containsValue(Chc.inLeft("Boolean")), ed.toString());
+    }
   }
 
   @Test

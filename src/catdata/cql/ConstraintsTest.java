@@ -283,12 +283,25 @@ class ConstraintsTest {
       assertEquals("", c.toString());
     }
 
+    /**
+     * Each constraint is checked against its schema when built, so every constraint here is one
+     * that its schema has: two over KEYED, and one over E, which both schemas have.
+     */
     @Test
     void comparesTheEdsInOrderAndTheSchema() {
-      assertEquals(of(KEYED, key(), everyD(false)), of(KEYED, key(), everyD(false)));
+      ED valueKey =
+          new ED(
+              rows(E, "x", "y"),
+              Map.of(),
+              Set.of(is(att(V, v("x")), att(V, v("y")))),
+              Set.of(is(v("x"), v("y"))),
+              false,
+              ops());
+      ED anyE = new ED(rows(E, "x"), Map.of(), Set.of(), Set.of(is(v("x"), v("x"))), false, ops());
+      assertEquals(of(KEYED, key(), valueKey), of(KEYED, key(), valueKey));
       assertEquals(of(KEYED, key()).hashCode(), of(KEYED, key()).hashCode());
-      assertNotEquals(of(KEYED, key(), everyD(false)), of(KEYED, everyD(false), key()));
-      assertNotEquals(of(KEYED, key()), of(DEPTS, key()));
+      assertNotEquals(of(KEYED, key(), valueKey), of(KEYED, valueKey, key()));
+      assertNotEquals(of(KEYED, anyE), of(DEPTS, anyE));
       Constraints c = of(KEYED, key());
       assertTrue(c.equals(c));
       assertFalse(c.equals(null));

@@ -313,10 +313,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
     provider.addCompletion(
         new ShorthandCompletion(
-            provider,
-            "export_csv",
-            "export_jdbc_instance (resp export_jdbc_transform) classname url prefix {options} ",
-            ""));
+            provider, "export_csv", "export_jdbc_instance classname url prefix {options} ", ""));
 
     return provider;
   }

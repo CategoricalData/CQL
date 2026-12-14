@@ -100,14 +100,20 @@ class TalgSimplifierTest {
       assertTrue(msg.contains("Contradictions: "), msg);
     }
 
-    /** The simplifier takes 1.0 and 1.00 as equal, the check of the instance does not. */
+    /**
+     * 1.0 and 1.00 are two values, as Java's BigDecimal holds them: an instance that makes them one
+     * is a contradiction (#164, #201).
+     */
     @Test
     void failsOnDecimalsOfEqualValueAndDifferentScale() throws Exception {
       String msg =
           error(
               DECIMALS
                   + "instance I = literal : S { generators a : A equations a.d = \"1.0\" a.d = \"1.00\" }\n");
-      assertTrue(msg.contains("Anomaly: not equal: a.d and \"1.00\"@D"), msg);
+      assertTrue(
+          msg.contains("Contradictions: \n\"1.0\"@D = \"1.00\"@D")
+              || msg.contains("Contradictions: \n\"1.00\"@D = \"1.0\"@D"),
+          msg);
     }
 
     /** Over sql the decimals are optionals, so the simplifier reports them as different. */
@@ -162,7 +168,7 @@ class TalgSimplifierTest {
               null);
       d.start();
       Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> i =
-    	      d.env.defs.insts.get("I");
+          d.env.defs.insts.get("I");
       List<
               Pair<
                   Term<String, String, Sym, Fk, Att, String, String>,

@@ -227,9 +227,7 @@ class EvalAlgebraTest {
           rows);
     }
 
-    /**
-     * Over a {@code sigma_chase} result, each of the two entities is printed as a row of its own.
-     */
+    /** Over a {@code sigma} result, each of the two entities is printed as a row of its own. */
     @Test
     void printsARowOfTwoEntities() throws Exception {
       CqlMultiDriver d =
@@ -238,7 +236,7 @@ class EvalAlgebraTest {
               typeside Ty = literal { types String }
               schema S = literal : Ty { entities A B }
               instance I0 = literal : S { generators a1 a2 : A b1 : B }
-              instance I = sigma_chase (identity S) I0
+              instance I = sigma (identity S) I0
               schema T = literal : Ty { entities R }
               query Q = literal : S -> T { entity R -> { from a:A b:B } }
               instance K = eval Q I
@@ -277,8 +275,7 @@ class EvalAlgebraTest {
               instance I = literal : S2 { generators a : A2 }
               """);
       @SuppressWarnings("unchecked")
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
-          d.env.defs.qs.get("Q");
+      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = d.env.defs.qs.get("Q");
       var i = instance(d, "I");
       RuntimeException e =
           assertThrows(

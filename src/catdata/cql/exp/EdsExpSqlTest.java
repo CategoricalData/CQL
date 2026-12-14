@@ -45,23 +45,20 @@ class EdsExpSqlTest {
       assertTrue(c.toString().contains("isFalse((x eq x)) = false"), c.toString());
     }
 
-    /** Off the SQL typeside the constraints name symbols that the typeside lacks. */
+    /**
+     * Off the SQL typeside the constraints name symbols that the typeside lacks, so they cannot be
+     * built: each constraint is checked against the typeside when built.
+     */
     @Test
     void failsWhenUsedOffTheSqlTypeside() throws Exception {
-      String program =
-          """
-          typeside Ty = literal { types String }
-          schema S = literal : Ty { entities A attributes n : A -> String }
-          constraints C = sql S
-          instance I = literal : S { generators a : A }
-          instance J = chase C I
-          """;
-      Constraints c =
-          ExpTestHelpers.eval(
-              program.replace("instance J = chase C I\n", ""), "C", Kind.CONSTRAINTS);
-      assertFalse(c.eds.isEmpty());
-      String msg = ExpTestHelpers.error(program);
-      assertTrue(msg.contains("isFalse is not a typeside symbol"), msg);
+      String msg =
+          ExpTestHelpers.error(
+              """
+              typeside Ty = literal { types String }
+              schema S = literal : Ty { entities A attributes n : A -> String }
+              constraints C = sql S
+              """);
+      assertTrue(msg.contains("eq is not a typeside symbol"), msg);
     }
   }
 

@@ -1,7 +1,6 @@
 package catdata.cql.exp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -32,7 +31,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Unit tests for {@link QueryExpRaw}, the query literal {@code literal : S -> T { ... }}: one block
  * per target entity, each with a {@code from}, {@code where}, {@code attributes} and {@code
- * foreign_keys} clause, plus {@code params}, {@code bindings} and {@code imports}.
+ * foreign_keys} clause, plus {@code imports}.
  */
 class QueryExpRawTest {
 
@@ -113,21 +112,6 @@ class QueryExpRawTest {
       assertEquals(Set.of("x"), values(j, "D", "dn"));
     }
 
-    /** Over the sql typeside, a bound parameter filters as the value written in would. */
-    @Test
-    void evaluatesBoundParameters() throws Exception {
-      String q =
-          SCHEMAS
-              + "query Q = literal : S -> T {\n params v : Integer bindings v = 2\n"
-              + D_BLOCK
-              + E_BLOCK.replace("x.salary = 1", "x.salary = v")
-              + "}\n";
-      var j = run(q);
-      assertEquals(1, j.algebra().size("E"));
-      assertEquals(Set.of("b"), values(j, "E", "n"));
-      assertEquals(Set.of("x"), values(j, "D", "dn"));
-    }
-
     @Test
     void takesTheBlocksOfItsImports() throws Exception {
       String q =
@@ -135,20 +119,6 @@ class QueryExpRawTest {
       var j = run(q);
       assertEquals(Set.of("a"), values(j, "E", "n"));
       assertEquals(Set.of("x"), values(j, "D", "dn"));
-    }
-
-    /** Importing a query with params fails. */
-    @Test
-    void cannotImportAQueryWithParameters() throws Exception {
-      String q =
-          SCHEMAS
-              + "query Q0 = literal : S -> T {\n params v : Integer bindings v = 2\n"
-              + D_BLOCK
-              + E_BLOCK.replace("x.salary = 1", "x.salary = v")
-              + "}\n"
-              + "query Q = literal : S -> T { imports Q0 }\n";
-      String msg = ExpTestHelpers.error(q);
-      assertTrue(msg.contains("Anomaly: please report"), msg);
     }
 
     @Test
@@ -310,21 +280,6 @@ class QueryExpRawTest {
       assertEquals("literal : S -> T {\nimports Q0}", e.toString());
     }
 
-    /** The printed query has no params or bindings, so it parses to another query. */
-    @Test
-    void printsWithoutParametersOrBindings() throws Exception {
-      String q =
-          SCHEMAS
-              + "query Q = literal : S -> T {\n params v : Integer bindings v = 2\n"
-              + D_BLOCK
-              + "}\n";
-      QueryExpRaw e = query(q);
-      assertFalse(e.toString().contains("params"), e.toString());
-      QueryExpRaw again = query(SCHEMAS + "query Q = " + e + "\n");
-      assertNotEquals(e, again);
-      assertEquals(e.toString(), again.toString());
-    }
-
     @Test
     void printsABlockInTheViewerFormat() throws Exception {
       Block b = blockOf(query(QUERY.replace("} }\n}", "} options timeout = 5 }\n}")), "E");
@@ -352,13 +307,9 @@ class QueryExpRawTest {
     }
 
     @Test
-    void equalityComparesParametersBindingsAndImports() throws Exception {
+    void equalityComparesImports() throws Exception {
       String base = SCHEMAS + "query Q0 = literal : S -> T { }\n";
       QueryExpRaw plain = query(base + "query Q = literal : S -> T { }\n");
-      assertNotEquals(plain, query(base + "query Q = literal : S -> T { params v : Integer }\n"));
-      assertNotEquals(
-          plain,
-          query(base + "query Q = literal : S -> T { params v : Integer bindings v = 1 }\n"));
       assertNotEquals(plain, query(base + "query Q = literal : S -> T { imports Q0 }\n"));
     }
 

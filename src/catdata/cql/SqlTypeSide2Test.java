@@ -209,7 +209,7 @@ class SqlTypeSide2Test {
       TypeSide<String, Sym> empty = TypeSide.initial(ops());
       for (TypeSide<String, Sym> parent : List.of(empty, intsAndBooleans())) {
         String m = message(() -> FOR_TY.make(parent, programProver()));
-        assertTrue(m.matches("In (true|false), not a declared type: boolean"), m);
+        assertTrue(m.matches("In (true|false), not a declared type: Boolean"), m);
       }
     }
 

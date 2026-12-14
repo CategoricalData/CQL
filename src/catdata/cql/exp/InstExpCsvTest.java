@@ -99,12 +99,12 @@ class InstExpCsvTest {
     }
 
     /**
-     * Reading the directory writes an empty block over the block of each entity, so neither the
-     * column mapping nor the options of the block take effect.
+     * Reading the directory writes an empty block over the block of each entity, so the column
+     * mapping of the block takes no effect.
      */
     @Test
     void discardsTheBlockOfAnEntity() throws Exception {
-      String program = program("{ A -> { n -> \"m\" options csv_import_prefix = \"p_\" } }");
+      String program = program("{ A -> { n -> \"m\" } }");
       CqlMultiDriver d = ExpTestHelpers.run(program);
       assertImportsA(
           ExpTestHelpers.<Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>>value(d, "I", Kind.INSTANCE)
@@ -118,28 +118,6 @@ class InstExpCsvTest {
       String msg = ExpTestHelpers.error(program("{ B -> { } }"));
       assertTrue(msg.contains("On entity B, "), msg);
       assertTrue(msg.contains("\"java.util.List.size()\""), msg);
-    }
-
-    /** The prefix is added to the column read from the header, which then is not in the header. */
-    @Test
-    void failsOnEveryColumnWithAPrefix() throws Exception {
-      String msg = ExpTestHelpers.error(program("{ options csv_import_prefix = \"p_\" }"));
-      assertTrue(
-          msg.contains(
-              "On entity A, No column n in file for A nor explicit mapping for n given. Tried p_n"
-                  + " and options are [m, n]"),
-          msg);
-    }
-
-    /** The entity is removed from a column that starts with it, which then is not in the header. */
-    @Test
-    void failsOnEveryColumnThatStartsWithTheEntity() throws Exception {
-      write("A.csv", "m,A_n\n1,x\n");
-      String msg = ExpTestHelpers.error(program("{ options csv_prepend_entity = true }"));
-      assertTrue(
-          msg.contains("No column A_n in file for A nor explicit mapping for A_n given. Tried n"),
-          msg);
-      assertTrue(instance(program("")).contains("A_0.A_n = x"));
     }
 
     @Test
@@ -263,9 +241,6 @@ class InstExpCsvTest {
     @Test
     void printsTheDirectoryAndTheBlocks() throws Exception {
       assertEquals("import_csv \"d\" : Ty", exp("").toString());
-      assertEquals(
-          "import_csv \"d\" : Ty {\n\tA -> {n -> m options csv_import_prefix = p_ }\n}",
-          exp("{ A -> { n -> \"m\" options csv_import_prefix = \"p_\" } }").toString());
       assertEquals(
           "import_csv \"d\" : Ty {\n\tA -> {n -> m }\n}",
           exp("{ A -> { n -> \"m\" } }").toString());

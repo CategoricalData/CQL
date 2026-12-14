@@ -704,12 +704,13 @@ class SqlTypeSideTest {
           .collect(Collectors.toList());
     }
 
+    /** Boolean has none, since the sql typeside axiomatizes it. */
     @Test
-    void stateThreePropertiesOfEqPerType() {
+    void stateThreePropertiesOfEqPerTypeButBoolean() {
       assertSame(schema, eds.schema);
-      assertEquals(3 * TYPES.size(), eds.eds.size());
+      assertEquals(3 * (TYPES.size() - 1), eds.eds.size());
       for (String ty : TYPES) {
-        assertEquals(3, over(ty).size(), ty);
+        assertEquals(ty.equals("Boolean") ? 0 : 3, over(ty).size(), ty);
       }
     }
 
@@ -757,24 +758,6 @@ class SqlTypeSideTest {
         for (var e : Util.union(ed.Awh, ed.Ewh)) {
           assertEquals(type(ts, ctx, e.first), type(ts, ctx, e.second));
         }
-      }
-    }
-
-    @Test
-    void skipATypeNamedBool() {
-      TypeSide<String, Sym> ts =
-          new TypeSide<>(
-              new HashSet<>(Set.of("Bool", "Int")),
-              new HashMap<>(),
-              new HashSet<>(),
-              Map.of(),
-              Map.of(),
-              Map.of(),
-              ops());
-      Constraints c = SqlTypeSide.makeEds(Schema.terminal(ts), ops());
-      assertEquals(3, c.eds.size());
-      for (ED ed : c.eds) {
-        assertTrue(ed.As.values().stream().allMatch(Chc.inLeft("Int")::equals));
       }
     }
   }
