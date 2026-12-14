@@ -132,7 +132,6 @@ class CombinatorParserTest {
         Arguments.of("command X = match \"m\" : G -> H " + OPTIONS, one),
         Arguments.of("instance X = pi F I " + OPTIONS, one),
         Arguments.of("instance X = spanify I " + OPTIONS, one),
-        Arguments.of("instance X = sigma_chase F I " + OPTIONS, one),
         Arguments.of("instance X = pivot I " + OPTIONS, one),
         Arguments.of("instance X = eval Q I " + OPTIONS, one),
         Arguments.of("instance X = chase C I " + OPTIONS, one),

@@ -88,7 +88,6 @@ public interface ICqlParser {
         "except",
         "check_query",
         "distinct_return",
-        "sigma_chase",
         "entity",
         "md",
         "quotient_jdbc",

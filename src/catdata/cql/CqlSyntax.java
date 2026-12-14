@@ -85,7 +85,6 @@ public enum CqlSyntax {
   InstExpPi,
   InstExpPivot,
   InstExpSigma,
-  InstExpSigmaChase,
   InstExpVar,
   InstExpCsv,
   EdsExpInclude,
