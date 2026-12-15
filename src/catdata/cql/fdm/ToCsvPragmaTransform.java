@@ -1,6 +1,7 @@
 package catdata.cql.fdm;
 
 import catdata.Pair;
+import catdata.Util;
 import catdata.cql.CqlOptions;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Pragma;
@@ -70,6 +71,7 @@ public class ToCsvPragmaTransform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1
       }
 
       delete();
+      Util.createParentDirectories(file);
       if (!file.createNewFile()) {
         throw new RuntimeException("Could not create new file: " + file);
       }

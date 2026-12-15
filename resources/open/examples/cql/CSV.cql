@@ -29,11 +29,11 @@ schema S0 = literal : Sql {
 #    12,2
 
 command createCsvData = exec_js {
-	"Java.type(\"catdata.Util\").writeFile(\"pId\\n0\\n1\\n2\", \"Person.csv\")"
-	"Java.type(\"catdata.Util\").writeFile(\"eId,is\\n10,0\\n11,1\\n12,2\", \"Employee.csv\")"
+	"Java.type(\"catdata.Util\").writeFile(\"pId\\n0\\n1\\n2\", \"csvexample/input/Person.csv\")"
+	"Java.type(\"catdata.Util\").writeFile(\"eId,is\\n10,0\\n11,1\\n12,2\", \"csvexample/input/Employee.csv\")"
 }
 
-instance I0 = import_csv "." : Sql 
+instance I0 = import_csv "csvexample/input" : Sql 
 
 mapping F = literal : S0 -> schemaOf I0 {
 	entity
@@ -49,5 +49,5 @@ query Q = literal : schemaOf I0 -> S0 {
 instance I = delta F I0
 instance J = eval Q I0
 
-command exportCsvData = export_csv_instance I0 "exported"
-command exportCsvData2 = export_csv_transform (identity I0) "exported_trans.csv"
+command exportCsvData = export_csv_instance I0 "csvexample/exported"
+command exportCsvData2 = export_csv_transform (identity I0) "csvexample/exported_trans.csv"

@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -110,25 +109,25 @@ class CqlTesterTest {
     }
 
     /**
-     * Issue 65: new directories are deleted in hash order, so a parent can come before its child.
-     * With 20 pairs at fixed paths, some parent always does.
+     * New directories were deleted in hash order, so a parent could come before its child and fail
+     * as not empty. With 20 pairs at fixed paths, some parent always did. The CSV example now
+     * writes into nested directories (#180).
      */
     @Test
-    void failsOnNestedNewDirectories() {
-      RuntimeException e =
-          assertThrows(
-              RuntimeException.class,
-              () ->
-                  CqlTester.deleteFilesCreatedDuring(
-                      () -> {
-                        for (int k = 0; k < 20; k++) {
-                          Path outer = base.resolve("outer" + k);
-                          mkdir(outer);
-                          mkdir(outer.resolve("inner"));
-                        }
-                        return null;
-                      }));
-      assertInstanceOf(DirectoryNotEmptyException.class, e.getCause());
+    void deletesNestedNewDirectories() {
+      CqlTester.deleteFilesCreatedDuring(
+          () -> {
+            for (int k = 0; k < 20; k++) {
+              Path outer = base.resolve("outer" + k);
+              mkdir(outer);
+              mkdir(outer.resolve("inner"));
+              write(outer.resolve("inner").resolve("f.txt"));
+            }
+            return null;
+          });
+      for (int k = 0; k < 20; k++) {
+        assertFalse(Files.exists(base.resolve("outer" + k)));
+      }
     }
 
     @Test

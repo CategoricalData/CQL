@@ -104,8 +104,10 @@ public class CqlTester {
           Files.delete(f);
         }
       }
-      // delete now-empty created directories
-      for (Path f : createdDirs) {
+      // delete now-empty created directories, the deepest first so that each is empty by then
+      List<Path> deepestFirst = new java.util.ArrayList<>(createdDirs);
+      deepestFirst.sort(Comparator.comparingInt(Path::getNameCount).reversed());
+      for (Path f : deepestFirst) {
         Files.delete(f);
       }
 
@@ -116,7 +118,7 @@ public class CqlTester {
   }
 
   @SuppressWarnings("resource")
-private static Set<Path> walkPwd() throws IOException {
+  private static Set<Path> walkPwd() throws IOException {
     return Files.walk(Paths.get("")).collect(java.util.stream.Collectors.toSet());
   }
 

@@ -130,7 +130,9 @@ public class PragmaExpRdfInstExport<X, Y> extends PragmaExp {
       @Override
       public synchronized void execute() {
         if (s == null) {
-          try (var vv = new FileOutputStream(file); var mm = new FileReader(file)) {
+          // creating the directories inside the try reports a failure in the result, like a write
+          try (var vv = new FileOutputStream(Util.withParentDirectories(file));
+              var mm = new FileReader(file)) {
             Model m = RdfExporter.xmlExport1(I0, start, map2, map1);
             RDFDataMgr.write(vv, m, RDFFormat.RDFXML_PRETTY);
             if (m.size() < 8096) {
