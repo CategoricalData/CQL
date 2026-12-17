@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.exp.SchExp.SchExpVisitor;
@@ -89,16 +90,27 @@ class SchExpCsvTest {
       assertEquals(Map.of("People.id", "String", "People.name", "String"), atts(s));
     }
 
-    /**
-     * Column names are kept as written, as the CSV data import keeps them (#87): spaces, tabs and a
-     * byte order mark stay, and an empty name is skipped.
-     */
+    /** Inside a quoted field U+FEFF is data, just like spaces and tabs (#87). */
     @Test
     void keepsColumnNamesAsWritten() throws Exception {
-      var s = schema(folder("People.csv", "\ufeffid, a\tb ,,name\n"), "");
+      var s = schema(folder("People.csv", "\"\ufeffid\", a\tb ,,name\n"), "");
       assertEquals(
           Map.of("People.\ufeffid", "String", "People. a\tb ", "String", "People.name", "String"),
           atts(s));
+    }
+
+    @Test
+    void schemaAndInstanceIgnoreTheUtf8BomBeforeTheFirstField() throws Exception {
+      Path dir = folder("People.csv", "\ufeff\"café\",name\n1,Ada\n", "Dept.csv", "\ufeffid\n2\n");
+      var run =
+          ExpTestHelpers.run(
+              program(dir, "") + "instance I = import_csv \"" + inCqlString(dir) + "\" : Ty\n");
+      Schema<String, String, Sym, Fk, Att> s = ExpTestHelpers.value(run, "S", Kind.SCHEMA);
+      Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i =
+          ExpTestHelpers.value(run, "I", Kind.INSTANCE);
+      assertEquals(
+          Map.of("People.café", "String", "People.name", "String", "Dept.id", "String"), atts(s));
+      assertEquals(s.atts, i.schema().atts);
     }
 
     @Test

@@ -17,7 +17,7 @@ import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
 import com.opencsv.enums.CSVReaderNullFieldIndicator;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.FilenameFilter;
 import java.io.Reader;
 import java.util.Collection;
@@ -94,7 +94,7 @@ public class SchExpCsv extends SchExp {
     Character sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
     Character quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
     Character escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
-//    String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
+    //    String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
     // String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
     String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
 
@@ -117,22 +117,19 @@ public class SchExpCsv extends SchExp {
     String vc = "String";
     for (File xx : files) {
       if (xx.toString().startsWith(".") || xx.toString().contains(".DS_Store")) continue;
-      try {
-        Reader r = new FileReader(xx);
-        final CSVReader reader =
-            new CSVReaderBuilder(r)
-                .withCSVParser(parser)
-                .withFieldAsNull(CSVReaderNullFieldIndicator.EMPTY_SEPARATORS)
-                .build();
+      try (Reader r = InstExpCsv.csvReader(new FileInputStream(xx));
+          CSVReader reader =
+              new CSVReaderBuilder(r)
+                  .withCSVParser(parser)
+                  .withFieldAsNull(CSVReaderNullFieldIndicator.EMPTY_SEPARATORS)
+                  .build()) {
 
         String[] rows = reader.readNext();
         if (rows == null) {
-          reader.close();
-          r.close();
           throw new RuntimeException("No header in: " + xx.getPath());
         }
 
-        String en = xx.getName(); //.replaceAll("[\uFEFF-\uFFFF]", "").trim();
+        String en = xx.getName(); // .replaceAll("[\uFEFF-\uFFFF]", "").trim();
         if (en.endsWith("." + ext)) {
           en = en.substring(0, en.length() - (ext.length() + 1));
         }
@@ -147,13 +144,11 @@ public class SchExpCsv extends SchExp {
         col.getEns().add(e);
         for (String c0 : rows) {
           if (c0 == null) continue;
-          String c = c0; //.replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
+          String c = c0; // .replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
           String d = c;
           Att att = Att.Att((en), d);
           col.atts().put(att, new Pair<>(e, vc));
         }
-        reader.close();
-        r.close();
       } catch (Exception ex) {
         ex.printStackTrace();
         throw new RuntimeException(ex.getMessage());
