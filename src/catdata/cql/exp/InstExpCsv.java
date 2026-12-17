@@ -18,10 +18,12 @@ import com.opencsv.enums.CSVReaderNullFieldIndicator;
 import gnu.trove.map.hash.THashMap;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -163,9 +165,10 @@ public class InstExpCsv
           ss.add(hdrs[i]);
         }
         if (hdrs.length != ss.size()) {
-        	r.close();
-        	reader.close();
-          throw new RuntimeException("Duplicated field in csv import: " + Util.sep(Arrays.asList(hdrs), ","));
+          r.close();
+          reader.close();
+          throw new RuntimeException(
+              "Duplicated field in csv import: " + Util.sep(Arrays.asList(hdrs), ","));
         }
         for (int i = 0; i < hdrs.length; i++) {
           Att att = Att.Att(k, hdrs[i]);
@@ -184,7 +187,7 @@ public class InstExpCsv
   }
 
   @SuppressWarnings("resource")
-@Override
+  @Override
   protected Map<String, List<String[]>> start(
       CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws Exception {
@@ -213,11 +216,10 @@ public class InstExpCsv
         continue;
       }
       try {
-        InputStream is = makeURL(en.getAbsolutePath());
-        Reader r = new InputStreamReader(is);
+        Reader r = csvReader(makeURL(en.getAbsolutePath()));
         m.put(en.getName().substring(0, (en.getName().length() - ext.length()) - 1), r);
       } catch (Exception ex) {
-    	  System.out.println(en.getAbsolutePath());
+        System.out.println(en.getAbsolutePath());
         ex.printStackTrace();
         throw new RuntimeException(ex);
       }
@@ -237,14 +239,17 @@ public class InstExpCsv
     return ret;
   }
 
-  @SuppressWarnings("resource")
-private synchronized InputStream makeURL(String x) throws Exception {
+  /** Ignore a UTF-8 BOM only at the start of the stream, before parsing any CSV fields. */
+  static Reader csvReader(InputStream input) throws IOException {
+    return new InputStreamReader(
+        BOMInputStream.builder().setInputStream(input).get(), StandardCharsets.UTF_8);
+  }
+
+  private synchronized InputStream makeURL(String x) throws IOException {
     if (f.startsWith("file://") || f.startsWith("http://") || f.startsWith("https://")) {
-      return new BOMInputStream(new URL(x).openStream());
+      return new URL(x).openStream();
     }
-    //    inputStreamReader = new InputStreamReader(new BOMInputStream(fileInputStream),
-    // StandardCharsets.UTF_8);
-    return new BOMInputStream(new FileInputStream(new File(x))); // , StandardCharsets.UTF_8);
+    return new FileInputStream(x);
   }
 
   @Override
