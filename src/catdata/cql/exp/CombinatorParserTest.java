@@ -65,7 +65,6 @@ class CombinatorParserTest {
         Arguments.of("command X = export_tinkerpop_instance I", PragmaExpTinkerpopInstExport.class),
         Arguments.of(
             "command X = export_jdbc_query Q \"c\" \"p\" \"q\"", PragmaExpToJdbcQuery.class),
-        Arguments.of("command X = match \"m\" : G -> H", PragmaExpMatch.class),
         Arguments.of("instance X = pi F I", InstExpPi.class),
         Arguments.of("instance X = spanify I", InstExpSpanify.class),
         Arguments.of("instance X = core I", InstExpCore.class),

@@ -557,17 +557,7 @@ public class CombinatorParser implements ICqlParser {
                             x.b.c,
                             x.c == null ? Collections.emptyList() : x.c)),
        
-        match =
-            Parsers.tuple(
-                    token("match"),
-                    ident.followedBy(token(":")),
-                    graph_ref.lazy().followedBy(token("->")),
-                    graph_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpMatch(
-                            x.b, x.c, x.d, x.e == null ? Collections.emptyList() : x.e)),
+       
         check =
             Parsers.tuple(
                     token("check"),
@@ -598,7 +588,6 @@ public class CombinatorParser implements ICqlParser {
                 js,
                 proc,
                 jdbcInst,
-                match,
                 excelInst,
                 rdfInst,
                 tp,

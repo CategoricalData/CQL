@@ -32,8 +32,6 @@ public abstract class PragmaExp extends Exp<Pragma> {
 
     public <X, Y> PragmaExpCheck<X, Y> visitPragmaExpCheck(P params, R exp) throws E;
 
-    public PragmaExpMatch visitPragmaExpMatch(P params, R exp) throws E;
-
     public PragmaExpSql visitPragmaExpSql(P params, R exp) throws E;
 
     public <X, Y> PragmaExpToCsvInst<X, Y> visitPragmaExpToCsvInst(P params, R exp) throws E;
@@ -75,8 +73,6 @@ public abstract class PragmaExp extends Exp<Pragma> {
     public <X, Y> R visit(P params, PragmaExpConsistent<X, Y> exp) throws E;
 
     public <X, Y> R visit(P params, PragmaExpCheck<X, Y> exp) throws E;
-
-    public R visit(P params, PragmaExpMatch exp) throws E;
 
     public R visit(P params, PragmaExpSql exp) throws E;
 

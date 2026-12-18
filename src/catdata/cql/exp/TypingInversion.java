@@ -542,15 +542,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public PragmaExpMatch visitPragmaExpMatch(Unit params, CqlTyping exp) {
-    exp.defs.gs.put("g1", Unit.unit);
-    exp.defs.gs.put("g2", Unit.unit);
-    GraphExp g1 = new GraphExpVar("g1");
-    GraphExp g2 = new GraphExpVar("g2");
-    return new PragmaExpMatch("method", g1, g2, Collections.emptyList());
-  }
-
-  @Override
   public PragmaExpSql visitPragmaExpSql(Unit params, CqlTyping exp) {
     return new PragmaExpSql("jdbc_string", Collections.emptyList(), new LinkedList());
   }
