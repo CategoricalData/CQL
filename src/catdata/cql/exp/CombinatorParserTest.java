@@ -47,7 +47,6 @@ class CombinatorParserTest {
         Arguments.of("schema X = unit : Ty", SchExpUnit.class),
         Arguments.of("schema X = except S T", SchExpDiff.class),
         Arguments.of("schema X = pivot I " + OPTIONS, SchExpPivot.class),
-        Arguments.of("schema X = from_ms_catalog I " + OPTIONS, SchExpFromMsCatalog.class),
         Arguments.of(
             "schema X = literal : Ty { entity A foreign_keys f : B attributes n : String }",
             SchExpRaw.class),

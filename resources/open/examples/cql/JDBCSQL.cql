@@ -106,9 +106,6 @@ command view1 = exec_jdbc ""  {
 ##########
 #direct method to land sql data
 
-schema S_direct2 = import_jdbc_all "" {
- options allow_sql_import_all_unsafe=true
-}
 
 schema S_direct = literal : sql {
 	entities
@@ -122,7 +119,6 @@ schema S_direct = literal : sql {
  }
 
 instance I = import_jdbc_direct "" "ROW_NUMBER() OVER ()" : S_direct 
-instance J2 = import_jdbc_direct "" "ROW_NUMBER() OVER ()" : S_direct2 
 ##############################
 #
 #execute command line actions as follows

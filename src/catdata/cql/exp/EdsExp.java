@@ -44,8 +44,6 @@ public abstract class EdsExp extends Exp<Constraints> {
 
     public EdsExpTinkerpop visitEdsExpTinkerpop(P params, R exp) throws E;
 
-    public EdsExpFromMsCatalog visitEdsExpFromMsCatalog(P params, R exp) throws E;
-
     public EdsExpSigma visitEdsExpSigma(P params, R exp) throws E;
 
     public EdsExpSql visitEdsExpSql(P params, R exp) throws E;
@@ -70,15 +68,10 @@ public abstract class EdsExp extends Exp<Constraints> {
 
     public R visit(P params, EdsExpTinkerpop exp) throws E;
 
-    public R visit(P params, EdsExpFromMsCatalog exp) throws E;
 
     public R visit(P params, EdsExpSql exp) throws E;
 
     public R visit(P params, EdsExpLit exp) throws E;
-
-    public R visit(P params, EdsExpFromOracle exp) throws E;
-
-    public R visit(P param, EdsExpFromMySql exp) throws E;
 
     public R visit(P param, EdsExpLearn exp) throws E;
 

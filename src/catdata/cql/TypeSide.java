@@ -371,7 +371,6 @@ public class TypeSide<Ty, Sym> implements Semantics {
     return true;
   }
 
-  // TODO cql move to collage?
   private boolean allJava(Pair<List<Ty>, Ty> t) {
     List<Ty> l = (new LinkedList<>(t.first));
     l.add(t.second);

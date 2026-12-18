@@ -193,7 +193,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			w.src().gens().forEach((pp, qq) -> {
 				m.put(pp, w.gens().apply(pp, qq));
 			});
-			ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2))); // TODO cql true is correct here?
+			ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2))); 
 		}
 		return ret;
 	}
@@ -208,7 +208,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			w.src().sks().forEach((pp, qq) -> {
 				m.put(pp, w.sks().apply(pp, qq));
 			});
-			ret.put(fk2, m); // TODO cql true is correct here?
+			ret.put(fk2, m); 
 		}
 		return ret;
 	}
@@ -425,7 +425,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 		}
 
-		return new Blob<>(xens, xatts, xfks, b.sks, b.src, b.dst); // TODO cql no unfolding at type
+		return new Blob<>(xens, xatts, xfks, b.sks, b.src, b.dst); 
 	}
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> elimRedundant(
@@ -1273,7 +1273,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 			for (Att2 a : dst.attsFrom(en2)) {
 				temp2.add(a + " : " + atts.get(a).l);
-				temp2x.add(a + " : " + "src." + a); // atts todo add
+				temp2x.add(a + " : " + "src." + a); 
 			}
 			for (Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>> eq : eqs) {
 				temp3.add(eq.first + " = " + eq.second);

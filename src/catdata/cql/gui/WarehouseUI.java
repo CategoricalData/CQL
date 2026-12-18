@@ -52,7 +52,6 @@ import catdata.cql.exp.CqlEnv;
 import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.Exp;
 import catdata.cql.exp.Fk;
-import catdata.cql.exp.SchExpMsCatalog;
 import catdata.cql.exp.Sym;
 import catdata.ide.CodeTextPanel;
 import edu.uci.ics.jung.algorithms.layout.CircleLayout;
@@ -870,9 +869,6 @@ public class WarehouseUI<N, T> {
     for (var e : last_env.prog.order) {
       var v0 = prog.exps.get(e);
       if (!v0.kind().equals(Kind.SCHEMA)) {
-        continue;
-      }
-      if ((v0 instanceof SchExpMsCatalog)) {
         continue;
       }
       map.put(

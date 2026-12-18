@@ -5,27 +5,21 @@ package catdata;
  */
 public class Pair<T1, T2> /* Comparable<Pair<T1, T2>>, */ {
 
-  public T1 first; // TODO cql make these final. Same for Triple
+  public T1 first; 
   public T2 second;
 
   public void setFirst(T1 x) {
     first = x;
-    // hashCode2();
   }
 
   public void setSecond(T2 x) {
     second = x;
-    // hashCode2();
   }
 
   public Pair(T1 value, T2 value2) {
     first = value;
     second = value2;
-    // Util.assertNotNull(value, value2);
-    // hashCode2();
   }
-
-  // private int hashCode = -1;
 
   @Override
   public String toString() {

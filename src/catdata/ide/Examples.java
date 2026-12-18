@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.Vector;
 import java.util.stream.Stream;
 
-// TODO cql: lazy example load?
 
 public class Examples {
 

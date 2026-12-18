@@ -157,9 +157,7 @@ public class Program<X> implements Prog {
     for (Quad<String, Integer, X, Integer> other : seen) {
       if (other.first.equals(toAdd.first)) {
         if (text == null) {
-          throw new RuntimeException("Duplicate name: " + toAdd.first); // TODO CQL + " on line " +
-          // other.second + " and " +
-          // toAdd.second);
+          throw new RuntimeException("Duplicate name: " + toAdd.first); 
         }
         throw new ParserException(
             new ParseErrorDetails() {
@@ -193,7 +191,7 @@ public class Program<X> implements Prog {
               }
             },
             "Duplicate name: " + toAdd.first,
-            conv(toAdd.second)); // TODO CQL );
+            conv(toAdd.second)); 
       }
     }
     seen.add(toAdd);

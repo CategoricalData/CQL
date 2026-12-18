@@ -385,25 +385,7 @@ public class CombinatorParser implements ICqlParser {
         front =
             Parsers.tuple(token("front"), eds_ref.lazy(), ident)
                 .map(x -> new SchExpFront(x.b, x.c)),
-        ms_sql =
-            Parsers.tuple(token("ms_catalog"), ty_ref.lazy(), ident)
-                .map(x -> new SchExpMsCatalog(x.b, x.c)),
-        ms_sql2 =
-            Parsers.tuple(token("ms_query"), ty_ref.lazy(), ident)
-                .map(x -> new SchExpMsQuery(x.b, x.c)),
-        ms_sql3 =
-            Parsers.tuple(token("ms_error"), ident, ident.followedBy(token(":")), ty_ref.lazy())
-                .map(x -> new SchExpMsError(x.b, x.c, x.d)),
-        ms_sql4 =
-            Parsers.tuple(token("ms_error_shallow"), ident.followedBy(token(":")), ty_ref.lazy())
-                .map(x -> new SchExpMsErrorShallow(x.b, x.c)),
-        ms_sql5 =
-            Parsers.tuple(
-                    token("from_ms_catalog"),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x -> new SchExpFromMsCatalog(x.b, x.c == null ? Collections.emptyList() : x.c)),
+       
         spanify = Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new SchExpSpan(x.b)),
         csv =
             Parsers.tuple(
@@ -412,12 +394,7 @@ public class CombinatorParser implements ICqlParser {
                     ty_ref.lazy(),
                     options.between(token("{"), token("}")).optional())
                 .map(x -> new SchExpCsv(x.b, x.d == null ? Collections.emptyList() : x.d, x.c)),
-        all =
-            Parsers.tuple(
-                    token("import_jdbc_all"),
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new SchExpJdbcAll(x.b, Util.newIfNull(x.c))),
+       
         tp = (token("tinkerpop")).map(x -> new SchExpTinkerpop()),
         ret =
             Parsers.or(
@@ -427,17 +404,11 @@ public class CombinatorParser implements ICqlParser {
                 unit,
                 rdf,
                 diff,
-                ms_sql,
-                ms_sql2,
                 front,
-                ms_sql3,
-                ms_sql4,
-                ms_sql5,
                 spanify,
                 prefix,
                 schExpRaw(),
                 var,
-                all,
                 colim,
                 parens(sch_ref),
                 pivot,
@@ -727,9 +698,6 @@ public class CombinatorParser implements ICqlParser {
                     inst_ref.lazy(),
                     options.between(token("{"), token("}")).optional())
                 .map(x -> new InstExpChase(x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-        ms_sql3 =
-            Parsers.tuple(token("ms_error"), ident, ty_ref.lazy(), ident)
-                .map(x -> new InstExpMsError(x.b, x.d, x.c)),
         coeval =
             Parsers.tuple(
                     token("coeval"),
@@ -759,7 +727,6 @@ public class CombinatorParser implements ICqlParser {
             spanify,
             delta,
             core,
-            ms_sql3,
             distinct,
             eval,
             colimInstExp(),
@@ -1784,22 +1751,7 @@ public class CombinatorParser implements ICqlParser {
         edsSigma =
             Parsers.tuple(token("sigma"), map_ref.lazy(), eds_ref.lazy())
                 .map(x -> new EdsExpSigma(x.b, x.c)),
-        ms_sql5 =
-            Parsers.tuple(
-                    token("from_ms_catalog"),
-                    inst_ref.lazy().followedBy(token(":")),
-                    sch_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new EdsExpFromMsCatalog(
-                            x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-        oracle =
-            Parsers.tuple(token("from_oracle"), ident.followedBy(token(":")), sch_ref.lazy())
-                .map(x -> new EdsExpFromOracle(x.b, x.c)),
-        mysql =
-            Parsers.tuple(token("from_mysql"), ident.followedBy(token(":")), sch_ref.lazy())
-                .map(x -> new EdsExpFromMySql(x.b, x.c)),
+       
         learn =
             Parsers.tuple(token("learn"), inst_ref.lazy(), inst_ref.lazy())
                 .map(x -> new EdsExpLearn(x.b, x.c)),
@@ -1827,11 +1779,8 @@ public class CombinatorParser implements ICqlParser {
             var,
             learn,
             fc,
-            ms_sql5,
             infer,
-            oracle,
             all,
-            mysql,
             edsExpRaw(),
             tp,
             empty,

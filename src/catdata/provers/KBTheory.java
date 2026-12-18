@@ -32,7 +32,7 @@ public class KBTheory<T, C, V> {
     this.tys.addAll(kb2.tys);
     this.syms.putAll(kb2.syms);
     this.eqs = kb2.eqs;
-    // validate(); // TODO cql disable for production
+    // validate(); 
   }
 
   public void add(KBTheory<T, C, V> kb2) {
@@ -142,7 +142,6 @@ public class KBTheory<T, C, V> {
 
   private int i = 0;
 
-  // TODO: port to open source cql
   public final synchronized <X> X convert(
       KBExp<C, V> e, Function<String, X> v, BiFunction<String, Iterator<X>, X> f) {
     if (e.isVar()) {
@@ -154,9 +153,6 @@ public class KBTheory<T, C, V> {
 
   static String strip(Object s) {
     return "";
-    // return s.toString().replace(" ", "").replace(",", "").replace("(",
-    // "").replace(")", "").replace("inl", "")
-    // .replace("inr", "");
   }
 
   public final synchronized String convert(KBExp<C, V> e) {
@@ -324,13 +320,7 @@ public class KBTheory<T, C, V> {
     return tptp;
   }
 
-  // todo: S(x) -> x=c1 or ... or Eyz. x = f(y,z)?
-  // String preamble;
   public synchronized String tptp_preamble() {
-    // if (preamble != null) {
-    // return preamble;
-    // }
-    // int j = 0; // 0 reserved for other tptp fn
     StringBuilder sb = new StringBuilder();
 
     for (T t : tys) {

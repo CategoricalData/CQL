@@ -139,6 +139,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     }
     // }
   }
+  
+  
 
   public void showGotoDialog() {
     JPanel panel = new JPanel(new BorderLayout());
@@ -776,7 +778,6 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     replaceDialog.setVisible(true);
   }
 
-  // TODO -> private
   protected void doExample(Example e) {
     if (abortBecauseDirty()) {
       return;
@@ -793,13 +794,9 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
       display.close();
     }
     display = null;
-    // topArea.for
   }
 
-  // protected final String[] toUpdate = new String[] { null };
   protected volatile String toDisplay = null;
-
-  // private Thread thread, temp;
 
   public synchronized void runAction() {
     if (started) {
@@ -1065,16 +1062,10 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   // public volatile long sleepDelay = 2;
   public volatile Boolean outline_types = true;
 
-  //  public volatile Long last_keystroke = null;
 
-  /*
-   * public void set_delay(int i) { if (i < 1) { i = 1; } sleepDelay = (long) i *
-   * 1000; }
-   */
 
   public void outline_types(Boolean bool) {
     outline_types = bool;
-    // getOutline().build();
   }
 
   public void enable_outline(Boolean bool) {
@@ -1084,11 +1075,6 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
   public void outline_alphabetical(Boolean bool) {
     outline_alphabetical = bool;
-    /*
-     * if (q.isEmpty()) { parsed_prog_string = ""; //parsed_prog = null;
-     * q.add(Unit.unit); }
-     */
-    // doUpdate();
   }
 
   public void outline_on_left(Boolean bool) {
@@ -1098,7 +1084,6 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
   public void outline_prefix_kind(Boolean bool) {
     outline_prefix_kind = bool;
-    // getOutline().build();
   }
 
   public void outline_elongated(Boolean bool) {
@@ -1107,8 +1092,6 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   }
 
   ///////////////////////////////////////////////////////////
-
-  // protected abstract void doUpdate();
 
   protected DefaultMutableTreeNode makeTree(List<String> set) {
     DefaultMutableTreeNode root = new DefaultMutableTreeNode();

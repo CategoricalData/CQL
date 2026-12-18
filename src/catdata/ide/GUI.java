@@ -556,7 +556,7 @@ public class GUI extends JPanel {
     ih.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> c = getSelectedEditor();
-          if (c == null) { // TODO cql refact these actions that depend on selected editor
+          if (c == null) { 
             return;
           }
           if (c instanceof CqlCodeEditor) {
@@ -570,13 +570,7 @@ public class GUI extends JPanel {
     menu.add(formatItem);
     formatItem.addActionListener(x -> formatActionCql());
 
-    /*
-     * MenuItem html = new MenuItem("Visual Edit"); html.addActionListener(x -> {
-     * CodeEditor<?, ?, ?> c = getSelectedEditor(); if (c == null) { return; } if (c
-     * instanceof CqlCodeEditor) { CqlCodeEditor a = (CqlCodeEditor) c;
-     * a.visualEdit(); } });
-     */
-    // menu.add(html);
+   
 
     MenuItem runItem = new MenuItem("Run");
     menu.add(runItem);
@@ -628,14 +622,10 @@ public class GUI extends JPanel {
     newAction(
         e.toString().trim(),
         e.getText().replace("\r", ""),
-        e.lang()); // TODO rsyntaxtextarea parsing
+        e.lang()); 
   }
 
   
-  /*
-   * private static void abortAction() { CodeEditor<?, ?, ?> c =
-   * getSelectedEditor(); if (c != null) { c.abortAction(); } }
-   */
 
   private static Unit deInc(CodeEditor<?, ?, ?> c) {
     c.close();
@@ -789,8 +779,6 @@ public class GUI extends JPanel {
     if (s == null) {
       return;
     }
-    //	    s = s.replace("\r", ""); // TODO CQL may not be enough the \r make get added by output
-    // stream
     if (lang.equals(Language.EASIK)) {
       Easik.getInstance().getFrame().getOverview().openOverview(f);
       return;

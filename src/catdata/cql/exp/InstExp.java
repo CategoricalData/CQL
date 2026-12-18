@@ -23,8 +23,6 @@ public abstract class InstExp<Gen, Sk, X, Y>
 
     public abstract InstExpSpanify visitInstExpSpanify(P param, R exp) throws E;
 
-    public abstract InstExpMsError visitInstExpMsError(P param, R exp) throws E;
-
     public abstract InstExpRdfAll visitInstExpRdfAll(P param, R exp) throws E;
 
     public abstract InstExpJsonAll visitInstExpJsonAll(P param, R exp) throws E;
@@ -114,8 +112,6 @@ public abstract class InstExp<Gen, Sk, X, Y>
     public abstract R visit(P param, InstExpRdfAll exp) throws E;
 
     public abstract R visit(P param, InstExpSpanify exp) throws E;
-
-    public abstract R visit(P param, InstExpMsError exp) throws E;
 
     public abstract R visit(P param, InstExpJsonAll exp) throws E;
 

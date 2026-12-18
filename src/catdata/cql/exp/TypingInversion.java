@@ -1573,11 +1573,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpJdbcAll visitSchExpJdbcAll(Unit params, CqlTyping r) {
-    return new SchExpJdbcAll("jdbc_string", new LinkedList());
-  }
-
-  @Override
   public QueryExpFromEds visitQueryExpFromEds(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     TyExpVar t = new TyExpVar("t");
@@ -2288,16 +2283,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpMsCatalog visitSchExpMsCatalog(Unit params, CqlTyping r) {
-    return new SchExpMsCatalog(new TyExpSql(), "Other");
-  }
-
-  @Override
-  public SchExpMsQuery visitSchExpMsQuery(Unit params, CqlTyping r) {
-    return new SchExpMsQuery(new TyExpSql(), "Other");
-  }
-
-  @Override
   public InstExpJdbcDirect visitInstExpJdbcDirect(Unit param, CqlTyping exp) {
     return new InstExpJdbcDirect(
         new SchExpEmpty(new TyExpEmpty()),
@@ -2384,29 +2369,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   }
 
   @Override
-  public SchExpMsError visitSchExpMsError(Unit params, CqlTyping exp) {
-    return new SchExpMsError("Other", "jdbc_string", new TyExpSql());
-  }
-
-  @Override
-  public InstExpMsError visitInstExpMsError(Unit param, CqlTyping exp) {
-    return new InstExpMsError("Other", "jdbc_string", new TyExpSql());
-  }
-
-  @Override
-  public SchExpMsErrorShallow visitSchExpMsErrorShallow(Unit param, CqlTyping exp) {
-    return new SchExpMsErrorShallow("Other", new TyExpSql());
-  }
-
-  @Override
-  public SchExpFromMsCatalog visitSchExpFromMsCatalog(Unit params, CqlTyping exp) {
-    SchExp s = new SchExpMsQuery(new TyExpSql(), "Other");
-    InstExp i = new InstExpVar("i");
-    exp.defs.insts.put("i", s);
-    return new SchExpFromMsCatalog(i, Collections.emptyList());
-  }
-
-  @Override
   public QueryExpFront visitQueryExpFront(Unit params, CqlTyping exp) {
     SchExpVar e = new SchExpVar("s");
     TyExpVar x = new TyExpVar("t");
@@ -2465,13 +2427,6 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
     return new PragmaExpTinkerpop(Collections.emptyList(), Collections.emptyList());
   }
 
-  @Override
-  public EdsExpFromMsCatalog visitEdsExpFromMsCatalog(Unit params, CqlTyping exp) {
-    SchExp s = new SchExpMsQuery(new TyExpSql(), "Other");
-    InstExp i = new InstExpVar("i");
-    exp.defs.insts.put("i", s);
-    return new EdsExpFromMsCatalog(i, s, Collections.emptyList());
-  }
 
   @Override
   public ColimSchExpSimplify visitColimSchExpSimplify(Unit params, CqlTyping exp) {

@@ -49,19 +49,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
     public abstract SchExpDst visitSchExpDst(P params, R exp) throws E;
 
-    public abstract SchExpJdbcAll visitSchExpJdbcAll(P params, R r) throws E;
-
-    public abstract SchExpMsCatalog visitSchExpMsCatalog(P params, R r) throws E;
-
-    public abstract SchExpMsQuery visitSchExpMsQuery(P params, R r) throws E;
-
-    public abstract SchExpMsError visitSchExpMsError(P params, R r) throws E;
-
-    public abstract SchExpMsErrorShallow visitSchExpMsErrorShallow(P params, R r) throws E;
-
     public abstract SchExpCsv visitSchExpCsv(P params, R r) throws E;
-
-    public abstract SchExpFromMsCatalog visitSchExpFromMsCatalog(P params, R r) throws E;
 
     public abstract SchExpUnit visitSchExpUnit(P params, R r) throws E;
   }
@@ -84,14 +72,6 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
     public abstract <N> R visit(P params, SchExpColim exp) throws E;
 
-    public abstract R visit(P param, SchExpMsCatalog exp) throws E;
-
-    public abstract R visit(P param, SchExpMsQuery exp) throws E;
-
-    public abstract R visit(P param, SchExpMsError exp) throws E;
-
-    public abstract R visit(P param, SchExpMsErrorShallow exp) throws E;
-
     public abstract R visit(P param, SchExpPrefix exp) throws E;
 
     public abstract R visit(P param, SchExpDom schExpDom) throws E;
@@ -108,11 +88,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
     public abstract R visit(P params, SchExpDst exp) throws E;
 
-    public abstract R visit(P param, SchExpJdbcAll exp) throws E;
-
     public abstract R visit(P param, SchExpCsv exp) throws E;
-
-    public abstract R visit(P param, SchExpFromMsCatalog exp) throws E;
 
     public abstract R visit(P param, SchExpFront exp) throws E;
 

@@ -124,7 +124,7 @@ public class RdfExporter {
       int ii = 0;
       for (X x : i.algebra().en(en)) {
         //	var r = ResourceFactory.createResource();
-        var r = ResourceFactory.createResource("cql://entity/" + en + "/" + ii); // TODO configure
+        var r = ResourceFactory.createResource("cql://entity/" + en + "/" + ii); 
         var p = ResourceFactory.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
         var o = ResourceFactory.createResource("cql://entity/" + en);
         ret.add(r, p, o);
