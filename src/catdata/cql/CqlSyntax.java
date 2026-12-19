@@ -113,7 +113,6 @@ public enum CqlSyntax {
   PragmaExpCheck,
   PragmaExpConsistent,
   PragmaExpJs,
-  PragmaExpMatch,
   PragmaExpProc,
   PragmaExpSql,
   PragmaExpToCsvInst,

@@ -108,7 +108,6 @@ public interface ICqlParser {
         "exec_cmdline",
         "literal",
         "identity",
-        "match",
         "attributes",
         "empty",
         "imports",

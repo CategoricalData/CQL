@@ -126,7 +126,6 @@ class CombinatorParserTest {
         Arguments.of("command X = spawn_bitsy " + OPTIONS, one),
         Arguments.of("command X = export_tinkerpop_instance I " + OPTIONS, one),
         Arguments.of("command X = export_jdbc_query Q \"c\" \"p\" \"q\" " + OPTIONS, one),
-        Arguments.of("command X = match \"m\" : G -> H " + OPTIONS, one),
         Arguments.of("instance X = pi F I " + OPTIONS, one),
         Arguments.of("instance X = spanify I " + OPTIONS, one),
         Arguments.of("instance X = pivot I " + OPTIONS, one),
