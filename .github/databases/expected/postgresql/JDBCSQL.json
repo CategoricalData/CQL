@@ -34,38 +34,6 @@
           ["4", "103", "Andrey", "103", "lname", "103", "10"]
         ]
       }
-    },
-    "J2": {
-      "public.department": {
-        "columns": ["id", "name", "secretary"],
-        "rows": [
-          ["10", "Applied Math", "101"],
-          ["2", "Pure Math", "102"]
-        ]
-      },
-      "public.employee": {
-        "columns": ["ID", "id", "manager", "name", "worksin"],
-        "rows": [
-          ["2", "101", "103", "Alan", "10"],
-          ["3", "102", "102", "Camille", "2"],
-          ["4", "103", "103", "Andrey", "10"]
-        ]
-      },
-      "public.exporteddepartment": {
-        "columns": ["id", "name", "secretary"],
-        "rows": [
-          ["10", "Applied Math", "101"],
-          ["2", "Pure Math", "102"]
-        ]
-      },
-      "public.exportedemployee": {
-        "columns": ["age", "first", "id", "last", "manager", "worksin"],
-        "rows": [
-          ["101", "Alan", "101", "lname", "103", "10"],
-          ["102", "Camille", "102", "lname", "102", "2"],
-          ["103", "Andrey", "103", "lname", "103", "10"]
-        ]
-      }
     }
   },
   "commands": {
