@@ -9,10 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.LineException;
 import catdata.ParseException;
+import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,26 +61,16 @@ class CqlMultiDriverTest {
       assertTrue(d.exn.isEmpty(), d.exn.toString());
       assertTrue(d.env.defs.tys.containsKey("Ty"));
       assertTrue(d.env.defs.tys.containsKey("Ty2"));
-      assertEquals(List.of("Ty2", "Ty"), d.env.prog.order);
+      assertEquals(List.of("Ty", "Ty2"), d.env.prog.order);
     }
 
-    /**
-     * Imported definitions are added after every definition of the program, so the program cannot
-     * refer to them: the typing reaches S before Ty.
-     */
     @Test
-    void cannotReferToAnImportedDefinition() throws Exception {
+    void allowsAProgramToUseAnImportedDefinition() throws Exception {
       Path p = file("typeside Ty = literal { types String }\n");
-      LineException e =
-          assertThrows(
-              LineException.class,
-              () ->
-                  run(
-                      "imports \""
-                          + inCqlString(p)
-                          + "\"\nschema S = literal : Ty { entities A }\n",
-                      null));
-      assertEquals("Undefined variable: Ty", e.getMessage());
+      CqlMultiDriver d =
+          run("imports \"" + inCqlString(p) + "\"\nschema S = literal : Ty { entities A }\n", null);
+      assertTrue(d.exn.isEmpty(), d.exn.toString());
+      assertTrue(d.env.defs.schs.containsKey("S"));
     }
 
     @Test
@@ -87,23 +81,105 @@ class CqlMultiDriverTest {
               "imports \"" + inCqlString(inner) + "\"\ntypeside Ty2 = literal { types Integer }\n");
       CqlMultiDriver d = run("imports \"" + inCqlString(outer) + "\"\n", null);
       assertTrue(d.exn.isEmpty(), d.exn.toString());
-      assertEquals(List.of("Ty2", "Ty"), d.env.prog.order);
+      assertEquals(List.of("Ty", "Ty2"), d.env.prog.order);
     }
 
-    /**
-     * The definition is added to the order a second time, so it is evaluated twice, and the run
-     * fails when the two evaluations record different times.
-     */
     @Test
-    void evaluatesTheSameDefinitionTwice() throws Exception {
-      Path p = file("typeside Ty = literal { types String }\n");
-      CqlMultiDriver d =
-          run("imports \"" + inCqlString(p) + "\"\ntypeside Ty = literal { types String }\n", null);
-      assertEquals(List.of("Ty", "Ty"), d.env.prog.order);
-      if (d.env.exn != null) {
-        assertTrue(
-            d.env.exn.getMessage().startsWith("Conflict on Ty, was "), d.env.exn.getMessage());
+    void loadsABareFileNameFromTheProcessWorkingDirectory() throws Exception {
+      Files.writeString(dir.resolve("bare-import.cql"), "typeside Ty = literal { types String }\n");
+      String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+      StringBuilder classPath = new StringBuilder();
+      for (String entry : System.getProperty("java.class.path").split(File.pathSeparator)) {
+        if (classPath.length() > 0) {
+          classPath.append(File.pathSeparator);
+        }
+        classPath.append(new File(entry).getAbsolutePath());
       }
+      Process process =
+          new ProcessBuilder(
+                  executable, "-cp", classPath.toString(), BareImportCheck.class.getName())
+              .directory(dir.toFile())
+              .redirectErrorStream(true)
+              .start();
+      String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      assertTrue(process.waitFor(60, TimeUnit.SECONDS), "bare import check timed out");
+      assertEquals(0, process.exitValue(), output);
+    }
+
+    @Test
+    void rejectsAFileImportedMoreThanOnce() throws Exception {
+      Path p = file("typeside Ty = literal { types String }\n");
+      RuntimeException e =
+          assertThrows(
+              RuntimeException.class,
+              () ->
+                  run(
+                      "imports \"" + inCqlString(p) + "\"\nimports \"" + inCqlString(p) + "\"\n",
+                      null));
+      assertTrue(e.getMessage().contains("File imported more than once: " + p), e.getMessage());
+    }
+
+    @Test
+    void allowsImportsAfterADeclaration() throws Exception {
+      Path p =
+          file(
+              "typeside Imported = literal { types Integer }\n"
+                  + "schema ImportedSchema = literal : Local { entities B }\n");
+      String source =
+          "typeside Local = literal { types String }\n"
+              + "imports \""
+              + inCqlString(p)
+              + "\"\n"
+              + "schema S = literal : Imported { entities A }\n";
+      CqlMultiDriver d = run(source, null);
+      assertTrue(d.exn.isEmpty(), d.exn.toString());
+      assertEquals(List.of("Local", "Imported", "ImportedSchema", "S"), d.env.prog.order);
+      assertTrue(d.env.defs.schs.containsKey("ImportedSchema"));
+      assertTrue(d.env.defs.schs.containsKey("S"));
+      int importLineStart = source.indexOf("imports");
+      int importLineEnd = source.indexOf('\n', importLineStart);
+      assertTrue(
+          d.env.prog.getLine("Imported") >= importLineStart
+              && d.env.prog.getLine("Imported") < importLineEnd,
+          "imported definitions should point at their import directive");
+    }
+
+    @Test
+    void rejectsConflictingDefinitionsAcrossImports() throws Exception {
+      Path first = file("typeside Ty = literal { types String }\n");
+      Path second = file("typeside Ty = literal { types Integer }\n");
+      RuntimeException e =
+          assertThrows(
+              RuntimeException.class,
+              () ->
+                  run(
+                      "imports \""
+                          + inCqlString(first)
+                          + "\"\nimports \""
+                          + inCqlString(second)
+                          + "\"\n",
+                      null));
+      assertTrue(e.getMessage().contains("Imported definition already exists: Ty"), e.getMessage());
+    }
+
+    @Test
+    void detectsAnImportCycle() throws Exception {
+      Path first = file("");
+      Path second = file("");
+      Files.writeString(first, "imports \"" + inCqlString(second) + "\"\n");
+      Files.writeString(second, "imports \"" + inCqlString(first) + "\"\n");
+      RuntimeException e =
+          assertThrows(
+              RuntimeException.class, () -> run("imports \"" + inCqlString(first) + "\"\n", null));
+      assertTrue(e.getMessage().contains("Import cycle detected"), e.getMessage());
+    }
+
+    @Test
+    void mergesANonConflictingOptionFromAnImport() throws Exception {
+      Path p = file("options timeout = 5\ntypeside Ty = literal { types String }\n");
+      CqlMultiDriver d = run("imports \"" + inCqlString(p) + "\"\n", null);
+      assertTrue(d.exn.isEmpty(), d.exn.toString());
+      assertEquals(5L, d.env.defaults.get(CqlOption.timeout));
     }
 
     @Test
@@ -157,6 +233,25 @@ class CqlMultiDriverTest {
           e.getMessage()
               .startsWith("Nested Import Error (line numbers refer to import file " + p + "):"),
           e.getMessage());
+    }
+  }
+
+  /** Runs this import check in a fresh JVM whose working directory contains the imported file. */
+  public static final class BareImportCheck {
+    public static void main(String[] args) {
+      try {
+        CqlMultiDriver d = run("imports \"bare-import.cql\"\n", null);
+        if (!d.exn.isEmpty()) {
+          throw new AssertionError(d.exn.toString());
+        }
+        if (!d.env.defs.tys.containsKey("Ty")) {
+          throw new AssertionError("The imported typeside was not loaded");
+        }
+        System.exit(0);
+      } catch (Throwable e) {
+        e.printStackTrace();
+        System.exit(1);
+      }
     }
   }
 

@@ -33,6 +33,24 @@ Related projects:
 - [AlgebraicJulia](https://www.algebraicjulia.org)
 - [CQL in Haskell](https://github.com/statebox/cql)
 
+File imports
+------------
+
+A CQL program can include definitions from another file with the top-level
+`imports` directive:
+
+```cql
+imports "common.cql"
+```
+
+`imports` may appear at any top-level position. Its file is read recursively, and
+the imported definitions are available from the position of the directive
+onward. Each file can be imported only once. A relative path, including a bare
+file name, is resolved against the current working directory; an absolute path
+is used as-is. Missing files, duplicate imports, and import cycles are reported
+as errors. Options from imported files are merged, and conflicting option values
+are reported as errors.
+
 AI Use Policy:
 --------------
 Useful AI-generated contributions (issues or pull requests etc) are welcomed, but AI use must be disclosed
