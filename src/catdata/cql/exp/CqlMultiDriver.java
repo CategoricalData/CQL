@@ -16,14 +16,11 @@ import gnu.trove.set.hash.THashSet;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.io.File;
-import java.io.FileReader;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.concurrent.Callable;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -46,7 +43,8 @@ public final class CqlMultiDriver implements Callable<Unit> {
     interruptAll();
     exn.add(
         new RuntimeException(
-            "Execution interrupted while waiting.  If execution was not aborted manually, please report."));
+            "Execution interrupted while waiting.  If execution was not aborted manually, please"
+                + " report."));
   }
 
   private void interruptAll() {
@@ -143,41 +141,8 @@ public final class CqlMultiDriver implements Callable<Unit> {
     this.numProcs = (int) this.env.defaults.getOrDefault(CqlOption.num_threads);
   }
 
-  // List<String> imported = new LinkedList<>();
-
   private void resolveImports(Program<Exp<?>> prog) {
-    for (String i : prog.imports) {
-
-        File f = new File(i);
-        try (var ff = new FileReader(f)) {
-          Program<Exp<?>> p = new CombinatorParser().parseProgram(ff);
-          resolveImports(p);
-
-        for (Entry<CqlOption, Object> s : p.options.options.entrySet()) {
-          if (prog.options.options.containsKey(s.getKey())
-              && !s.getValue().equals(prog.options.options.get(s.getKey()))) {
-            throw new RuntimeException("Imported option already set: " + s.getKey() + " in " + i);
-          }
-        }
-
-        for (String s : p.order) {
-          Exp<?> e = p.exps.get(s);
-          if (prog.exps.containsKey(s) && !e.equals(prog.exps.get(s))) {
-            throw new RuntimeException("Imported definition already exists: " + s);
-          }
-          prog.exps.put(s, e);
-          prog.order.add(s);
-          prog.lines.put(s, new Pair<>(0, 0));
-        }
-      } catch (Exception e) {
-        e.printStackTrace();
-        throw new RuntimeException(
-            "Nested Import Error (line numbers refer to import file "
-                + i
-                + "):\n\n"
-                + e.getMessage());
-      }
-    }
+    CqlImports.resolve(prog);
   }
 
   DefaultListModel<String> ooo = new DefaultListModel<>();
@@ -303,16 +268,14 @@ public final class CqlMultiDriver implements Callable<Unit> {
     long time = System.currentTimeMillis();
     int done = 1 + completed.size();
     int todo = this.todo.size() + this.processing.size();
-    
-    var m = ((time - start_time)/1000);
+
+    var m = ((time - start_time) / 1000);
     long est = (m * (todo + done) / done);
-    if (est > 999) {
-    	
-    }
-    sb.append("Elapsed: " + (m < 0 ? "?" : m) + "(s). ETA: " + (est > 999 ? "?" : est)  + "(s).");
-    
+    if (est > 999) {}
+
+    sb.append("Elapsed: " + (m < 0 ? "?" : m) + "(s). ETA: " + (est > 999 ? "?" : est) + "(s).");
+
     mem.setText(sb.toString());
-   
   }
 
   private final IntRef ended = new IntRef(0);

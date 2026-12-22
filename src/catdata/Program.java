@@ -17,6 +17,23 @@ import org.jparsec.error.ParserException;
 
 public class Program<X> implements Prog {
 
+  /** A file imported by this program, at the given declaration boundary. */
+  public static final class ImportSpec {
+    public final String file;
+    public final int declarationIndex;
+    public final int sourceOffset;
+
+    public ImportSpec(String file, int declarationIndex) {
+      this(file, declarationIndex, 0);
+    }
+
+    public ImportSpec(String file, int declarationIndex, int sourceOffset) {
+      this.file = file;
+      this.declarationIndex = declarationIndex;
+      this.sourceOffset = sourceOffset;
+    }
+  }
+
   public synchronized Map<X, String> invert() {
     Map<X, String> inv = new THashMap<>(exps.size());
     for (String x : exps.keySet()) {
@@ -32,7 +49,14 @@ public class Program<X> implements Prog {
     return 30;
   }
 
+  /** Imported file paths, retained for callers that read the original file names. */
   public final List<String> imports = Collections.synchronizedList(new LinkedList<>());
+
+  /**
+   * Import resolution metadata: each entry records the declaration boundary and source offset for
+   * the import. Entries are cleared after the imports are resolved.
+   */
+  public final List<ImportSpec> importSpecs = Collections.synchronizedList(new LinkedList<>());
 
   /*
    * 'order' consists of a list of the names of the CQL expressions in order.
@@ -99,7 +123,7 @@ public class Program<X> implements Prog {
       String text,
       List<Pair<String, String>> options,
       Function<X, String> k,
-      List<String> imports) {
+      List<?> imports) {
     this.text = text;
     List<Quad<String, Integer, X, Integer>> seen = new LinkedList<>();
     for (Quad<String, Integer, X, Integer> decl : decls) {
@@ -128,13 +152,31 @@ public class Program<X> implements Prog {
           new Location(1, 1));
     }
 
-    for (String x : imports) {
-      if (!new File(x).exists()) {
-        throw new ParserException(
-            new FileNotFoundException(x), null, "File does not exist: " + x, new Location(1, 1));
+    List<ImportSpec> specs = new LinkedList<>();
+    if (imports != null) {
+      for (Object value : imports) {
+        if (value instanceof String) {
+          specs.add(new ImportSpec((String) value, order.size()));
+        } else if (value instanceof ImportSpec) {
+          specs.add((ImportSpec) value);
+        } else {
+          throw new IllegalArgumentException("Unknown import specification: " + value);
+        }
       }
     }
-    this.imports.addAll(imports);
+    for (ImportSpec x : specs) {
+      if (!new File(x.file).exists()) {
+        throw new ParserException(
+            new FileNotFoundException(x.file),
+            null,
+            "File does not exist: " + x.file,
+            new Location(1, 1));
+      }
+    }
+    for (ImportSpec x : specs) {
+      this.imports.add(x.file);
+    }
+    this.importSpecs.addAll(specs);
   }
 
   private Location conv(int i) {
@@ -157,7 +199,7 @@ public class Program<X> implements Prog {
     for (Quad<String, Integer, X, Integer> other : seen) {
       if (other.first.equals(toAdd.first)) {
         if (text == null) {
-          throw new RuntimeException("Duplicate name: " + toAdd.first); 
+          throw new RuntimeException("Duplicate name: " + toAdd.first);
         }
         throw new ParserException(
             new ParseErrorDetails() {
@@ -191,7 +233,7 @@ public class Program<X> implements Prog {
               }
             },
             "Duplicate name: " + toAdd.first,
-            conv(toAdd.second)); 
+            conv(toAdd.second));
       }
     }
     seen.add(toAdd);

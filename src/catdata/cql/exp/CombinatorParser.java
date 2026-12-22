@@ -166,7 +166,9 @@ public class CombinatorParser implements ICqlParser {
     Parser<RawTerm> dot =
         Parsers.tuple(
                 ident.label(
-                    "\n\n **** Possible problem: only identifiers allowed in . notation (lest left-recusion ensue)\n\n"),
+                    "\n\n"
+                        + " **** Possible problem: only identifiers allowed in . notation (lest"
+                        + " left-recusion ensue)\n\n"),
                 (Parsers.tuple(token("."), ident).map(x -> x.b)).many1())
             .map(
                 x -> {
@@ -385,7 +387,6 @@ public class CombinatorParser implements ICqlParser {
         front =
             Parsers.tuple(token("front"), eds_ref.lazy(), ident)
                 .map(x -> new SchExpFront(x.b, x.c)),
-       
         spanify = Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new SchExpSpan(x.b)),
         csv =
             Parsers.tuple(
@@ -394,7 +395,6 @@ public class CombinatorParser implements ICqlParser {
                     ty_ref.lazy(),
                     options.between(token("{"), token("}")).optional())
                 .map(x -> new SchExpCsv(x.b, x.d == null ? Collections.emptyList() : x.d, x.c)),
-       
         tp = (token("tinkerpop")).map(x -> new SchExpTinkerpop()),
         ret =
             Parsers.or(
@@ -556,8 +556,6 @@ public class CombinatorParser implements ICqlParser {
                             x.b.b,
                             x.b.c,
                             x.c == null ? Collections.emptyList() : x.c)),
-       
-       
         check =
             Parsers.tuple(
                     token("check"),
@@ -646,7 +644,6 @@ public class CombinatorParser implements ICqlParser {
                     x ->
                         new InstExpSigma(
                             x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-       
         frozen =
             Parsers.tuple(token("frozen"), query_ref.lazy(), ident)
                 .map(x -> new InstExpFrozen(x.b, x.c)),
@@ -1740,7 +1737,6 @@ public class CombinatorParser implements ICqlParser {
         edsSigma =
             Parsers.tuple(token("sigma"), map_ref.lazy(), eds_ref.lazy())
                 .map(x -> new EdsExpSigma(x.b, x.c)),
-       
         learn =
             Parsers.tuple(token("learn"), inst_ref.lazy(), inst_ref.lazy())
                 .map(x -> new EdsExpLearn(x.b, x.c)),
@@ -2535,11 +2531,7 @@ public class CombinatorParser implements ICqlParser {
             .map(
                 x ->
                     new QueryExpRaw(
-                        x.a.c,
-                        x.a.d,
-                        x.b.b,
-                        Util.newIfNull(x.b.c),
-                        Util.newIfNull(x.b.d)));
+                        x.a.c, x.a.d, x.b.b, Util.newIfNull(x.b.c), Util.newIfNull(x.b.d)));
 
     return ret;
   }
@@ -2844,6 +2836,16 @@ public class CombinatorParser implements ICqlParser {
   private static final Reference<QueryExp> query_ref = Parser.newReference();
   private static final Reference<EdsExp> eds_ref = Parser.newReference();
 
+  private static final class ImportClause {
+    final List<String> files;
+    final int sourceOffset;
+
+    ImportClause(List<String> files, int sourceOffset) {
+      this.files = files;
+      this.sourceOffset = sourceOffset;
+    }
+  }
+
   private static Parser<Program<Exp<?>>> program(String s) {
     tyExp();
     schExp();
@@ -2860,8 +2862,10 @@ public class CombinatorParser implements ICqlParser {
     apgTransExp();
     apgSchExp();
     apgMapExp();
-    Parser<List<String>> is =
-        Parsers.tuple(token("imports"), ident.many()).map(x -> x.b).optional();
+    Parser<ImportClause> importClause =
+        Parsers.tuple(token("imports"), Parsers.INDEX, ident.many())
+            .map(x -> new ImportClause(x.c, x.b));
+    Parser<List<ImportClause>> leadingImports = importClause.many();
 
     @SuppressWarnings("unchecked")
     Parser<Quad<String, Integer, ? extends Exp<?>, Integer>> p =
@@ -2883,15 +2887,33 @@ public class CombinatorParser implements ICqlParser {
             decl("apg_schema", apg_sch_ref.get()),
             decl("apg_mapping", apg_map_ref.get()));
 
-    return Parsers.tuple(is, options, p.many())
+    Parser<Object> bodyItem = Parsers.or(importClause.map(x -> (Object) x), p.map(x -> (Object) x));
+
+    return Parsers.tuple(leadingImports, options, bodyItem.many())
         .map(
-            x ->
-                new Program(
-                    (x.c),
-                    s,
-                    x.b,
-                    q -> ((Exp) q).kind().toString(),
-                    x.a == null ? Collections.emptyList() : x.a));
+            x -> {
+              List<Quad<String, Integer, Exp<?>, Integer>> decls = new LinkedList<>();
+              List<Program.ImportSpec> imports = new LinkedList<>();
+              for (ImportClause clause : x.a) {
+                for (String path : clause.files) {
+                  imports.add(new Program.ImportSpec(path, 0, clause.sourceOffset));
+                }
+              }
+              for (Object item : x.c) {
+                if (item instanceof ImportClause) {
+                  ImportClause clause = (ImportClause) item;
+                  for (String path : clause.files) {
+                    imports.add(new Program.ImportSpec(path, decls.size(), clause.sourceOffset));
+                  }
+                } else {
+                  @SuppressWarnings("unchecked")
+                  Quad<String, Integer, Exp<?>, Integer> decl =
+                      (Quad<String, Integer, Exp<?>, Integer>) item;
+                  decls.add(decl);
+                }
+              }
+              return new Program<>(decls, s, x.b, q -> ((Exp) q).kind().toString(), imports);
+            });
   }
 
   private static Parser<Quad<String, Integer, ? extends Exp<?>, Integer>> comment() {
