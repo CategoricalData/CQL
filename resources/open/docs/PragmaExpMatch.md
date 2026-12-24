@@ -1,1 +1,0 @@
-Computes a match between graphs based on similar measures.

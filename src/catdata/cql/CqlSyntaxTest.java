@@ -26,21 +26,16 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class CqlSyntaxTest {
 
-  /** Expression classes without a constant: sixteen that the parser builds, then the rest. */
+  /** Expression classes without a constant: eleven that the parser builds, then the rest. */
   private static final Set<String> WITHOUT_A_CONSTANT =
       Set.of(
-          "EdsExpFromMySql",
-          "EdsExpFromOracle",
           "EdsExpSql",
           "EdsExpSqlNull",
-          "InstExpMsError",
           "InstExpSkolem",
           "PragmaExpToExcelInst",
           "QueryExpDeltaMigrate",
           "QueryExpSelectStar",
           "SchExpCsv",
-          "SchExpMsError",
-          "SchExpMsErrorShallow",
           "TransExpChaseReturn",
           "TransExpSkolem",
           "TyExpExcel",
@@ -119,9 +114,9 @@ class CqlSyntaxTest {
     assertEquals(Set.of("InstExpMarkdown"), unnamed);
   }
 
-  /** Issue 70: the first sixteen have a keyword and no syntax page in the generated help. */
+  /** Issue 70: the first eleven have a keyword and no syntax page in the generated help. */
   @Test
-  void leavesOutThirtyTwoExpressionClasses() throws IOException, URISyntaxException {
+  void leavesOutTwentySevenExpressionClasses() throws IOException, URISyntaxException {
     Set<String> missing = new HashSet<>(expressionClasses());
     missing.removeAll(constants());
     assertEquals(WITHOUT_A_CONSTANT, missing);
@@ -134,19 +129,14 @@ class CqlSyntaxTest {
       value = {
         "typeside T = excel | TyExpExcel",
         "typeside T = sqlNull sql | TyExpSqlNull",
-        "schema S = ms_error a b : sql | SchExpMsError",
-        "schema S = ms_error_shallow a : sql | SchExpMsErrorShallow",
         "schema S = import_csv \"x\" : sql | SchExpCsv",
         "instance I = skolem J | InstExpSkolem",
-        "instance I = ms_error a sql b | InstExpMsError",
         "transform t = skolem J | TransExpSkolem",
         "transform t = chase_return C J | TransExpChaseReturn",
         "query Q = delta F P | QueryExpDeltaMigrate",
         "query Q = select_star P | QueryExpSelectStar",
         "constraints C = sql S | EdsExpSql",
         "constraints C = sqlNull sql | EdsExpSqlNull",
-        "constraints C = from_oracle a : S | EdsExpFromOracle",
-        "constraints C = from_mysql a : S | EdsExpFromMySql",
         "command c = export_excel_instance J \"f\" | PragmaExpToExcelInst"
       })
   void hasNoConstantForSomeKeywords(String declaration, String cls) throws ParseException {

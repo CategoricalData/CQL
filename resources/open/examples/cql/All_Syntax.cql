@@ -149,7 +149,6 @@ schema s4 = dom_q q1
 schema s5 = cod_q q1
 schema s6 = dom_m m1
 schema s7 = cod_m m1
-#import_jdbc_all - see JDBCSQL example
 
 ###### Kind instance
 instance i1 = empty : s3
@@ -170,7 +169,6 @@ instance i17 = pi (identity s2) (empty : s2) { options prover = completion secon
 instance i18 = cascade_delete i1 : s3
 #random -- see delta example
 #import_jdbc -- see JDBC example
-#import_jdbc_all -- see JDBC example
 #quotient_jdbc -- see JDBC example
 #quotient_csv -- see JDBC example (yes, JDBC example)
 #import_csv -- See FinanceColim1 example

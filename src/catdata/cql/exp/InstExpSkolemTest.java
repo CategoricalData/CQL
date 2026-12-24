@@ -134,10 +134,16 @@ class InstExpSkolemTest {
                   + " (null, 'Cy', null), (null, null, 'US')");
     }
 
-    /** The import of the table, followed by the rest of a program. */
+    /** The schema of the table, the import of the table, and the rest of a program. */
     private String program(String rest) {
       return """
-          schema S = import_jdbc_all "%1$s"
+          schema S = literal : sql {
+            entities "PUBLIC.CLIENT"
+            attributes
+              ID : "PUBLIC.CLIENT" -> Integer
+              NAME : "PUBLIC.CLIENT" -> Varchar
+              COUNTRY : "PUBLIC.CLIENT" -> Varchar
+          }
           instance I = import_jdbc_direct "%1$s" "ROW_NUMBER() OVER ()" : S
           """
               .formatted(url)

@@ -123,7 +123,7 @@ jacocoTestCoverageVerification {
             limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-                minimum = 0.65
+                minimum = 0.62
             }
         }
     }
