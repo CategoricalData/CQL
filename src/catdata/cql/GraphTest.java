@@ -33,7 +33,8 @@ class GraphTest {
     assertEquals(g.dmg.toString(), g.toString());
   }
 
-  @Test
+  @SuppressWarnings("unlikely-arg-type")
+@Test
   void comparesTheGraphs() {
     Graph<String, String> g = parallel();
     assertEquals(g, parallel());

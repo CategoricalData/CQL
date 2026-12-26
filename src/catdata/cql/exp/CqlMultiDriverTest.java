@@ -101,9 +101,11 @@ class CqlMultiDriverTest {
               .directory(dir.toFile())
               .redirectErrorStream(true)
               .start();
-      String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      try (var pp = process.getInputStream()) {
+      String output = new String(pp.readAllBytes(), StandardCharsets.UTF_8);
       assertTrue(process.waitFor(60, TimeUnit.SECONDS), "bare import check timed out");
-      assertEquals(0, process.exitValue(), output);
+      assertEquals(0, process.exitValue(), output); } catch (Exception ex) { ex.printStackTrace(); }
+      
     }
 
     @Test

@@ -172,7 +172,8 @@ class CollageTest {
   @Nested
   class Equality {
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void comparesEveryComponent() {
       assertEquals(col(), col());
       assertEquals(col().hashCode(), col().hashCode());

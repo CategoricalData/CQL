@@ -2911,7 +2911,7 @@ public class CombinatorParser implements ICqlParser {
                   decls.add(decl);
                 }
               }
-              return new Program<>(decls, s, x.b, q -> ((Exp) q).kind().toString(), imports);
+              return new Program<>(decls, s, x.b, q -> ( q).kind().toString(), imports);
             });
   }
 

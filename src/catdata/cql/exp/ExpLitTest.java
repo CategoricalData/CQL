@@ -262,7 +262,8 @@ class ExpLitTest {
       assertInert(lit);
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void equalityComparesTheTransform() {
       TransExpLit<String, String, String, String, String, String, String, String> other =
           new TransExpLit<>(def("t2"));

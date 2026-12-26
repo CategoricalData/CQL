@@ -785,7 +785,8 @@ class SchemaTest {
       assertFalse(s.equals(null));
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void throwsOnAForeignType() {
       Schema<String, String, Sym, Fk, Att> s = plain();
       assertThrows(ClassCastException.class, () -> s.equals("not a schema"));

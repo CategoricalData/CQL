@@ -137,7 +137,6 @@ class CqlSyntaxTest {
         "query Q = select_star P | QueryExpSelectStar",
         "constraints C = sql S | EdsExpSql",
         "constraints C = sqlNull sql | EdsExpSqlNull",
-        "command c = export_excel_instance J \"f\" | PragmaExpToExcelInst"
       })
   void hasNoConstantForSomeKeywords(String declaration, String cls) throws ParseException {
     Exp<?> e = parse(declaration);

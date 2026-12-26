@@ -668,7 +668,8 @@ class TypeSideTest {
       assertFalse(ts.equals(null));
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void throwsOnAForeignType() {
       // equals casts its argument to TypeSide without checking its class.
       TypeSide<String, String> ts = bools();

@@ -20,7 +20,8 @@ class CommentTest {
     assertTrue(c.isMarkdown);
   }
 
-  @Test
+  @SuppressWarnings("unlikely-arg-type")
+@Test
   void comparesTheTextAndTheFormat() {
     Comment c = new Comment("a", true);
     assertEquals(c, new Comment("a", true));

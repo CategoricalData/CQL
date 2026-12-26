@@ -404,7 +404,8 @@ class TransformTest {
   @Nested
   class Equality {
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void comparesTheFunctionsByIdentity() {
       Mapped t = collapse();
       assertTrue(t.equals(t));

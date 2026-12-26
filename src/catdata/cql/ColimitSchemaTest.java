@@ -1222,7 +1222,8 @@ class ColimitSchemaTest {
       assertEquals(c, c.renameEntity(PERSON, "Human", false).first);
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void isReflexiveAndRejectsNullAndForeignTypes() {
       ColimitSchema<String> c = coproduct();
       assertTrue(c.equals(c));

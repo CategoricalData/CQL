@@ -115,7 +115,8 @@ class KindCtxTest {
     }
   }
 
-  @Test
+  @SuppressWarnings("unlikely-arg-type")
+@Test
   void isEqualToItselfAndNotToOtherObjects() {
     var a = ctx();
     assertEquals(a, a);

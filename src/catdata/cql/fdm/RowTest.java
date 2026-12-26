@@ -237,7 +237,8 @@ class RowTest {
       assertEquals(row, row);
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void notEqualToDifferentType() {
       assertFalse(singleRow().equals("not a row"));
     }

@@ -735,7 +735,8 @@ class QueryTest {
       assertTrue(q.equals(q));
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void rejectsNullAndForeignTypes() {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
       assertFalse(q.equals(null));
@@ -1187,7 +1188,8 @@ class QueryTest {
       assertEquals(agg().hashCode(), agg().hashCode());
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void equalsIsReflexiveAndRejectsNullAndForeignTypes() {
       Agg<String, String, Sym, Fk, Att> a = agg();
       assertTrue(a.equals(a));

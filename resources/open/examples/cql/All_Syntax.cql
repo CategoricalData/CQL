@@ -168,11 +168,6 @@ instance i16 = frozen q3 Q
 instance i17 = pi (identity s2) (empty : s2) { options prover = completion second_prover = completion}
 instance i18 = cascade_delete i1 : s3
 #random -- see delta example
-#import_jdbc -- see JDBC example
-#quotient_jdbc -- see JDBC example
-#quotient_csv -- see JDBC example (yes, JDBC example)
-#import_csv -- See FinanceColim1 example
-#quotient_query - see Link example
 
 instance i13 = literal : s3 {
 	generators

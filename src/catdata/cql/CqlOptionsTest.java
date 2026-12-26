@@ -326,7 +326,8 @@ class CqlOptionsTest {
   @Nested
   class Equality {
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void comparesTheOptions() {
       CqlOptions a = new CqlOptions(ProverName.free);
       CqlOptions b = new CqlOptions(ProverName.free);

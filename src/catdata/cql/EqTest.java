@@ -69,7 +69,8 @@ class EqTest {
   @Nested
   class Equality {
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void comparesTheContextAndBothSides() {
       var e = eq(Map.of("x", N), v("x"), c("a"));
       assertEquals(e, eq(Map.of("x", N), v("x"), c("a")));

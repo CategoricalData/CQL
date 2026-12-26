@@ -20,7 +20,8 @@ class ItTest {
     assertEquals("id0", new It().next().toString());
   }
 
-  @Test
+  @SuppressWarnings("unlikely-arg-type")
+@Test
   void comparesNamesByTheirText() {
     It.ID a = new It().next();
     It.ID b = new It().next();

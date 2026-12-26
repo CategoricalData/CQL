@@ -781,7 +781,8 @@ class MappingTest {
       assertEquals(f().hashCode(), f().hashCode());
     }
 
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void isReflexiveAndRejectsNullAndForeignTypes() {
       Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m = f();
       assertTrue(m.equals(m));

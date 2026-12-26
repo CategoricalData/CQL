@@ -287,7 +287,8 @@ class ConstraintsTest {
      * Each constraint is checked against its schema when built, so every constraint here is one
      * that its schema has: two over KEYED, and one over E, which both schemas have.
      */
-    @Test
+    @SuppressWarnings("unlikely-arg-type")
+	@Test
     void comparesTheEdsInOrderAndTheSchema() {
       ED valueKey =
           new ED(
