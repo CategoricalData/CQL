@@ -20,11 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-// TODO: cql cache hashcode for term?
-
-// TODO: cql maybe easier to check queries by translation into mappings?
-
-// TODO: cql add abort functionality
 
 // no java here!
 public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk, Att, Gen, Sk> {

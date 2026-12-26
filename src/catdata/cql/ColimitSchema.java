@@ -66,7 +66,6 @@ public class ColimitSchema<N> implements Semantics {
     return warnings;
   }
 
-  // TODO: should be triple that also returns mappings
   public Triple<ColimitSchema<N>, Mapping, Mapping> renameEntity(
       String src, String dst, boolean checkJava) {
     if (!schemaStr.ens.contains(src)) {
@@ -166,9 +165,7 @@ public class ColimitSchema<N> implements Semantics {
           }
         };
     Schema<String, String, Sym, Fk, Att> schemaStr2 =
-        new Schema<>(ty, ens, atts, fks, eqs, dp, checkJava); // TODO
-    // cql
-    // java
+        new Schema<>(ty, ens, atts, fks, eqs, dp, checkJava); 
     Map<String, String> ensM = (new LinkedHashMap<>(schemaStr.ens.size()));
     for (String k : schemaStr.ens) {
       ensM.put(k, k.equals(src) ? dst : k);
@@ -1220,7 +1217,6 @@ public class ColimitSchema<N> implements Semantics {
     }
   }
 
-  // TODO this one
   public ColimitSchema(
       TypeSide<String, Sym> ty,
       Map<N, Schema<String, String, Sym, Fk, Att>> nodes,

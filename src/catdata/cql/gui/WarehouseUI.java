@@ -74,7 +74,6 @@ public class WarehouseUI<N, T> {
       return """
 					options
 							require_consistency=false
-							allow_sql_import_all_unsafe=true
 							sql_constraints_simple=true
 							simplify_names=false
 							allow_aggregation_unsafe=true
@@ -811,10 +810,7 @@ public class WarehouseUI<N, T> {
     JComboBox<Example> exampleBox = new JComboBox<>();
     exampleBox.addItem(new SynchExample());
     exampleBox.addItem(new SynchExampleHidden());
-    exampleBox.addItem(new SynchExampleSql());
-    exampleBox.addItem(new SynchExample2());
     exampleBox.addItem(new PharmaExample());
-    exampleBox.addItem(new NISTExample());
     exampleBox.addItem(new EHRExample());
     // exampleBox.addItem(new OilExample());
 

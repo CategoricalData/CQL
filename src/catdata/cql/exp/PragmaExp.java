@@ -106,7 +106,6 @@ public abstract class PragmaExp extends Exp<Pragma> {
 
     public R visit(P params, PragmaExpTinkerpop exp);
 
-    public <X, Y> R visit(P params, PragmaExpToExcelInst<X, Y> pragmaExpToExcel);
   }
 
   public abstract <R, P, E extends Exception> R accept(P params, PragmaExpVisitor<R, P, E> v)

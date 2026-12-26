@@ -206,8 +206,6 @@ public class CqlHelp {
         return "This string will be used in JDBC-related expressions when the JDBC string is the empty string.";
       case jdbc_export_truncate_after:
         return "Truncates column names during SQL export to the given length.";
-      case jdbc_no_distinct_unsafe:
-        return "Used with import_jdbc_all.  Setting to false omits DISTINCTifying the set of rows given to CQL during the import process.  Certain SQL datatypes such as blobs do not support the comparison operation required by DISTINCT.";
       case jdbc_query_export_convert_type:
         return "Defines the SQL quasi-type to be used with CONVERT statements when emitting SQL for CQL queries.  A good initial guess is VARCHAR for H2 and CHAR for MySQL.";
       case js_env_name:
@@ -263,8 +261,6 @@ public class CqlHelp {
         return "Stops CQL on instance literals below the divergence limit, that have cyclic schemas without equations and an instance with generators but no equations.";
       case csv_entity_name:
         return "The entity name to use for imported CSV files with inferred schemas.";
-      case allow_sql_import_all_unsafe:
-        return "Allows the sql_import_all primitive to be used (can result in unsoundness).";
       case graal_language:
         return "Specifies which external language to use with graalvm.";
       case import_sql_direct_prefix:

@@ -117,7 +117,7 @@ public class ED {
     if (!Util.union(l2, u).isEmpty()) {
       sb.append("(" + Util.sep(Util.union(l2, u), " & ") + ")");
     } else {
-      sb.append("$true"); // TODO
+      sb.append("$true"); 
     }
     sb.append(")))");
 
@@ -180,7 +180,7 @@ public class ED {
     if (!Util.union(l2, u).isEmpty()) {
       sb.append("(" + Util.sep(Util.union(l2, u), " & ") + ")");
     } else {
-      sb.append("$true"); // TODO
+      sb.append("$true"); 
     }
     sb.append("))");
 
@@ -826,7 +826,6 @@ public class ED {
         return set;
       }
     }
-    // TODO: reverse of this
     return null;
   }
 
@@ -913,7 +912,6 @@ public class ED {
         return set;
       }
     }
-    // TODO: reverse of this
     return null;
   }
 

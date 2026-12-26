@@ -490,7 +490,7 @@ public class CombinatorParser implements ICqlParser {
                     x ->
                         new PragmaExpToCsvInst(
                             x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-        excelInst =
+       /* excelInst =
             Parsers.tuple(
                     token("export_excel_instance"),
                     inst_ref.lazy(),
@@ -499,7 +499,7 @@ public class CombinatorParser implements ICqlParser {
                 .map(
                     x ->
                         new PragmaExpToExcelInst(
-                            x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
+                            x.b, x.c, x.d == null ? Collections.emptyList() : x.d)), */
         csvTrans =
             Parsers.tuple(
                     token("export_csv_transform"),
@@ -586,7 +586,6 @@ public class CombinatorParser implements ICqlParser {
                 js,
                 proc,
                 jdbcInst,
-                excelInst,
                 rdfInst,
                 tp,
                 tpe,

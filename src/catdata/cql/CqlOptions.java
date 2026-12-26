@@ -62,7 +62,6 @@ public final class CqlOptions {
 
   public enum CqlOption {
     maedmax_path,
-    allow_sql_import_all_unsafe,
     jena_reasoner,
     allow_aggregation_unsafe,
     import_sql_direct_prefix,
@@ -126,7 +125,6 @@ public final class CqlOptions {
     map_nulls_arbitrarily_unsafe,
     jdbc_default_class,
     jdbc_default_string,
-    jdbc_no_distinct_unsafe,
     toCoQuery_max_term_size,
     program_allow_nontermination_unsafe,
     completion_precedence,
@@ -275,7 +273,6 @@ public final class CqlOptions {
       case tinkerpop_port -> 8182;
       case tinkerpop_graph_name -> "g";
       case bitsy_db_path -> ".";
-      case allow_sql_import_all_unsafe -> true;
       case allow_aggregation_unsafe -> false;
       case csv_entity_name -> "E";
       case import_sql_direct_prefix -> "";
@@ -295,7 +292,6 @@ public final class CqlOptions {
       case jdbc_quote_char -> "\"";
       case simple_query_entity -> "Q";
       case program_allow_nonconfluence_unsafe -> false;
-      case jdbc_no_distinct_unsafe -> false;
       case jdbc_export_truncate_after -> -1;
       case prepend_entity_on_ids -> true;
       case import_null_on_err_unsafe -> false;
@@ -424,7 +420,6 @@ public final class CqlOptions {
       case left_bias -> op.getBoolean(map);
       case static_timeout -> op.getLong(map);
       case jena_reasoner -> op.getString(map);
-      case allow_sql_import_all_unsafe -> op.getBoolean(map);
       case import_sql_direct_prefix -> op.getString(map);
       case check_warn_instead_of_fail -> op.getBoolean(map);
       case sql_constraints_simple -> op.getBoolean(map);
@@ -439,7 +434,6 @@ public final class CqlOptions {
       case check_command_export_file -> op.getString(map);
       case program_allow_nonconfluence_unsafe -> op.getBoolean(map);
       case jdbc_query_export_convert_type -> op.getString(map);
-      case jdbc_no_distinct_unsafe -> op.getBoolean(map);
       case jdbc_export_truncate_after -> op.getInteger(map);
       case prepend_entity_on_ids -> op.getBoolean(map);
       case import_null_on_err_unsafe -> op.getBoolean(map);

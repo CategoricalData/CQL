@@ -105,7 +105,6 @@ public CqlJs(
 
   private synchronized Object apply(Sym name, List<Object> args) {
     try {
-      // TODO cql check inputs and outputs here?
       return invoke(syms.get(name).second, iso2.get(name), args.toArray());
     } catch (Throwable e) {
       e.printStackTrace();

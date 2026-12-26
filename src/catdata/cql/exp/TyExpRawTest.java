@@ -131,9 +131,9 @@ class TyExpRawTest {
           Set.of("zero : Nat", "succ : Nat -> Nat", "plus : Nat,Nat -> Nat")
               .contains(raw.get("functions").get(0).toString()));
       assertEquals(2, raw.get("equations").size());
-      assertEquals("Str = java.lang.String", raw.get("java_types").get(0).toString());
-      assertEquals("Str = x => x", raw.get("java_constants").get(0).toString());
-      assertEquals("cat : Str,Str -> Str", raw.get("java_functions").get(0).toString());
+      assertEquals("Str = java.lang.String", raw.get("external_types").get(0).toString());
+      assertEquals("Str = x => x", raw.get("external_constants").get(0).toString());
+      assertEquals("cat : Str,Str -> Str", raw.get("external_functions").get(0).toString());
     }
 
     @Test

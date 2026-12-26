@@ -117,7 +117,7 @@ public class SchExpCsv extends SchExp {
     String vc = "String";
     for (File xx : files) {
       if (xx.toString().startsWith(".") || xx.toString().contains(".DS_Store")) continue;
-      try (Reader r = InstExpCsv.csvReader(new FileInputStream(xx));
+      try (var dd = new FileInputStream(xx); Reader r = InstExpCsv.csvReader(dd);
           CSVReader reader =
               new CSVReaderBuilder(r)
                   .withCSVParser(parser)

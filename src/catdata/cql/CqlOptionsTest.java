@@ -108,7 +108,7 @@ class CqlOptionsTest {
               .filter(op -> op.toString().contains("unsafe") && Boolean.TRUE.equals(dflt(op)))
               .collect(Collectors.toSet());
       assertEquals(
-          Set.of(CqlOption.allow_sql_import_all_unsafe, CqlOption.allow_java_eqs_unsafe), on);
+          Set.of(CqlOption.allow_java_eqs_unsafe), on);
     }
   }
 

@@ -204,13 +204,13 @@ public final class TyExpRaw extends TyExp implements Raw {
     for (Pair<LocStr, String> p : java_parser_string) {
       jc.add(
           new InteriorLabel<>(
-                  "java_constants",
+                  "external_constants",
                   new Pair<>(p.first.str, p.second),
                   p.first.loc,
                   x -> x.first + " = " + x.second)
               .conv());
     }
-    raw.put("java_constants", jc);
+    raw.put("external_constants", jc);
 
     List<InteriorLabel<Object>> jf = new LinkedList<>();
     raw.put("java_functions", jf);

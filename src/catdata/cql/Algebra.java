@@ -263,15 +263,9 @@ public abstract class Algebra<
     }
   }
 
-  /*
-   * @SuppressWarnings("unchecked") public <Ty, En, Sym, Fk, Att, Gen, Sk>
-   * Collage<Ty, En, Sym, Fk, Att, Gen, Sk> convert() { return (Collage<Ty, En,
-   * Sym, Fk, Att, Gen, Sk>) this; }
-   */
 
   public abstract Schema<Ty, En, Sym, Fk, Att> schema();
 
-  // TODO cql cant validate algebras bc are not dps
 
   public abstract boolean hasNulls();
 

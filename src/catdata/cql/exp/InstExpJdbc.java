@@ -149,7 +149,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
    * declares, and the id column, which only numbers the rows of a direct import, imports onto no
    * attribute, so null. The declared type is not checked against the column's, because drivers do
    * not agree with themselves: SQLite reports a {@code numeric} column as {@code FLOAT} to {@code
-   * import_jdbc_all} and as {@code NUMERIC} here.
+   * import_jdbc_all} and as {@code NUMERIC} here.  TODO: check this comment, now that import_jdbc_all is gone.
    */
   private Att attributeOf(
       String en,

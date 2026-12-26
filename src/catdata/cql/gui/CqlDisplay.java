@@ -466,8 +466,6 @@ public final class CqlDisplay implements Disp {
             return "quotient";
           } else if (ret.startsWith("coproduct")) {
             return "coproduct";
-          } else if (ret.startsWith("coproduct_sigma")) {
-            return "coproduct_sigma";
           } else if (ret.contains(" ")) {
             return ret.substring(0, ret.indexOf(" "));
           } else if (ret.length() > 16) {
