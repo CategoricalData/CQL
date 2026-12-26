@@ -20,7 +20,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /** Shared helpers for the tests of {@code catdata.cql.exp}. */
-final class ExpTestHelpers {
+public final class ExpTestHelpers {
 
   private ExpTestHelpers() {}
 
@@ -33,7 +33,7 @@ final class ExpTestHelpers {
           CqlOption.talg_reduction);
 
   /** Parses a program with the parser the IDE uses. */
-  static Program<Exp<?>> parse(String program) throws ParseException {
+  public static Program<Exp<?>> parse(String program) throws ParseException {
     return CqlParserFactory.getParser().parseProgram(program);
   }
 
@@ -55,7 +55,7 @@ final class ExpTestHelpers {
    * because once the 30 s timeout fires it interrupts the thread it stops, which then leaves the
    * call where it was stuck.
    */
-  static CqlMultiDriver run(String program) throws ParseException {
+  public static CqlMultiDriver run(String program) throws ParseException {
     CqlMultiDriver d = new CqlMultiDriver(parse(program), null);
     Thread watchdog =
         new Thread(
@@ -80,6 +80,7 @@ final class ExpTestHelpers {
 
   /** The value a run bound to a name, after asserting the run had no errors. */
   @SuppressWarnings("unchecked")
+public
   static <X> X value(CqlMultiDriver d, String name, Kind kind) {
     assertTrue(d.exn.isEmpty(), () -> d.exn + threadsOfATimeout(d));
     return (X) d.env.defs.get(name, kind);
@@ -132,7 +133,7 @@ final class ExpTestHelpers {
   }
 
   /** Runs a program and returns the value bound to a name, asserting the run had no errors. */
-  static <X> X eval(String program, String name, Kind kind) throws ParseException {
+  public static <X> X eval(String program, String name, Kind kind) throws ParseException {
     return value(run(program), name, kind);
   }
 
@@ -146,7 +147,7 @@ final class ExpTestHelpers {
   }
 
   /** Runs a program and returns the message of its only error. */
-  static String error(String program) throws ParseException {
+  public static String error(String program) throws ParseException {
     return error(run(program));
   }
 

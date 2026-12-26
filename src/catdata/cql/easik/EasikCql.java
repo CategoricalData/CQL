@@ -1,13 +1,5 @@
-package catdata.cql.exp;
+package catdata.cql.easik;
 
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.Schema;
-import catdata.cql.Term;
-import catdata.cql.exp.EdsExpRaw.EdExpRaw;
-import catdata.cql.exp.SchExp.SchExpVar;
-import catdata.cql.exp.TyExp.TyExpVar;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -16,11 +8,27 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+
+import catdata.Pair;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.Schema;
+import catdata.cql.Term;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.EdsExpRaw;
+import catdata.cql.exp.EdsExpRaw.EdExpRaw;
+import catdata.cql.exp.RawTerm;
+import catdata.cql.exp.SchExp;
+import catdata.cql.exp.SchExp.SchExpVar;
+import catdata.cql.exp.SchExpRaw;
+import catdata.cql.exp.TyExp.TyExpVar;
 
 public class EasikCql {
 
