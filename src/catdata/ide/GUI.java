@@ -1,18 +1,5 @@
 package catdata.ide;
 
-import catdata.Pair;
-import catdata.TemporaryFiles;
-import catdata.Unit;
-import catdata.Util;
-import catdata.cql.CqlTester;
-import catdata.cql.exp.CqlEnv;
-import catdata.cql.gui.CqlCodeEditor;
-import catdata.cql.gui.WarehouseUI;
-import catdata.ide.IdeOptions.IdeOption;
-import catdata.nested.NraViewer;
-import easik.Easik;
-import easik.ui.menu.popup.ImportSketchAction;
-import gnu.trove.map.hash.THashMap;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dialog;
@@ -30,14 +17,19 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.FilenameFilter;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.Vector;
+import java.util.function.Function;
+
 import javax.swing.ComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -51,6 +43,24 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileFilter;
+
+import catdata.Pair;
+import catdata.TemporaryFiles;
+import catdata.Unit;
+import catdata.Util;
+import catdata.cql.CqlTester;
+import catdata.cql.exp.CqlEnv;
+import catdata.cql.exp.EasikCql;
+import catdata.cql.gui.CqlCodeEditor;
+import catdata.cql.gui.WarehouseUI;
+import catdata.ide.IdeOptions.IdeOption;
+import catdata.nested.NraViewer;
+import easik.Easik;
+import easik.ui.ApplicationFrame;
+import easik.ui.JUtils;
+import easik.ui.menu.FileSaveAction;
+import easik.ui.menu.popup.ImportSketchAction;
+import gnu.trove.map.hash.THashMap;
 
 public class GUI extends JPanel {
   private static final long serialVersionUID = 1L;
@@ -222,7 +232,7 @@ public class GUI extends JPanel {
 
     MenuItem easikItem = new MenuItem("EASIK");
     toolsMenu.add(easikItem);
-    easikItem.addActionListener(x -> easik.Easik.main(new String[0]));
+    easikItem.addActionListener(x -> easik.Easik.main(new String[0], getEasik()));
 
     // MenuItem validator = new MenuItem("SQL Validator");
     // toolsMenu.add(validator);
@@ -255,6 +265,101 @@ public class GUI extends JPanel {
 
     return toolsMenu;
   }
+
+  //run on event dispatch thread?
+  private static Function<ApplicationFrame,JComboBox> getEasik() {
+	return (tthis) -> {
+		var toCqlButton = tthis.toCqlButton;
+		var fromCqlButton = tthis.fromCqlButton;
+		  if (GUI.topFrame == null) {
+		      toCqlButton.setEnabled(false);
+		    }
+		    toCqlButton.addActionListener(x -> {
+		      // the document is written to a temporary copy for CQL, deleted once it has been read
+		      Path selFile = null;
+		      try {
+		        selFile = TemporaryFiles.file("cql_easik", Language.CQL.fileExtension());
+		        FileSaveAction.saveFileCql(tthis.getOverview(), selFile.toFile());
+		        String str = GuiUtil.readFile(selFile.toFile());
+		        if (str == null) {
+		          return;
+		        }
+		        GUI.newAction(tthis.getOverview().getDocInfo().getName(), EasikCql.easikToCql(str), Language.CQL);
+		        GUI.topFrame.toFront();
+		        GUI.topFrame.requestFocus();
+		      } catch (IOException e1) {
+		        e1.printStackTrace();
+		        JOptionPane.showMessageDialog(null, "Error, could not create temporary file to transfer to CQL");
+		      } finally {
+		        TemporaryFiles.delete(selFile);
+		      }
+		    });
+
+		    if (GUI.topFrame == null) {
+		      fromCqlButton.setEnabled(false);
+		    }
+		    fromCqlButton.addActionListener(x -> {
+		      // the transfer goes through a temporary copy, deleted once it has been read; the document
+		      // opened from it has no file of its own
+		      Path selFile = null;
+		      try {
+		        Pair<CqlEnv, String> p = GUI.getCurrent();
+		        if (p == null) {
+		          return;
+		        } else if (p.first == null) {
+		          JOptionPane.showMessageDialog(null, "Please run the CQL program first");
+		          return;
+		        }
+		        Set<String> warnings = new HashSet<>();
+		        String str = EasikCql.cqlToEasik(p.first, p.second, warnings);
+		        selFile = TemporaryFiles.file("cql_easik", "easik", str);
+		        if (!warnings.isEmpty()) {
+		          JOptionPane.showMessageDialog(null,
+		              new CodeTextPanel("CQL to EASIK warnings", Util.sep(warnings, "\n")));
+		        }
+		        tthis.getOverview().openOverviewCopy(selFile.toFile());
+		      } catch (IOException e1) {
+		        e1.printStackTrace();
+		        JOptionPane.showMessageDialog(null, "Error, could not create temporary file to transfer from CQL");
+		      } finally {
+		        TemporaryFiles.delete(selFile);
+		      }
+		    });
+
+		    List<Example> l = new LinkedList<>();
+		    l.addAll(Examples.getExamples(Language.EASIK));
+		    l.addAll(Examples.getExamples(Language.SKETCH));
+		    JComboBox<Example> box = new JComboBox<>(l.toArray(new Example[0]));
+		    box.setSelectedIndex(-1);
+		    box.addActionListener((ActionEvent e) -> {
+		      Example ex = (Example) box.getSelectedItem();
+		      boolean proceed = true;
+		      if (tthis.getOverview().getDirty()) {
+		        proceed = JUtils.confirmLoss(tthis);
+		      }
+		      if (!proceed) {
+		        return;
+		      }
+		      // a temporary copy of the example, deleted once it has been read; a document opened from it has
+		      // no file of its own
+		      Path selFile = null;
+		      try {
+		        selFile = TemporaryFiles.file("cql_easik", ex.lang().fileExtension(), ex.getText());
+		        if (ex.lang().equals(Language.EASIK)) {
+		          tthis.getOverview().openOverviewCopy(selFile.toFile());
+		        } else if (ex.lang().equals(Language.SKETCH)) {
+		          new ImportSketchAction(tthis._popupPosition, tthis._overview).actionPerformed0(selFile.toFile());
+		        }
+		      } catch (IOException e1) {
+		        e1.printStackTrace();
+		        JOptionPane.showMessageDialog(null, "Error, could not create temporary file for example");
+		      } finally {
+		        TemporaryFiles.delete(selFile);
+		      }
+		    });
+		    return box;
+	};
+}
 
   @SuppressWarnings("deprecation")
   private static Menu makeEditMenu() {
@@ -919,7 +1024,7 @@ public class GUI extends JPanel {
       title = "Untitled " + untitled_count + "." + lang.fileExtension();
     }
     if (lang.equals(Language.EASIK) || lang.equals(Language.SKETCH)) {
-      easik.Easik.main(new String[0]);
+      easik.Easik.main(new String[0], getEasik());
       return untitled_count;
     }
     CodeEditor<?, ?, ?> c = lang.createEditor(title, untitled_count, content);

@@ -681,7 +681,7 @@ public class EasikCql {
       }
       ret = "typeside SqlTypeSide = sql \n\n" + ret2;
       if (!warnings.isEmpty()) {
-        ret += "/* Warnings:\n\n" + Util.sep(warnings, "\n") + "\n*/";
+        ret += "# Warnings:\n\n#" + Util.sep(warnings, "\n#") + "\n";
       }
       return ret;
     } catch (Exception e) {
