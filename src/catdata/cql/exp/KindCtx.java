@@ -27,44 +27,26 @@ public class KindCtx<V, G, T, S, I, H, F, Q, P, C, SC, ED, AT, AI, AM, ASch, AMa
   public final Map<V, AMap> apgmappings = Util.mk();
 
   public Map<V, ?> get(Kind kind) {
-    switch (kind) {
-      case INSTANCE:
-        return insts;
-      case MAPPING:
-        return maps;
-      case SCHEMA:
-        return schs;
-      case TRANSFORM:
-        return trans;
-      case TYPESIDE:
-        return tys;
-      case QUERY:
-        return qs;
-      case PRAGMA:
-        return ps;
-      case GRAPH:
-        return gs;
-      case COMMENT:
-        return cs;
-      case SCHEMA_COLIMIT:
-        return scs;
-      case CONSTRAINTS:
-        return eds;
-      case THEORY_MORPHISM:
-        return tms;
-      case APG_instance:
-        return apgis;
-      case APG_morphism:
-        return apgms;
-      case APG_typeside:
-        return apgts;
-      case APG_mapping:
-        return apgmappings;
-      case APG_schema:
-        return apgschemas;
-      default:
-        throw new RuntimeException();
-    }
+    return switch (kind) {
+	case INSTANCE -> insts;
+	case MAPPING -> maps;
+	case SCHEMA -> schs;
+	case TRANSFORM -> trans;
+	case TYPESIDE -> tys;
+	case QUERY -> qs;
+	case PRAGMA -> ps;
+	case GRAPH -> gs;
+	case COMMENT -> cs;
+	case SCHEMA_COLIMIT -> scs;
+	case CONSTRAINTS -> eds;
+	case THEORY_MORPHISM -> tms;
+	case APG_instance -> apgis;
+	case APG_morphism -> apgms;
+	case APG_typeside -> apgts;
+	case APG_mapping -> apgmappings;
+	case APG_schema -> apgschemas;
+	default -> throw new RuntimeException();
+	};
   }
 
   public Object get(V k, Kind kind) {
@@ -74,60 +56,25 @@ public class KindCtx<V, G, T, S, I, H, F, Q, P, C, SC, ED, AT, AI, AM, ASch, AMa
   @SuppressWarnings("unchecked")
   public void put(V k, Kind kind, Object o) {
     switch (kind) {
-      case INSTANCE:
-        insts.put(k, (I) o);
-        break;
-      case MAPPING:
-        maps.put(k, (F) o);
-        break;
-      case SCHEMA:
-        schs.put(k, (S) o);
-        break;
-      case TRANSFORM:
-        trans.put(k, (H) o);
-        break;
-      case TYPESIDE:
-        tys.put(k, (T) o);
-        break;
-      case QUERY:
-        qs.put(k, (Q) o);
-        break;
-      case PRAGMA:
-        ps.put(k, (P) o);
-        break;
-      case GRAPH:
-        gs.put(k, (G) o);
-        break;
-      case COMMENT:
-        cs.put(k, (C) o);
-        break;
-      case SCHEMA_COLIMIT:
-        scs.put(k, (SC) o);
-        break;
-      case CONSTRAINTS:
-        eds.put(k, (ED) o);
-        break;
-      case THEORY_MORPHISM:
-        tms.put(k, o);
-        break;
-      case APG_instance:
-        apgis.put(k, (AI) o);
-        break;
-      case APG_morphism:
-        apgms.put(k, (AM) o);
-        break;
-      case APG_typeside:
-        apgts.put(k, (AT) o);
-        break;
-      case APG_schema:
-        apgschemas.put(k, (ASch) o);
-        break;
-      case APG_mapping:
-        apgmappings.put(k, (AMap) o);
-        break;
-      default:
-        throw new RuntimeException();
-    }
+	case INSTANCE -> insts.put(k, (I) o);
+	case MAPPING -> maps.put(k, (F) o);
+	case SCHEMA -> schs.put(k, (S) o);
+	case TRANSFORM -> trans.put(k, (H) o);
+	case TYPESIDE -> tys.put(k, (T) o);
+	case QUERY -> qs.put(k, (Q) o);
+	case PRAGMA -> ps.put(k, (P) o);
+	case GRAPH -> gs.put(k, (G) o);
+	case COMMENT -> cs.put(k, (C) o);
+	case SCHEMA_COLIMIT -> scs.put(k, (SC) o);
+	case CONSTRAINTS -> eds.put(k, (ED) o);
+	case THEORY_MORPHISM -> tms.put(k, o);
+	case APG_instance -> apgis.put(k, (AI) o);
+	case APG_morphism -> apgms.put(k, (AM) o);
+	case APG_typeside -> apgts.put(k, (AT) o);
+	case APG_schema -> apgschemas.put(k, (ASch) o);
+	case APG_mapping -> apgmappings.put(k, (AMap) o);
+	default -> throw new RuntimeException();
+	}
   }
 
   public Set<V> keySet() {
@@ -154,43 +101,60 @@ public class KindCtx<V, G, T, S, I, H, F, Q, P, C, SC, ED, AT, AI, AM, ASch, AMa
 
   public int size(Kind k) {
     switch (k) {
-      case COMMENT:
-        return cs.size();
-      case CONSTRAINTS:
-        return eds.size();
-      case GRAPH:
-        return gs.size();
-      case INSTANCE:
-        return insts.size();
-      case MAPPING:
-        return maps.size();
-      case PRAGMA:
-        return ps.size();
-      case QUERY:
-        return qs.size();
-      case SCHEMA:
-        return schs.size();
-      case SCHEMA_COLIMIT:
-        return scs.size();
-      case TRANSFORM:
-        return trans.size();
-      case TYPESIDE:
-        return tys.size();
-      case THEORY_MORPHISM:
-        return tms.size();
-      case APG_instance:
-        return apgis.size();
-      case APG_morphism:
-        return apgms.size();
-      case APG_typeside:
-        return apgts.size();
-      case APG_schema:
-        return apgschemas.size();
-      case APG_mapping:
-        return apgmappings.size();
-      default:
-        break;
-    }
+	case COMMENT -> {
+		return cs.size();
+	}
+	case CONSTRAINTS -> {
+		return eds.size();
+	}
+	case GRAPH -> {
+		return gs.size();
+	}
+	case INSTANCE -> {
+		return insts.size();
+	}
+	case MAPPING -> {
+		return maps.size();
+	}
+	case PRAGMA -> {
+		return ps.size();
+	}
+	case QUERY -> {
+		return qs.size();
+	}
+	case SCHEMA -> {
+		return schs.size();
+	}
+	case SCHEMA_COLIMIT -> {
+		return scs.size();
+	}
+	case TRANSFORM -> {
+		return trans.size();
+	}
+	case TYPESIDE -> {
+		return tys.size();
+	}
+	case THEORY_MORPHISM -> {
+		return tms.size();
+	}
+	case APG_instance -> {
+		return apgis.size();
+	}
+	case APG_morphism -> {
+		return apgms.size();
+	}
+	case APG_typeside -> {
+		return apgts.size();
+	}
+	case APG_schema -> {
+		return apgschemas.size();
+	}
+	case APG_mapping -> {
+		return apgmappings.size();
+	}
+	default -> {
+	}
+	}
     return Util.anomaly();
   }
 

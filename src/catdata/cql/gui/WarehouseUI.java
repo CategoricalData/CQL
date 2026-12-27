@@ -142,25 +142,27 @@ public class WarehouseUI<N, T> {
       // String ret = "";
 
       switch (w) {
-        case Master_instance:
-          return Color.white;
-        // case SOURCE_Enriched_instance:
-        // return Color.;
-        case SOURCE_Instance:
-          return Color.black;
-        case SOURCE_Migrated_instance:
-          return Color.DARK_GRAY;
-        case Unioned_instance:
-          return Color.gray;
-        case Universal_instance:
-          return Color.LIGHT_GRAY;
-
-        case SOURCE_Roundtrip_instance:
-          return Color.gray;
-        default:
-          break;
-      }
-      ;
+	  case Master_instance -> {
+		return Color.white;
+	  }
+	  case SOURCE_Instance -> {
+		return Color.black;
+	  }
+	  case SOURCE_Migrated_instance -> {
+		return Color.DARK_GRAY;
+	  }
+	  case Unioned_instance -> {
+		return Color.gray;
+	  }
+	  case Universal_instance -> {
+		return Color.LIGHT_GRAY;
+	  }
+	  case SOURCE_Roundtrip_instance -> {
+		return Color.gray;
+	  }
+	  default -> {
+	  }
+	  }
       return Color.PINK;
     }
 
@@ -168,78 +170,90 @@ public class WarehouseUI<N, T> {
       // String ret = "";
 
       switch (w) {
-        case Master_instance:
-          return "Master";
-        case Master_schema:
-          break;
-        case POINT:
-          return "";
-        case SOURCE:
-          break;
-        case SOURCE_Constraints:
-          break;
-        case SOURCE_Enriched_instance:
-          return name + " enriched";
-        case SOURCE_Inclusion_mapping:
-          return "sigma";
-        case SOURCE_Instance:
-          return name;
-        case SOURCE_Migrated_constraints:
-          break;
-        case SOURCE_Migrated_instance:
-          return name + " migrated";
-        case SOURCE_Projection_query:
-          break;
-        case SOURCE_Roundtrip_instance:
-          return name + " roundtrip";
-        case SOURCE_Roundtrip_lineage:
-          return "lineage";
-        case SOURCE_Schema:
-          break;
-        case Source_exchange:
-          break;
-        case Sources:
-          break;
-        case Summary:
-          break;
-        case TARGET:
-          break;
-        case TARGET_Constraints:
-          break;
-        case TARGET_Instance:
-          break;
-        case TARGET_Query:
-          break;
-        case TARGET_Roundtrip_instance:
-          break;
-        case TARGET_Roundtrip_lineage:
-          break;
-        case TARGET_Schema:
-          break;
-        case TARGET_Verification:
-          break;
-        case Targets:
-          break;
-        case Universal_transform:
-          return "chase";
-        case Unioned_instance:
-          return "Union";
-        case Universal_constraints:
-          break;
-        case Universal_instance:
-          return "Universal";
-        case Universal_instance_dedup:
-          break;
-        case Universal_schema:
-          break;
-        case Universal_to_master_mapping:
-          return "sigma";
-        case SOURCE_Coproduct_inclusion:
-          return "include";
-        default:
-          break;
-      }
-      ;
+	  case Master_instance -> {
+		return "Master";
+	  }
+	  case Master_schema -> {
+	  }
+	  case POINT -> {
+		return "";
+	  }
+	  case SOURCE -> {
+	  }
+	  case SOURCE_Constraints -> {
+	  }
+	  case SOURCE_Enriched_instance -> {
+		return name + " enriched";
+	  }
+	  case SOURCE_Inclusion_mapping -> {
+		return "sigma";
+	  }
+	  case SOURCE_Instance -> {
+		return name;
+	  }
+	  case SOURCE_Migrated_constraints -> {
+	  }
+	  case SOURCE_Migrated_instance -> {
+		return name + " migrated";
+	  }
+	  case SOURCE_Projection_query -> {
+	  }
+	  case SOURCE_Roundtrip_instance -> {
+		return name + " roundtrip";
+	  }
+	  case SOURCE_Roundtrip_lineage -> {
+		return "lineage";
+	  }
+	  case SOURCE_Schema -> {
+	  }
+	  case Source_exchange -> {
+	  }
+	  case Sources -> {
+	  }
+	  case Summary -> {
+	  }
+	  case TARGET -> {
+	  }
+	  case TARGET_Constraints -> {
+	  }
+	  case TARGET_Instance -> {
+	  }
+	  case TARGET_Query -> {
+	  }
+	  case TARGET_Roundtrip_instance -> {
+	  }
+	  case TARGET_Roundtrip_lineage -> {
+	  }
+	  case TARGET_Schema -> {
+	  }
+	  case TARGET_Verification -> {
+	  }
+	  case Targets -> {
+	  }
+	  case Universal_transform -> {
+		return "chase";
+	  }
+	  case Unioned_instance -> {
+		return "Union";
+	  }
+	  case Universal_constraints -> {
+	  }
+	  case Universal_instance -> {
+		return "Universal";
+	  }
+	  case Universal_instance_dedup -> {
+	  }
+	  case Universal_schema -> {
+	  }
+	  case Universal_to_master_mapping -> {
+		return "sigma";
+	  }
+	  case SOURCE_Coproduct_inclusion -> {
+		return "include";
+	  }
+	  default -> {
+	  }
+	  }
       return "oops";
     }
 
@@ -259,155 +273,135 @@ public class WarehouseUI<N, T> {
       var viewer = new CqlViewer(64, new CqlEnv(new Program<>(Collections.emptyList(), "")), true);
       JTabbedPane pane = new JTabbedPane();
       switch (w) {
-        case POINT:
-          var zzz = warehouse.pointToPoint(name, name2);
-          pane.addTab("Text", new CodeTextPanel("", zzz.toString()));
-          viewer.visit(name2, pane, zzz);
-          break;
-        case Targets:
-          break;
-        case Source_exchange:
-          break;
-        case SOURCE:
-          break;
-        case TARGET:
-          break;
-        case Sources:
-          break;
-        case Summary:
-          pane.addTab("Text", new CodeTextPanel("", "todo"));
-          break;
-        case SOURCE_Schema:
-          pane.addTab(
+	case POINT -> {
+		var zzz = warehouse.pointToPoint(name, name2);
+		pane.addTab("Text", new CodeTextPanel("", zzz.toString()));
+		viewer.visit(name2, pane, zzz);
+	}
+	case Targets -> {
+	}
+	case Source_exchange -> {
+	}
+	case SOURCE -> {
+	}
+	case TARGET -> {
+	}
+	case Sources -> {
+	}
+	case Summary -> pane.addTab("Text", new CodeTextPanel("", "todo"));
+	case SOURCE_Schema -> {
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getSources().get(name).first.toString()));
-          viewer.visit(name, pane, warehouse.getSources().get(name).first);
-          break;
-        case SOURCE_Constraints:
-          pane.addTab(
-              "Text", new CodeTextPanel("", warehouse.getSources().get(name).second.toString()));
-          break;
-        case SOURCE_Migrated_instance:
-          viewer.visit(
+		viewer.visit(name, pane, warehouse.getSources().get(name).first);
+	}
+	case SOURCE_Constraints -> pane.addTab(
+	      "Text", new CodeTextPanel("", warehouse.getSources().get(name).second.toString()));
+	case SOURCE_Migrated_instance -> {
+		viewer.visit(
               WarehouseWhich.SOURCE_Migrated_instance.toString(),
               pane,
               warehouse.getFwdInstance(name));
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getFwdInstance(name).toString()));
-          break;
-        case SOURCE_Instance:
-          viewer.visit(name, pane, warehouse.getSources().get(name).third);
-          pane.addTab(
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getFwdInstance(name).toString()));
+	}
+	case SOURCE_Instance -> {
+		viewer.visit(name, pane, warehouse.getSources().get(name).third);
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getSources().get(name).third.toString()));
-          break;
-        case SOURCE_Inclusion_mapping:
-          viewer.visit(name, pane, warehouse.getInclusionMapping(name));
-          pane.addTab(
+	}
+	case SOURCE_Inclusion_mapping -> {
+		viewer.visit(name, pane, warehouse.getInclusionMapping(name));
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getInclusionMapping(name).toString()));
-          break;
-        case SOURCE_Enriched_instance:
-          viewer.visit(
+	}
+	case SOURCE_Enriched_instance -> {
+		viewer.visit(
               WarehouseWhich.SOURCE_Enriched_instance.toString(),
               pane,
               warehouse.getEnriched(name));
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getEnriched(name).toString()));
-          break;
-        case SOURCE_Roundtrip_instance:
-          viewer.visit(name, pane, warehouse.getRoundTripUnit(name).dst());
-          pane.addTab(
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getEnriched(name).toString()));
+	}
+	case SOURCE_Roundtrip_instance -> {
+		viewer.visit(name, pane, warehouse.getRoundTripUnit(name).dst());
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getRoundTripUnit(name).dst().toString()));
-          break;
-        case SOURCE_Projection_query:
-          var w = warehouse.getRoundTripQuery(name);
-          viewer.visit(name, pane, w);
-          pane.addTab("Text", new CodeTextPanel("", w.toString()));
-          break;
-        case SOURCE_Roundtrip_lineage:
-          viewer.visit(name, pane, warehouse.getRoundTripUnit(name));
-          break;
-        case TARGET_Constraints:
-          pane.addTab(
-              "Text", new CodeTextPanel("", warehouse.getTargets().get(name).second.toString()));
-          break;
-        case TARGET_Query:
-          viewer.visit(name, pane, warehouse.getTargets().get(name).third);
-          pane.addTab(
+	}
+	case SOURCE_Projection_query -> {
+		var w = warehouse.getRoundTripQuery(name);
+		viewer.visit(name, pane, w);
+		pane.addTab("Text", new CodeTextPanel("", w.toString()));
+	}
+	case SOURCE_Roundtrip_lineage -> viewer.visit(name, pane, warehouse.getRoundTripUnit(name));
+	case TARGET_Constraints -> pane.addTab(
+	      "Text", new CodeTextPanel("", warehouse.getTargets().get(name).second.toString()));
+	case TARGET_Query -> {
+		viewer.visit(name, pane, warehouse.getTargets().get(name).third);
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getTargets().get(name).third.toString()));
-          break;
-        case TARGET_Roundtrip_lineage:
-          pane.addTab("Text", new CodeTextPanel("", "todo"));
-          break;
-        case TARGET_Roundtrip_instance:
-          pane.addTab("Text", new CodeTextPanel("", "todo"));
-          break;
-        case TARGET_Schema:
-          viewer.visit(name, pane, warehouse.getTargets().get(name).first);
-          pane.addTab(
+	}
+	case TARGET_Roundtrip_lineage -> pane.addTab("Text", new CodeTextPanel("", "todo"));
+	case TARGET_Roundtrip_instance -> pane.addTab("Text", new CodeTextPanel("", "todo"));
+	case TARGET_Schema -> {
+		viewer.visit(name, pane, warehouse.getTargets().get(name).first);
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getTargets().get(name).first.toString()));
-          break;
-        case Unioned_instance:
-          viewer.visit(
+	}
+	case Unioned_instance -> {
+		viewer.visit(
               WarehouseWhich.Unioned_instance.toString(), pane, warehouse.getUnionInstance());
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getUnionInstance().toString()));
-          break;
-        case Universal_instance:
-          viewer.visit(
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getUnionInstance().toString()));
+	}
+	case Universal_instance -> {
+		viewer.visit(
               WarehouseWhich.Universal_instance.toString(), pane, warehouse.getUniversalInstance());
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getUniversalInstance().toString()));
-          break;
-        case Universal_transform:
-          viewer.visit(
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getUniversalInstance().toString()));
+	}
+	case Universal_transform -> {
+		viewer.visit(
               WarehouseWhich.Universal_instance.toString(),
               pane,
               warehouse.getTransformUnionToUniversal());
-          pane.addTab(
+		pane.addTab(
               "Text", new CodeTextPanel("", warehouse.getTransformUnionToUniversal().toString()));
-          break;
-        case Universal_instance_dedup:
-          pane.addTab("Text", new CodeTextPanel("", "todo"));
-          break;
-        case Universal_schema:
-          viewer.visit(
+	}
+	case Universal_instance_dedup -> pane.addTab("Text", new CodeTextPanel("", "todo"));
+	case Universal_schema -> {
+		viewer.visit(
               WarehouseWhich.Universal_schema.toString(), pane, warehouse.getUniversalSchema());
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getUniversalSchema().toString()));
-          break;
-        case SOURCE_Migrated_constraints:
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getFwdConstraints(name).toString()));
-          break;
-        case Universal_constraints:
-          pane.addTab(
-              "Text", new CodeTextPanel("", warehouse.getUniversalConstraints().toString()));
-          break;
-        case TARGET_Instance:
-          viewer.visit(name, pane, warehouse.getResult(name, true));
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getResult(name, true).toString()));
-          break;
-
-        case Master_instance:
-          viewer.visit(
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getUniversalSchema().toString()));
+	}
+	case SOURCE_Migrated_constraints -> pane.addTab("Text", new CodeTextPanel("", warehouse.getFwdConstraints(name).toString()));
+	case Universal_constraints -> pane.addTab(
+	      "Text", new CodeTextPanel("", warehouse.getUniversalConstraints().toString()));
+	case TARGET_Instance -> {
+		viewer.visit(name, pane, warehouse.getResult(name, true));
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getResult(name, true).toString()));
+	}
+	case Master_instance -> {
+		viewer.visit(
               WarehouseWhich.Master_instance.toString(), pane, warehouse.getMasterInstance());
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getMasterInstance().toString()));
-
-          break;
-        case Master_schema:
-          viewer.visit(WarehouseWhich.Master_schema.toString(), pane, warehouse.getMasterSchema());
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getUniversalSchema().toString()));
-          break;
-        case Universal_to_master_mapping:
-          viewer.visit(
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getMasterInstance().toString()));
+	}
+	case Master_schema -> {
+		viewer.visit(WarehouseWhich.Master_schema.toString(), pane, warehouse.getMasterSchema());
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getUniversalSchema().toString()));
+	}
+	case Universal_to_master_mapping -> {
+		viewer.visit(
               WarehouseWhich.Master_schema.toString(), pane, warehouse.getColimit().fromPsuedo);
-          pane.addTab("Text", new CodeTextPanel("", warehouse.getColimit().fromPsuedo.toString()));
-          break;
-        case TARGET_Verification:
-          var v = warehouse.isTargetConstraintsOk(name);
-          String s =
+		pane.addTab("Text", new CodeTextPanel("", warehouse.getColimit().fromPsuedo.toString()));
+	}
+	case TARGET_Verification -> {
+		var v = warehouse.isTargetConstraintsOk(name);
+		String s =
               (v.left && v.l)
                   ? "Verification Succeeded"
                   : ("Verification Failed " + (v.left ? "" : v.r));
-          //					(v.left && !v.l) ? "Verification Failed" : ""
+		//					(v.left && !v.l) ? "Verification Failed" : ""
           pane.addTab("Text", new CodeTextPanel("", s));
-          break;
-        default:
-          break;
-      }
+	}
+	default -> {
+	}
+	}
 
       return pane;
     }

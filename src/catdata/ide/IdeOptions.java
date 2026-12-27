@@ -112,30 +112,25 @@ public class IdeOptions {
   }
 
   private static String toString(IdeOption o, Object obj) {
-    switch (o.type) {
-      case BOOL:
-        return obj.toString();
-      case COLOR:
-        return Integer.toString(((Color) obj).getRGB());
-      case FILE:
-        return ((File) obj).toURI().toString();
-      case FONT:
-        Font f = (Font) obj;
-        String s = "";
-        if (f.isBold()) {
+    return switch (o.type) {
+	case BOOL -> obj.toString();
+	case COLOR -> Integer.toString(((Color) obj).getRGB());
+	case FILE -> ((File) obj).toURI().toString();
+	case FONT -> {
+		Font f = (Font) obj;
+		String s = "";
+		if (f.isBold()) {
           s += "BOLD";
         }
-        if (f.isItalic()) {
+		if (f.isItalic()) {
           s += "ITALIC";
         }
-        return f.getName() + " " + s + " " + f.getSize();
-      case LF:
-        return obj.toString();
-      case NAT:
-        return obj.toString();
-      default:
-        return Util.anomaly();
-    }
+		yield f.getName() + " " + s + " " + f.getSize();
+	}
+	case LF -> obj.toString();
+	case NAT -> obj.toString();
+	default -> Util.anomaly();
+	};
   }
 
   private static <X> X check(X x) {
@@ -434,78 +429,41 @@ public class IdeOptions {
   public void apply(IdeOption o, JTextArea a) {
 
     switch (o) {
-      case CLEAR_WHITESPACE_LINES:
-      // case TAB_LINE_COLOR:
-      case BOOKMARKING_ENABLED:
-      case NUMBER_COLOR:
-      case FUNCTION_COLOR:
-      case SEPARATOR_COLOR:
-      case OPERATOR_COLOR:
-      case OUTLINE_ELONGATED:
-      case FILE_PATH:
-      case BOOKMARK_COLOR:
-      // case OUTLINE_DELAY:
-      case HTML_COLOR:
-      case LINE_NUMBERS:
-      case OUTLINE_FONT:
-      case LOOK_AND_FEEL:
-      // case SPELL_CHECK:
-      case COMMENT_COLOR:
-      case KEYWORD_1_COLOR:
-      case KEYWORD_2_COLOR:
-      case OUTLINE_TYPES:
-      case QUOTE_COLOR:
-      case BRACKET_MATCH_BG_COLOR:
-      case BRACKET_MATCH_BORDER_COLOR:
-      case CURRENT_LINE_HIGHLIGHT_COLOR:
-      case MARGIN_LINE_COLOR:
-      case MARK_ALL_HIGHLIGHT_COLOR:
-      case AUTO_CLOSE_BRACES:
-      case AUTO_INDENT:
-      case LINE_HIGHLIGHT:
-      case MARK_OCCURANCES:
-      case SHOW_MARGIN:
-      case FADE_CURRENT_LINE:
-      case FOLDING:
-      case MATCH_BRACKET:
-      case ROUNDED_EDGES:
-      case SHOW_MATCHED_POPUP:
-      case TABS_EMULATED:
-      case ANIMATE_MATCH:
-      case MARGIN_COLS:
-      case ENABLE_OUTLINE:
-      case OUTLINE_ON_LEFT:
-      case OUTLINE_PREFIX_KIND:
-      case ANTIALIASING:
-      case TAB_LINES:
-        return;
-
-      case BACKGROUND_COLOR:
-        a.setBackground(getColor(o));
-        return;
-
-      case CARET_COLOR:
-        a.setCaretColor(getColor(o));
-        return;
-
-      case FONT:
-        a.setFont(getFont(o));
-        return;
-      case FOREGROUND_COLOR:
-        a.setForeground(getColor(o));
-        return;
-      case LINE_WRAP:
-        return;
-      case SELECTION_COLOR:
-        a.setSelectionColor(getColor(o));
-        return;
-      case TAB_SIZE:
-        a.setTabSize(getNat(o));
-        return;
-
-      default:
-        Util.anomaly();
-    }
+	case CLEAR_WHITESPACE_LINES, BOOKMARKING_ENABLED, NUMBER_COLOR, FUNCTION_COLOR, SEPARATOR_COLOR, OPERATOR_COLOR, OUTLINE_ELONGATED, FILE_PATH, BOOKMARK_COLOR, HTML_COLOR, LINE_NUMBERS, OUTLINE_FONT,
+			LOOK_AND_FEEL, COMMENT_COLOR, KEYWORD_1_COLOR, KEYWORD_2_COLOR, OUTLINE_TYPES, QUOTE_COLOR, BRACKET_MATCH_BG_COLOR, BRACKET_MATCH_BORDER_COLOR, CURRENT_LINE_HIGHLIGHT_COLOR, MARGIN_LINE_COLOR, MARK_ALL_HIGHLIGHT_COLOR, AUTO_CLOSE_BRACES,
+			AUTO_INDENT, LINE_HIGHLIGHT, MARK_OCCURANCES, SHOW_MARGIN, FADE_CURRENT_LINE, FOLDING, MATCH_BRACKET, ROUNDED_EDGES, SHOW_MATCHED_POPUP, TABS_EMULATED, ANIMATE_MATCH, MARGIN_COLS,
+			ENABLE_OUTLINE, OUTLINE_ON_LEFT, OUTLINE_PREFIX_KIND, ANTIALIASING, TAB_LINES -> {
+		return;
+	}
+	case BACKGROUND_COLOR -> {
+		a.setBackground(getColor(o));
+		return;
+	}
+	case CARET_COLOR -> {
+		a.setCaretColor(getColor(o));
+		return;
+	}
+	case FONT -> {
+		a.setFont(getFont(o));
+		return;
+	}
+	case FOREGROUND_COLOR -> {
+		a.setForeground(getColor(o));
+		return;
+	}
+	case LINE_WRAP -> {
+		return;
+	}
+	case SELECTION_COLOR -> {
+		a.setSelectionColor(getColor(o));
+		return;
+	}
+	case TAB_SIZE -> {
+		a.setTabSize(getNat(o));
+		return;
+	}
+	default -> Util.anomaly();
+	}
   }
 
   public static void notifyListenersOfChange() {
@@ -516,160 +474,200 @@ public class IdeOptions {
     SyntaxScheme scheme = a.topArea.getSyntaxScheme();
 
     switch (o) {
-      // case TAB_LINE_COLOR:
-      // a.topArea.setTasetTabLineColor(getColor(o));
-      // return;
-      case BOOKMARKING_ENABLED:
-        a.sp.setIconRowHeaderEnabled(getBool(o));
-        a.sp.getGutter().setBookmarkingEnabled(getBool(o));
-        return;
-      case BOOKMARK_COLOR:
-        a.sp.getGutter().setBookmarkIcon(new MissingIcon(getColor(o), 14, 14));
-        return;
-      case CLEAR_WHITESPACE_LINES:
-        a.topArea.setClearWhitespaceLinesEnabled(getBool(o));
-        return;
-      case TAB_LINES:
-        a.topArea.setPaintTabLines(getBool(o));
-        return;
-      case ANTIALIASING:
-        a.topArea.setAntiAliasingEnabled(getBool(o));
-        return;
-      case LINE_NUMBERS:
-        a.sp.setLineNumbersEnabled(getBool(o));
-        return;
-      case OUTLINE_TYPES:
-        a.outline_types(getBool(o));
-        return;
-      case FILE_PATH:
-        return;
-      case LOOK_AND_FEEL:
-        return;
-      case COMMENT_COLOR:
-        scheme.getStyle(TokenTypes.COMMENT_EOL).foreground = getColor(o);
-        return;
-      case FUNCTION_COLOR:
-        scheme.getStyle(TokenTypes.FUNCTION).foreground = getColor(o);
-        return;
-      case HTML_COLOR:
-        scheme.getStyle(TokenTypes.COMMENT_DOCUMENTATION).foreground = getColor(o);
-        return;
-      case KEYWORD_1_COLOR:
-        scheme.getStyle(TokenTypes.RESERVED_WORD).foreground = getColor(o);
-        return;
-      case NUMBER_COLOR:
-        scheme.getStyle(TokenTypes.LITERAL_NUMBER_DECIMAL_INT).foreground = getColor(o);
-        return;
-      case OPERATOR_COLOR:
-        scheme.getStyle(TokenTypes.OPERATOR).foreground = getColor(o);
-        return;
-      case SEPARATOR_COLOR:
-        scheme.getStyle(TokenTypes.SEPARATOR).foreground = getColor(o);
-        return;
-      case KEYWORD_2_COLOR:
-        scheme.getStyle(TokenTypes.RESERVED_WORD_2).foreground = getColor(o);
-        return;
-      case QUOTE_COLOR:
-        scheme.getStyle(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE).foreground = getColor(o);
-        return;
-
-      case BACKGROUND_COLOR:
-        a.topArea.setBackground(getColor(o));
-        return;
-      case BRACKET_MATCH_BG_COLOR:
-        a.topArea.setMatchedBracketBGColor(getColor(o));
-        return;
-      case BRACKET_MATCH_BORDER_COLOR:
-        a.topArea.setMatchedBracketBorderColor(getColor(o));
-        return;
-      case CARET_COLOR:
-        a.topArea.setCaretColor(getColor(o));
-        return;
-      case CURRENT_LINE_HIGHLIGHT_COLOR:
-        a.topArea.setCurrentLineHighlightColor(getColor(o));
-        return;
-      case FONT:
-        a.topArea.setFont(getFont(o));
-        a.topArea.requestFocus();
-        return;
-      case FOREGROUND_COLOR:
-        a.topArea.setForeground(getColor(o));
-        return;
-      case LINE_WRAP:
-        a.topArea.setLineWrap(getBool(o));
-        return;
-      case MARGIN_LINE_COLOR:
-        a.topArea.setMarginLineColor(getColor(o));
-        return;
-      case MARK_ALL_HIGHLIGHT_COLOR:
-        a.topArea.setMarkOccurrencesColor(getColor(o));
-        return;
-      case SELECTION_COLOR:
-        a.topArea.setSelectionColor(getColor(o));
-        return;
-      case AUTO_CLOSE_BRACES:
-        a.topArea.setCloseCurlyBraces(getBool(o));
-        return;
-      case AUTO_INDENT:
-        a.topArea.setAutoIndentEnabled(getBool(o));
-        return;
-      case LINE_HIGHLIGHT:
-        a.topArea.setHighlightCurrentLine(getBool(o));
-        return;
-      case MARK_OCCURANCES:
-        a.topArea.setMarkOccurrences(getBool(o));
-        return;
-      case SHOW_MARGIN:
-        a.topArea.setMarginLineEnabled(getBool(o));
-        return;
-      case FADE_CURRENT_LINE:
-        a.topArea.setFadeCurrentLineHighlight(getBool(o));
-        return;
-      case FOLDING:
-        a.topArea.setCodeFoldingEnabled(getBool(o));
-        return;
-      case MATCH_BRACKET:
-        a.topArea.setBracketMatchingEnabled(getBool(o));
-        return;
-      case ROUNDED_EDGES:
-        a.topArea.setRoundedSelectionEdges(getBool(o));
-        return;
-      case SHOW_MATCHED_POPUP:
-        a.topArea.setShowMatchedBracketPopup(getBool(o));
-        return;
-      case TABS_EMULATED:
-        a.topArea.setTabsEmulated(getBool(o));
-        return;
-      case ANIMATE_MATCH:
-        a.topArea.setAnimateBracketMatching(getBool(o));
-        return;
-      case MARGIN_COLS:
-        a.topArea.setMarginLinePosition(getNat(o));
-        return;
-      case TAB_SIZE:
-        a.topArea.setTabSize(getNat(o));
-        return;
-      case ENABLE_OUTLINE:
-        a.enable_outline(getBool(o));
-        return;
-      case OUTLINE_ON_LEFT:
-        a.outline_on_left(getBool(o));
-        return;
-      case OUTLINE_PREFIX_KIND:
-        a.outline_prefix_kind(getBool(o));
-        return;
-      case OUTLINE_ELONGATED:
-        a.outline_elongated(getBool(o));
-        return;
-      // case OUTLINE_DELAY:
-      // a.set_delay(getNat(o));
-      // return;
-      case OUTLINE_FONT:
-        a.setOutlineFont(getFont(o));
-        return;
-      default:
-        Util.anomaly();
-    }
+	case BOOKMARKING_ENABLED -> {
+		a.sp.setIconRowHeaderEnabled(getBool(o));
+		a.sp.getGutter().setBookmarkingEnabled(getBool(o));
+		return;
+	}
+	case BOOKMARK_COLOR -> {
+		a.sp.getGutter().setBookmarkIcon(new MissingIcon(getColor(o), 14, 14));
+		return;
+	}
+	case CLEAR_WHITESPACE_LINES -> {
+		a.topArea.setClearWhitespaceLinesEnabled(getBool(o));
+		return;
+	}
+	case TAB_LINES -> {
+		a.topArea.setPaintTabLines(getBool(o));
+		return;
+	}
+	case ANTIALIASING -> {
+		a.topArea.setAntiAliasingEnabled(getBool(o));
+		return;
+	}
+	case LINE_NUMBERS -> {
+		a.sp.setLineNumbersEnabled(getBool(o));
+		return;
+	}
+	case OUTLINE_TYPES -> {
+		a.outline_types(getBool(o));
+		return;
+	}
+	case FILE_PATH -> {
+		return;
+	}
+	case LOOK_AND_FEEL -> {
+		return;
+	}
+	case COMMENT_COLOR -> {
+		scheme.getStyle(TokenTypes.COMMENT_EOL).foreground = getColor(o);
+		return;
+	}
+	case FUNCTION_COLOR -> {
+		scheme.getStyle(TokenTypes.FUNCTION).foreground = getColor(o);
+		return;
+	}
+	case HTML_COLOR -> {
+		scheme.getStyle(TokenTypes.COMMENT_DOCUMENTATION).foreground = getColor(o);
+		return;
+	}
+	case KEYWORD_1_COLOR -> {
+		scheme.getStyle(TokenTypes.RESERVED_WORD).foreground = getColor(o);
+		return;
+	}
+	case NUMBER_COLOR -> {
+		scheme.getStyle(TokenTypes.LITERAL_NUMBER_DECIMAL_INT).foreground = getColor(o);
+		return;
+	}
+	case OPERATOR_COLOR -> {
+		scheme.getStyle(TokenTypes.OPERATOR).foreground = getColor(o);
+		return;
+	}
+	case SEPARATOR_COLOR -> {
+		scheme.getStyle(TokenTypes.SEPARATOR).foreground = getColor(o);
+		return;
+	}
+	case KEYWORD_2_COLOR -> {
+		scheme.getStyle(TokenTypes.RESERVED_WORD_2).foreground = getColor(o);
+		return;
+	}
+	case QUOTE_COLOR -> {
+		scheme.getStyle(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE).foreground = getColor(o);
+		return;
+	}
+	case BACKGROUND_COLOR -> {
+		a.topArea.setBackground(getColor(o));
+		return;
+	}
+	case BRACKET_MATCH_BG_COLOR -> {
+		a.topArea.setMatchedBracketBGColor(getColor(o));
+		return;
+	}
+	case BRACKET_MATCH_BORDER_COLOR -> {
+		a.topArea.setMatchedBracketBorderColor(getColor(o));
+		return;
+	}
+	case CARET_COLOR -> {
+		a.topArea.setCaretColor(getColor(o));
+		return;
+	}
+	case CURRENT_LINE_HIGHLIGHT_COLOR -> {
+		a.topArea.setCurrentLineHighlightColor(getColor(o));
+		return;
+	}
+	case FONT -> {
+		a.topArea.setFont(getFont(o));
+		a.topArea.requestFocus();
+		return;
+	}
+	case FOREGROUND_COLOR -> {
+		a.topArea.setForeground(getColor(o));
+		return;
+	}
+	case LINE_WRAP -> {
+		a.topArea.setLineWrap(getBool(o));
+		return;
+	}
+	case MARGIN_LINE_COLOR -> {
+		a.topArea.setMarginLineColor(getColor(o));
+		return;
+	}
+	case MARK_ALL_HIGHLIGHT_COLOR -> {
+		a.topArea.setMarkOccurrencesColor(getColor(o));
+		return;
+	}
+	case SELECTION_COLOR -> {
+		a.topArea.setSelectionColor(getColor(o));
+		return;
+	}
+	case AUTO_CLOSE_BRACES -> {
+		a.topArea.setCloseCurlyBraces(getBool(o));
+		return;
+	}
+	case AUTO_INDENT -> {
+		a.topArea.setAutoIndentEnabled(getBool(o));
+		return;
+	}
+	case LINE_HIGHLIGHT -> {
+		a.topArea.setHighlightCurrentLine(getBool(o));
+		return;
+	}
+	case MARK_OCCURANCES -> {
+		a.topArea.setMarkOccurrences(getBool(o));
+		return;
+	}
+	case SHOW_MARGIN -> {
+		a.topArea.setMarginLineEnabled(getBool(o));
+		return;
+	}
+	case FADE_CURRENT_LINE -> {
+		a.topArea.setFadeCurrentLineHighlight(getBool(o));
+		return;
+	}
+	case FOLDING -> {
+		a.topArea.setCodeFoldingEnabled(getBool(o));
+		return;
+	}
+	case MATCH_BRACKET -> {
+		a.topArea.setBracketMatchingEnabled(getBool(o));
+		return;
+	}
+	case ROUNDED_EDGES -> {
+		a.topArea.setRoundedSelectionEdges(getBool(o));
+		return;
+	}
+	case SHOW_MATCHED_POPUP -> {
+		a.topArea.setShowMatchedBracketPopup(getBool(o));
+		return;
+	}
+	case TABS_EMULATED -> {
+		a.topArea.setTabsEmulated(getBool(o));
+		return;
+	}
+	case ANIMATE_MATCH -> {
+		a.topArea.setAnimateBracketMatching(getBool(o));
+		return;
+	}
+	case MARGIN_COLS -> {
+		a.topArea.setMarginLinePosition(getNat(o));
+		return;
+	}
+	case TAB_SIZE -> {
+		a.topArea.setTabSize(getNat(o));
+		return;
+	}
+	case ENABLE_OUTLINE -> {
+		a.enable_outline(getBool(o));
+		return;
+	}
+	case OUTLINE_ON_LEFT -> {
+		a.outline_on_left(getBool(o));
+		return;
+	}
+	case OUTLINE_PREFIX_KIND -> {
+		a.outline_prefix_kind(getBool(o));
+		return;
+	}
+	case OUTLINE_ELONGATED -> {
+		a.outline_elongated(getBool(o));
+		return;
+	}
+	case OUTLINE_FONT -> {
+		a.setOutlineFont(getFont(o));
+		return;
+	}
+	default -> Util.anomaly();
+	}
   }
 
   public static enum IdeOption {
@@ -742,112 +740,57 @@ public class IdeOptions {
 
     @Override
     public String toString() {
-      switch (this) {
-        // case TAB_LINE_COLOR:
-        // return "Tab line color.";
-        case BOOKMARKING_ENABLED:
-          return "Bookmarking enabled.";
-        case BOOKMARK_COLOR:
-          return "Bookmark color";
-        case CLEAR_WHITESPACE_LINES:
-          return "Clears whitepsace lines";
-        case TAB_LINES:
-          return "Prints lines along tabs";
-        case ANTIALIASING:
-          return "Anti-alias the editor";
-        case FILE_PATH:
-          return "Initial file chooser path";
-        case FONT:
-          return "Font";
-        case LINE_WRAP:
-          return "Line wrap";
-        case LOOK_AND_FEEL:
-          return "Look and feel";
-        // case SPELL_CHECK:
-        // return "Compile time constraint checking.";
-        case BACKGROUND_COLOR:
-          return "Background";
-        case BRACKET_MATCH_BG_COLOR:
-          return "Bracket match background";
-        case BRACKET_MATCH_BORDER_COLOR:
-          return "Bracket match border";
-        case CARET_COLOR:
-          return "Caret";
-        case COMMENT_COLOR:
-          return "Comments";
-        case CURRENT_LINE_HIGHLIGHT_COLOR:
-          return "Current line highlight";
-        case FOREGROUND_COLOR:
-          return "Foreground";
-        case KEYWORD_1_COLOR:
-          return "Keyword 1";
-        case KEYWORD_2_COLOR:
-          return "Keyword 2";
-        case MARGIN_LINE_COLOR:
-          return "Margin line";
-        case MARK_ALL_HIGHLIGHT_COLOR:
-          return "Mark occurrences highlight";
-        case QUOTE_COLOR:
-          return "Quote";
-        case SELECTION_COLOR:
-          return "Selection";
-        case AUTO_CLOSE_BRACES:
-          return "Auto close braces";
-        case AUTO_INDENT:
-          return "Auto indent";
-        case LINE_HIGHLIGHT:
-          return "Highlight current line";
-        case MARK_OCCURANCES:
-          return "Mark occurrences";
-        case SHOW_MARGIN:
-          return "Show Margin";
-        case FADE_CURRENT_LINE:
-          return "Fade line highlight";
-        case FOLDING:
-          return "Code folding";
-        case MATCH_BRACKET:
-          return "Match brackets";
-        case ROUNDED_EDGES:
-          return "Rounded selection edges";
-        case SHOW_MATCHED_POPUP:
-          return "Matched bracket popup";
-        case TABS_EMULATED:
-          return "Tabs emulated";
-        case ANIMATE_MATCH:
-          return "Animate bracket match";
-        case MARGIN_COLS:
-          return "Columns before margin";
-        case TAB_SIZE:
-          return "Spaces per tab";
-        case LINE_NUMBERS:
-          return "Line numbers";
-        case NUMBER_COLOR:
-          return "Number color";
-        case HTML_COLOR:
-          return "HTML color";
-        case ENABLE_OUTLINE:
-          return "Enable outline";
-        case OUTLINE_ON_LEFT:
-          return "Outline on left";
-        case OUTLINE_PREFIX_KIND:
-          return "Show kinds";
-        case OUTLINE_ELONGATED:
-          return "Elongate the outline";
-        // case OUTLINE_DELAY:
-        // return "Parsing polling delay (s)";
-        case OUTLINE_FONT:
-          return "Outline font";
-        case OUTLINE_TYPES:
-          return "Show type info";
-        case FUNCTION_COLOR:
-          return "Function color";
-        case SEPARATOR_COLOR:
-          return "Braces color";
-        case OPERATOR_COLOR:
-          return "Operator color";
-        default:
-          return Util.anomaly();
-      }
+      return switch (this) {
+	  case BOOKMARKING_ENABLED -> "Bookmarking enabled.";
+	  case BOOKMARK_COLOR -> "Bookmark color";
+	  case CLEAR_WHITESPACE_LINES -> "Clears whitepsace lines";
+	  case TAB_LINES -> "Prints lines along tabs";
+	  case ANTIALIASING -> "Anti-alias the editor";
+	  case FILE_PATH -> "Initial file chooser path";
+	  case FONT -> "Font";
+	  case LINE_WRAP -> "Line wrap";
+	  case LOOK_AND_FEEL -> "Look and feel";
+	  case BACKGROUND_COLOR -> "Background";
+	  case BRACKET_MATCH_BG_COLOR -> "Bracket match background";
+	  case BRACKET_MATCH_BORDER_COLOR -> "Bracket match border";
+	  case CARET_COLOR -> "Caret";
+	  case COMMENT_COLOR -> "Comments";
+	  case CURRENT_LINE_HIGHLIGHT_COLOR -> "Current line highlight";
+	  case FOREGROUND_COLOR -> "Foreground";
+	  case KEYWORD_1_COLOR -> "Keyword 1";
+	  case KEYWORD_2_COLOR -> "Keyword 2";
+	  case MARGIN_LINE_COLOR -> "Margin line";
+	  case MARK_ALL_HIGHLIGHT_COLOR -> "Mark occurrences highlight";
+	  case QUOTE_COLOR -> "Quote";
+	  case SELECTION_COLOR -> "Selection";
+	  case AUTO_CLOSE_BRACES -> "Auto close braces";
+	  case AUTO_INDENT -> "Auto indent";
+	  case LINE_HIGHLIGHT -> "Highlight current line";
+	  case MARK_OCCURANCES -> "Mark occurrences";
+	  case SHOW_MARGIN -> "Show Margin";
+	  case FADE_CURRENT_LINE -> "Fade line highlight";
+	  case FOLDING -> "Code folding";
+	  case MATCH_BRACKET -> "Match brackets";
+	  case ROUNDED_EDGES -> "Rounded selection edges";
+	  case SHOW_MATCHED_POPUP -> "Matched bracket popup";
+	  case TABS_EMULATED -> "Tabs emulated";
+	  case ANIMATE_MATCH -> "Animate bracket match";
+	  case MARGIN_COLS -> "Columns before margin";
+	  case TAB_SIZE -> "Spaces per tab";
+	  case LINE_NUMBERS -> "Line numbers";
+	  case NUMBER_COLOR -> "Number color";
+	  case HTML_COLOR -> "HTML color";
+	  case ENABLE_OUTLINE -> "Enable outline";
+	  case OUTLINE_ON_LEFT -> "Outline on left";
+	  case OUTLINE_PREFIX_KIND -> "Show kinds";
+	  case OUTLINE_ELONGATED -> "Elongate the outline";
+	  case OUTLINE_FONT -> "Outline font";
+	  case OUTLINE_TYPES -> "Show type info";
+	  case FUNCTION_COLOR -> "Function color";
+	  case SEPARATOR_COLOR -> "Braces color";
+	  case OPERATOR_COLOR -> "Operator color";
+	  default -> Util.anomaly();
+	  };
      
     }
   }

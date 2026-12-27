@@ -27,64 +27,62 @@ public enum Language {
   @Override
   public String toString() {
     switch (this) {
-      case CQL:
-        return "CQL";
-      case CQL_ALT:
-        return "CQL ALT";
-      case EASIK:
-        return "EASIK";
-      case SKETCH:
-        return "Sketch";
-      default:
-        break;
-    }
+	case CQL -> {
+		return "CQL";
+	}
+	case CQL_ALT -> {
+		return "CQL ALT";
+	}
+	case EASIK -> {
+		return "EASIK";
+	}
+	case SKETCH -> {
+		return "Sketch";
+	}
+	default -> {
+	}
+	}
     throw new RuntimeException("Anomaly - please report");
   }
 
   public String prefix() {
     switch (this) {
-      case CQL:
-        return " ";
-      case CQL_ALT:
-        return " ";
-      case EASIK:
-        return "E";
-      case SKETCH:
-        return "S";
-      default:
-        break;
-    }
+	case CQL -> {
+		return " ";
+	}
+	case CQL_ALT -> {
+		return " ";
+	}
+	case EASIK -> {
+		return "E";
+	}
+	case SKETCH -> {
+		return "S";
+	}
+	default -> {
+	}
+	}
     throw new RuntimeException("Anomaly - please report");
   }
 
   public String fileExtension() {
-    switch (this) {
-      case CQL:
-        return "cql";
-      case CQL_ALT:
-        return "cql";
-      case EASIK:
-        return "easik";
-      case SKETCH:
-        return "sketch";
-      default:
-        throw new RuntimeException("Anomaly - please report");
-    }
+    return switch (this) {
+	case CQL -> "cql";
+	case CQL_ALT -> "cql";
+	case EASIK -> "easik";
+	case SKETCH -> "sketch";
+	default -> throw new RuntimeException("Anomaly - please report");
+	};
   }
 
   public String filePath() {
-    switch (this) {
-      case CQL:
-        return "cql";
-      case CQL_ALT:
-        return "cql_extra";
-      case EASIK:
-        return "easik";
-      case SKETCH:
-        return "sketch";
-      default:
-        throw new RuntimeException("Anomaly - please report");
-    }
+    return switch (this) {
+	case CQL -> "cql";
+	case CQL_ALT -> "cql_extra";
+	case EASIK -> "easik";
+	case SKETCH -> "sketch";
+	default -> throw new RuntimeException("Anomaly - please report");
+	};
   }
 
   @SuppressWarnings({"rawtypes"})
@@ -102,17 +100,12 @@ public enum Language {
   }
 
   public List<Example> getExamples() {
-    switch (this) {
-      case CQL:
-        return Examples.getExamples(Language.CQL);
-      case CQL_ALT:
-        return Examples.getExamples(Language.CQL_ALT);
-      case EASIK:
-        return Examples.getExamples(Language.EASIK);
-      case SKETCH:
-        return Examples.getExamples(Language.SKETCH);
-      default:
-        throw new RuntimeException("Anomaly - please report");
-    }
+    return switch (this) {
+	case CQL -> Examples.getExamples(Language.CQL);
+	case CQL_ALT -> Examples.getExamples(Language.CQL_ALT);
+	case EASIK -> Examples.getExamples(Language.EASIK);
+	case SKETCH -> Examples.getExamples(Language.SKETCH);
+	default -> throw new RuntimeException("Anomaly - please report");
+	};
   }
 }

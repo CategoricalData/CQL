@@ -48,20 +48,11 @@ public class IDE {
     final CommandLine cmdLine = tempCmdLine;
 
     String cqlParser = "combinator"; // cmdLine.getOptionValue("cqlparser","combinator");
-    switch (cqlParser.toLowerCase()) {
-      case "combinator":
-        // System.out.println("combinator parser used");
-        CqlParserFactory.mode = CqlParserFactory.Mode.COMBINATOR;
-        break;
-      case "antlr4":
-        // System.out.println("antlr4 parser used");
-        CqlParserFactory.mode = CqlParserFactory.Mode.ANTLR4;
-        break;
-      default:
-        // System.out.println("default combinator parser used");
-        CqlParserFactory.mode = CqlParserFactory.Mode.COMBINATOR;
-        break;
-    }
+    CqlParserFactory.mode = switch (cqlParser.toLowerCase()) {
+	case "combinator" -> CqlParserFactory.Mode.COMBINATOR;
+	case "antlr4" -> CqlParserFactory.Mode.ANTLR4;
+	default -> CqlParserFactory.Mode.COMBINATOR;
+	};
 
     System.setProperty("apple.eawt.quitStrategy", "CLOSE_ALL_WINDOWS");
     // apple.awt.application.name

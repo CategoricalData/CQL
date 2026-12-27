@@ -23,43 +23,25 @@ public enum Kind {
 
   @Override
   public String toString() {
-    switch (this) {
-      case INSTANCE:
-        return "instance";
-      case MAPPING:
-        return "mapping";
-      case PRAGMA:
-        return "command";
-      case QUERY:
-        return "query";
-      case SCHEMA:
-        return "schema";
-      case TRANSFORM:
-        return "transform";
-      case TYPESIDE:
-        return "typeside";
-      case GRAPH:
-        return "graph";
-      case COMMENT:
-        return "comment";
-      case SCHEMA_COLIMIT:
-        return "schema_colimit";
-      case CONSTRAINTS:
-        return "constraints";
-      case THEORY_MORPHISM:
-        return "theory_morphism";
-      case APG_instance:
-        return "apg_instance";
-      case APG_morphism:
-        return "apg_morphism";
-      case APG_typeside:
-        return "apg_typeside";
-      case APG_schema:
-        return "apg_schema";
-      case APG_mapping:
-        return "apg_mapping";
-      default:
-        throw new RuntimeException();
-    }
+    return switch (this) {
+	case INSTANCE -> "instance";
+	case MAPPING -> "mapping";
+	case PRAGMA -> "command";
+	case QUERY -> "query";
+	case SCHEMA -> "schema";
+	case TRANSFORM -> "transform";
+	case TYPESIDE -> "typeside";
+	case GRAPH -> "graph";
+	case COMMENT -> "comment";
+	case SCHEMA_COLIMIT -> "schema_colimit";
+	case CONSTRAINTS -> "constraints";
+	case THEORY_MORPHISM -> "theory_morphism";
+	case APG_instance -> "apg_instance";
+	case APG_morphism -> "apg_morphism";
+	case APG_typeside -> "apg_typeside";
+	case APG_schema -> "apg_schema";
+	case APG_mapping -> "apg_mapping";
+	default -> throw new RuntimeException();
+	};
   }
 }

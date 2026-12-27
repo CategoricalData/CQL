@@ -524,63 +524,38 @@ public class EasikCql {
   }
 
   private static String easikTypeToString(String tyName) {
-    switch (tyName) {
-      case "easik.database.types.BigInt":
-        return "BigInt"; // Long
-      case "easik.database.types.Blob":
-        return "Blob"; // byte[]
-      case "easik.database.types.Boolean":
-        return "Boolean"; // Boolean
-      case "easik.database.types.Char":
-        return "Char"; // Character
-      case "easik.database.types.Date":
-        return "Date"; // java.Sql.Date
-      case "easik.database.types.Decimal":
-        return "Decimal"; // java.math.BigDecimal
-      case "easik.database.types.DoublePrecision":
-        return "DoublePrecision"; // Double
-      case "easik.database.types.Float":
-        return "Float"; // Float
-      case "easik.database.types.Int":
-        return "Integer"; // Integer
-      case "easik.database.types.SmallInt":
-        return "SmallInt"; // Short
-      case "easik.database.types.Text":
-        return "Text"; // String
-      case "easik.database.types.Time":
-        return "Time"; // java.sql.time
-      case "easik.database.types.TimeStamp":
-        return "TimeStamp"; // java.sql.timestamp
-      case "easik.database.types.Varchar":
-        return "Varchar";
-      case "easik.database.types.Custom":
-        return "Custom"; // Object
-      default:
-        throw new RuntimeException("Unknown type: " + tyName);
-    }
+    return switch (tyName) {
+	case "easik.database.types.BigInt" -> "BigInt";
+	case "easik.database.types.Blob" -> "Blob";
+	case "easik.database.types.Boolean" -> "Boolean";
+	case "easik.database.types.Char" -> "Char";
+	case "easik.database.types.Date" -> "Date";
+	case "easik.database.types.Decimal" -> "Decimal";
+	case "easik.database.types.DoublePrecision" -> "DoublePrecision";
+	case "easik.database.types.Float" -> "Float";
+	case "easik.database.types.Int" -> "Integer";
+	case "easik.database.types.SmallInt" -> "SmallInt";
+	case "easik.database.types.Text" -> "Text";
+	case "easik.database.types.Time" -> "Time";
+	case "easik.database.types.TimeStamp" -> "TimeStamp";
+	case "easik.database.types.Varchar" -> "Varchar";
+	case "easik.database.types.Custom" -> "Custom";
+	default -> throw new RuntimeException("Unknown type: " + tyName);
+	};
   }
 
   public static String easikTypeFor(String s) {
-    switch (s) {
-      case "java.lang.Long":
-        return "easik.database.types.BigInt";
-      case "java.lang.Boolean":
-        return "easik.database.types.Boolean";
-      case "java.lang.Character":
-        return "easik.database.types.Char";
-      case "java.lang.Double":
-        return "easik.database.types.DoublePrecision";
-      case "java.lang.Float":
-        return "easik.database.types.Float";
-      case "java.lang.Integer":
-        return "easik.database.types.Int";
-      case "java.lang.Short":
-        return "easik.database.types.SmallInt";
-      case "java.lang.String":
-        return "easik.database.types.Varchar";
-      default:
-        return "easik.database.types.Varchar";
-    }
+    return switch (s) {
+	case "java.lang.Long" -> "easik.database.types.BigInt";
+	case "java.lang.Boolean" -> "easik.database.types.Boolean";
+	case "java.lang.Character" -> "easik.database.types.Char";
+	case "java.lang.Double" -> "easik.database.types.DoublePrecision";
+	case "java.lang.Float" -> "easik.database.types.Float";
+	case "java.lang.Integer" -> "easik.database.types.Int";
+	case "java.lang.Short" -> "easik.database.types.SmallInt";
+	case "java.lang.String" -> "easik.database.types.Varchar";
+	default -> "easik.database.types.Varchar";
+	};
   }
 
   /*

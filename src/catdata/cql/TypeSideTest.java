@@ -628,9 +628,18 @@ class TypeSideTest {
     @Test
     void listsTypesFunctionsAndEquationsAlphabetically() {
       assertEquals(
-          "types\n\tB"
-              + "\nfunctions\n\tf :  -> B\n\tnot : B -> B\n\tt :  -> B"
-              + "\nequations\n\tforall x:B. not(not(x)) = x\n\tnot(f) = t\n\tnot(t) = f",
+          """
+				types
+					B
+				functions
+					f :  -> B
+					not : B -> B
+					t :  -> B
+				equations
+					forall x:B. not(not(x)) = x
+					not(f) = t
+					not(t) = f\
+				""",
           bools().toString());
     }
 

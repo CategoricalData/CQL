@@ -989,33 +989,29 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     SearchResult result = null;
 
     // topArea.mark
-    switch (type) {
-      case MARK_ALL:
-        result = SearchEngine.markAll(topArea, context);
-        break;
-      case FIND:
-        result = SearchEngine.find(topArea, context);
-        if (!result.wasFound()) {
+	switch (type) {
+	case MARK_ALL -> result = SearchEngine.markAll(topArea, context);
+	case FIND -> {
+		result = SearchEngine.find(topArea, context);
+		if (!result.wasFound()) {
           UIManager.getLookAndFeel().provideErrorFeedback(topArea);
         }
-        break;
-      case REPLACE:
-        topArea.setMarkOccurrences(false);
-
-        result = SearchEngine.replace(topArea, context);
-        if (!result.wasFound()) {
+	}
+	case REPLACE -> {
+		topArea.setMarkOccurrences(false);
+		result = SearchEngine.replace(topArea, context);
+		if (!result.wasFound()) {
           UIManager.getLookAndFeel().provideErrorFeedback(topArea);
         }
-        break;
-      case REPLACE_ALL:
-        topArea.setMarkOccurrences(false);
-
-        result = SearchEngine.replaceAll(topArea, context);
-        JOptionPane.showMessageDialog(null, result.getCount() + " occurrences replaced.");
-        break;
-	default:
-		break;
-    }
+	}
+	case REPLACE_ALL -> {
+		topArea.setMarkOccurrences(false);
+		result = SearchEngine.replaceAll(topArea, context);
+		JOptionPane.showMessageDialog(null, result.getCount() + " occurrences replaced.");
+	}
+	default -> {
+	}
+	}
   }
 
   public volatile boolean isClosed = false;

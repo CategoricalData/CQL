@@ -1129,8 +1129,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     for (En en : ret.keySet()) {
       Object[][] arr = ret.get(en).second;
 
-      for (int i = 0; i < arr.length; i++) {
-        Object[] o = arr[i];
+      for (Object[] o : arr) {
         if (o == null) {
           Util.anomaly();
           return;

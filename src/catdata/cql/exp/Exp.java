@@ -239,45 +239,26 @@ public abstract class Exp<X> {
                   A5>
               v)
           throws E {
-    switch (kind()) {
-      case COMMENT:
-        return ((CommentExp) this).accept(params, v);
-      case CONSTRAINTS:
-        return ((EdsExp) this).accept(params, v);
-      case GRAPH:
-        return ((GraphExp) this).accept(params, v);
-      case INSTANCE:
-        return ((InstExp<?, ?, ?, ?>) this).accept(params, v);
-      case MAPPING:
-        return ((MapExp) this).accept(params, v);
-      case THEORY_MORPHISM:
-        return ((MorExp) this).accept(params, v);
-      case PRAGMA:
-        return ((PragmaExp) this).accept(params, v);
-      case QUERY:
-        return ((QueryExp) this).accept(params, v);
-      case SCHEMA:
-        return ((SchExp) this).accept(params, v);
-      case SCHEMA_COLIMIT:
-        return ((ColimSchExp) this).accept(params, v);
-      case TRANSFORM:
-        return ((TransExp<?, ?, ?, ?, ?, ?, ?, ?>) this).accept(params, v);
-      case TYPESIDE:
-        return ((TyExp) this).accept(params, v);
-      case APG_typeside:
-        return ((ApgTyExp) this).accept(params, v);
-      case APG_instance:
-        return ((ApgInstExp) this).accept(params, v);
-      case APG_morphism:
-        return ((ApgTransExp) this).accept(params, v);
-      case APG_mapping:
-        return ((ApgMapExp) this).accept(params, v);
-      case APG_schema:
-        return ((ApgSchExp) this).accept(params, v);
-
-      default:
-        return Util.anomaly();
-    }
+    return switch (kind()) {
+	case COMMENT -> ((CommentExp) this).accept(params, v);
+	case CONSTRAINTS -> ((EdsExp) this).accept(params, v);
+	case GRAPH -> ((GraphExp) this).accept(params, v);
+	case INSTANCE -> ((InstExp<?, ?, ?, ?>) this).accept(params, v);
+	case MAPPING -> ((MapExp) this).accept(params, v);
+	case THEORY_MORPHISM -> ((MorExp) this).accept(params, v);
+	case PRAGMA -> ((PragmaExp) this).accept(params, v);
+	case QUERY -> ((QueryExp) this).accept(params, v);
+	case SCHEMA -> ((SchExp) this).accept(params, v);
+	case SCHEMA_COLIMIT -> ((ColimSchExp) this).accept(params, v);
+	case TRANSFORM -> ((TransExp<?, ?, ?, ?, ?, ?, ?, ?>) this).accept(params, v);
+	case TYPESIDE -> ((TyExp) this).accept(params, v);
+	case APG_typeside -> ((ApgTyExp) this).accept(params, v);
+	case APG_instance -> ((ApgInstExp) this).accept(params, v);
+	case APG_morphism -> ((ApgTransExp) this).accept(params, v);
+	case APG_mapping -> ((ApgMapExp) this).accept(params, v);
+	case APG_schema -> ((ApgSchExp) this).accept(params, v);
+	default -> Util.anomaly();
+	};
   }
 
   protected abstract Map<String, String> options();

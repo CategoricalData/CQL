@@ -104,18 +104,12 @@ public enum SqlDialect {
     } catch (RuntimeException e) {
       return Optional.empty();
     }
-    switch (jdbcType) {
-      case Types.NUMERIC:
-      case Types.DECIMAL:
-        return decimalSize(values);
-      case Types.CHAR:
-      case Types.NCHAR:
-        return lengthOf(values, false);
-      case Types.BINARY:
-        return lengthOf(values, true);
-      default:
-        return Optional.empty();
-    }
+    return switch (jdbcType) {
+	case Types.NUMERIC, Types.DECIMAL -> decimalSize(values);
+	case Types.CHAR, Types.NCHAR -> lengthOf(values, false);
+	case Types.BINARY -> lengthOf(values, true);
+	default -> Optional.empty();
+	};
   }
 
   /**

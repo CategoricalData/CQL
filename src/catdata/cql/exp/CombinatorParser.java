@@ -166,9 +166,12 @@ public class CombinatorParser implements ICqlParser {
     Parser<RawTerm> dot =
         Parsers.tuple(
                 ident.label(
-                    "\n\n"
-                        + " **** Possible problem: only identifiers allowed in . notation (lest"
-                        + " left-recusion ensue)\n\n"),
+                    """
+
+
+							 **** Possible problem: only identifiers allowed in . notation (lest left-recusion ensue)
+
+							"""),
                 (Parsers.tuple(token("."), ident).map(x -> x.b)).many1())
             .map(
                 x -> {

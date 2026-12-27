@@ -11,10 +11,12 @@ public class OilExample extends Example {
 	
 	@Override
 	public String getOptions() {
-		return "options timeout = 300\r\n"
-				+ "	prover_simplify_max = 512\r\n"
-				+ " require_consistency=false\r\n"
-			 + "dont_validate_unsafe=true\r\n"
+		return """
+				options timeout = 300
+					prover_simplify_max = 512
+				 require_consistency=false
+				dont_validate_unsafe=true
+				"""
 
 				;
 	}

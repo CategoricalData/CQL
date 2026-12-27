@@ -90,90 +90,51 @@ public final class CqlDisplay implements Disp {
     if (!typing.defs.keySet().contains(c)) {
       return s;
     }
-    switch (k) {
-      case THEORY_MORPHISM:
-        Pair<?, ?> p = (Pair<?, ?>) typing.defs.tms.get(c);
-        return s + " : " + p.first + " -> " + p.second;
-      case INSTANCE:
-        return s + " : " + typing.defs.insts.get(c);
-      case MAPPING:
-        return s + " : " + typing.defs.maps.get(c).first + " -> " + typing.defs.maps.get(c).second;
-      case PRAGMA:
-        return s;
-      case QUERY:
-        return s + " : " + typing.defs.qs.get(c).first + " -> " + typing.defs.qs.get(c).second;
-      case SCHEMA:
-        return s;
-      case TRANSFORM:
-        return s
-            + " : "
-            + typing.defs.trans.get(c).first
-            + " -> "
-            + typing.defs.trans.get(c).second;
-      case TYPESIDE:
-        return s;
-      case GRAPH:
-        return s;
-      case COMMENT:
-        return s;
-      case SCHEMA_COLIMIT:
-        return s;
-      case CONSTRAINTS:
-        return s + " : " + typing.defs.eds.get(c);
-      case APG_typeside:
-        return s;
-      case APG_instance:
-        return s + " : " + typing.defs.apgis.get(c);
-      case APG_morphism:
-        return s
-            + " : "
-            + typing.defs.apgms.get(c).first
-            + " -> "
-            + typing.defs.apgms.get(c).second;
-      case APG_mapping:
-        return s
-            + " : "
-            + typing.defs.apgmappings.get(c).first
-            + " -> "
-            + typing.defs.apgmappings.get(c).second;
-      case APG_schema:
-        return s + " : " + typing.defs.apgschemas.get(c);
-      default:
-        throw new RuntimeException("Anomaly: please report");
-    }
+    return switch (k) {
+	case THEORY_MORPHISM -> {
+		Pair<?, ?> p = (Pair<?, ?>) typing.defs.tms.get(c);
+		yield s + " : " + p.first + " -> " + p.second;
+	}
+	case INSTANCE -> s + " : " + typing.defs.insts.get(c);
+	case MAPPING -> s + " : " + typing.defs.maps.get(c).first + " -> " + typing.defs.maps.get(c).second;
+	case PRAGMA -> s;
+	case QUERY -> s + " : " + typing.defs.qs.get(c).first + " -> " + typing.defs.qs.get(c).second;
+	case SCHEMA -> s;
+	case TRANSFORM -> s
+	    + " : "
+	    + typing.defs.trans.get(c).first
+	    + " -> "
+	    + typing.defs.trans.get(c).second;
+	case TYPESIDE -> s;
+	case GRAPH -> s;
+	case COMMENT -> s;
+	case SCHEMA_COLIMIT -> s;
+	case CONSTRAINTS -> s + " : " + typing.defs.eds.get(c);
+	case APG_typeside -> s;
+	case APG_instance -> s + " : " + typing.defs.apgis.get(c);
+	case APG_morphism -> s
+	    + " : "
+	    + typing.defs.apgms.get(c).first
+	    + " -> "
+	    + typing.defs.apgms.get(c).second;
+	case APG_mapping -> s
+	    + " : "
+	    + typing.defs.apgmappings.get(c).first
+	    + " -> "
+	    + typing.defs.apgmappings.get(c).second;
+	case APG_schema -> s + " : " + typing.defs.apgschemas.get(c);
+	default -> throw new RuntimeException("Anomaly: please report");
+	};
   }
 
   private static int getMaxSize(Exp<?> exp, CqlEnv env) {
-    switch (exp.kind()) {
-      case INSTANCE:
-      case APG_instance:
-      case APG_morphism:
-      case APG_typeside:
-      case TRANSFORM:
-        return (Integer) exp.getOrDefault(env, CqlOption.gui_max_table_size);
-
-      case PRAGMA:
-      case CONSTRAINTS:
-        return (Integer) exp.getOrDefault(env, CqlOption.gui_max_string_size);
-
-      case MAPPING:
-      case APG_mapping:
-      case THEORY_MORPHISM:
-      case QUERY:
-      case SCHEMA:
-      case APG_schema:
-      case SCHEMA_COLIMIT:
-
-      case GRAPH:
-      case TYPESIDE:
-        return (Integer) exp.getOrDefault(env, CqlOption.gui_max_graph_size);
-
-      case COMMENT:
-        return 0;
-
-      default:
-        throw new RuntimeException("Anomaly: please report");
-    }
+    return switch (exp.kind()) {
+	case INSTANCE, APG_instance, APG_morphism, APG_typeside, TRANSFORM -> (Integer) exp.getOrDefault(env, CqlOption.gui_max_table_size);
+	case PRAGMA, CONSTRAINTS -> (Integer) exp.getOrDefault(env, CqlOption.gui_max_string_size);
+	case MAPPING, APG_mapping, THEORY_MORPHISM, QUERY, SCHEMA, APG_schema, SCHEMA_COLIMIT, GRAPH, TYPESIDE -> (Integer) exp.getOrDefault(env, CqlOption.gui_max_graph_size);
+	case COMMENT -> 0;
+	default -> throw new RuntimeException("Anomaly: please report");
+	};
   }
 
   private static JComponent wrapDisplay(String c, Exp<?> exp, Semantics obj, CqlEnv env) {
@@ -354,44 +315,60 @@ public final class CqlDisplay implements Disp {
 
   public static Paint getColor(Kind k) {
     switch (k) {
-      case CONSTRAINTS:
-        return Color.BLUE;
-      case TYPESIDE:
-        return Color.WHITE;
-      case SCHEMA:
-        return Color.GRAY;
-      case INSTANCE:
-        return Color.black;
-      case MAPPING:
-        return Color.LIGHT_GRAY;
-      case TRANSFORM:
-        return Color.DARK_GRAY;
-      case QUERY:
-        return Color.RED;
-      case PRAGMA:
-        return Color.GREEN;
-      case GRAPH:
-        return Color.YELLOW;
-      case COMMENT:
-        return Color.PINK;
-      case SCHEMA_COLIMIT:
-        return Color.ORANGE;
-      case THEORY_MORPHISM:
-        return Color.gray;
-
-      case APG_instance:
-        return Color.black;
-      case APG_typeside:
-        return Color.WHITE;
-      case APG_morphism:
-        return Color.gray;
-      case APG_mapping:
-        return Color.red;
-      case APG_schema:
-        return Color.pink;
-      default:
-        break;
-    }
+	case CONSTRAINTS -> {
+		return Color.BLUE;
+	}
+	case TYPESIDE -> {
+		return Color.WHITE;
+	}
+	case SCHEMA -> {
+		return Color.GRAY;
+	}
+	case INSTANCE -> {
+		return Color.black;
+	}
+	case MAPPING -> {
+		return Color.LIGHT_GRAY;
+	}
+	case TRANSFORM -> {
+		return Color.DARK_GRAY;
+	}
+	case QUERY -> {
+		return Color.RED;
+	}
+	case PRAGMA -> {
+		return Color.GREEN;
+	}
+	case GRAPH -> {
+		return Color.YELLOW;
+	}
+	case COMMENT -> {
+		return Color.PINK;
+	}
+	case SCHEMA_COLIMIT -> {
+		return Color.ORANGE;
+	}
+	case THEORY_MORPHISM -> {
+		return Color.gray;
+	}
+	case APG_instance -> {
+		return Color.black;
+	}
+	case APG_typeside -> {
+		return Color.WHITE;
+	}
+	case APG_morphism -> {
+		return Color.gray;
+	}
+	case APG_mapping -> {
+		return Color.red;
+	}
+	case APG_schema -> {
+		return Color.pink;
+	}
+	default -> {
+	}
+	}
     return Util.anomaly();
   }
 

@@ -47,8 +47,6 @@ public class ApgOps {
     Map<Unit, Pair<Unit, ApgTerm<Unit, Unit>>> es =
         Collections.singletonMap(
             Unit.unit, new Pair<>(Unit.unit, ApgTerm.ApgTermTuple(Collections.emptyMap())));
-    ;
-
     return new ApgInstance<>(terminalSchema(ts), es);
   }
 

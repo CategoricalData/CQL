@@ -60,94 +60,51 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   // bit tinyint real numeric date time timestamp
   // TODO cql do this generically
   public static int getSqlType(String s) {
-    switch (s.toLowerCase()) {
-      case "varbinary":
-        return Types.VARBINARY;
-      case "longvarbinary":
-        return Types.LONGVARBINARY;
-      case "binary":
-        return Types.BINARY;
-      case "date":
-        return Types.DATE;
-      case "time":
-        return Types.TIME;
-      case "timestamp":
-        return Types.TIMESTAMP;
-      case "bigint":
-        return Types.BIGINT;
-      case "boolean":
-        return Types.BOOLEAN;
-      case "char":
-        return Types.CHAR;
-      case "double":
-        return Types.DOUBLE;
-      case "double precision":
-        return Types.DOUBLE;
-      case "numeric":
-        return Types.NUMERIC;
-      case "decimal":
-        return Types.DECIMAL;
-      case "real":
-        return Types.REAL;
-      case "float":
-        return Types.FLOAT;
-      case "integer":
-        return Types.INTEGER;
-      case "tinyint":
-        return Types.TINYINT;
-      case "bit":
-        return Types.BIT;
-      case "smallint":
-        return Types.SMALLINT;
-      case "nvarchar":
-        return Types.NVARCHAR;
-      case "longvarchar":
-        return Types.LONGVARCHAR;
-      case "text":
-        return Types.VARCHAR;
-      case "varchar":
-        return Types.VARCHAR;
-      case "string":
-        return Types.VARCHAR;
-      case "blob":
-        return Types.BLOB;
-      case "other":
-        return Types.OTHER;
-      case "clob":
-        return Types.CLOB;
-      case "array":
-        return Types.ARRAY;
-      case "datalink":
-        return Types.DATALINK;
-      case "distinct":
-        return Types.DISTINCT;
-      case "java_object":
-        return Types.JAVA_OBJECT;
-      case "longnvarchar":
-        return Types.LONGNVARCHAR;
-      case "nchar":
-        return Types.NCHAR;
-      case "nclob":
-        return Types.NCLOB;
-      case "null":
-        return Types.NULL;
-      case "ref":
-        return Types.REF;
-      case "ref_cursor":
-        return Types.REF_CURSOR;
-      case "rowid":
-        return Types.ROWID;
-      case "sqlxml":
-        return Types.SQLXML;
-      case "struct":
-        return Types.STRUCT;
-      case "time_with_timezone":
-        return Types.TIME_WITH_TIMEZONE;
-      case "timestamp_with_timezone":
-        return Types.TIMESTAMP_WITH_TIMEZONE;
-      default:
-    	  throw new RuntimeException("Unknown sql type: " + s);
-    }
+    return switch (s.toLowerCase()) {
+	case "varbinary" -> Types.VARBINARY;
+	case "longvarbinary" -> Types.LONGVARBINARY;
+	case "binary" -> Types.BINARY;
+	case "date" -> Types.DATE;
+	case "time" -> Types.TIME;
+	case "timestamp" -> Types.TIMESTAMP;
+	case "bigint" -> Types.BIGINT;
+	case "boolean" -> Types.BOOLEAN;
+	case "char" -> Types.CHAR;
+	case "double" -> Types.DOUBLE;
+	case "double precision" -> Types.DOUBLE;
+	case "numeric" -> Types.NUMERIC;
+	case "decimal" -> Types.DECIMAL;
+	case "real" -> Types.REAL;
+	case "float" -> Types.FLOAT;
+	case "integer" -> Types.INTEGER;
+	case "tinyint" -> Types.TINYINT;
+	case "bit" -> Types.BIT;
+	case "smallint" -> Types.SMALLINT;
+	case "nvarchar" -> Types.NVARCHAR;
+	case "longvarchar" -> Types.LONGVARCHAR;
+	case "text" -> Types.VARCHAR;
+	case "varchar" -> Types.VARCHAR;
+	case "string" -> Types.VARCHAR;
+	case "blob" -> Types.BLOB;
+	case "other" -> Types.OTHER;
+	case "clob" -> Types.CLOB;
+	case "array" -> Types.ARRAY;
+	case "datalink" -> Types.DATALINK;
+	case "distinct" -> Types.DISTINCT;
+	case "java_object" -> Types.JAVA_OBJECT;
+	case "longnvarchar" -> Types.LONGNVARCHAR;
+	case "nchar" -> Types.NCHAR;
+	case "nclob" -> Types.NCLOB;
+	case "null" -> Types.NULL;
+	case "ref" -> Types.REF;
+	case "ref_cursor" -> Types.REF_CURSOR;
+	case "rowid" -> Types.ROWID;
+	case "sqlxml" -> Types.SQLXML;
+	case "struct" -> Types.STRUCT;
+	case "time_with_timezone" -> Types.TIME_WITH_TIMEZONE;
+	case "timestamp_with_timezone" -> Types.TIMESTAMP_WITH_TIMEZONE;
+	default -> throw new RuntimeException("Unknown sql type: " + s);
+	};
    
   }
 
@@ -642,16 +599,20 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 
   public static String mediate(boolean isOracle, int len, String t) {
     switch (t.toLowerCase()) {
-      case "varchar":
-        return "varchar(" + len + ")";
-      case "string":
-        return "varchar(" + len + ")";
-      case "numeric":
-        if (isOracle) return "Number";
+	case "varchar" -> {
+		return "varchar(" + len + ")";
+	}
+	case "string" -> {
+		return "varchar(" + len + ")";
+	}
+	case "numeric" -> {
+		if (isOracle) return "Number";
 		return t;
-      default:
-      	return t;
-    }
+	}
+	default -> {
+		return t;
+	}
+	}
   }
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {

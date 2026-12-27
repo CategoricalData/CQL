@@ -376,14 +376,26 @@ class CollageTest {
     @Test
     void listsEverySection() {
       assertEquals(
-          "types\n\tInt"
-              + "\nentities\n\tEmp\n\tDept"
-              + "\nfunctions\n\tzero :  -> Int\n\tplus : Int, Int -> Int"
-              + "\nforeign keys\n\tworksIn : Emp -> Dept"
-              + "\nattributes\n\tage : Emp -> Int"
-              + "\ngenerators for entities\n\te : Emp"
-              + "\ngenerators for nulls\n\ty : Int"
-              + "\nequations\n\te.age = (zero plus y)",
+          """
+				types
+					Int
+				entities
+					Emp
+					Dept
+				functions
+					zero :  -> Int
+					plus : Int, Int -> Int
+				foreign keys
+					worksIn : Emp -> Dept
+				attributes
+					age : Emp -> Int
+				generators for entities
+					e : Emp
+				generators for nulls
+					y : Int
+				equations
+					e.age = (zero plus y)\
+				""",
           small().toString());
     }
 

@@ -161,8 +161,8 @@ public class InstExpCsv
       if (!rows.isEmpty()) {
         String[] hdrs = rows.get(0);
         Set<String> ss = new HashSet<>();
-        for (int i = 0; i < hdrs.length; i++) {
-          ss.add(hdrs[i]);
+        for (String hdr : hdrs) {
+          ss.add(hdr);
         }
         if (hdrs.length != ss.size()) {
           r.close();
@@ -170,8 +170,8 @@ public class InstExpCsv
           throw new RuntimeException(
               "Duplicated field in csv import: " + Util.sep(Arrays.asList(hdrs), ","));
         }
-        for (int i = 0; i < hdrs.length; i++) {
-          Att att = Att.Att(k, hdrs[i]);
+        for (String hdr : hdrs) {
+          Att att = Att.Att(k, hdr);
           sch.atts().put(att, new Pair<>(k, skol ? "Dom" : "String"));
         }
       }

@@ -82,51 +82,45 @@ public class JsonStreamRDFWriter
         {
             JsonParser.Event event = parser.next();
 
-            switch (event)
-            {
-                case START_ARRAY:
-                    if (!subjectStack.isEmpty() && property != null) arrayProperties.put(subjectStack.getLast(), property);
-                break;
-                case END_ARRAY:
-                    if (!subjectStack.isEmpty()) arrayProperties.remove(subjectStack.getLast());
-                break;
-                case START_OBJECT:
-                    Node subject = NodeFactory.createBlankNode();
-                    // add triple with current array property, if any
-                    if (property != null && !subjectStack.isEmpty()) rdfStream.triple(Triple.create(subjectStack.getLast(), property, subject));
-                    subjectStack.addLast(subject);
-                break;
-                case END_OBJECT:
-                    subjectStack.removeLast();
-                    // restore previous array property, if there was any
-                    if (!subjectStack.isEmpty() && arrayProperties.containsKey(subjectStack.getLast())) property = arrayProperties.get(subjectStack.getLast());
-                break;
-                case VALUE_FALSE:
-                	rdfStream.triple(Triple.create(subjectStack.getLast(), property, NodeFactory.createLiteralByValue(Boolean.FALSE, XSDDatatype.XSDboolean)));
-                break;
-                case VALUE_TRUE:
-                    rdfStream.triple(Triple.create(subjectStack.getLast(), property, NodeFactory.createLiteralByValue(Boolean.TRUE, XSDDatatype.XSDboolean)));
-                break;
-                case KEY_NAME:
-                    property = NodeFactory.createURI(iriResolver.resolve("#" + parser.getString()).str());
-                break;
-                case VALUE_STRING:
-                    if (property != null) rdfStream.triple(Triple.create(subjectStack.getLast(), property, NodeFactory.createLiteral(parser.getString())));
-                break;
-                case VALUE_NUMBER:
-                    try
-                    {
-                        rdfStream.triple(Triple.create(subjectStack.getLast(), property,NodeFactory.createLiteralByValue(Integer.valueOf(parser.getString()), XSDDatatype.XSDint)));
-                    }
-                    catch (NumberFormatException ex)
-                    {
-                        rdfStream.triple(Triple.create(subjectStack.getLast(), property,NodeFactory.createLiteralByValue(Float.valueOf(parser.getString()), XSDDatatype.XSDfloat)));
-                    }
-                break;
-                case VALUE_NULL:
-                break;
-                default: break;
-            }
+            switch (event) {
+			case START_ARRAY -> {
+				if (!subjectStack.isEmpty() && property != null) arrayProperties.put(subjectStack.getLast(), property);
+			}
+			case END_ARRAY -> {
+				if (!subjectStack.isEmpty()) arrayProperties.remove(subjectStack.getLast());
+			}
+			case START_OBJECT -> {
+				Node subject = NodeFactory.createBlankNode();
+				// add triple with current array property, if any
+				if (property != null && !subjectStack.isEmpty()) rdfStream.triple(Triple.create(subjectStack.getLast(), property, subject));
+				subjectStack.addLast(subject);
+			}
+			case END_OBJECT -> {
+				subjectStack.removeLast();
+				// restore previous array property, if there was any
+				if (!subjectStack.isEmpty() && arrayProperties.containsKey(subjectStack.getLast())) property = arrayProperties.get(subjectStack.getLast());
+			}
+			case VALUE_FALSE -> rdfStream.triple(Triple.create(subjectStack.getLast(), property, NodeFactory.createLiteralByValue(Boolean.FALSE, XSDDatatype.XSDboolean)));
+			case VALUE_TRUE -> rdfStream.triple(Triple.create(subjectStack.getLast(), property, NodeFactory.createLiteralByValue(Boolean.TRUE, XSDDatatype.XSDboolean)));
+			case KEY_NAME -> property = NodeFactory.createURI(iriResolver.resolve("#" + parser.getString()).str());
+			case VALUE_STRING -> {
+				if (property != null) rdfStream.triple(Triple.create(subjectStack.getLast(), property, NodeFactory.createLiteral(parser.getString())));
+			}
+			case VALUE_NUMBER -> {
+				try
+				{
+				    rdfStream.triple(Triple.create(subjectStack.getLast(), property,NodeFactory.createLiteralByValue(Integer.valueOf(parser.getString()), XSDDatatype.XSDint)));
+				}
+				catch (NumberFormatException ex)
+				{
+				    rdfStream.triple(Triple.create(subjectStack.getLast(), property,NodeFactory.createLiteralByValue(Float.valueOf(parser.getString()), XSDDatatype.XSDfloat)));
+				}
+			}
+			case VALUE_NULL -> {
+			}
+			default -> {
+			}
+			}
         }
     }
     

@@ -13,11 +13,13 @@ public class ExcelExample extends Example {
 
   @Override
   public String getOptions() {
-    return "options\r\n"
-        + "require_consistency=false\r\n"
-        + "dont_validate_unsafe=true\r\n"
-        + "prover_simplify_max = 512\r\n"
-        + "timeout = 480\r\n";
+    return """
+			options
+			require_consistency=false
+			dont_validate_unsafe=true
+			prover_simplify_max = 512
+			timeout = 480
+			""";
   }
 
   @Override

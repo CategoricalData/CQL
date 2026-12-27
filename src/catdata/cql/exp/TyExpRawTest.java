@@ -92,19 +92,33 @@ class TyExpRawTest {
     void printsEachSectionInAFormThatDoesNotParse() throws Exception {
       String text = exp(LITERAL).toString();
       assertEquals(
-          "literal {\n"
-              + "\n\timports\n\t\tTy0\n"
-              + "\n\ttypes\n\t\tNat\n"
-              + "\tconstants\n\t\tzero : Nat\n"
-              + "\tfunctions\n\t\tplus : Nat, Nat -> Nat\n\t\tsucc : Nat -> Nat\n"
-              + "\tjava_types\n\t\tStr = \"java.lang.String\"\n"
-              + "\tjava_constants\n\t\tStr = \"x => x\"\n"
-              + "\tjava_functions\n\t\tcat : Str, Str -> Str = \"(x, y) => x + y\"\n"
-              + "\tequations\n"
-              + "\t\tforall x:Nat, y. plus(x, y.succ) = plus(x, y).succ\n"
-              + "\t\tforall x. plus(x, zero) = x\n"
-              + "\toptions\n\t\tprover = completion\n\t\ttimeout = 5\n"
-              + "}",
+          """
+				literal {
+
+					imports
+						Ty0
+
+					types
+						Nat
+					constants
+						zero : Nat
+					functions
+						plus : Nat, Nat -> Nat
+						succ : Nat -> Nat
+					java_types
+						Str = "java.lang.String"
+					java_constants
+						Str = "x => x"
+					java_functions
+						cat : Str, Str -> Str = "(x, y) => x + y"
+					equations
+						forall x:Nat, y. plus(x, y.succ) = plus(x, y).succ
+						forall x. plus(x, zero) = x
+					options
+						prover = completion
+						timeout = 5
+				}\
+				""",
           text);
       assertThrows(
           ParseException.class, () -> ExpTestHelpers.parse(BASE + "typeside Ty = " + text));

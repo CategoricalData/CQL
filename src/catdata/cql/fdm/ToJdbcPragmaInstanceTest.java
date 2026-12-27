@@ -76,12 +76,11 @@ class ToJdbcPragmaInstanceTest {
   class Export {
 
     private static final String PROGRAM =
-        "typeside Ty = sql\n"
-            + "schema S = literal : Ty { entities E attributes n : E -> Numeric c : E -> Char"
-            + " b : E -> Bit t : E -> Tinyint }\n"
-            + "instance I = literal : S { generators e1 e2 : E equations"
-            + " e1.n = \"9.99\" e2.n = \"123.4\" e1.c = abc e2.c = a e1.b = true e2.b = false"
-            + " e1.t = 1 e2.t = 2 }\n";
+        """
+			typeside Ty = sql
+			schema S = literal : Ty { entities E attributes n : E -> Numeric c : E -> Char b : E -> Bit t : E -> Tinyint }
+			instance I = literal : S { generators e1 e2 : E equations e1.n = "9.99" e2.n = "123.4" e1.c = abc e2.c = a e1.b = true e2.b = false e1.t = 1 e2.t = 2 }
+			""";
 
     @Test
     void sizesTheColumnsToTheValuesItWrites() throws Exception {

@@ -184,8 +184,6 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       default:
         throw new RuntimeException("Anomaly: please report");
     }
-    ;
-
     if (doTrivialityCheck
         && (boolean) ops.getOrDefault(CqlOption.triviality_check_best_effort)
         && dpkb.supportsTrivialityCheck()) {

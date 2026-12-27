@@ -49,43 +49,60 @@ public interface SemanticsVisitor<R, G, E extends Throwable> {
 
   public default R visit(String k, G arg, Semantics o) throws E {
     switch (o.kind()) {
-      case COMMENT:
-        return visit(k, arg, (Comment) o);
-      case GRAPH:
-        return visit(k, arg, (Graph<?, ?>) o);
-      case INSTANCE:
-        return visit(k, arg, (Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>) o);
-      case MAPPING:
-        return visit(k, arg, (Mapping<?, ?, ?, ?, ?, ?, ?, ?>) o);
-      case PRAGMA:
-        return visit(k, arg, (Pragma) o);
-      case QUERY:
-        return visit(k, arg, (Query<?, ?, ?, ?, ?, ?, ?, ?>) o);
-      case SCHEMA:
-        return visit(k, arg, (Schema<?, ?, ?, ?, ?>) o);
-      case TRANSFORM:
-        return visit(k, arg, (Transform<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) o);
-      case TYPESIDE:
-        return visit(k, arg, (TypeSide<?, ?>) o);
-      case SCHEMA_COLIMIT:
-        return visit(k, arg, (ColimitSchema<?>) o);
-      case CONSTRAINTS:
-        return visit(k, arg, (Constraints) o);
-      case THEORY_MORPHISM:
-        return visit(k, arg, o);
-      case APG_instance:
-        return visit(k, arg, (ApgInstance<?, ?>) o);
-      case APG_morphism:
-        return visit(k, arg, (ApgTransform<?, ?, ?, ?>) o);
-      case APG_typeside:
-        return visit(k, arg, (ApgTypeside) o);
-      case APG_mapping:
-        return visit(k, arg, (ApgMapping<?, ?>) o);
-      case APG_schema:
-        return visit(k, arg, (ApgSchema<?>) o);
-      default:
-        break;
-    }
+	case COMMENT -> {
+		return visit(k, arg, (Comment) o);
+	}
+	case GRAPH -> {
+		return visit(k, arg, (Graph<?, ?>) o);
+	}
+	case INSTANCE -> {
+		return visit(k, arg, (Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>) o);
+	}
+	case MAPPING -> {
+		return visit(k, arg, (Mapping<?, ?, ?, ?, ?, ?, ?, ?>) o);
+	}
+	case PRAGMA -> {
+		return visit(k, arg, (Pragma) o);
+	}
+	case QUERY -> {
+		return visit(k, arg, (Query<?, ?, ?, ?, ?, ?, ?, ?>) o);
+	}
+	case SCHEMA -> {
+		return visit(k, arg, (Schema<?, ?, ?, ?, ?>) o);
+	}
+	case TRANSFORM -> {
+		return visit(k, arg, (Transform<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) o);
+	}
+	case TYPESIDE -> {
+		return visit(k, arg, (TypeSide<?, ?>) o);
+	}
+	case SCHEMA_COLIMIT -> {
+		return visit(k, arg, (ColimitSchema<?>) o);
+	}
+	case CONSTRAINTS -> {
+		return visit(k, arg, (Constraints) o);
+	}
+	case THEORY_MORPHISM -> {
+		return visit(k, arg, o);
+	}
+	case APG_instance -> {
+		return visit(k, arg, (ApgInstance<?, ?>) o);
+	}
+	case APG_morphism -> {
+		return visit(k, arg, (ApgTransform<?, ?, ?, ?>) o);
+	}
+	case APG_typeside -> {
+		return visit(k, arg, (ApgTypeside) o);
+	}
+	case APG_mapping -> {
+		return visit(k, arg, (ApgMapping<?, ?>) o);
+	}
+	case APG_schema -> {
+		return visit(k, arg, (ApgSchema<?>) o);
+	}
+	default -> {
+	}
+	}
     throw new RuntimeException("Anomaly: please report");
   }
 }
