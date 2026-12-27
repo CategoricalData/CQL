@@ -106,13 +106,11 @@ public class Util {
   private static final ExecutorService executor =
       Executors.newFixedThreadPool(
           Runtime.getRuntime().availableProcessors(),
-          new ThreadFactory() {
-            public Thread newThread(Runnable r) {
-              Thread t = Executors.defaultThreadFactory().newThread(r);
-              t.setDaemon(true);
-              return t;
-            }
-          });
+          (Runnable r) -> {
+		  Thread t = Executors.defaultThreadFactory().newThread(r);
+		  t.setDaemon(true);
+		  return t;
+		});
 
   public static <X> X timeout(Callable<X> c, long timeout, String pre) {
     Future<X> future = executor.submit(c);
@@ -127,12 +125,9 @@ public class Util {
               + " seconds. \n\nPossible solution: add options timeout=X where X > "
               + (timeout / 1000)
               + " is how many seconds to wait.  Or, if compile time, static_timeout.");
-    } catch (ExecutionException ex) {
-      ex.printStackTrace();
-      throw new RuntimeException(pre + ex.getMessage());
-    } catch (InterruptedException e) {
-      throw new RuntimeInterruptedException(e);
     } catch (ThreadDeath d) {
+    	throw new RuntimeInterruptedException(d);
+    } catch ( InterruptedException d) {
       throw new RuntimeInterruptedException(d);
     } catch (Exception e) {
       e.printStackTrace();
@@ -773,9 +768,7 @@ public class Util {
     Map<X, Set<Y>> ret = new THashMap<>(t.size());
 
     for (Pair<X, Y> p : t) {
-      if (!ret.containsKey(p.first)) {
-        ret.put(p.first, new THashSet<>());
-      }
+      ret.putIfAbsent(p.first, new THashSet<>());
       ret.get(p.first).add(p.second);
     }
 
@@ -920,8 +913,7 @@ public class Util {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   public static Pair<Function, Object> stripChcs(Object o) {
-    if (o instanceof Chc) {
-      Chc c = (Chc) o;
+    if (o instanceof Chc c) {
       if (c.left) {
         Pair<Function, Object> p = stripChcs(c.l);
         return new Pair<>(x -> Chc.inLeftNC(p.first.apply(x)), p.second);
@@ -1101,11 +1093,10 @@ public class Util {
 
   private static <K, V> boolean agreeOnOverlap0(Map<K, V> map, Map<K, V> ret) {
     for (K k : map.keySet()) {
-      if (ret.containsKey(k)) {
-        if (!ret.get(k).equals(map.get(k))) {
-          return false;
-        }
-      }
+      boolean condition = ret.containsKey(k) && !ret.get(k).equals(map.get(k));
+	  if (condition) {
+	    return false;
+	  }
     }
     return true;
   }
@@ -1234,18 +1225,14 @@ public class Util {
         stringBuilder.append(ls); // always adds trailing
       }
 
-      reader.close();
       return stringBuilder.toString();
     }
   }
 
   public static <T> Iterable<List<T>> permutationsOf(List<T> l) {
-    return new Iterable<>() {
-      @Override
-      public Iterator<List<T>> iterator() {
+    return () -> {
         return new PermutationIterator<>(l);
-      }
-    };
+      };
   }
 
   // seems like heap's algorithm

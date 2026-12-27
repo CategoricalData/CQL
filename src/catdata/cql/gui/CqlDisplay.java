@@ -778,10 +778,9 @@ public final class CqlDisplay implements Disp {
           @Override
           public void keyReleased(KeyEvent e) {
             JComponent c = lookup(current);
-            if (!(c instanceof JTabbedPane)) {
+            if (!(c instanceof JTabbedPane p)) {
               return;
             }
-            JTabbedPane p = (JTabbedPane) c;
             int i = p.getSelectedIndex();
             int j = -1;
             if (e.getKeyCode() == KeyEvent.VK_LEFT) {

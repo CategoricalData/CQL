@@ -306,8 +306,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     }
     return talg().eqsNoDefns().stream()
         .filter(
-            x -> schema().typeSide.js.java_tys.containsKey(talg().type(schema.typeSide, x.first)))
-        .collect(Collectors.toList())
+            x -> schema().typeSide.js.java_tys.containsKey(talg().type(schema.typeSide, x.first))).toList()
         .isEmpty();
   }
 

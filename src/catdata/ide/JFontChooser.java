@@ -498,11 +498,10 @@ public class JFontChooser extends JComponent {
         targetList.ensureIndexIsVisible(index);
 
         String matchedName = targetList.getModel().getElementAt(index).toString();
-        if (newValue.equalsIgnoreCase(matchedName)) {
-          if (index != targetList.getSelectedIndex()) {
+        boolean condition = newValue.equalsIgnoreCase(matchedName) && index != targetList.getSelectedIndex();
+		if (condition) {
             SwingUtilities.invokeLater(new ListSelector(index));
           }
-        }
       }
     }
 

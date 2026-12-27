@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import org.apache.commons.collections4.list.TreeList;
+import java.util.Comparator;
 
 /**
  * @author Ryan Wisnesky
@@ -1171,7 +1172,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     for (KBExp<C, V> a : args) {
       acFlatten(f, a, flat);
     }
-    flat.sort((x, y) -> x.toString().compareTo(y.toString()));
+    flat.sort(Comparator.comparing(KBExp::toString));
     KBExp<C, V> r = flat.get(flat.size() - 1);
     for (int i = flat.size() - 2; i >= 0; i--) {
       r = kb.factory.KBApp(f, List.of(flat.get(i), r));

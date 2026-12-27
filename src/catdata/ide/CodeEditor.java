@@ -1322,12 +1322,9 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   private void startThread() {
     Thread t =
         new Thread(
-            new Runnable() {
-              @Override
-              public void run() {
+            () -> {
                 threadBody();
-              }
-            });
+              });
     t.setDaemon(true);
     t.setPriority(Thread.MIN_PRIORITY);
     t.start();

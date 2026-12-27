@@ -1014,22 +1014,16 @@ public class ColimitSchema<N> implements Semantics {
           Set<Pair<N, String>> pp = eqcs.get(new Pair<>(n, en));
           Pair<Set<Pair<N, String>>, String> p = new Pair<>(pp, en);
 
-          if (!mEn.containsKey(p)) {
-            mEn.put(p, new LinkedHashSet<>());
-          }
+          mEn.putIfAbsent(p, new LinkedHashSet<>());
           mEn.get(p).add(n);
           for (Fk fk : nodes.get(n).fksFrom(en)) {
             Pair<Set<Pair<N, String>>, String> f = new Pair<>(pp, fk.str);
-            if (!mFk.containsKey(f)) {
-              mFk.put(f, new LinkedHashSet<>());
-            }
+            mFk.putIfAbsent(f, new LinkedHashSet<>());
             mFk.get(f).add(n);
           }
           for (Att att : nodes.get(n).attsFrom(en)) {
             Pair<Set<Pair<N, String>>, String> f = new Pair<>(pp, att.str);
-            if (!mAtt.containsKey(f)) {
-              mAtt.put(f, new LinkedHashSet<>());
-            }
+            mAtt.putIfAbsent(f, new LinkedHashSet<>());
             mAtt.get(f).add(n);
           }
         }

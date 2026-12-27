@@ -16,13 +16,9 @@ public class LineException extends RuntimeException {
 
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof LineException)) {
+    if (!(o instanceof LineException oe)) {
       return false;
     }
-    // if (o == null) {
-    // return false;
-    // } //dead code, apparently
-    LineException oe = (LineException) o;
     return (oe.decl.equals(decl) && oe.kind.equals(kind) && oe.str.equals(str));
   }
 

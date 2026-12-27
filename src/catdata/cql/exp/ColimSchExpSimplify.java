@@ -201,9 +201,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       Schema<String, String, Sym, Fk, Att> sch = colim0.first.nodes.get(n);
       for (String en : Util.alphabetical(sch.ens)) {
         String en2 = colim0.first.mappingsStr.get(n).ens.get(en);
-        if (!nodeMapPreIm.containsKey(en2)) {
-          nodeMapPreIm.put(en2, new LinkedList<>());
-        }
+        nodeMapPreIm.putIfAbsent(en2, new LinkedList<>());
         nodeMapPreIm.get(en2).add(new Pair<N, String>(n, en));
         for (Att fk : Util.reverseAlphabetical(sch.attsFrom(en))) {
           Att fkCand = Att.Att(en2, n + "_" + en + "_" + fk.str);

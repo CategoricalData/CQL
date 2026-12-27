@@ -87,11 +87,10 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       if (a.equals(b)) {
         return Optional.empty();
       }
-      if (a.obj() != null && b.obj() != null) {
-        if (!a.equals(b)) {
-          errs.add(a + " = " + b);
-        }
-      }
+      boolean condition = a.obj() != null && b.obj() != null && !a.equals(b);
+	  if (condition) {
+	    errs.add(a + " = " + b);
+	  }
 
       return Optional.of(new Pair<>(l, r));
     }

@@ -155,48 +155,46 @@ public final class CqlDoc implements SemanticsVisitor<String, Unit, RuntimeExcep
   }
 
   @Override
-  public <N> String visit(String k, Unit arg, ColimitSchema<N> S) throws RuntimeException {
+  public <N> String visit(String k, Unit arg, ColimitSchema<N> S) {
     return "";
   }
 
   @Override
-  public String visit(String k, Unit arg, Constraints S) throws RuntimeException {
+  public String visit(String k, Unit arg, Constraints S) {
     return "";
   }
 
   @Override
-  public <T, C, T0, C0> String visit(String k, Unit arg, Mor<T, C, T0, C0> M)
-      throws RuntimeException {
+  public <T, C, T0, C0> String visit(String k, Unit arg, Mor<T, C, T0, C0> M) {
     return "";
   }
 
   @Override
-  public String visit(String k, Unit arg, ApgTypeside t) throws RuntimeException {
+  public String visit(String k, Unit arg, ApgTypeside t) {
     // TODO Auto-generated method stub
     return "";
   }
 
   @Override
-  public <L, e> String visit(String k, Unit arg, ApgInstance<L, e> t) throws RuntimeException {
+  public <L, e> String visit(String k, Unit arg, ApgInstance<L, e> t) {
     // TODO Auto-generated method stub
     return "";
   }
 
   @Override
-  public <l1, e1, l2, e2> String visit(String k, Unit arg, ApgTransform<l1, e1, l2, e2> t)
-      throws RuntimeException {
+  public <l1, e1, l2, e2> String visit(String k, Unit arg, ApgTransform<l1, e1, l2, e2> t) {
     // TODO Auto-generated method stub
     return "";
   }
 
   @Override
-  public <L> String visit(String k, Unit arg, ApgSchema<L> t) throws RuntimeException {
+  public <L> String visit(String k, Unit arg, ApgSchema<L> t) {
     // TODO Auto-generated method stub
     return "";
   }
 
   @Override
-  public <L1, L2> String visit(String k, Unit arg, ApgMapping<L1, L2> t) throws RuntimeException {
+  public <L1, L2> String visit(String k, Unit arg, ApgMapping<L1, L2> t) {
     // TODO Auto-generated method stub
     return "";
   }

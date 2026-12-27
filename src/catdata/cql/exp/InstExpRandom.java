@@ -146,14 +146,10 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     }
 
     for (String e : schema.ens) {
-      if (!ens.containsKey(e)) {
-        ens.put(e, 1);
-      }
+      ens.putIfAbsent(e, 1);
     }
     for (String e : schema.typeSide.tys) {
-      if (!ens.containsKey(e)) {
-        ens.put(e, 1);
-      }
+      ens.putIfAbsent(e, 1);
     }
 
     Map<String, Integer> en = new THashMap<>();

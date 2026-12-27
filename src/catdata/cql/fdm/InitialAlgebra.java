@@ -299,11 +299,10 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     fks.put(x, map);
 
-    if (fresh % 10000 == 0) {
-      if (Thread.currentThread().isInterrupted()) {
+    boolean condition = fresh % 10000 == 0 && Thread.currentThread().isInterrupted();
+	if (condition) {
         throw new IgnoreException();
       }
-    }
     return true;
   }
 

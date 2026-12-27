@@ -75,8 +75,7 @@ public final class QueryExpRext extends QueryExp {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof QueryExpRext)) return false;
-    QueryExpRext other = (QueryExpRext) obj;
+    if (!(obj instanceof QueryExpRext other)) return false;
     if (Q1 == null) {
       if (other.Q1 != null) return false;
     } else if (!Q1.equals(other.Q1)) return false;

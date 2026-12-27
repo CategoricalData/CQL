@@ -162,20 +162,17 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
           }
 
           Comparator<X> comp =
-              new Comparator<X>() {
-                @Override
-                public int compare(X o1, X o2) {
-                  for (catdata.cql.exp.Att att : xxx) {
-                    String u1 = I.algebra().att((Att) att, o1).toString();
-                    String u2 = I.algebra().att((Att) att, o2).toString();
-                    int i = u1.compareTo(u2);
-                    if (i < 0 || i > 0) {
-                      return i;
-                    }
-                  }
-                  return 0;
-                }
-              };
+              (X o1, X o2) -> {
+		  for (catdata.cql.exp.Att att1 : xxx) {
+		    String u1 = I.algebra().att((Att) att1, o1).toString();
+		    String u2 = I.algebra().att((Att) att1, o2).toString();
+		    int i = u1.compareTo(u2);
+		    if (i < 0 || i > 0) {
+		      return i;
+		    }
+		  }
+		  return 0;
+		};
 
           vs0.sort(comp);
           xs = vs0;

@@ -426,9 +426,7 @@ public final class InstExpRaw
       for (Att att : sch.attsFrom(gen.getValue())) {
         Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>> zz =
             atts0x.get(gen.getValue()).get(gen.getKey());
-        if (!zz.containsKey(att)) {
-          zz.put(att, objectToSk(sch, null, gen.getKey(), att, tys0, null, false, false));
-        }
+        zz.putIfAbsent(att, objectToSk(sch, null, gen.getKey(), att, tys0, null, false, false));
       }
     }
 

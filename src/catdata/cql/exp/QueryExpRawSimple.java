@@ -57,8 +57,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof QueryExpRawSimple)) return false;
-    QueryExpRawSimple other = (QueryExpRawSimple) obj;
+    if (!(obj instanceof QueryExpRawSimple other)) return false;
     if (block == null) {
       if (other.block != null) return false;
     } else if (!block.equals(other.block)) return false;

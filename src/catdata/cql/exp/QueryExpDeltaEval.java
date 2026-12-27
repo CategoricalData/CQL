@@ -71,8 +71,7 @@ public final class QueryExpDeltaEval extends QueryExp {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof QueryExpDeltaEval)) return false;
-    QueryExpDeltaEval other = (QueryExpDeltaEval) obj;
+    if (!(obj instanceof QueryExpDeltaEval other)) return false;
     if (F == null) {
       if (other.F != null) return false;
     } else if (!F.equals(other.F)) return false;

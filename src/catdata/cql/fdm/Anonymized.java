@@ -101,8 +101,7 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                       .typeSide
                       .js
                       .java_tys
-                      .containsKey(talg().type(schema().typeSide, x.first)))
-          .collect(Collectors.toList())
+                      .containsKey(talg().type(schema().typeSide, x.first))).toList()
           .isEmpty();
     }
 

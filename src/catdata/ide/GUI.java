@@ -664,8 +664,7 @@ public class GUI extends JPanel {
           if (c == null) { 
             return;
           }
-          if (c instanceof CqlCodeEditor) {
-            CqlCodeEditor a = (CqlCodeEditor) c;
+          if (c instanceof CqlCodeEditor a) {
             a.emitDoc();
           }
         });

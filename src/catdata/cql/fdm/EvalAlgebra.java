@@ -348,16 +348,15 @@ public EvalAlgebra(
       }
       aggs.put(entry.getKey(), map);
     }
-    // System.out.println(aggs);
-    if (conn != null) {
-      if (!persistentIndices()) {
+    boolean condition = conn != null && !persistentIndices();
+	// System.out.println(aggs);
+    if (condition) {
         try {
           conn.close();
         } catch (Exception ex) {
           ex.printStackTrace();
         }
       }
-    }
     
     //printTest();
   }
@@ -475,7 +474,6 @@ public EvalAlgebra(
         ret.add(r);
       }
       rs.close();
-      stmt.close();
       return new Pair<>(order, ret);
     } catch (SQLException ex) {
       ex.printStackTrace();

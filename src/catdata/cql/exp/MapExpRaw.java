@@ -153,8 +153,7 @@ public final class MapExpRaw extends MapExp implements Raw {
 
       for (Pair<Pair<String, String>, List<String>> q :
           this.fks.stream()
-              .filter(xx -> xx.first.first.equals(p.first))
-              .collect(Collectors.toList())) {
+              .filter(xx -> xx.first.first.equals(p.first)).toList()) {
         inner.add(
             new InteriorLabel<>(
                     "foreign keys",
@@ -165,7 +164,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       }
 
       for (Pair<Pair<String, String>, Triple<String, String, RawTerm>> q :
-          atts.stream().filter(xx -> xx.first.first.equals(p.first)).collect(Collectors.toList())) {
+          atts.stream().filter(xx -> xx.first.first.equals(p.first)).toList()) {
         inner.add(
             new InteriorLabel<>(
                     "attributes",

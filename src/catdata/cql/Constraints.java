@@ -289,12 +289,11 @@ public class Constraints implements Semantics {
   private static <Gen, Sk, X, Y> boolean frontIsEmpty(
       ED ed, Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I) {
     for (Chc<String, String> x : ed.As.values()) {
-      if (!x.left) {
-        if (I.algebra().size(x.r) == 0) {
-          //	System.out.println("Size of " + x.r + " in " + I.size() + " total");
-          return true;
-        }
-      }
+      boolean condition = !x.left && I.algebra().size(x.r) == 0;
+	  if (condition) {
+	    //	System.out.println("Size of " + x.r + " in " + I.size() + " total");
+	    return true;
+	  }
     }
     return false;
   }

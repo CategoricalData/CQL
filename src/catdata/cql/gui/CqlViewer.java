@@ -1054,9 +1054,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               Term<Ty, Void, Sym, Void, Void, Void, Y> t = alg.att(att0, x);
               for (Y y : t.sks()) {
                 // X z = alg.gen(g);
-                if (!referredTo2.containsKey(y)) {
-                  referredTo2.put(y, fresh++);
-                }
+				referredTo2.putIfAbsent(y, fresh++);
                 Set<Pair<Integer, Integer>> v = nulls.get(en);
                 if (v == null) {
                   v = new THashSet<>();
@@ -1079,9 +1077,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
             if (y == null) {
               Util.anomaly();
             }
-            if (!referredTo.containsKey(y)) {
-              referredTo.put(y, fresh++);
-            }
+            referredTo.putIfAbsent(y, fresh++);
             set.add(y);
             row.add(y);
           }
@@ -2341,15 +2337,14 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   @Override
-  public <L> Unit visit(String k, JTabbedPane arg, ApgSchema<L> t) throws RuntimeException {
+  public <L> Unit visit(String k, JTabbedPane arg, ApgSchema<L> t) {
     apgSch0(arg, t);
 
     return Unit.unit;
   }
 
   @Override
-  public <L1, L2> Unit visit(String k, JTabbedPane arg, ApgMapping<L1, L2> t)
-      throws RuntimeException {
+  public <L1, L2> Unit visit(String k, JTabbedPane arg, ApgMapping<L1, L2> t) {
     // TODO Auto-generated method stub
 
     return Unit.unit;

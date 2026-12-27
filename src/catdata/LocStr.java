@@ -29,8 +29,7 @@ public class LocStr {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof LocStr)) return false;
-    LocStr other = (LocStr) obj;
+    if (!(obj instanceof LocStr other)) return false;
     if (loc == null) {
       if (other.loc != null) return false;
     } else if (!loc.equals(other.loc)) return false;
@@ -131,19 +130,16 @@ public class LocStr {
 
   public static <X, Y> List<Pair<Pair<Y, String>, X>> list2x(List<Pair<Pair<Y, LocStr>, X>> as) {
     return as.stream()
-        .map(x -> new Pair<>(new Pair<>(x.first.first, x.first.second.str), x.second))
-        .collect(Collectors.toUnmodifiableList());
+        .map(x -> new Pair<>(new Pair<>(x.first.first, x.first.second.str), x.second)).toList();
   }
 
   public static <X> List<Pair<String, X>> list2(List<Pair<LocStr, X>> as) {
     return as.stream()
-        .map(x -> new Pair<>(x.first.str, x.second))
-        .collect(Collectors.toUnmodifiableList());
+        .map(x -> new Pair<>(x.first.str, x.second)).toList();
   }
 
   public static <X, Y> List<Pair<Y, X>> list2(List<Pair<LocStr, X>> as, Function<String, Y> f) {
     return as.stream()
-        .map(x -> new Pair<>(f.apply(x.first.str), x.second))
-        .collect(Collectors.toUnmodifiableList());
+        .map(x -> new Pair<>(f.apply(x.first.str), x.second)).toList();
   }
 }

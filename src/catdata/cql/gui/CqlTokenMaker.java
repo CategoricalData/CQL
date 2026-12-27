@@ -64,27 +64,25 @@ public class CqlTokenMaker extends AbstractTokenMaker {
           }
         }
       }
-      if (currentTokenType == Token.WHITESPACE
+      boolean condition = (currentTokenType == Token.WHITESPACE
           || currentTokenType == Token.IDENTIFIER
           || currentTokenType == Token.OPERATOR
-          || currentTokenType == Token.NULL) {
+          || currentTokenType == Token.NULL) && (c == '{' || c == '}');
+	  if (condition) {
+	    if (currentTokenType != Token.OPERATOR && currentTokenType != Token.NULL) {
+	      addToken(
+	          text,
+	          currentTokenStart,
+	          i - 1,
+	          currentTokenType,
+	          newStartOffset + currentTokenStart);
+	    }
+	    currentTokenStart = i;
+	    currentTokenType = Token.NULL;
+	    addToken(text, currentTokenStart, i, Token.SEPARATOR, newStartOffset + currentTokenStart);
 
-        if (c == '{' || c == '}') {
-          if (currentTokenType != Token.OPERATOR && currentTokenType != Token.NULL) {
-            addToken(
-                text,
-                currentTokenStart,
-                i - 1,
-                currentTokenType,
-                newStartOffset + currentTokenStart);
-          }
-          currentTokenStart = i;
-          currentTokenType = Token.NULL;
-          addToken(text, currentTokenStart, i, Token.SEPARATOR, newStartOffset + currentTokenStart);
-
-          continue outer;
-        }
-      }
+	    continue outer;
+	  }
 
       switch (currentTokenType) {
         // case Token.SEPARATOR:

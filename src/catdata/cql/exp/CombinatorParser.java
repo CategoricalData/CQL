@@ -2899,8 +2899,7 @@ public class CombinatorParser implements ICqlParser {
                 }
               }
               for (Object item : x.c) {
-                if (item instanceof ImportClause) {
-                  ImportClause clause = (ImportClause) item;
+                if (item instanceof ImportClause clause) {
                   for (String path : clause.files) {
                     imports.add(new Program.ImportSpec(path, decls.size(), clause.sourceOffset));
                   }

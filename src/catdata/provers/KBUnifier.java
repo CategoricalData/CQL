@@ -108,9 +108,7 @@ public class KBUnifier<C, V> {
   public static <C, V> Map<V, KBExp<C, V>> andThen(Map<V, KBExp<C, V>> ret, Map<V, KBExp<C, V>> t) {
     ret.replaceAll((k, v) -> v.substitute(t));
     for (V k : t.keySet()) {
-      if (!ret.containsKey(k)) {
-        ret.put(k, t.get(k));
-      }
+      ret.putIfAbsent(k, t.get(k));
     }
     return ret;
   }

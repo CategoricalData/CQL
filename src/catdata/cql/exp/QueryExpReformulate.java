@@ -156,13 +156,11 @@ public class QueryExpReformulate extends QueryExp {
         //				System.out.println("l " + l);
 
         Term r = helper0(i, gens, eq.second);
-        if (r != null) {
-          // System.out.println("r" + r);
-
-          if (!l.equals(r)) {
+        boolean condition = r != null && !l.equals(r);
+		// System.out.println("r" + r);
+		if (condition) {
             eqs.add(new Eq<>(null, l, r));
           }
-        }
       }
     }
 

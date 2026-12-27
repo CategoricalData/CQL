@@ -170,9 +170,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                     Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
                     Chc<String, String>>>
             p : t) {
-          if (!m.containsKey(p.first)) {
-            m.put(p.first, new LinkedList<>());
-          }
+          m.putIfAbsent(p.first, new LinkedList<>());
           List<
                   Row<
                       String,
@@ -280,9 +278,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                     Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
                     Chc<String, String>>>
             p : t) {
-          if (!m.containsKey(p.first)) {
-            m.put(p.first, new LinkedList<>());
-          }
+          m.putIfAbsent(p.first, new LinkedList<>());
           List<
                   Row<
                       String,

@@ -79,8 +79,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof QueryExpDeltaCoEval)) return false;
-    QueryExpDeltaCoEval other = (QueryExpDeltaCoEval) obj;
+    if (!(obj instanceof QueryExpDeltaCoEval other)) return false;
     if (F == null) {
       if (other.F != null) return false;
     } else if (!F.equals(other.F)) return false;
@@ -299,12 +298,10 @@ public final class QueryExpDeltaCoEval extends QueryExp {
           Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set2 =
               applyAllSymbolsNotSk((Instance) J, set);
           for (Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void> s : set2) {
-            if (J.type(Term.Sk(p)).equals(J.type(s.convert()))) {
-              if (J.dp().eq(null, Term.Sk(p), s.convert())) {
+            if (J.type(Term.Sk(p)).equals(J.type(s.convert())) && J.dp().eq(null, Term.Sk(p), s.convert())) {
                 u = s.mapGenSk(pp -> ("gen" + iso.first.get(pp)), Util.voidFn());
                 break outer;
               }
-            }
           }
           set.addAll(set2);
         }

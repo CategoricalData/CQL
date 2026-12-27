@@ -119,16 +119,8 @@ public abstract class Algebra<
       if (eqs == null) {
         Util.anomaly();
       }
-      return new Iterable<>() {
-
-        @Override
-        public Iterator<
-                Pair<
-                    Term<Ty, Void, Sym, Void, Void, Void, Y>,
-                    Term<Ty, Void, Sym, Void, Void, Void, Y>>>
-            iterator() {
-          return eqs.iterator();
-        }
+      return () -> {
+        return eqs.iterator();
       };
     }
 
@@ -285,13 +277,12 @@ public abstract class Algebra<
   public boolean hasFreeTypeAlgebraOnJava() {
     for (Pair<Term<Ty, Void, Sym, Void, Void, Void, Y>, Term<Ty, Void, Sym, Void, Void, Void, Y>>
         eq : talg().eqs) {
-      if (schema().typeSide.js.java_tys.containsKey(talg().type(schema().typeSide, eq.first))) {
-        if (!schema()
-            .typeSide
-            .eqs
-            .contains(new Triple<>(Collections.EMPTY_MAP, eq.first, eq.second))) {
-          return false;
-        }
+      boolean condition = schema().typeSide.js.java_tys.containsKey(talg().type(schema().typeSide, eq.first)) && !schema()
+			    .typeSide
+			    .eqs
+			    .contains(new Triple<>(Collections.EMPTY_MAP, eq.first, eq.second));
+	  if (condition) {
+        return false;
       }
     }
     return true;
@@ -728,7 +719,6 @@ public abstract class Algebra<
           }
         }
 
-        stmt.close();
         // this.conn = conn;
         return conn;
       } catch (Exception ex) {
@@ -762,7 +752,6 @@ public abstract class Algebra<
           }
         }
       }
-      stmt.close();
       return conn;
     } catch (Exception ex) {
       ex.printStackTrace();
@@ -849,18 +838,17 @@ public abstract class Algebra<
         return o.get();
       }
     }
-    //	System.out.println("ret null");
-    if (emitNulls && sqlty == Types.VARCHAR
+    boolean condition = (emitNulls && sqlty == Types.VARCHAR
         || sqlty == Types.LONGVARCHAR
-        || sqlty == Types.NVARCHAR) {
-      if (term.sk() != null) {
+        || sqlty == Types.NVARCHAR) && term.sk() != null;
+	//	System.out.println("ret null");
+    if (condition) {
         if (forSql.containsKey(term.sk())) {
           return "?" + forSql.get(term.sk());
         }
 		forSql.put(term.sk(), forSql.size());
           return "?" + forSql.get(term.sk());
       }
-    }
     return null;
   }
 

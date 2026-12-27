@@ -134,12 +134,9 @@ public class SchExpCsv extends SchExp {
           en = en.substring(0, en.length() - (ext.length() + 1));
         }
         xx.list(
-            new FilenameFilter() {
-              @Override
-              public boolean accept(File dir, String name) {
+            (File dir, String name) -> {
                 return name.endsWith("." + ext);
-              }
-            });
+              });
         String e = (en);
         col.getEns().add(e);
         for (String c0 : rows) {

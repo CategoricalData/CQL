@@ -71,8 +71,7 @@ public final class QueryExpCompose extends QueryExp {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (!(obj instanceof QueryExpCompose)) return false;
-    QueryExpCompose other = (QueryExpCompose) obj;
+    if (!(obj instanceof QueryExpCompose other)) return false;
     if (Q1 == null) {
       if (other.Q1 != null) return false;
     } else if (!Q1.equals(other.Q1)) return false;

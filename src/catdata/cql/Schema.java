@@ -840,8 +840,8 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
         }
       }
       for (Att att1 : attsFrom(en1)) {
-        if (indices.second.contains(att1)) {
-          if (!cannotBeIndexed(atts.get(att1).second)) {
+        boolean condition = indices.second.contains(att1) && !cannotBeIndexed(atts.get(att1).second);
+		if (condition) {
             x.add(
                 "create index "
                     + "idx"
@@ -852,7 +852,6 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
                     + convert(Chc.inRight(att1))
                     + ")");
           }
-        }
       }
       sqlSrcSchsIdxs.put(en1, x);
     }

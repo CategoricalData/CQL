@@ -302,9 +302,8 @@ public final class RawTerm {
           if (vars.keySet().contains(v)) {
             if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
               continue;
-            } else if (!ret2.containsKey(v)) {
-              ret2.put(v, ty);
-            }
+            } else
+				ret2.putIfAbsent(v, ty);
           }
           Chc<String, String> ret3 = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).second);
           Chc<String, String> argt = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).first);
@@ -348,9 +347,8 @@ public final class RawTerm {
           if (vars.keySet().contains(v)) {
             if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
               continue;
-            } else if (!ret2.containsKey(v)) {
-              ret2.put(v, ty);
-            }
+            } else
+				ret2.putIfAbsent(v, ty);
           }
 
           Chc<String, String> ret3 = Chc.inLeft(col.atts().get(Att.Att(en, e.head)).second);
@@ -358,11 +356,9 @@ public final class RawTerm {
 
           if (expected != null && !expected.equals(ret3)) {
           } else {
-            if (argt.equals(outcome.third)) {
-              if (Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
+            if (argt.equals(outcome.third) && Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
                 ret.add(new Triple<>(ret1, ret2, ret3));
               }
-            }
           }
         }
       }

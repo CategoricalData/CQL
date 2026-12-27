@@ -102,10 +102,9 @@ public class QueryExpForeignKeys extends QueryExp {
       if (this == obj) {
         return true;
       }
-      if (!(obj instanceof Key)) {
+      if (!(obj instanceof Key other)) {
         return false;
       }
-      Key other = (Key) obj;
       return fk.equals(other.fk)
           && from.equals(other.from)
           && to.equals(other.to)

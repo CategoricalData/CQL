@@ -1206,63 +1206,60 @@ public class WarehouseUI<N, T> {
     f2.setVisible(true);
 
     Runnable r =
-        new Runnable() {
-          public void run() {
-            try {
-              warehouse = new WarehouseImpl(epath.getText(), ex.getOptions(), ex.push());
-              cache.clear();
-              // System.out.println(epath.getText() + "\n\n" + ex.getOptions() + "\n\n" +
-              // ex.getSources());
-              doSetSources(
-                  new CombinatorParser().parseProgram(ex.getOptions() + "\n\n" + ex.getSources()));
-              j.setValue(25);
+        () -> {
+	    try {
+	      warehouse = new WarehouseImpl(epath.getText(), ex.getOptions(), ex.push());
+	      cache.clear();
+	      // System.out.println(epath.getText() + "\n\n" + ex.getOptions() + "\n\n" +
+	      // ex.getSources());
+	      doSetSources(
+	          new CombinatorParser().parseProgram(ex.getOptions() + "\n\n" + ex.getSources()));
+	      j.setValue(25);
 
-              //	System.out.println("asfskldfjhsdlkf");
+	      //	System.out.println("asfskldfjhsdlkf");
 
-              warehouse.setLinks(CombinatorParser.parseLinks(ex.getLinks()));
-              j.setValue(50);
+	      warehouse.setLinks(CombinatorParser.parseLinks(ex.getLinks()));
+	      j.setValue(50);
 
-              warehouse.run();
-              j.setValue(75);
+	      warehouse.run();
+	      j.setValue(75);
 
-              doSetTargets(new CombinatorParser().parseProgram(ex.getTargets()));
+	      doSetTargets(new CombinatorParser().parseProgram(ex.getTargets()));
 
-              j.setValue(100);
+	      j.setValue(100);
 
-              addNodes();
+	      addNodes();
 
-              JFrame f = new JFrame(ex.getName() + " Point-to-Point Exchange");
-              f.add(viewGraph());
-              f.setSize(900, 900);
-              f.setLocationRelativeTo(null);
-              f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-              f.setVisible(true);
+	      JFrame f = new JFrame(ex.getName() + " Point-to-Point Exchange");
+	      f.add(viewGraph());
+	      f.setSize(900, 900);
+	      f.setLocationRelativeTo(null);
+	      f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+	      f.setVisible(true);
 
-              f = new JFrame("Example Definition");
-              f.add(
-                  new CodeTextPanel(
-                      "",
-                      ex.getOptions()
-                          + "\n\n"
-                          + ex.getSources()
-                          + "\n\n"
-                          + ex.getLinks()
-                          + "\n\n"
-                          + ex.getTargets()));
-              f.setSize(600, 600);
-              f.setLocationRelativeTo(null);
-              f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-              f.setVisible(true);
+	      f = new JFrame("Example Definition");
+	      f.add(
+	          new CodeTextPanel(
+	              "",
+	              ex.getOptions()
+	                  + "\n\n"
+	                  + ex.getSources()
+	                  + "\n\n"
+	                  + ex.getLinks()
+	                  + "\n\n"
+	                  + ex.getTargets()));
+	      f.setSize(600, 600);
+	      f.setLocationRelativeTo(null);
+	      f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+	      f.setVisible(true);
 
-              f2.dispose();
+	      f2.dispose();
 
-            } catch (Exception e) {
-              e.printStackTrace();
-              // JOptionPane.showMessageDialog(null, e.getMessage());
-            }
-          }
-          ;
-        };
+	    } catch (Exception e) {
+	      e.printStackTrace();
+	      // JOptionPane.showMessageDialog(null, e.getMessage());
+	    }
+	  };
     Thread t = new Thread(r);
     t.start();
   }

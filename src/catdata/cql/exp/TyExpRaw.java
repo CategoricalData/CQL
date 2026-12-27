@@ -101,7 +101,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     this.options = Util.toMapSafely(options);
 
     this.col = new CCollage<>();
-    col.tys().addAll(this.types.stream().map(x -> (x)).collect(Collectors.toList()));
+    col.tys().addAll(this.types.stream().map(x -> (x)).toList());
     for (Pair<String, Pair<List<String>, String>> x : this.functions) {
       col.syms().put(Sym.Sym(x.first, x.second), x.second);
     }
