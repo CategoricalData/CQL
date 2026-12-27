@@ -77,10 +77,7 @@ public class KBUnifier<C, V> {
     }
     if (t.isVar()) {
       var v = t.getVar();
-      if (s.getVars().contains(v)) {
-        return null; // occurs check failed
-      }
-      return singleton(v, s);
+      return s.getVars().contains(v) ? null : singleton(v, s);
     }
     if (!s.f().equals(t.f())) {
       return null;

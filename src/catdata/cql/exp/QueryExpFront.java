@@ -48,8 +48,7 @@ public final class QueryExpFront extends QueryExp {
       if (other.options != null) return false;
     } else if (!options.equals(other.options)) return false;
     if (i != other.i) return false;
-    if (isBack != other.isBack) return false;
-    return true;
+    return isBack != other.isBack ? false : true;
   }
 
   public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {

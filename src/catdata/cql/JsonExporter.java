@@ -15,10 +15,7 @@ import java.util.function.Function;
 public class JsonExporter {
 
   public static String typeConvert(String ty, Map<String, String> m) {
-    if (m.containsKey(ty)) {
-      return m.get(ty);
-    }
-    return "string";
+    return m.containsKey(ty) ? m.get(ty) : "string";
   }
 
   public static <Y> String valueConvert(
@@ -83,12 +80,7 @@ public class JsonExporter {
         a.add("rdfs:domain", "cql://entity/" + s.atts.get(w).first);
 
         var t = s.atts.get(w).second;
-        var tt = "";
-        if (m.containsKey(t)) {
-          tt = m.get(t);
-        } else {
-          tt = "string";
-        }
+        var tt = m.containsKey(t) ? m.get(t) : "string";
         a.add("rdfs:range", tt);
         o.add("cql://atribute" + en + "/" + w.str, a);
       }

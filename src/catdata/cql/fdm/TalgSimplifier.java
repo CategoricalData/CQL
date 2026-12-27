@@ -311,8 +311,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   public Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> simpl(
       Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> t) {
-    var x = t.replaceHead(subst, null);
-    return x;
+    return t.replaceHead(subst, null);
   }
 
   @Override

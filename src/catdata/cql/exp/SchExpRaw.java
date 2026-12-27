@@ -149,9 +149,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     // forces type checking before prover construction
     // col.validate();
 
-    Schema<String, String, Sym, Fk, Att> ret =
-        new Schema<>(ts, col, new CqlOptions(options, env.defaults));
-    return ret;
+    return new Schema<>(ts, col, new CqlOptions(options, env.defaults));
   }
 
   private static Term<Void, String, Void, Fk, Void, Void, Void> toFk(

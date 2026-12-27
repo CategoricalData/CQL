@@ -83,16 +83,7 @@ public class EvalTransform<
               fn = (z, t) -> z.left ? Chc.inLeft(h.repr(t.l, z.l)) : Chc.inRight(h.trans(z.r));
           Row<En2, Chc<X2, Term<Ty, En1, Sym, Fk1, Att1, Gen2, Sk2>>, Chc<En1, Ty>> r =
               gen1.map(fn);
-          Term<
-                  Void,
-                  En2,
-                  Void,
-                  Fk2,
-                  Void,
-                  Row<En2, Chc<X2, Term<Ty, En1, Sym, Fk1, Att1, Gen2, Sk2>>, Chc<En1, Ty>>,
-                  Void>
-              t = Term.Gen(r);
-          return t;
+          return Term.Gen(r);
         };
     sks = (sk1, t) -> h.dst().algebra().intoY(h.reprT(sk1)).convert();
 

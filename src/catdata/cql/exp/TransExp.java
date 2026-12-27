@@ -25,8 +25,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   @Override
   public Exp<Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>> Var(
       String v) {
-    Exp ret = new TransExpVar(v);
-    return ret;
+    return (Exp) new TransExpVar(v);
   }
 
   public abstract <R, P, E extends Exception> R accept(P params, TransExpVisitor<R, P, E> v)

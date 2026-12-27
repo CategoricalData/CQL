@@ -380,15 +380,11 @@ public EvalAlgebra(
         }
       }
       order.put(en2, q.order);
-      var
-          ret2 =
-              evalSql(
-                  en2,
-                  q,
-                  I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)),
-                  conn);
-
-      return ret2;
+      return evalSql(
+	      en2,
+	      q,
+	      I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)),
+	      conn);
     }
 
     Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
@@ -398,13 +394,7 @@ public EvalAlgebra(
     ret.add(new Row<>(en2));
     Collection<Object> done = new THashSet<>(plan.size());
     for (var v : plan) {
-      Chc<En1, Ty> x;
-      if (q.gens().containsKey(v)) {
-        x = Chc.inLeft(q.gens.get(v));
-      } else {
-        x = Chc.inRight(q.sks.get(v));
-      }
-
+      Chc<En1, Ty> x = q.gens().containsKey(v) ? Chc.inLeft(q.gens.get(v)) : Chc.inRight(q.sks.get(v));
       ret = EvalAlgebra.extend(ret, v, q, I, useIndices, x, done, useActiveDomain);
       // System.out.println("XXOn " + v + " have " + ret.size() + " to start");
 
@@ -542,10 +532,7 @@ public EvalAlgebra(
       return i2.algebra().repr(en1, t).convert();
     } else if (first.sk() != null) {
       var z = tuple.get(first.sk());
-      if (!z.left) {
-        return z.r;
-      }
-      return Util.anomaly(); // Optional.of(i2.algebra().repr(z.l).convert());
+      return !z.left ? z.r : Util.anomaly();
     } else if (first.obj() != null) {
       return first.asObj();
     } else if (first.fk() != null) {
@@ -594,10 +581,7 @@ public EvalAlgebra(
         return Optional.empty();
       }
       var z = tuple.get(first.sk());
-      if (!z.left) {
-        return Optional.of(z.r);
-      }
-      return Util.anomaly(); // Optional.of(i2.algebra().repr(z.l).convert());
+      return !z.left ? Optional.of(z.r) : Util.anomaly();
     } else if (first.obj() != null) {
       return Optional.of(first.asObj());
     } else if (first.fk() != null) {

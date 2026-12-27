@@ -16,11 +16,7 @@ public class Eq<Ty, En, Sym, Fk, Att, Gen, Sk> {
       Map<String, Chc<Ty, En>> ctx,
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs,
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs) {
-    if (ctx == null || ctx.isEmpty()) {
-      this.ctx = Collections.emptyMap();
-    } else {
-      this.ctx = ctx;
-    }
+    this.ctx = ctx == null || ctx.isEmpty() ? Collections.emptyMap() : ctx;
     this.lhs = lhs;
     this.rhs = rhs;
     code = hashCode2();

@@ -803,12 +803,7 @@ public final class RawTerm {
 
     Map<String, Chc<String, String>> Map2 = new THashMap<>(map);
 
-    Triple<
-            Map<String, Chc<String, String>>,
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Term<String, String, Sym, Fk, Att, String, String>>
-        tr = new Triple<>(Map2, eq0.second, eq0.third);
-    return tr;
+    return new Triple<>(Map2, eq0.second, eq0.third);
   }
 
   public static RawTerm foldl1(List<RawTerm> b, String s) {

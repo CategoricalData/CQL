@@ -380,8 +380,7 @@ public final class QueryExpCompose extends QueryExp {
     } else if (rhs.src().sks().containsKey(p)) {
 
       var z = rhs.sks().apply(p, rhs.src().sks().get(p));
-      Term<Ty, En, Sym, Fk, Att, String, String> xl = z.mapGenSk(genf, genf);
-      return xl;
+      return z.mapGenSk(genf, genf);
     }
     return Util.anomaly();
   }

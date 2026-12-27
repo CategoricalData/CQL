@@ -45,10 +45,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
 
   @SuppressWarnings("hiding")
   public static <En> String toGen(En en, String o, boolean b, String sep) {
-    if (b) {
-      return (en + sep + o);
-    }
-    return o;
+    return b ? (en + sep + o) : o;
   }
 
   public static String toGen(String en, String o, CqlOptions op) {
@@ -167,17 +164,15 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
             dont_check_closure,
             Collections.emptySet());
 
-    SaturatedInstance<String, String, Sym, Fk, Att, String, String, String, String> x =
-        new SaturatedInstance<>(
-            alg,
-            alg,
-            (Boolean) op.getOrDefault(CqlOption.require_consistency),
-            (Boolean) op.getOrDefault(CqlOption.allow_java_eqs_unsafe),
-            true,
-            null);
     // x.validate(); so don't trigger eqs
     // x.checkSatisfaction(); done in constructor
-    return x;
+    return new SaturatedInstance<>(
+	    alg,
+	    alg,
+	    (Boolean) op.getOrDefault(CqlOption.require_consistency),
+	    (Boolean) op.getOrDefault(CqlOption.allow_java_eqs_unsafe),
+	    true,
+	    null);
   }
 
   protected abstract String getHelpStr();

@@ -79,8 +79,7 @@ public class ApgMapping<L1, L2> implements Semantics {
     }
     //    System.out.println("es " + Util.sep(es, " -> ", " \n "));
 
-    var w = new ApgInstance<>(src, es);
-    return w;
+    return new ApgInstance<>(src, es);
   }
 
   private static <L1, L2, E> ApgTerm<L1, E> eval(ApgInstance<L2, E> g, ApgTerm<L2, E> t) {
@@ -373,15 +372,12 @@ public class ApgMapping<L1, L2> implements Semantics {
 
   @Override
   public String toString() {
-    var s =
-        "labels\n\t"
-            + Util.sep(
-                mapping,
-                " -> ",
-                "\n\t",
-                (Triple<String, ApgTy<L2>, ApgTerm<L2, Void>> w) ->
-                    "lambda " + w.first + " : " + w.second + ". " + w.third);
-
-    return s;
+    return "labels\n\t"
+	    + Util.sep(
+	        mapping,
+	        " -> ",
+	        "\n\t",
+	        (Triple<String, ApgTy<L2>, ApgTerm<L2, Void>> w) ->
+	            "lambda " + w.first + " : " + w.second + ". " + w.third);
   }
 }

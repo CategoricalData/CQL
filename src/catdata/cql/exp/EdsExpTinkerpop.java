@@ -48,8 +48,7 @@ public class EdsExpTinkerpop extends EdsExp {
   public boolean equals(Object obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
-    return true;
+    return getClass() != obj.getClass() ? false : true;
   }
 
   @Override

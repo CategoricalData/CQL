@@ -295,8 +295,7 @@ class FdmTestHelpers {
             en -> ensMap.get(en),
             tysMap,
             (en, x) -> {
-              if (en.equals("A")) return a1Fks;
-              return Collections.emptyMap();
+              return en.equals("A") ? a1Fks : Collections.emptyMap();
             },
             (en, x) -> Collections.emptyMap(),
             (en, x) -> x,

@@ -23,8 +23,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
   @SuppressWarnings({"unchecked", "rawtypes"})
   @Override
   public Exp<Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> Var(String v) {
-    Exp ret = new MapExpVar(v);
-    return ret;
+    return new MapExpVar(v);
   }
 
   public static interface MapExpCoVisitor<R, P, E extends Exception> {

@@ -208,19 +208,15 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
     InitialAlgebra<String, String, Sym, Fk, Att, Gen, Sk> initial0 =
         new InitialAlgebra<>(strat, I0.schema(), col, (y) -> y, (x, y) -> y);
 
-    LiteralInstance<String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>
-        ret =
-            new LiteralInstance<>(
-                I0.schema(),
-                col.gens(),
-                col.sks(),
-                eqs0,
-                initial0.dp(),
-                initial0,
-                (Boolean) strat.getOrDefault(CqlOption.require_consistency),
-                (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
-
-    return ret;
+    return new LiteralInstance<>(
+	    I0.schema(),
+	    col.gens(),
+	    col.sks(),
+	    eqs0,
+	    initial0.dp(),
+	    initial0,
+	    (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+	    (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
   }
 
   private String toString;

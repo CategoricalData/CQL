@@ -192,8 +192,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   @Override
   public Term<Void, En, Void, Fk, Void, Gen, Void> repr(En en, X x) {
     initDp();
-    var ret = reprs.get(x);
-    return ret;
+    return reprs.get(x);
   }
 
   private synchronized X nf0(Term<Void, En, Void, Fk, Void, Gen, Void> term) {

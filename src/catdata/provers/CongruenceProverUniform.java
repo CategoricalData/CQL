@@ -189,9 +189,7 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
     }
     var l = nf(t, lhs);
     var r = nf(t, rhs);
-    boolean b = l.equals(r);
-
-    return b;
+    return l.equals(r);
   }
 
   @Override

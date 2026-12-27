@@ -138,10 +138,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
       return null;
     } else if (t.obj() instanceof Optional) {
       var o = (Optional) t.obj();
-      if (o.isEmpty()) {
-        return "";
-      }
-      return o.get().toString();
+      return o.isEmpty() ? "" : o.get().toString();
     }
     return t.toString();
   }

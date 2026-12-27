@@ -197,8 +197,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
   public Exp<Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>> Var(String v) {
-    Exp ret = new InstExpVar(v);
-    return ret;
+	  return (Exp) new InstExpVar(v);
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////

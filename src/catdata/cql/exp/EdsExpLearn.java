@@ -129,8 +129,7 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
     // var stu = pqr.asTransform(i.schema());
     ls.add(pqr); // new ED(env.defaults, stu));
 
-    var y = new Constraints(i.schema(), ls, env.defaults);
-    return y;
+    return new Constraints(i.schema(), ls, env.defaults);
   }
 
   @Override

@@ -79,34 +79,22 @@ public class ColimitSchema<N> implements Semantics {
 
     Function<Fk, Fk> updateFk =
         x -> {
-          if (x.en.equals(src)) {
-            return Fk.Fk(dst, x.str);
-          }
-          return x;
+          return x.en.equals(src) ? Fk.Fk(dst, x.str) : x;
         };
 
     Function<Fk, Fk> deUpdateFk =
         x -> {
-          if (x.en.equals(dst)) {
-            return Fk.Fk(src, x.str);
-          }
-          return x;
+          return x.en.equals(dst) ? Fk.Fk(src, x.str) : x;
         };
 
     Function<Att, Att> updateAtt =
         x -> {
-          if (x.en.equals(src)) {
-            return Att.Att(dst, x.str);
-          }
-          return x;
+          return x.en.equals(src) ? Att.Att(dst, x.str) : x;
         };
 
     Function<Att, Att> deUpdateAtt =
         x -> {
-          if (x.en.equals(dst)) {
-            return Att.Att(src, x.str);
-          }
-          return x;
+          return x.en.equals(dst) ? Att.Att(src, x.str) : x;
         };
 
     var ens = (new LinkedHashSet<String>(schemaStr.ens));
@@ -707,10 +695,7 @@ public class ColimitSchema<N> implements Semantics {
     }
 
     private Chc<String, String> conv4(Chc<String, Set<Pair<N, String>>> v) {
-      if (v.left) {
-        return Chc.inLeft(v.l);
-      }
-      return Chc.inRight(conv1(v.r));
+      return v.left ? Chc.inLeft(v.l) : Chc.inRight(conv1(v.r));
     }
 
     private void doFksAndAtts(N s1, N s2) {
@@ -1126,10 +1111,7 @@ public class ColimitSchema<N> implements Semantics {
       var s = conv2En(en, simplify);
       Pair<Set<Pair<N, String>>, String> f = new Pair<>(eqcs.get(en), p.second.str);
 
-      if (!simplify || mFk.get(f).size() > 1) {
-        return s + "_" + p.second.str;
-      }
-      return p.second.str;
+      return !simplify || mFk.get(f).size() > 1 ? s + "_" + p.second.str : p.second.str;
     }
 
     private String conv2Att(Pair<N, Att> p) {
@@ -1160,10 +1142,7 @@ public class ColimitSchema<N> implements Semantics {
     }
 
     private Chc<String, String> conv4(Chc<String, Set<Pair<N, String>>> v) {
-      if (v.left) {
-        return Chc.inLeft(v.l);
-      }
-      return Chc.inRight(conv1(v.r));
+      return v.left ? Chc.inLeft(v.l) : Chc.inRight(conv1(v.r));
     }
 
     private Mapping<String, String, Sym, Fk, Att, String, Fk, Att> conv5(
@@ -1562,8 +1541,7 @@ public class ColimitSchema<N> implements Semantics {
               new Eq<>(Collections.singletonMap(cc, v), eq0.second.convert(), eq0.third.convert()));
     }
 
-    Schema<String, String, Sym, Fk, Att> ret = new Schema<>(sch.typeSide, col, options);
-    return ret;
+    return new Schema<>(sch.typeSide, col, options);
   }
 
   private static Schema<String, String, Sym, Fk, Att> quotient(
@@ -1633,8 +1611,7 @@ public class ColimitSchema<N> implements Semantics {
               new Eq<>(Collections.singletonMap(cc, v), eq0.second.convert(), eq0.third.convert()));
     }
 
-    Schema<String, String, Sym, Fk, Att> ret = new Schema<>(sch.typeSide, col, options);
-    return ret;
+    return new Schema<>(sch.typeSide, col, options);
   }
 
   public <E> ColimitSchema(

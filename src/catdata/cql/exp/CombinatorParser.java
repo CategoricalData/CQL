@@ -190,8 +190,7 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static <X> Parser<X> parens(Reference<X> p) {
-    Parser<X> q = Parsers.tuple(token("("), p.lazy(), token(")")).map(x -> x.b);
-    return q;
+    return Parsers.tuple(token("("), p.lazy(), token(")")).map(x -> x.b);
   }
 
   private static void tyExp() {
@@ -1151,10 +1150,8 @@ public class CombinatorParser implements ICqlParser {
                 .between(token("{"), token("}"))
                 .optional(new Pair<>(Collections.emptyList(), Collections.emptyList()));
 
-    Parser<InstExpCsv> ret =
-        Parsers.tuple(token("import_csv"), ident.followedBy(token(":")), ty_ref.lazy(), qs)
-            .map(x -> new InstExpCsv(x.c, x.d.a, x.d.b, x.b));
-    return ret;
+    return Parsers.tuple(token("import_csv"), ident.followedBy(token(":")), ty_ref.lazy(), qs)
+	    .map(x -> new InstExpCsv(x.c, x.d.a, x.d.b, x.b));
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
@@ -1162,14 +1159,12 @@ public class CombinatorParser implements ICqlParser {
     var qs =
         Parsers.tuple(env(ident, "->"), options).between(token("{"), token("}"));
 
-    Parser<TransExpCsv> ret =
-        Parsers.tuple(
-                token("import_csv").followedBy(token(":")),
-                inst_ref.lazy().followedBy(token("->")),
-                inst_ref.lazy(),
-                qs)
-            .map(x -> new TransExpCsv(x.b, x.c, x.d.a, x.d.b));
-    return ret;
+    return Parsers.tuple(
+	        token("import_csv").followedBy(token(":")),
+	        inst_ref.lazy().followedBy(token("->")),
+	        inst_ref.lazy(),
+	        qs)
+	    .map(x -> new TransExpCsv(x.b, x.c, x.d.a, x.d.b));
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
@@ -1180,10 +1175,8 @@ public class CombinatorParser implements ICqlParser {
     var qs =
         Parsers.tuple(env(ident, "->"), options).between(token("{"), token("}"));
 
-    Parser<TransExpJdbc> ret =
-        Parsers.tuple(token("import_jdbc"), ident.followedBy(token(":")), st, qs)
-            .map(x -> new TransExpJdbc(x.b, x.c.a, x.c.b, x.d.a, x.d.b));
-    return ret;
+    return Parsers.tuple(token("import_jdbc"), ident.followedBy(token(":")), st, qs)
+	    .map(x -> new TransExpJdbc(x.b, x.c.a, x.c.b, x.d.a, x.d.b));
   }
 
   private static Parser<TyExpRaw> tyExpRaw() {
@@ -1481,22 +1474,19 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("literal"), token(":"), ty_ref.lazy(), token("{"));
 
     // needs tyexp
-    Parser<SchExpRaw> ret =
-        Parsers.tuple(l, pa, pb, token("}"))
-            .map(
-                x ->
-                    new SchExpRaw(
-                        x.a.c,
-                        x.b.a,
-                        Util.newIfNull(x.b.b),
-                        Util.newIfNull(x.b.c),
-                        Util.newIfNull(x.b.d),
-                        Util.newIfNull(x.b.e),
-                        Util.newIfNull(x.c.a),
-                        Util.newIfNull(x.c.b),
-                        x.c.c));
-
-    return ret;
+	return Parsers.tuple(l, pa, pb, token("}"))
+	    .map(
+	        x ->
+	            new SchExpRaw(
+	                x.a.c,
+	                x.b.a,
+	                Util.newIfNull(x.b.b),
+	                Util.newIfNull(x.b.c),
+	                Util.newIfNull(x.b.d),
+	                Util.newIfNull(x.b.e),
+	                Util.newIfNull(x.c.a),
+	                Util.newIfNull(x.c.b),
+	                x.c.c));
   }
 
   private static Parser<ColimSchExpPseudo> colimSchExpPseudo() {
@@ -1565,19 +1555,16 @@ public class CombinatorParser implements ICqlParser {
 
     var ppp = Parsers.tuple(token("{"), pa, token("}")).map(x -> x.b);
 
-    Parser<ColimSchExpPseudo> ret =
-        Parsers.tuple(l, ppp)
-            .map(
-                x -> {
-                  var ty = x.a.d;
-                  var nodes = x.a.b;
-                  if (x.b == null) Util.anomaly();
+    return Parsers.tuple(l, ppp)
+	    .map(
+	        x -> {
+	          var ty = x.a.d;
+	          var nodes = x.a.b;
+	          if (x.b == null) Util.anomaly();
 
-                  return new ColimSchExpPseudo(
-                      ty, nodes, Util.newIfNull(x.b.a), Util.newIfNull(x.b.b), x.b.c);
-                });
-
-    return ret;
+	          return new ColimSchExpPseudo(
+	              ty, nodes, Util.newIfNull(x.b.a), Util.newIfNull(x.b.b), x.b.c);
+	        });
   }
 
   private static Parser<ColimSchExpQuotient> colimSchExpQuotient() {
@@ -1661,32 +1648,29 @@ public class CombinatorParser implements ICqlParser {
     var
         ppp = Parsers.tuple(token("{"), pa, token("}")).map(x -> x.b).optional();
 
-    Parser<ColimSchExpQuotient> ret =
-        Parsers.tuple(l, ppp)
-            .map(
-                x -> {
-                  var ty = x.a.d;
-                  var nodes = x.a.b;
+    return Parsers.tuple(l, ppp)
+	    .map(
+	        x -> {
+	          var ty = x.a.d;
+	          var nodes = x.a.b;
 
-                  if (x.b == null) {
-                    return new ColimSchExpQuotient(
-                        ty,
-                        nodes,
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList());
-                  }
-                  return new ColimSchExpQuotient(
-                      ty,
-                      nodes,
-                      Util.newIfNull(x.b.a),
-                      Util.newIfNull(x.b.c),
-                      Util.newIfNull(x.b.b),
-                      x.b.d);
-                });
-
-    return ret;
+	          if (x.b == null) {
+	            return new ColimSchExpQuotient(
+	                ty,
+	                nodes,
+	                Collections.emptyList(),
+	                Collections.emptyList(),
+	                Collections.emptyList(),
+	                Collections.emptyList());
+	          }
+	          return new ColimSchExpQuotient(
+	              ty,
+	              nodes,
+	              Util.newIfNull(x.b.a),
+	              Util.newIfNull(x.b.c),
+	              Util.newIfNull(x.b.b),
+	              x.b.d);
+	        });
   }
 
   private static Parser<EdsExpRaw> edsExpRaw() {
@@ -1785,17 +1769,15 @@ public class CombinatorParser implements ICqlParser {
     var eqs =
         Parsers.tuple(token("where"), eq.many()).map(x -> x.b).optional();
 
-    Parser<EdExpRaw> ret =
-        Parsers.tuple(as, eqs, token("->"), es, eqs)
-            .map(
-                x ->
-                    new EdExpRaw(
-                        Util.newIfNull(x.a),
-                        Util.newIfNull(x.b),
-                        x.d == null ? Collections.emptyList() : x.d.first,
-                        Util.newIfNull(x.e),
-                        x.d == null ? false : x.d.second));
-    return ret;
+    return Parsers.tuple(as, eqs, token("->"), es, eqs)
+	    .map(
+	        x ->
+	            new EdExpRaw(
+	                Util.newIfNull(x.a),
+	                Util.newIfNull(x.b),
+	                x.d == null ? Collections.emptyList() : x.d.first,
+	                Util.newIfNull(x.e),
+	                x.d == null ? false : x.d.second));
   }
 
   private static Parser<InstExpRandom> instExpRand() {
@@ -1805,11 +1787,8 @@ public class CombinatorParser implements ICqlParser {
     Parser<Tuple4<Token, Token, SchExp, Token>> l =
         Parsers.tuple(token("random"), token(":"), sch_ref.lazy(), token("{"));
 
-    Parser<InstExpRandom> ret =
-        Parsers.tuple(l, generators, options, token("}"))
-            .map(x -> new InstExpRandom(x.a.c, x.b, x.c));
-
-    return ret;
+    return Parsers.tuple(l, generators, options, token("}"))
+	    .map(x -> new InstExpRandom(x.a.c, x.b, x.c));
   }
 
   private static Parser<ApgTyExpRaw> apgTyExpRaw() {
@@ -1837,16 +1816,13 @@ public class CombinatorParser implements ICqlParser {
 
     Parser<Pair<Token, Token>> l = Parsers.tuple(token("literal"), token("{"));
 
-    Parser<ApgTyExpRaw> ret =
-        Parsers.tuple(l, pa, token("}"))
-            .map(
-                x ->
-                    new ApgTyExpRaw(
-                        x.b.a == null ? Collections.emptyList() : x.b.a,
-                        x.b.b == null ? Collections.emptyList() : x.b.b,
-                        x.b.c == null ? Collections.emptyList() : x.b.c));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}"))
+	    .map(
+	        x ->
+	            new ApgTyExpRaw(
+	                x.b.a == null ? Collections.emptyList() : x.b.a,
+	                x.b.b == null ? Collections.emptyList() : x.b.b,
+	                x.b.c == null ? Collections.emptyList() : x.b.c));
   }
 
   private static Parser<ApgTy<String>> apgTy() {
@@ -1977,18 +1953,15 @@ public class CombinatorParser implements ICqlParser {
                 apg_inst_ref.lazy().followedBy(token("{")))
             .map(x -> new Pair<>(x.b, x.c));
 
-    Parser<ApgTransExpRaw> ret =
-        Parsers.tuple(ty, pa, token("}"))
-            .map(
-                x ->
-                    new ApgTransExpRaw(
-                        x.a.a,
-                        x.a.b,
-                        x.b.a,
-                        x.b.b == null ? Collections.emptyList() : x.b.b,
-                        x.b.c == null ? Collections.emptyList() : x.b.c));
-
-    return ret;
+    return Parsers.tuple(ty, pa, token("}"))
+	    .map(
+	        x ->
+	            new ApgTransExpRaw(
+	                x.a.a,
+	                x.a.b,
+	                x.b.a,
+	                x.b.b == null ? Collections.emptyList() : x.b.b,
+	                x.b.c == null ? Collections.emptyList() : x.b.c));
   }
 
   private static Parser<ApgMapExpRaw> apgMapExpRaw() {
@@ -2012,10 +1985,7 @@ public class CombinatorParser implements ICqlParser {
                 apg_sch_ref.lazy().followedBy(token("{")))
             .map(x -> new Pair<>(x.b, x.c));
 
-    Parser<ApgMapExpRaw> ret =
-        Parsers.tuple(ty, pa, token("}")).map(x -> new ApgMapExpRaw(x.a.a, x.a.b, x.b.a, x.b.b));
-
-    return ret;
+    return Parsers.tuple(ty, pa, token("}")).map(x -> new ApgMapExpRaw(x.a.a, x.a.b, x.b.a, x.b.b));
   }
 
   private static Parser<ApgSchExpRaw> apgSchExpRaw() {
@@ -2029,12 +1999,9 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("literal").followedBy(token(":")), apg_ty_ref.lazy(), token("{"))
             .map(x -> x.b);
 
-    Parser<ApgSchExpRaw> ret =
-        Parsers.tuple(ty, pa, token("}"))
-            .map(
-                x -> new ApgSchExpRaw(x.a, x.b.a, x.b.b == null ? Collections.emptyList() : x.b.b));
-
-    return ret;
+    return Parsers.tuple(ty, pa, token("}"))
+	    .map(
+	        x -> new ApgSchExpRaw(x.a, x.b.a, x.b.b == null ? Collections.emptyList() : x.b.b));
   }
 
   private static Parser<ApgInstExpRaw> apgInstExpRaw() {
@@ -2053,13 +2020,10 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("literal").followedBy(token(":")), apg_sch_ref.lazy(), token("{"))
             .map(x -> x.b);
 
-    Parser<ApgInstExpRaw> ret =
-        Parsers.tuple(ty, pa, token("}"))
-            .map(
-                x ->
-                    new ApgInstExpRaw(x.a, x.b.a, x.b.b == null ? Collections.emptyList() : x.b.b));
-
-    return ret;
+    return Parsers.tuple(ty, pa, token("}"))
+	    .map(
+	        x ->
+	            new ApgInstExpRaw(x.a, x.b.a, x.b.b == null ? Collections.emptyList() : x.b.b));
   }
 
   private static Parser<InstExpRaw> instExpRaw() {
@@ -2116,18 +2080,15 @@ public class CombinatorParser implements ICqlParser {
     Parser<Tuple4<Token, Token, SchExp, Token>> l =
         Parsers.tuple(token("literal"), token(":"), sch_ref.lazy(), token("{"));
 
-    Parser<InstExpRaw> ret =
-        Parsers.tuple(l, pa, token("}"))
-            .map(
-                x ->
-                    new InstExpRaw(
-                        x.a.c,
-                        Util.newIfNull(x.b.a),
-                        Util.newIfNull(x.b.b),
-                        Util.append(Util.newIfNull(x.b.c), Util.newIfNull(x.b.d)),
-                        x.b.e));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}"))
+	    .map(
+	        x ->
+	            new InstExpRaw(
+	                x.a.c,
+	                Util.newIfNull(x.b.a),
+	                Util.newIfNull(x.b.b),
+	                Util.append(Util.newIfNull(x.b.c), Util.newIfNull(x.b.d)),
+	                x.b.e));
   }
 
   private static Parser<PreAgg> agg() {
@@ -2148,19 +2109,16 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(ident, ident.followedBy(token(".")))
             .map(x -> new catdata.Pair<String, String>(x.a, x.b));
 
-    Parser<PreAgg> z =
-        Parsers.tuple(fr, wh, w, Parsers.tuple(term().followedBy(token("lambda")), m, term()))
-            .map(
-                x ->
-                    new PreAgg(
-                        x.a,
-                        x.b == null ? Collections.emptyList() : x.b,
-                        x.c,
-                        x.d.b,
-                        x.d.a,
-                        x.d.c));
-
-    return z;
+    return Parsers.tuple(fr, wh, w, Parsers.tuple(term().followedBy(token("lambda")), m, term()))
+	    .map(
+	        x ->
+	            new PreAgg(
+	                x.a,
+	                x.b == null ? Collections.emptyList() : x.b,
+	                x.c,
+	                x.d.b,
+	                x.d.a,
+	                x.d.c));
   }
 
   private static Parser<catdata.Pair<LocStr, PreBlock>> preblock(boolean isSimple) {
@@ -2216,20 +2174,17 @@ public class CombinatorParser implements ICqlParser {
                 Parsers.tuple(fr.optional(), wh.optional(), atts.optional(), fks.optional()),
                 options.followedBy(token("}")));
 
-    Parser<catdata.Pair<LocStr, PreBlock>> ret =
-        ret2.map(
-            x ->
-                new catdata.Pair<>(
-                    x.a,
-                    new PreBlock(
-                        Util.newIfNull(x.b.a),
-                        Util.newIfNull(x.b.b),
-                        x.b.c == null ? Collections.emptyList() : Util.newIfNull(x.b.c.b),
-                        Util.newIfNull(x.b.d),
-                        Util.newIfNull(x.c),
-                        x.b.c == null ? false : x.b.c.a)));
-
-    return ret;
+    return ret2.map(
+	    x ->
+	        new catdata.Pair<>(
+	            x.a,
+	            new PreBlock(
+	                Util.newIfNull(x.b.a),
+	                Util.newIfNull(x.b.b),
+	                x.b.c == null ? Collections.emptyList() : Util.newIfNull(x.b.c.b),
+	                Util.newIfNull(x.b.d),
+	                Util.newIfNull(x.c),
+	                x.b.c == null ? false : x.b.c.a)));
   }
 
   private static void queryExp() {
@@ -2464,9 +2419,7 @@ public class CombinatorParser implements ICqlParser {
     Parser<Tuple5<Token, Token, SchExp, Integer, catdata.Pair<LocStr, PreBlock>>> l =
         Parsers.tuple(token("simple"), token(":"), sch_ref.lazy(), Parsers.INDEX, preblock(true));
 
-    Parser<QueryExpRawSimple> ret = l.map(x -> new QueryExpRawSimple(x.c, x.d, x.e.second));
-
-    return ret;
+    return l.map(x -> new QueryExpRawSimple(x.c, x.d, x.e.second));
   }
 
   @SuppressWarnings("rawtypes")
@@ -2507,61 +2460,47 @@ public class CombinatorParser implements ICqlParser {
             sch_ref.lazy(),
             token("{"));
 
-    Parser<QueryExpRaw> ret =
-        Parsers.tuple(l, pa, token("}"))
-            .map(
-                x ->
-                    new QueryExpRaw(
-                        x.a.c, x.a.d, x.b.b, Util.newIfNull(x.b.c), Util.newIfNull(x.b.d)));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}"))
+	    .map(
+	        x ->
+	            new QueryExpRaw(
+	                x.a.c, x.a.d, x.b.b, Util.newIfNull(x.b.c), Util.newIfNull(x.b.d)));
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private static Parser<InstExpCoEq> instExpCoEq() {
-    Parser<InstExpCoEq> ret =
-        Parsers.tuple(
-                token("coequalize"),
-                trans_ref.lazy(),
-                trans_ref.lazy(),
-                options.between(token("{"), token("}")).optional())
-            .map(x -> new InstExpCoEq(x.b, x.c, Util.newIfNull(x.d)));
-
-    return ret;
+    return Parsers.tuple(
+	        token("coequalize"),
+	        trans_ref.lazy(),
+	        trans_ref.lazy(),
+	        options.between(token("{"), token("}")).optional())
+	    .map(x -> new InstExpCoEq(x.b, x.c, Util.newIfNull(x.d)));
   }
 
   private static Parser<InstExpJdbc> instExpJdbc() {
     var qs =
         Parsers.tuple(env(ident, "->"), options).between(token("{"), token("}"));
 
-    Parser<InstExpJdbc> ret =
-        Parsers.tuple(token("import_jdbc"), ident.followedBy(token(":")), ty_ref.lazy(), qs)
-            .map(x -> new InstExpJdbc(x.c, x.d.b, x.b, x.d.a));
-    return ret;
+    return Parsers.tuple(token("import_jdbc"), ident.followedBy(token(":")), ty_ref.lazy(), qs)
+	    .map(x -> new InstExpJdbc(x.c, x.d.b, x.b, x.d.a));
   }
 
   private static Parser<InstExpRdfAll> instExpRdfAll() {
-    Parser<InstExpRdfAll> ret =
-        Parsers.tuple(
-                token("import_rdf_all"),
-                ident.followedBy(token(":")),
-                ty_ref.lazy(),
-                options.between(token("{"), token("}")).optional())
-            .map(x -> new InstExpRdfAll(x.b, Util.newIfNull(x.d), x.c));
-
-    return ret;
+    return Parsers.tuple(
+	        token("import_rdf_all"),
+	        ident.followedBy(token(":")),
+	        ty_ref.lazy(),
+	        options.between(token("{"), token("}")).optional())
+	    .map(x -> new InstExpRdfAll(x.b, Util.newIfNull(x.d), x.c));
   }
 
   private static Parser<InstExpXmlAll> instExpXmlAll() {
-    Parser<InstExpXmlAll> ret =
-        Parsers.tuple(
-                token("import_xml_all"),
-                ident.followedBy(token(":")),
-                ty_ref.lazy(),
-                options.between(token("{"), token("}")).optional())
-            .map(x -> new InstExpXmlAll(x.b, Util.newIfNull(x.d), x.c));
-
-    return ret;
+    return Parsers.tuple(
+	        token("import_xml_all"),
+	        ident.followedBy(token(":")),
+	        ty_ref.lazy(),
+	        options.between(token("{"), token("}")).optional())
+	    .map(x -> new InstExpXmlAll(x.b, Util.newIfNull(x.d), x.c));
   }
 
   /*
@@ -2574,36 +2513,28 @@ public class CombinatorParser implements ICqlParser {
   */
 
   private static Parser<InstExpJsonAll> instExpJsonAll() {
-    Parser<InstExpJsonAll> ret =
-        Parsers.tuple(
-                token("import_json_ld_all"),
-                ident.followedBy(token(":")),
-                ty_ref.lazy(),
-                options.between(token("{"), token("}")).optional())
-            .map(x -> new InstExpJsonAll(x.b, Util.newIfNull(x.d), x.c));
-
-    return ret;
+    return Parsers.tuple(
+	        token("import_json_ld_all"),
+	        ident.followedBy(token(":")),
+	        ty_ref.lazy(),
+	        options.between(token("{"), token("}")).optional())
+	    .map(x -> new InstExpJsonAll(x.b, Util.newIfNull(x.d), x.c));
   }
 
   private static Parser<InstExpJdbcDirect> instExpJdbcDirect() {
-    Parser<InstExpJdbcDirect> ret =
-        Parsers.tuple(
-                token("import_jdbc_direct"),
-                ident,
-                ident.followedBy(token(":")),
-                sch_ref.lazy(),
-                options.between(token("{"), token("}")).optional())
-            .map(x -> new InstExpJdbcDirect(x.d, Util.newIfNull(x.e), x.b, x.c));
-
-    return ret;
+    return Parsers.tuple(
+	        token("import_jdbc_direct"),
+	        ident,
+	        ident.followedBy(token(":")),
+	        sch_ref.lazy(),
+	        options.between(token("{"), token("}")).optional())
+	    .map(x -> new InstExpJdbcDirect(x.d, Util.newIfNull(x.e), x.b, x.c));
   }
 
   private static Parser<InstExpTinkerpop> instExpTinkerpop() {
-    Parser<InstExpTinkerpop> ret =
-        Parsers.tuple(
-                token("import_tinkerpop_all"), options.between(token("{"), token("}")).optional())
-            .map(x -> new InstExpTinkerpop(Util.newIfNull(x.b)));
-    return ret;
+    return Parsers.tuple(
+	        token("import_tinkerpop_all"), options.between(token("{"), token("}")).optional())
+	    .map(x -> new InstExpTinkerpop(Util.newIfNull(x.b)));
   }
 
   // TODO: cql reverse order on arguments env
@@ -2675,10 +2606,7 @@ public class CombinatorParser implements ICqlParser {
             sch_ref.lazy(),
             token("{"));
 
-    Parser<MapExpRaw> ret =
-        Parsers.tuple(l, pa, token("}")).map(x -> new MapExpRaw(x.a.c, x.a.d, x.b.a, x.b.b, x.b.c));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}")).map(x -> new MapExpRaw(x.a.c, x.a.d, x.b.a, x.b.b, x.b.c));
   }
 
   private static Parser<ColimSchExpModify> colimExpModify() {
@@ -2732,20 +2660,18 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("modify"), colim_ref.lazy(), token("{")); // .map(x
     // ->
 
-    Parser<ColimSchExpModify> ret =
-        Parsers.tuple(l, pa, pb, token("}"))
-            .map(
-                x ->
-                    new ColimSchExpModify(
-                        x.a.b,
-                        Util.newIfNull(x.b.a),
-                        Util.newIfNull(x.b.b), // x.b.b
-                        Util.newIfNull(x.b.c),
-                        Util.newIfNull(x.c.a),
-                        Util.newIfNull(x.c.b),
-                        x.c.c)); // x.c.a
-
-    return ret;
+    // x.c.a
+	return Parsers.tuple(l, pa, pb, token("}"))
+	    .map(
+	        x ->
+	            new ColimSchExpModify(
+	                x.a.b,
+	                Util.newIfNull(x.b.a),
+	                Util.newIfNull(x.b.b), // x.b.b
+	                Util.newIfNull(x.b.c),
+	                Util.newIfNull(x.c.a),
+	                Util.newIfNull(x.c.b),
+	                x.c.c));
   }
 
   private static Parser<TransExpRaw> transExpRaw() {
@@ -2769,11 +2695,8 @@ public class CombinatorParser implements ICqlParser {
     // ->
     // x.c);
 
-    Parser<TransExpRaw> ret =
-        Parsers.tuple(l, pa, token("}"))
-            .map(x -> new TransExpRaw(x.a.c, x.a.d, x.b.a, Util.newIfNull(x.b.b), x.b.c));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}"))
+	    .map(x -> new TransExpRaw(x.a.c, x.a.d, x.b.a, Util.newIfNull(x.b.b), x.b.c));
   }
 
   private static Parser<Trans> trans() {
@@ -2787,10 +2710,7 @@ public class CombinatorParser implements ICqlParser {
     Parser<Pair<List<catdata.Pair<LocStr, RawTerm>>, List<catdata.Pair<String, String>>>> pa =
         Parsers.tuple(gens.optional(), options);
 
-    Parser<Trans> ret =
-        Parsers.tuple(token("{"), pa, token("}")).map(x -> new Trans(Util.newIfNull(x.b.a), x.b.b));
-
-    return ret;
+    return Parsers.tuple(token("{"), pa, token("}")).map(x -> new Trans(Util.newIfNull(x.b.a), x.b.b));
   }
 
   private static <Y> Parser<Quad<String, Integer, Y, Integer>> decl(String s, Parser<Y> p) {

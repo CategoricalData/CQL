@@ -240,28 +240,12 @@ public final class TransExpRaw
 
     var ops = new CqlOptions(options, env.defaults);
 
-    LiteralTransform<
-            String,
-            String,
-            Sym,
-            Fk,
-            Att,
-            String,
-            String,
-            String,
-            String,
-            String,
-            String,
-            String,
-            String>
-        ret =
-            new LiteralTransform<>(
-                (k, t) -> gens0.get(k),
-                (k, t) -> sks0.get(k),
-                src0,
-                dst0,
-                (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
-    return ret;
+    return new LiteralTransform<>(
+	    (k, t) -> gens0.get(k),
+	    (k, t) -> sks0.get(k),
+	    src0,
+	    dst0,
+	    (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
   }
 
   @Override

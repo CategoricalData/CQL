@@ -29,8 +29,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
   @Override
   public Exp<ColimitSchema<String>> Var(String v) {
-    var ret = new ColimSchExpVar(v);
-    return ret;
+    return new ColimSchExpVar(v);
   }
 
   public static interface ColimSchExpCoVisitor<R, P, E extends Exception> {

@@ -38,15 +38,13 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
 
   @Override
   public synchronized Graph<String, String> eval0(CqlEnv env, boolean isC) {
-    var ret = resolve(env.prog);
-    return ret;
+    return resolve(env.prog);
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
   public Exp<Graph<String, String>> Var(String v) {
-    Exp ret = new GraphExpVar(v);
-    return ret;
+    return new GraphExpVar(v);
   }
 
   public static interface GraphExpVisitor<R, P, E extends Exception> {

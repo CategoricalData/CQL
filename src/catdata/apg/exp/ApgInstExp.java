@@ -317,12 +317,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
           throw new RuntimeException("Not an element: " + term.str);
         }
         var l2x = Es0.get(term.str);
-        Object l2;
-        if (l2x == null) {
-          l2 = Es.get(term.str).first;
-        } else {
-          l2 = l2x.first;
-        }
+        Object l2 = l2x == null ? Es.get(term.str).first : l2x.first;
         if (!ty.l.equals(l2)) {
           throw new RuntimeException(
               "Expecting element at label "

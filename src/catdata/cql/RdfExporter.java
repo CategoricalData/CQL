@@ -35,8 +35,7 @@ public class RdfExporter {
           if (printer.containsKey(term.ty())) {
             return printer.get(term.ty()).apply(term);
           }
-          if (oo1.isPresent()) return oo1.get().toString();
-           return null;
+          return oo1.isPresent() ? oo1.get().toString() : null;
         }
 		if (printer.containsKey(term.ty())) {
             return printer.get(term.ty()).apply(term.obj());

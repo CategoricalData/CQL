@@ -435,17 +435,14 @@ public final class InstExpRaw
             dont_check_closure,
             Collections.emptySet());
     // Instance<String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer,
-    // Att>>>
-    Instance x =
-        new SaturatedInstance<>(
-            alg,
-            alg,
-            (Boolean) strat.getOrDefault(CqlOption.require_consistency),
-            (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
-            true,
-            null);
-
-    return x;
+	// Att>>>
+	return new SaturatedInstance<>(
+	    alg,
+	    alg,
+	    (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+	    (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
+	    true,
+	    null);
   }
 
   private static Term<String, Void, Sym, Void, Void, Void, Null<?>> objectToSk(

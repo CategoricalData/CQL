@@ -177,8 +177,7 @@ public final class PragmaExpBitsy extends PragmaExp {
   }
 
   public static String maybeQuote(String s) {
-    var z = StringEscapeUtils.escapeEcmaScript(s);
-    return z;
+    return StringEscapeUtils.escapeEcmaScript(s);
   }
 
   @Override

@@ -23,8 +23,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
   public Exp<Query<String, String, Sym, Fk, Att, String, Fk, Att>> Var(String v) {
-    Exp ret = new QueryExpVar(v);
-    return ret;
+    return new QueryExpVar(v);
   }
 
   public static interface QueryExpVisitor<R, P, E extends Exception> {

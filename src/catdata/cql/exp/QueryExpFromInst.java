@@ -95,17 +95,15 @@ public class QueryExpFromInst extends QueryExp {
 
     m.put("", new Triple<>(gens, eqs, ops));
 
-    Query<Ty, En1, Sym, Fk1, Att1, String, Fk2, Att2> ret =
-        new Query<>(
-            m,
-            Collections.emptyMap(),
-            Collections.emptyMap(),
-            Collections.emptyMap(),
-            i.schema(),
-            Schema.unit(i.schema().typeSide),
-            ops);
     //
-    return ret;
+    return new Query<>(
+	    m,
+	    Collections.emptyMap(),
+	    Collections.emptyMap(),
+	    Collections.emptyMap(),
+	    i.schema(),
+	    Schema.unit(i.schema().typeSide),
+	    ops);
   }
 
   @Override

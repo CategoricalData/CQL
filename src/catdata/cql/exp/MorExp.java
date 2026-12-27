@@ -22,8 +22,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
   @SuppressWarnings({"unchecked", "rawtypes"})
   @Override
   public Exp<Mor<String, Sym, String, Sym>> Var(String v) {
-    Exp ret = new MorExpVar(v);
-    return ret;
+    return new MorExpVar(v);
   }
 
   public static interface MorExpCoVisitor<R, P, E extends Exception> {

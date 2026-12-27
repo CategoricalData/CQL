@@ -418,15 +418,13 @@ public final class MapExpRaw extends MapExp implements Raw {
 
     var ops = new CqlOptions(options, env.defaults);
 
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> ret =
-        new Mapping<>(
-            ens0,
-            atts0,
-            fksX,
-            src0,
-            dst0,
-            (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
-    return ret;
+    return new Mapping<>(
+	    ens0,
+	    atts0,
+	    fksX,
+	    src0,
+	    dst0,
+	    (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
   }
 
   @Override

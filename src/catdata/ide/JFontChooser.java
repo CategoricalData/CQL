@@ -231,8 +231,7 @@ public class JFontChooser extends JComponent {
    * @see #setSelectedFontFamily
    */
   public String getSelectedFontFamily() {
-    var fontName = (String) getFontFamilyList().getSelectedValue();
-    return fontName;
+    return (String) getFontFamilyList().getSelectedValue();
   }
 
   /**
@@ -280,8 +279,7 @@ public class JFontChooser extends JComponent {
    * @see java.awt.Font
    */
   public Font getSelectedFont() {
-    var font = new Font(getSelectedFontFamily(), getSelectedFontStyle(), getSelectedFontSize());
-    return font;
+    return new Font(getSelectedFontFamily(), getSelectedFontStyle(), getSelectedFontSize());
   }
 
   /**

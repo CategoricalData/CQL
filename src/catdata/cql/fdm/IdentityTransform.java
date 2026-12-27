@@ -23,12 +23,7 @@ public class IdentityTransform<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     gens = (gen, t) -> Term.Gen(gen);
     sks = (sk, t) -> Term.Sk(sk);
 
-    if (j.isEmpty()) {
-      J = i;
-    } else {
-      J = j.get();
-    }
-    // this.validate(j.isEmpty());
+    J = j.isEmpty() ? i : j.get();
   }
 
   @Override

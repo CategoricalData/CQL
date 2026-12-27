@@ -112,8 +112,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
   @Override
   public Exp<Schema<String, String, Sym, Fk, Att>> Var(String v) {
-    var ret = new SchExpVar(v);
-    return ret;
+    return new SchExpVar(v);
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////

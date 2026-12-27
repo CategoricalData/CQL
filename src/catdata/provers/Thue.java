@@ -184,10 +184,7 @@ public class Thue<X> {
     }
 
     public Pair<ConsList<X>, ConsList<X>> orient(ConsList<X> x, ConsList<X> y) {
-      if (x.size() >= y.size()) {
-        return new Pair<>(x, y);
-      }
-      return new Pair<>(y, x);
+      return x.size() >= y.size() ? new Pair<>(x, y) : new Pair<>(y, x);
     }
 
     public Pair<ConsList<X>, ConsList<X>> orient(Pair<ConsList<X>, ConsList<X>> z) {
@@ -416,8 +413,7 @@ public class Thue<X> {
           add(ret2, i, rule.second.list);
           ConsList<X> ret = ConsList.new0(ret2, false);
           if (!e.equals(ret)) {
-            var z = normal_form(ret);
-            return z;
+            return normal_form(ret);
           }
           return e;
         }
@@ -442,11 +438,7 @@ public class Thue<X> {
       if (e0.size() != f0.size()) {
         return false;
       }
-      if (e0.equals(f0)) {
-        return true;
-      }
-
-      return close(e0, f0);
+      return e0.equals(f0) ? true : close(e0, f0);
     }
 
     private synchronized void cp_h(
@@ -566,16 +558,14 @@ public class Thue<X> {
   public synchronized boolean equiv0(List<X> a, List<X> b) {
     ConsList<X> bb = ConsList.new0(b, false);
     ConsList<X> aa = ConsList.new0(a, false);
-    boolean eq = rules.almost_joinable(aa, bb);
-    return eq;
+    return rules.almost_joinable(aa, bb);
   }
 
   // Map<T,UnionFind<X>> equivs; for length 1, but no time is spent there
   public synchronized boolean equiv(List<X> a, List<X> b) {
     ConsList<X> bb = ConsList.new0(b, false);
     ConsList<X> aa = ConsList.new0(a, false);
-    boolean eq = rules.almost_joinable(aa, bb);
-    return eq;
+    return rules.almost_joinable(aa, bb);
   }
 
   // ///////////////////////////////////////////////////////////////////////////////////////////

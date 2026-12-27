@@ -274,10 +274,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
           ret += Util.sep(Util.map(m.get(ed), x -> thePrintFn(x, q.eds.get(ed))), "\n");
           ret += "\n";
         }
-        if (ret.equals("")) {
-          return "Passed";
-        }
-        return ret;
+        return ret.equals("") ? "Passed" : ret;
       }
 
       private boolean ok = false;

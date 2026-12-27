@@ -145,8 +145,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
 
       var z =
           rhs.sks().apply(p, rhs.src().sks().get(p));
-      Term<String, String, Sym, Fk, Att, String, String> xl = z.mapGenSk(Function.identity(), genf);
-      return xl;
+      return z.mapGenSk(Function.identity(), genf);
     }
     return Util.anomaly();
   }

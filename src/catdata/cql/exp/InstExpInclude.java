@@ -100,10 +100,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
 
           @Override
           public Iterable<X> en(String en) {
-            if (i.schema().ens.contains(en)) {
-              return i.algebra().en(en);
-            }
-            return Collections.emptyList();
+            return i.schema().ens.contains(en) ? i.algebra().en(en) : Collections.emptyList();
           }
 
           @Override
@@ -137,10 +134,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
 
           @Override
           public int size(String en) {
-            if (i.schema().ens.contains(en)) {
-              return i.algebra().size(en);
-            }
-            return 0;
+            return i.schema().ens.contains(en) ? i.algebra().size(en) : 0;
           }
 
           @Override

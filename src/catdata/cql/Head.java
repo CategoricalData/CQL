@@ -130,10 +130,7 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
   @SuppressWarnings("unchecked")
   public boolean equals2(Object x) {
     var o = (Head<Ty, En, Sym, Fk, Att, Gen, Sk>) x;
-    if (!which.equals(o.which)) {
-      return false;
-    }
-    return object.equals(o.object);
+    return !which.equals(o.which) ? false : object.equals(o.object);
   }
 
   @Override
@@ -178,50 +175,32 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   @SuppressWarnings("unchecked")
   public Sym sym() {
-    if (which != WH.SYM) {
-      return null;
-    }
-    return (Sym) object;
+    return which != WH.SYM ? null : (Sym) object;
   }
 
   @SuppressWarnings("unchecked")
   public Fk fk() {
-    if (which != WH.FK) {
-      return null;
-    }
-    return (Fk) object;
+    return which != WH.FK ? null : (Fk) object;
   }
 
   @SuppressWarnings("unchecked")
   public Att att() {
-    if (which != WH.ATT) {
-      return null;
-    }
-    return (Att) object;
+    return which != WH.ATT ? null : (Att) object;
   }
 
   @SuppressWarnings("unchecked")
   public Gen gen() {
-    if (which != WH.GEN) {
-      return null;
-    }
-    return (Gen) object;
+    return which != WH.GEN ? null : (Gen) object;
   }
 
   @SuppressWarnings("unchecked")
   public Sk sk() {
-    if (which != WH.SK) {
-      return null;
-    }
-    return (Sk) object;
+    return which != WH.SK ? null : (Sk) object;
   }
 
   @SuppressWarnings("rawtypes")
   public Object obj() {
-    if (which != WH.OBJ) {
-      return null;
-    }
-    return ((Pair) object).first;
+    return which != WH.OBJ ? null : ((Pair) object).first;
   }
 
   @SuppressWarnings("unchecked")

@@ -141,17 +141,15 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
       // System.out.println("triggered on " + lhs + " = " + rhs);
       doCong2();
     }
-    boolean b = ufs.get(t).connected(lhs, rhs);
-    // boolean c = p.eq(ctx, lhs, rhs);
-    // if (b != c) {
-    // System.out.println(lhs + " = " + rhs);
-    // System.out.println(b + " and " + c);
-    // System.out.println(p.nf(lhs) + " eq " + p.nf(rhs));
     // System.out.println(this.kb.toString());
-
-    // Util.anomaly();
+	// System.out.println(p.nf(lhs) + " eq " + p.nf(rhs));
+	// System.out.println(b + " and " + c);
+	// System.out.println(lhs + " = " + rhs);
+	// if (b != c) {
+	// boolean c = p.eq(ctx, lhs, rhs);
+	// Util.anomaly();
     // }
-    return b;
+    return ufs.get(t).connected(lhs, rhs);
   }
 
   @Override

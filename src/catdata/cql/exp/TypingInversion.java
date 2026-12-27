@@ -93,8 +93,7 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   @Override
   public TyExpVar visitTyExpVar(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
-    var e = new TyExpVar("t");
-    return e;
+    return new TyExpVar("t");
   }
 
   @Override
@@ -560,8 +559,7 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   @Override
   public PragmaExpVar visitPragmaExpVar(Unit params, CqlTyping exp) {
     exp.defs.ps.put("p", Unit.unit);
-    var e = new PragmaExpVar("p");
-    return e;
+    return new PragmaExpVar("p");
   }
 
   @Override
@@ -641,15 +639,13 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   public ColimSchExpQuotient visitColimSchExpQuotient(Unit params, CqlTyping exp) {
     exp.defs.tys.put("t", Unit.unit);
     var t = new TyExpVar("t");
-    var q =
-        new ColimSchExpQuotient(
-            t,
-            Collections.emptyList(),
-            Collections.emptyList(),
-            Collections.emptyList(),
-            Collections.emptyList(),
-            Collections.emptyList());
-    return q;
+    return new ColimSchExpQuotient(
+	    t,
+	    Collections.emptyList(),
+	    Collections.emptyList(),
+	    Collections.emptyList(),
+	    Collections.emptyList(),
+	    Collections.emptyList());
   }
 
   @Override
@@ -1601,8 +1597,7 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
   @Override
   public ApgTyExpVar visitApgTyExpVar(Unit params, CqlTyping r) {
     r.defs.apgts.put("t", Unit.unit);
-    var e = new ApgTyExpVar("t");
-    return e;
+    return new ApgTyExpVar("t");
   }
 
   @Override

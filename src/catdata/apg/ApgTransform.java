@@ -115,12 +115,9 @@ public class ApgTransform<L1, E1, L2, E2> implements Semantics {
 
   @Override
   public String toString() {
-    var s =
-        "labels\n\t"
-            + Util.sep(lMap, " -> ", "\n\t")
-            + "\nelements\n\t"
-            + Util.sep(eMap, " -> ", "\n\t");
-
-    return s;
+    return "labels\n\t"
+	    + Util.sep(lMap, " -> ", "\n\t")
+	    + "\nelements\n\t"
+	    + Util.sep(eMap, " -> ", "\n\t");
   }
 }

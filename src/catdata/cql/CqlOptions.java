@@ -509,10 +509,7 @@ public final class CqlOptions {
 
   public Object getOrDefault(CqlOption op) {
     var o = options.get(op);
-    if (o == null) {
-      return getDefault(op);
-    }
-    return o;
+    return o == null ? getDefault(op) : o;
   }
 
   public Object get(CqlOption op) {

@@ -52,10 +52,7 @@ public class KBExpFactoryNewImpl<Ty, En, Sym, Fk, Att, Gen, Sk>
       if (this == o) {
         return true;
       }
-      if (getClass() != o.getClass()) {
-        return false;
-      }
-      return i == ((CC) o).i;
+      return getClass() != o.getClass() ? false : i == ((CC) o).i;
     }
   }
 }

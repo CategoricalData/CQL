@@ -57,8 +57,7 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   @Override
   public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
     var strat = new CqlOptions(options, env.defaults);
-    var l = new CqlPivot<>(I.eval(env, isC), strat).intI;
-    return l;
+    return new CqlPivot<>(I.eval(env, isC), strat).intI;
   }
 
   @Override

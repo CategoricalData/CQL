@@ -23,8 +23,7 @@ public abstract class PragmaExp extends Exp<Pragma> {
 
   @Override
   public Exp<Pragma> Var(String v) {
-    var ret = new PragmaExpVar(v);
-    return ret;
+    return new PragmaExpVar(v);
   }
 
   public static interface PragmaExpCoVisitor<R, P, E extends Exception> {

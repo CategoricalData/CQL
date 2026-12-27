@@ -413,11 +413,8 @@ public final class TyExpRaw extends TyExp implements Raw {
                 .map(x -> new Triple<>(xxx(x.first), x.second, x.third))
                 .collect(Collectors.toSet());
 
-    TypeSide<String, Sym> ret =
-        new TypeSide<>(
-            col.tys(), col.syms(), (eqs0), col.java_tys(), col.java_parsers(), col.java_fns(), ops);
-
-    return ret;
+    return new TypeSide<>(
+	    col.tys(), col.syms(), (eqs0), col.java_tys(), col.java_parsers(), col.java_fns(), ops);
   }
 
   private static Map<String, String> xxx(Map<String, Chc<String, Void>> x) {

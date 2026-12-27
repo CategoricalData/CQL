@@ -74,11 +74,7 @@ public class ConsList<X> {
   }
 
   private ConsList(List<X> list, Boolean copy) {
-    if (copy) {
-      this.list = new ArrayList<>(list);
-    } else {
-      this.list = list;
-    }
+    this.list = copy ? new ArrayList<>(list) : list;
     this.size = list.size();
   }
 

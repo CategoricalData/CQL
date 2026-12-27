@@ -151,9 +151,6 @@ public class UnionFind<X> {
 
   public int findNoAdd(X x) {
     int i = iso2.get(x);
-    if (i == -1) {
-      return -1;
-    }
-    return Find(i);
+    return i == -1 ? -1 : Find(i);
   }
 }

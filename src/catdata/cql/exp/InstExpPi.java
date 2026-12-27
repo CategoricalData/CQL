@@ -139,9 +139,6 @@ public final class InstExpPi<Gen, Sk, X, Y>
     var q = new QueryExpDeltaCoEval(F, Util.toList(options));
     InstExpEval<Gen, Sk, X, Y> r = new InstExpEval<>(q, I, Util.toList(options));
 
-    var
-        w = r.eval(env, isC);
-
-    return w;
+    return r.eval(env, isC);
   }
 }

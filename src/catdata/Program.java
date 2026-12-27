@@ -242,10 +242,7 @@ public class Program<X> implements Prog {
   @Override
   public int getLine(String s) {
     var i = lines.get(s).first;
-    if (i == null) {
-      return -1;
-    }
-    return i.intValue();
+    return i == null ? -1 : i.intValue();
   }
 
   @Override
@@ -288,7 +285,6 @@ public class Program<X> implements Prog {
   public boolean comp(Program<X> obj) {
     if (this == obj) return true;
     if (obj == null) return false;
-    boolean b = options.equals(obj.options) && exps.equals(obj.exps);
-    return b;
+    return options.equals(obj.options) && exps.equals(obj.exps);
   }
 }

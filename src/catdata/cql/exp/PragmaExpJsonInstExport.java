@@ -90,11 +90,7 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
     this.options = Util.toMapSafely(options);
     I = i;
     this.file = f;
-    if (l == null) {
-      this.tycons = Collections.emptyMap();
-    } else {
-      this.tycons = Util.toMapSafely(l);
-    }
+    this.tycons = l == null ? Collections.emptyMap() : Util.toMapSafely(l);
   }
 
   @Override

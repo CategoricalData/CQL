@@ -48,8 +48,7 @@ public class SchExpFront extends SchExp {
     if (eds == null) {
       if (other.eds != null) return false;
     } else if (!eds.equals(other.eds)) return false;
-    if (i != other.i) return false;
-    return true;
+    return i != other.i ? false : true;
   }
 
   @Override

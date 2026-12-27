@@ -90,10 +90,7 @@ public abstract class KBFO<S, C, V> {
       if (es.isEmpty() && isAnd) {
         return "true";
       }
-      if (es.isEmpty() && !isAnd) {
-        return "false";
-      }
-      return "(" + Util.sep(es, sep) + ")";
+      return es.isEmpty() && !isAnd ? "false" : "(" + Util.sep(es, sep) + ")";
     }
   }
 

@@ -133,16 +133,14 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
     if (l == null) {
       throw new RuntimeException();
     }
-    Chc<X, Y> ret = new Chc<>(true, l, null);
-    return ret;
+    return new Chc<>(true, l, null);
   }
 
   public static <X, Y> Chc<X, Y> inRightNC(Y r) {
     if (r == null) {
       throw new RuntimeException();
     }
-    Chc<X, Y> ret = new Chc<>(false, null, r);
-    return ret;
+    return new Chc<>(false, null, r);
   }
 
   @Override
@@ -167,10 +165,7 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
     if (getClass() != obj.getClass()) return false;
     Chc<?, ?> other = (Chc<?, ?>) obj;
     if (left != other.left) return false;
-    if (left) {
-      return l.equals(other.l);
-    }
-    return r.equals(other.r);
+    return left ? l.equals(other.l) : r.equals(other.r);
   }
 
   private int code = -1;
@@ -201,9 +196,6 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public Chc<Y, X> reverse() {
-    if (left) {
-      return Chc.inRight(l);
-    }
-    return Chc.inLeft(r);
+    return left ? Chc.inRight(l) : Chc.inLeft(r);
   }
 }

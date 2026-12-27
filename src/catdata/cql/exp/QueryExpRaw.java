@@ -358,8 +358,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       if (options == null) {
         if (other.options != null) return false;
       } else if (!options.equals(other.options)) return false;
-      if (star != other.star) return false;
-      return true;
+      return star != other.star ? false : true;
     }
 
     public final boolean star;

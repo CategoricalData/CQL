@@ -565,17 +565,6 @@ public class ApgOps {
 
   public static <L1, L2, L3> ApgMapping<L1, L3> composeMapping(
       ApgMapping<L1, L2> F, ApgMapping<L2, L3> G) {
-    if (!F.dst.equals(G.src)) {
-      return Util.anomaly();
-    }
-    //  Map<L1, Triple<String, ApgTy<L3>, ApgTerm<L3, Void>>> m = new THashMap<>();
-    // for (Entry<L2, Triple<String, ApgTy<L3>, ApgTerm<L3, Void>>> e : G.mapping.entrySet()) {
-    // ApgTerm<L3, Void> x = e.getValue().third.subst(e.getValue().first,
-    // F.mapping.get.third));
-    // m.put(e.getKey(), new Triple<>(e.getValue().first, null, x));
-    // }
-    // return new ApgMapping<L1, L3>(F.src, G.dst, m );
-
-    return Util.anomaly();
+    return !F.dst.equals(G.src) ? Util.anomaly() : Util.anomaly();
   }
 }

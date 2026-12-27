@@ -367,8 +367,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @Override
   public Term<Void, En, Void, Fk, Void, Gen, Void> repr(En en, Integer x) {
-    var ret = reprs.get(x);
-    return ret;
+    return reprs.get(x);
   }
 
   private synchronized int nf0(En en, Term<Void, En, Void, Fk, Void, Gen, Void> term) {
@@ -456,10 +455,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public String talgToString() {
-    if (talg == null) {
-      return "";
-    }
-    return this.talg.toString();
+    return talg == null ? "" : this.talg.toString();
   }
 
   @Override

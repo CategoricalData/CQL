@@ -96,8 +96,7 @@ public class TransExpChaseReturn<N, Gen, Sk, X, Y>
       eval0(CqlEnv env, boolean isCompileTime) {
     var i = I.eval(env, isCompileTime);
     var c = C.eval(env, isCompileTime);
-    var d = c.chase(i, env.defaults).second;
-    return d;
+    return c.chase(i, env.defaults).second;
   }
 
   @Override

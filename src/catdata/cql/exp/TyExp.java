@@ -68,8 +68,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
 
   @Override
   public Exp<TypeSide<String, Sym>> Var(String v) {
-    var ret = new TyExpVar(v);
-    return ret;
+    return new TyExpVar(v);
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////

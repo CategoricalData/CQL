@@ -48,10 +48,7 @@ class ButtonTabComponent extends JPanel {
           @Override
           public String getText() {
             int i = pane.indexOfTabComponent(ButtonTabComponent.this);
-            if (i != -1) {
-              return pane.getTitleAt(i);
-            }
-            return null;
+            return i != -1 ? pane.getTitleAt(i) : null;
           }
         };
 

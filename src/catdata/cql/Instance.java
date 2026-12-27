@@ -199,8 +199,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
   public final synchronized Term<Ty, En, Sym, Fk, Att, Gen, Sk> reprT(
       Term<Ty, Void, Sym, Void, Void, Void, Y> y) {
-    var ret = algebra().reprT(y);
-    return ret;
+    return algebra().reprT(y);
   }
 
   private Map<Ty, Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> makeModel() {

@@ -87,10 +87,7 @@ public final class QueryExpId extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    if (sch2.isEmpty()) {
-      return new Pair<>(sch, sch);
-    }
-    return new Pair<>(sch2.get(), sch); // reverse directed vs mapping, transform
+    return sch2.isEmpty() ? new Pair<>(sch, sch) : new Pair<>(sch2.get(), sch);
   }
 
   @Override

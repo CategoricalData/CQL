@@ -311,17 +311,11 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   }
 
   public static Optional<Integer> plusInteger(Optional<Integer> x, Optional<Integer> y) {
-    if (x.isEmpty() || y.isEmpty()) {
-      return Optional.empty();
-    }
-    return Optional.of(x.get() + y.get());
+    return x.isEmpty() || y.isEmpty() ? Optional.empty() : Optional.of(x.get() + y.get());
   }
 
   public static Optional<Double> plusDouble(Optional<Double> x, Optional<Double> y) {
-    if (x.isEmpty() || y.isEmpty()) {
-      return Optional.empty();
-    }
-    return Optional.of(x.get() + y.get());
+    return x.isEmpty() || y.isEmpty() ? Optional.empty() : Optional.of(x.get() + y.get());
   }
 
   public static <X> Optional<Boolean> isNull(Optional<X> x) {
@@ -357,16 +351,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     if (y.isEmpty() && !x.isEmpty() && x.get()) {
       return Optional.empty();
     }
-    // U,U
-    if (x.isEmpty() && y.isEmpty()) {
-      return Optional.empty();
-    }
-
-    // F,F
-    // F,T
-    // T,F
-    // T,T
-    return Optional.of(x.get() && y.get());
+    return x.isEmpty() && y.isEmpty() ? Optional.empty() : Optional.of(x.get() && y.get());
   }
 
   public static Optional<Boolean> or(Optional<Boolean> x, Optional<Boolean> y) {
@@ -387,23 +372,11 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     if (y.isEmpty() && !x.isEmpty() && x.get()) {
       return Optional.of(true);
     }
-    // U,U
-    if (x.isEmpty() && y.isEmpty()) {
-      return Optional.empty();
-    }
-
-    // F,F
-    // F,T
-    // T,F
-    // T,T
-    return Optional.of(x.get() || y.get());
+    return x.isEmpty() && y.isEmpty() ? Optional.empty() : Optional.of(x.get() || y.get());
   }
 
   public static Optional<Boolean> not(Optional<Boolean> x) {
-    if (x.isEmpty()) {
-      return Optional.empty();
-    }
-    return Optional.of(!x.get());
+    return x.isEmpty() ? Optional.empty() : Optional.of(!x.get());
   }
 
   public static Pair<List<String>, String> boolSort =
@@ -606,8 +579,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 		return "varchar(" + len + ")";
 	}
 	case "numeric" -> {
-		if (isOracle) return "Number";
-		return t;
+		return isOracle ? "Number" : t;
 	}
 	default -> {
 		return t;

@@ -88,18 +88,12 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
 
   @Override
   public Map<String, String> options() {
-    if (block.isEmpty()) {
-      return Collections.emptyMap();
-    }
-    return block.get().options;
+    return block.isEmpty() ? Collections.emptyMap() : block.get().options;
   }
 
   @Override
   public Map<String, List<InteriorLabel<Object>>> raw() {
-    if (block.isEmpty()) {
-      return Collections.emptyMap();
-    }
-    return block.get().raw;
+    return block.isEmpty() ? Collections.emptyMap() : block.get().raw;
   }
 
   @Override

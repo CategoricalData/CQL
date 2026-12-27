@@ -202,10 +202,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             Util.anomaly();
           }
           var o = (Optional<Object>) ret.obj();
-          if (o.isPresent()) {
-            return SqlTypeSide.f.convert();
-          }
-		  return SqlTypeSide.t.convert();
+          return o.isPresent() ? SqlTypeSide.f.convert() : SqlTypeSide.t.convert();
         } else if (l.get(0).att() != null) {
           var x = algebra().intoX(l.get(0).arg);
           //					En en = schema().atts.get(l.get(0).att()).first;
@@ -215,10 +212,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             Util.anomaly();
           }
           var o = (Optional<Object>) ret.obj();
-          if (o.isPresent()) {
-            return SqlTypeSide.f.convert();
-          }
-		  return SqlTypeSide.t.convert();
+          return o.isPresent() ? SqlTypeSide.f.convert() : SqlTypeSide.t.convert();
         }
       } else {
         return Term.Sym(t.sym(), l);
@@ -319,10 +313,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           Util.anomaly();
         }
         var o = (Optional<Object>) ret.obj();
-        if (o.isPresent()) {
-          return Term.Obj(o, ret.ty());
-        }
-        return Term.Sk(sk);
+        return o.isPresent() ? Term.Obj(o, ret.ty()) : Term.Sk(sk);
       }
 
       @Override

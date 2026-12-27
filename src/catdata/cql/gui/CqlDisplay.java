@@ -159,8 +159,7 @@ public final class CqlDisplay implements Disp {
     boolean showAtts = (boolean) exp.getOrDefault(env, CqlOption.gui_show_atts);
     int max_rows = (int) exp.getOrDefault(env, CqlOption.gui_rows_to_display);
     //    JComponent comp = CqlViewer.view(obj, max_rows, exp, env, showAtts);
-    var p = new LazyPanel((u) -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
-    return p;
+	return new LazyPanel((u) -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
   }
 
   public CqlDisplay(String title, Program<Exp<?>> p, CqlEnv env, long start, long middle) {
@@ -563,10 +562,7 @@ public final class CqlDisplay implements Disp {
   }
 
   private static Exp<?> unresolve(Program<Exp<?>> p, Exp<?> e) {
-    if (p.invert().containsKey(e)) {
-      return e.Var(p.invert().get(e));
-    }
-    return e;
+    return p.invert().containsKey(e) ? e.Var(p.invert().get(e)) : e;
   }
 
   private void showInstGraph(Program<Exp<?>> p) {

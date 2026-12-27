@@ -25,8 +25,7 @@ public abstract class EdsExp extends Exp<Constraints> {
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
   public Exp<Constraints> Var(String v) {
-    Exp ret = new EdsExpVar(v);
-    return ret;
+    return new EdsExpVar(v);
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////

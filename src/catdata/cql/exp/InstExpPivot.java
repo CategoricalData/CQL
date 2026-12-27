@@ -67,9 +67,7 @@ public final class InstExpPivot<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
       throw new IgnoreException();
     }
     var strat = new CqlOptions(ops, env.defaults);
-    var l =
-        new CqlPivot<>(I.eval(env, false), strat).J;
-    return l;
+    return new CqlPivot<>(I.eval(env, false), strat).J;
   }
 
   @Override

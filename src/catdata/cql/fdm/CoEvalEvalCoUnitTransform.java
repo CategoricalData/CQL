@@ -108,10 +108,7 @@ public class CoEvalEvalCoUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
             return I.reprT(Term.Sk(y.r));
           }
           var z = y.l.second.get(y.l.first);
-          if (!z.left) {
-            return z.r;
-          }
-          return Util.anomaly();
+          return !z.left ? z.r : Util.anomaly();
         };
     validate((Boolean) options.getOrDefault(CqlOption.dont_validate_unsafe));
   }
