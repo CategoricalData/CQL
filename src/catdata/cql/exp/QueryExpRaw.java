@@ -623,11 +623,11 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
     if (!this.imports.isEmpty()) {
       sb.append("\nimports ")
-          .append(this.imports.stream().map(x -> x.toString()).collect(Collectors.joining("\n\t")));
+          .append(this.imports.stream().map(QueryExp::toString).collect(Collectors.joining("\n\t")));
     }
 
     sb.append(
-        this.blocks.values().stream().map(x -> x.toString()).collect(Collectors.joining("\n\t")));
+        this.blocks.values().stream().map(Block::toString).collect(Collectors.joining("\n\t")));
 
     if (!this.options.isEmpty()) {
       sb.append(" options ")
@@ -798,9 +798,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
         w.src()
             .gens()
             .forEach(
-                (pp, qq) -> {
-                  m.put(pp, w.gens().apply(pp, qq));
-                });
+                (pp, qq) -> m.put(pp, w.gens().apply(pp, qq)));
 
         fks0.put(Fk, new Pair<>(m, v.doNotValidate.get(Fk)));
       }

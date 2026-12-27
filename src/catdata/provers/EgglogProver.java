@@ -572,10 +572,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     // Sorts and symbols in the order of their CQL names, and equations in the order of their
     // text, so that the same theory is the same program in every run.
     List<T> sorts = new ArrayList<>(th.tys);
-    sorts.sort(Comparator.comparing((T t) -> String.valueOf(t)));
+    sorts.sort(Comparator.comparing(String::valueOf));
     List<C> symbols = new ArrayList<>(th.syms.keySet());
     symbols.sort(
-        Comparator.comparing((C c) -> String.valueOf(c))
+        Comparator.comparing(String::valueOf)
             .thenComparing(c -> String.valueOf(th.syms.get(c))));
 
     for (T sort : sorts) {

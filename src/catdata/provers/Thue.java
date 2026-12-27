@@ -303,10 +303,9 @@ public class Thue<X> {
         if (v.size() > lj.size()) {
           continue;
         }
-        Iterator<X> vIt = v.iterator();
         Iterator<X> ljIt = lj.iterator();
-        while (vIt.hasNext()) {
-          if (!vIt.next().equals(ljIt.next())) {
+        for (X aV : v) {
+          if (!aV.equals(ljIt.next())) {
             continue outer;
           }
         }

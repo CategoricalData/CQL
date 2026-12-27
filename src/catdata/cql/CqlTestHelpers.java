@@ -202,7 +202,7 @@ class CqlTestHelpers {
     BiPredicate<
             Term<String, Void, Sym, Void, Void, Void, Integer>,
             Term<String, Void, Sym, Void, Void, Void, Integer>>
-        dp = (l, r) -> l.equals(r);
+        dp = Term::equals;
     return new SkeletonExtensionalInstance<>(
         colorSchema(
             List.of("E", "D"),

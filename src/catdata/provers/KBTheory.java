@@ -462,9 +462,7 @@ public class KBTheory<T, C, V> {
         Util.sep(
             ctx.entrySet(),
             ", ",
-            e -> {
-              return String.format("%s:%s", convertV(e.getKey()), convertT(e.getValue()));
-            });
+            e -> String.format("%s:%s", convertV(e.getKey()), convertT(e.getValue())));
     return String.format("(%s) => ![%s] : %s", inhabCondition, quantifiers, equation);
   }
 

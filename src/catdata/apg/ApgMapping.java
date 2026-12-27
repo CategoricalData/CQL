@@ -38,7 +38,7 @@ public class ApgMapping<L1, L2> implements Semantics {
     ApgInstance<L1, Pair<L1, ApgTerm<L2, E2>>> dst0 = delta(h.dst);
 
     for (Pair<L1, ApgTerm<L2, E1>> x : src0.Es.keySet()) {
-      ApgTerm<L2, E2> e = x.second.map(u -> h.eMap.get(u));
+      ApgTerm<L2, E2> e = x.second.map(h.eMap::get);
 
       es.put(x, new Pair<>(x.first, e));
     }

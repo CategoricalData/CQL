@@ -63,7 +63,7 @@ public class CompletionProver<Ty, En, Sym, Fk, Att, Gen, Sk>
     // Util.assertNoDups(prec);
 
     Set<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> sigMinusPrec = (new THashSet<>(kb.syms.keySet()));
-    sigMinusPrec.removeAll(prec);
+    prec.forEach(sigMinusPrec::remove);
     if (!sigMinusPrec.isEmpty() && !kb.syms.keySet().isEmpty()) {
 
       throw new RuntimeException(

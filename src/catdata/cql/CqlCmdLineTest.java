@@ -114,7 +114,7 @@ class CqlCmdLineTest {
 
     @Test
     void printsTheStackTraceWithoutAnArgument() {
-      String err = stderr(() -> CqlCmdLine.main());
+      String err = stderr(CqlCmdLine::main);
       assertTrue(err.startsWith("java.lang.ArrayIndexOutOfBoundsException"), err);
     }
   }

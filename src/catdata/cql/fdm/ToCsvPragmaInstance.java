@@ -67,7 +67,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
       }
 
       return term.toString(
-          x -> x.toString(), y -> y.toString(), false); // optional doesn't get printed, empty
+          Object::toString, Void::toString, false); // optional doesn't get printed, empty
       // comes out as empty string
     } else if (term.sym() != null && term.args.isEmpty()) {
       return term.toString();

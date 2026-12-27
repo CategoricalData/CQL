@@ -116,7 +116,7 @@ public CqlJs(
               + " on arguments "
               + args
               + ", "
-              + Util.sep(args.stream().map(x -> x.getClass()).collect(Collectors.toList()), ",")
+              + Util.sep(args.stream().map(Object::getClass).collect(Collectors.toList()), ",")
               + " , "
               + e.getClass()
               + " error: "

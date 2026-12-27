@@ -40,15 +40,11 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
 
     I.sks()
         .entrySet(
-            (k, v) -> {
-              col.sks().put(k, v);
-            });
+            (k, v) -> col.sks().put(k, v));
 
     I.gens()
         .keySet(
-            gen -> {
-              col.gens().put(gen, F.ens.get(I.gens().get(gen)));
-            });
+            gen -> col.gens().put(gen, F.ens.get(I.gens().get(gen))));
 
     List<Pair<Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>, Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>>> l =
         new ArrayList<>(col.eqs().size());

@@ -696,7 +696,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       return sym().toString()
           + "("
-          + Util.sep(args.stream().map(x -> x.toTpTpForChecker()).collect(Collectors.toList()), ",")
+          + Util.sep(args.stream().map(Term::toTpTpForChecker).collect(Collectors.toList()), ",")
           + ")";
     } else if (att() != null) {
       return Schema.conv0(att()) + "(" + arg.toTpTpForChecker() + ")";
@@ -772,7 +772,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
           + sym().getClass()
           + "]"
           + "("
-          + Util.sep(args.stream().map(x -> x.toStringUnambig()).collect(Collectors.toList()), ", ")
+          + Util.sep(args.stream().map(Term::toStringUnambig).collect(Collectors.toList()), ", ")
           + ")";
     } else if (att() != null) {
       return "ATT "
@@ -812,7 +812,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public String toString(boolean b) {
-    return toString(x -> x.toString(), x -> x.toString(), b);
+    return toString(Object::toString, Object::toString, b);
   }
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> Term<Ty, En, Sym, Fk, Att, Gen, Sk> Head(
@@ -1273,7 +1273,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       if (args.isEmpty()) {
         return sym().toString().toLowerCase();
       }
-      List<String> l = args.stream().map(x -> x.tptp()).collect(Collectors.toList());
+      List<String> l = args.stream().map(Term::tptp).collect(Collectors.toList());
       return sym().toString().toLowerCase() + "(" + Util.sep(l, ",") + ")";
     }
     return Util.anomaly();

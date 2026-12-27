@@ -133,10 +133,10 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   public JPanel makePanelLazy(String name, Color c) {
     JButton b = new JButton("Show elements");
-    return new ProgressPanel(b, b, x -> makePanel(name, c));
+    return new ProgressPanel(b, b, x -> makePanel(c));
   }
 
-  private JPanel makePanel(String name, Color c) {
+  private JPanel makePanel(Color c) {
     try {
       JPanel ret;
       Pair<

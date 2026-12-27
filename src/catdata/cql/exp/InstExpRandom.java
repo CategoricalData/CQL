@@ -62,7 +62,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
 
   public InstExpRandom(
       SchExp sch, List<Pair<LocStr, String>> ens, List<Pair<String, String>> options) {
-    this.ens = Util.toMapSafely(LocStr.set2y(ens, x -> Integer.parseInt(x)));
+    this.ens = Util.toMapSafely(LocStr.set2y(ens, Integer::parseInt));
     this.options = Util.toMapSafely(options);
     this.sch = sch;
     List<InteriorLabel<Object>> f = new LinkedList<>();

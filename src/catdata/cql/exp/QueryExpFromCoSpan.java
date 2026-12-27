@@ -131,9 +131,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
     if (rhs.src().gens().containsKey(p)) {
       String lhsGen = Util.get0(t.gens());
       Function<String, String> genf =
-          u -> {
-            return iso.get(en3).second.get(new Pair<>(lhsGen, u));
-          };
+          u -> iso.get(en3).second.get(new Pair<>(lhsGen, u));
 
       Term<Void, String, Void, Fk, Void, String, Void> z =
           rhs.gens().apply(p, rhs.src().gens().get(p));
@@ -143,9 +141,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
 
       String lhsGen = Util.get0(t.gens());
       Function<String, String> genf =
-          u -> {
-            return iso.get(en3).second.get(new Pair<>(lhsGen, u));
-          };
+          u -> iso.get(en3).second.get(new Pair<>(lhsGen, u));
 
       Term<String, String, Sym, Fk, Att, String, String> z =
           rhs.sks().apply(p, rhs.src().sks().get(p));

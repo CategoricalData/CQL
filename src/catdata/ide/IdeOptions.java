@@ -375,17 +375,13 @@ public class IdeOptions {
         JComboBox<String> lfb = new JComboBox<>(items);
         lfb.setSelectedItem(getString(o));
         lfb.addActionListener(
-            x -> {
-              setString(o, (String) lfb.getSelectedItem());
-            });
+            x -> setString(o, (String) lfb.getSelectedItem()));
         return lfb;
       case NAT:
         SpinnerModel model = new SpinnerNumberModel(getNat(o).intValue(), 0, 1000, 1);
         JSpinner spinner = new JSpinner(model);
         spinner.addChangeListener(
-            x -> {
-              setNat(o, (Integer) spinner.getValue());
-            });
+            x -> setNat(o, (Integer) spinner.getValue()));
         JPanel pan = new JPanel(new GridLayout(1, 6));
         pan.add(spinner);
         pan.add(new JLabel());

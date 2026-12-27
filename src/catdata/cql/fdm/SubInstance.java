@@ -262,9 +262,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     @Override
     public Iterable<Pair<En, X>> en(En en) {
-      return () -> {
-	  return Iterators.transform(xs.get(en).iterator(), z -> new Pair<>(en, z));
-	};
+      return () -> Iterators.transform(xs.get(en).iterator(), z -> new Pair<>(en, z));
     }
 
     @Override

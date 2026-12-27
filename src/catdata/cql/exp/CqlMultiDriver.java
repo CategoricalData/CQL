@@ -157,9 +157,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
     JPanel bot = new JPanel(new BorderLayout(1, 3));
     JButton stop = new JButton("Stop");
     stop.addActionListener(
-        (ActionEvent e) -> {
-          abort();
-        });
+        (ActionEvent e) -> abort());
     JProgressBar spinner = new JProgressBar();
 
     Timer timer =

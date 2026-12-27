@@ -119,9 +119,7 @@ public abstract class Algebra<
       if (eqs == null) {
         Util.anomaly();
       }
-      return () -> {
-        return eqs.iterator();
-      };
+      return eqs::iterator;
     }
 
     private final Collection<

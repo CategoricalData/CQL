@@ -353,7 +353,7 @@ public class ApgTerm<L, E> {
 
         } else {
           if (p.second.isFree(from)) {
-            String z = findNext(from);
+            String z = findNext();
             p = new Pair<>(z, p.second.rename(from, z).subst(from, to));
           } else {
             p = new Pair<>(p.first, p.second.subst(from, to));
@@ -415,7 +415,7 @@ public class ApgTerm<L, E> {
 
   private static int i = 0;
 
-  private static synchronized String findNext(String from) {
+  private static synchronized String findNext() {
     return ("_gensym_" + (i++));
   }
 

@@ -39,9 +39,7 @@ class CqlExamplesTest {
   void allBuiltInExamplesShouldPass() {
     Map<String, Throwable> failures =
         CqlTester.deleteFilesCreatedDuring(
-            () -> {
-              return CqlTester.doSelfTestSilent();
-            });
+            CqlTester::doSelfTestSilent);
 
     if (!failures.isEmpty()) {
       StringBuilder sb = new StringBuilder("CQL example failures:\n");

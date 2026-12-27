@@ -452,9 +452,7 @@ public EvalAlgebra(
     List<String> order = new LinkedList<>();
     q.gens()
         .keySet(
-            (x) -> {
-              order.add(x);
-            });
+            order::add);
     try (Statement stmt = conn.createStatement()) {
       ResultSet rs = stmt.executeQuery(Q.toSQL("", true).get(en2));
       Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =

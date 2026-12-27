@@ -122,9 +122,7 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     CqlOptions strat = new CqlOptions(options, env.defaults);
     h1.dst()
         .eqs(
-            (a, b) -> {
-              col.eqs().add(new Eq<>(null, a, b));
-            });
+            (a, b) -> col.eqs().add(new Eq<>(null, a, b)));
 
     h1.src()
         .gens()

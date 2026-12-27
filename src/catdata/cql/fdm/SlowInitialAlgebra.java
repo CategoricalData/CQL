@@ -90,17 +90,11 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     this.eqsIt = eqs;
     this.ddp = dp;
     gens.forEach(
-        (kk, vv) -> {
-          this.col.gens().put(kk, vv);
-        });
+        (kk, vv) -> this.col.gens().put(kk, vv));
     sks.forEach(
-        (kk, vv) -> {
-          this.col.sks().put(kk, vv);
-        });
+        (kk, vv) -> this.col.sks().put(kk, vv));
     eqs.forEach(
-        p -> {
-          this.col.eqs().add(new Eq<>(null, p.first, p.second));
-        });
+        p -> this.col.eqs().add(new Eq<>(null, p.first, p.second)));
   }
 
   private void initDp() {

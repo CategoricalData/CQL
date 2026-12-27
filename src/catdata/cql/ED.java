@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 
 public class ED {
 
-  private static String conv(Schema<String, String, Sym, Fk, Att> sch, Chc<String, String> x) {
+  private static String conv(Chc<String, String> x) {
     return x.left ? x.l : Schema.conv(x.r);
   }
 
@@ -65,7 +65,7 @@ public class ED {
       sb.append("] : ");
       for (String v : As.keySet()) {
         if (!As.get(v).left) {
-          w.add(conv(sch, As.get(v)) + "(" + Term.sqlVar(v) + ")");
+          w.add(conv(As.get(v)) + "(" + Term.sqlVar(v) + ")");
         }
       }
     }
@@ -99,7 +99,7 @@ public class ED {
       sb.append("] : ");
       for (String v : Es.keySet()) {
         if (!Es.get(v).left) {
-          u.add(conv(sch, Es.get(v)) + "(" + Term.sqlVar(v) + ")");
+          u.add(conv(Es.get(v)) + "(" + Term.sqlVar(v) + ")");
         }
       }
     }
@@ -616,15 +616,11 @@ public class ED {
     h.dst()
         .gens()
         .entrySet(
-            (gen2, x) -> {
-              Es.put(("E" + gen2), Chc.inRight(x));
-            });
+            (gen2, x) -> Es.put(("E" + gen2), Chc.inRight(x)));
     h.dst()
         .sks()
         .entrySet(
-            (sk2, x) -> {
-              Es.put(("E" + sk2), Chc.inLeft(h.dst().sks().get(sk2)));
-            });
+            (sk2, x) -> Es.put(("E" + sk2), Chc.inLeft(h.dst().sks().get(sk2))));
     // System.out.println(h);
     // System.out.println(h.src());
     // System.out.println(h.dst());

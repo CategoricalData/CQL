@@ -683,7 +683,7 @@ public class Util {
   }
 
   public static String sep(Map<?, ?> m, String sep1, String sep2) {
-    return sep(null, m, sep1, sep2, false, Object::toString, x -> x.toString());
+    return sep(null, m, sep1, sep2, false, Object::toString, Object::toString);
   }
 
   public static <X, Y> String sep(Map<?, X> m, String sep1, String sep2, Function<X, String> fn) {
@@ -1230,9 +1230,7 @@ public class Util {
   }
 
   public static <T> Iterable<List<T>> permutationsOf(List<T> l) {
-    return () -> {
-        return new PermutationIterator<>(l);
-      };
+    return () -> new PermutationIterator<>(l);
   }
 
   // seems like heap's algorithm
@@ -1406,10 +1404,9 @@ public class Util {
       Util.anomaly();
     }
     List<Pair<X, Y>> ret = new ArrayList<>(x.size());
-    Iterator<X> it = x.iterator();
     Iterator<Y> jt = y.iterator();
-    while (it.hasNext()) {
-      ret.add(new Pair<>(it.next(), jt.next()));
+    for (X aX : x) {
+      ret.add(new Pair<>(aX, jt.next()));
     }
     return ret;
   }

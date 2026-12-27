@@ -42,7 +42,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
 
   @Override
   public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
-    return Is.stream().map(x -> new InstExpVar(x)).collect(Collectors.toSet());
+    return Is.stream().map(InstExpVar::new).collect(Collectors.toSet());
   }
 
   public final SchExp sch;
@@ -181,14 +181,10 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
       Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I = m.get(x);
       I.gens()
           .keySet(
-              (g) -> {
-                col.gens().put(new Pair<>(x, g), I.gens().get(g));
-              });
+              (g) -> col.gens().put(new Pair<>(x, g), I.gens().get(g)));
       I.sks()
           .keySet(
-              (g) -> {
-                col.sks().put(new Pair<>(x, g), I.sks().get(g));
-              });
+              (g) -> col.sks().put(new Pair<>(x, g), I.sks().get(g)));
       Function<Gen, Pair<String, Gen>> f1 = z -> new Pair<>(x, z);
       Function<Sk, Pair<String, Sk>> f2 = z -> new Pair<>(x, z);
       I.eqs(

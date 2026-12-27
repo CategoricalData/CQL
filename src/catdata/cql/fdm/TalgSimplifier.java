@@ -263,9 +263,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       Iterator<Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> it,
       Map<Sk, Ty> colsks) {
     colsks.forEach(
-        (a, b) -> {
-          in.sks.put(Chc.inLeftNC(a), b);
-        });
+        (a, b) -> in.sks.put(Chc.inLeftNC(a), b));
     for (En en : alg.schema().ens) {
       for (X x : alg.en(en)) {
         for (Att att : sch.attsFrom(en)) {

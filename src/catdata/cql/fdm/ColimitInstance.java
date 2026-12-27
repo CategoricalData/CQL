@@ -109,16 +109,12 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           .get(n)
           .gens()
           .keySet(
-              gen -> {
-                col.gens().put(new Pair<>(n, gen), nodes.get(n).gens().get(gen));
-              });
+              gen -> col.gens().put(new Pair<>(n, gen), nodes.get(n).gens().get(gen)));
       nodes
           .get(n)
           .sks()
           .keySet(
-              sk -> {
-                col.sks().put(new Pair<>(n, sk), nodes.get(n).sks().get(sk));
-              });
+              sk -> col.sks().put(new Pair<>(n, sk), nodes.get(n).sks().get(sk)));
       nodes
           .get(n)
           .eqs(

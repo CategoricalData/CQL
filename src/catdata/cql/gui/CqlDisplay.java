@@ -446,16 +446,14 @@ public final class CqlDisplay implements Disp {
     vv.setGraphMouse(gm);
     gm.setMode(Mode.PICKING);
     vv.getRenderContext().setVertexFillPaintTransformer(vertexPaint);
-    vv.getRenderContext()
+    // if (x.first.toString().startsWith("literal")) {
+	// Stroke dashed = new BasicStroke(1, BasicStroke.CAP_BUTT,
+	// BasicStroke.JOIN_BEVEL, 0, new float[]{4}, 0);
+	// return dashed;
+	// }
+	vv.getRenderContext()
         .setEdgeStrokeTransformer(
-            x -> {
-              // if (x.first.toString().startsWith("literal")) {
-              // Stroke dashed = new BasicStroke(1, BasicStroke.CAP_BUTT,
-              // BasicStroke.JOIN_BEVEL, 0, new float[]{4}, 0);
-              // return dashed;
-              // }
-              return new BasicStroke();
-            });
+            x -> new BasicStroke());
 
     Function<Exp<?>, String> vt =
         x -> {
@@ -475,9 +473,7 @@ public final class CqlDisplay implements Disp {
         };
 
     Function<Triple<Exp<?>, Exp<?>, Exp<?>>, String> et =
-        x -> {
-          return vt.apply(x.first);
-        };
+        x -> vt.apply(x.first);
 
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);

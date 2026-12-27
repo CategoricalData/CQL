@@ -85,16 +85,16 @@ public final class SchExpPrefix extends SchExp {
               w -> w,
               fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
               att -> Att.Att((dom + old.atts.get(att).first), att.str),
-              x -> Util.abort(x),
-              x -> Util.abort(x));
+              Util::abort,
+              Util::abort);
       Term<String, String, Sym, Fk, Att, Void, Void> b =
           eq.third.map(
               w -> w,
               w -> w,
               fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
               att -> Att.Att((dom + old.atts.get(att).first), att.str),
-              x -> Util.abort(x),
-              x -> Util.abort(x));
+              Util::abort,
+              Util::abort);
       eqs.add(new Triple<>(new Pair<>(eq.first.first, (dom + eq.first.second)), a, b));
     }
 
@@ -130,16 +130,16 @@ public final class SchExpPrefix extends SchExp {
                     w -> w,
                     fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
                     att -> Att.Att((dom + old.atts.get(att).first), att.str),
-                    x -> Util.abort(x),
-                    x -> Util.abort(x));
+                    Util::abort,
+                    Util::abort);
             Term<String, String, Sym, Fk, Att, Object, Object> b =
                 rhs.map(
                     w -> w,
                     w -> w,
                     fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
                     att -> Att.Att((dom + old.atts.get(att).first), att.str),
-                    x -> Util.abort(x),
-                    x -> Util.abort(x));
+                    Util::abort,
+                    Util::abort);
 
             return old.dp().eq(ctx2, a, b);
           }

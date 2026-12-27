@@ -178,24 +178,24 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   private <En, Sym, Fk, Att, Gen, Sk> Term<Ty, En, Sym, Fk, Att, Gen, Sk> iso1(
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> t) {
     return t.visit(
-        x -> Term.Var(x),
+        Term::Var,
         (obj, ty) -> Term.Obj(iso1(obj, ty), ty),
-        (sym, x) -> Term.Sym(sym, x),
-        (fk, x) -> Term.Fk(fk, x),
-        (att, x) -> Term.Att(att, x),
-        x -> Term.Gen(x),
-        x -> Term.Sk(x));
+        Term::Sym,
+        Term::Fk,
+        Term::Att,
+        Term::Gen,
+        Term::Sk);
   }
 
   private Term<Ty, En, Sym, Fk, Att, Gen, Sk> iso2(Term<Ty, En, Sym, Fk, Att, Gen, Sk> t) {
     return t.visit(
-        x -> Term.Var(x),
+        Term::Var,
         (obj, ty) -> Term.Obj(iso2(obj, ty), ty),
-        (sym, x) -> Term.Sym(sym, x),
-        (fk, x) -> Term.Fk(fk, x),
-        (att, x) -> Term.Att(att, x),
-        x -> Term.Gen(x),
-        x -> Term.Sk(x));
+        Term::Sym,
+        Term::Fk,
+        Term::Att,
+        Term::Gen,
+        Term::Sk);
   }
 
   // TODO cql note this can fail at runtime

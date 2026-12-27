@@ -142,10 +142,9 @@ class ShortestPath<N, E> {
     for (DirectedEdge<N, E> e = edgeTo.get(v); e != null; e = edgeTo.get(e.from)) {
       path.push(e.e);
     }
-    Iterator<E> it = path.iterator();
     List<E> ret = new LinkedList<>();
-    while (it.hasNext()) {
-      ret.add(it.next());
+    for (E aPath : path) {
+      ret.add(aPath);
     }
     return Util.reverse(ret); // TODO cql apparently this is backwards
   }

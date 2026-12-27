@@ -1888,14 +1888,14 @@ public class CombinatorParser implements ICqlParser {
   private static Parser<ApgPreTerm> apgTerm() {
     Reference<ApgPreTerm> apg_term_ref = Parser.newReference();
 
-    Parser<ApgPreTerm> base = ident.map(x -> ApgPreTerm.ApgPreTermStr(x));
+    Parser<ApgPreTerm> base = ident.map(ApgPreTerm::ApgPreTermStr);
 
     Parser<catdata.Pair<String, ApgPreTerm>> p =
         Parsers.tuple(ident, token(":"), apg_term_ref.lazy())
             .map(x -> new catdata.Pair<>(x.a, x.c));
 
     Parser q =
-        p.sepBy(token(",")).between(token("("), token(")")).map(x -> ApgPreTerm.ApgPreTermTuple(x));
+        p.sepBy(token(",")).between(token("("), token(")")).map(ApgPreTerm::ApgPreTermTuple);
 
     Parser r =
         p.between(token("<"), token(">")).map(x -> ApgPreTerm.ApgPreTermInj(x.first, x.second));
@@ -1918,7 +1918,7 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("."), ident, apg_term_ref.lazy().between(token("("), token(")")))
             .map(x -> ApgPreTerm.ApgPreTermProj(x.b, x.c));
 
-    Parser<ApgPreTerm> base = ident.map(x -> ApgPreTerm.ApgPreTermStr(x));
+    Parser<ApgPreTerm> base = ident.map(ApgPreTerm::ApgPreTermStr);
 
     Parser<ApgPreTerm> deref =
         Parsers.tuple(token("!"), ident, apg_term_ref.lazy().between(token("("), token(")")))
@@ -1953,7 +1953,7 @@ public class CombinatorParser implements ICqlParser {
             .map(x -> ApgPreTerm.ApgPreTermInjAnnot(x.a.first, x.a.second, x.c));
 
     Parser<ApgPreTerm> tup =
-        p.sepBy(token(",")).between(token("("), token(")")).map(x -> ApgPreTerm.ApgPreTermTuple(x));
+        p.sepBy(token(",")).between(token("("), token(")")).map(ApgPreTerm::ApgPreTermTuple);
 
     Parser<ApgPreTerm> w =
         Parsers.tuple(ident, apg_term_ref.lazy().sepBy(token(",")).between(token("("), token(")")))
@@ -2409,17 +2409,13 @@ public class CombinatorParser implements ICqlParser {
     Parser<Tuple5<Token, GraphExp, Token, TyExp, Token>> l =
         Parsers.tuple(token("literal"), graph_ref.lazy(), token(":"), ty_ref.lazy(), token("{"));
 
-    Parser<ColimSchExp> ret =
+    // schema graph nodes edges options imports
+	Parser<ColimSchExp> ret =
         Parsers.tuple(l, pa, token("}"))
             .map(
-                x -> {
+                x -> new ColimSchExpRaw(x.a.b, x.a.d, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d));
 
-                  // schema graph nodes edges options imports
-                  return new ColimSchExpRaw(
-                      x.a.b, x.a.d, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d);
-                });
-
-    Parser<ColimSchExp> ret2 = ident.map(x -> new ColimSchExpVar(x)),
+    Parser<ColimSchExp> ret2 = ident.map(ColimSchExpVar::new),
         ret3 =
             Parsers.tuple(token("wrap"), colim_ref.lazy(), map_ref.lazy(), map_ref.lazy())
                 .map(x -> new ColimSchExpWrap(x.b, x.c, x.d));
@@ -2464,16 +2460,12 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("colimit"), graph_ref.lazy(), sch_ref.lazy(), token("{")); // .map(x ->
     // x.c);
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    // schema graph nodes edges options imports
+	@SuppressWarnings({"rawtypes", "unchecked"})
     Parser<InstExpColim<String, String, String, String>> ret =
         Parsers.tuple(l, pa, token("}"))
             .map(
-                x -> {
-
-                  // schema graph nodes edges options imports
-                  return new InstExpColim(
-                      x.a.b, x.a.c, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d);
-                });
+                x -> new InstExpColim(x.a.b, x.a.c, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d));
 
     return ret;
   }

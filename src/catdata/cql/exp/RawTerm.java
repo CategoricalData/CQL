@@ -45,7 +45,7 @@ public final class RawTerm {
     return "("
         + head
         + w
-        + Util.sep(args.stream().map(z -> z.toStringEgglog()).collect(Collectors.toList()), " ")
+        + Util.sep(args.stream().map(RawTerm::toStringEgglog).collect(Collectors.toList()), " ")
         + ")";
   }
 

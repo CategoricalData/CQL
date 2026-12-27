@@ -250,7 +250,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
           if (atts[i] != null) {
             Object rhs = read(rs, i + 1);
             String ty = sch.atts().get(atts[i]).second;
-            data.get(en).get(g1).second.put(atts[i], objectToSk(rhs, g1, atts[i], ty));
+            data.get(en).get(g1).second.put(atts[i], objectToSk(rhs, ty));
           }
         }
       }
@@ -351,7 +351,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
   }
 
   private static <Z> Term<String, Void, Sym, Void, Void, Void, Z> objectToSk(
-      Object rhs, String x, Att att, String ty) {
+      Object rhs, String ty) {
     if (rhs == null) {
       return Term.Obj(Optional.empty(), ty);
     }

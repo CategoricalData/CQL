@@ -150,7 +150,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       sb.append("\timports");
       sb.append("\n\t\t" + Util.sep(imports, " ") + "\n");
     }
-    List<String> l = eds.stream().map(x -> x.toString()).collect(Collectors.toList());
+    List<String> l = eds.stream().map(EdExpRaw::toString).collect(Collectors.toList());
     sb.append(Util.sep(l, "\n\n"));
 
     if (!this.options.isEmpty()) {

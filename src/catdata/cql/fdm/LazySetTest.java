@@ -131,9 +131,8 @@ class LazySetTest {
     void iteratorReturnsAllElements() {
       LazySet<String> set = lazyOf("x", "y", "z");
       List<String> result = new ArrayList<>();
-      Iterator<String> it = set.iterator();
-      while (it.hasNext()) {
-        result.add(it.next());
+      for (String aSet : set) {
+        result.add(aSet);
       }
       assertEquals(List.of("x", "y", "z"), result);
     }

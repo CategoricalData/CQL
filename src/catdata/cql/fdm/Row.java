@@ -95,7 +95,7 @@ public class Row<En2, X, T> {
   }
 
   public String toString(BiFunction<X, T, String> printX) {
-    return map((x, y) -> printX.apply(x, y)).toString();
+    return map(printX::apply).toString();
   }
 
   @Override

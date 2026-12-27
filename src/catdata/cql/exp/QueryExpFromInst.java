@@ -79,20 +79,16 @@ public class QueryExpFromInst extends QueryExp {
 
     i.gens()
         .forEach(
-            (g, t) -> {
-              gens.put(g.toString(), Chc.inLeft(t));
-            });
+            (g, t) -> gens.put(g.toString(), Chc.inLeft(t)));
     i.sks()
         .forEach(
-            (g, t) -> {
-              gens.put(g.toString(), Chc.inRight(t));
-            });
+            (g, t) -> gens.put(g.toString(), Chc.inRight(t)));
     i.eqs(
         (l, r) -> {
           Term<Ty, En1, Sym, Fk1, Att1, String, String> l2 =
-              l.mapGenSk(e -> e.toString(), e -> e.toString());
+              l.mapGenSk(Object::toString, Object::toString);
           Term<Ty, En1, Sym, Fk1, Att1, String, String> r2 =
-              r.mapGenSk(e -> e.toString(), e -> e.toString());
+              r.mapGenSk(Object::toString, Object::toString);
 
           eqs.add(new Eq<>(Collections.emptyMap(), l2, r2));
         });

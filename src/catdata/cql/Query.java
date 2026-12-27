@@ -164,12 +164,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		Map<En2, Triple<LinkedHashMap<String, Chc<En1, Ty>>, Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>, CqlOptions>> ret = new THashMap<>();
 		for (En2 en2 : ens.keySet()) {
 			LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>();
-			ens.get(en2).sks().entrySet((z, t) -> {
-				ctx.put(z, Chc.inRight(t));
-			});
-			ens.get(en2).gens().entrySet((z, t) -> {
-				ctx.put(z, Chc.inLeft(t));
-			});
+			ens.get(en2).sks().entrySet((z, t) -> ctx.put(z, Chc.inRight(t)));
+			ens.get(en2).gens().entrySet((z, t) -> ctx.put(z, Chc.inLeft(t)));
 
 			Set<Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> z = ens
 					.get(en2).eqs;
@@ -190,9 +186,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> w = q.fks
 					.get(fk2);
 			Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>> m = new THashMap<>();
-			w.src().gens().forEach((pp, qq) -> {
-				m.put(pp, w.gens().apply(pp, qq));
-			});
+			w.src().gens().forEach((pp, qq) -> m.put(pp, w.gens().apply(pp, qq)));
 			ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2))); 
 		}
 		return ret;
@@ -205,9 +199,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> w = q.fks
 					.get(fk2);
 			Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>> m = new THashMap<>();
-			w.src().sks().forEach((pp, qq) -> {
-				m.put(pp, w.sks().apply(pp, qq));
-			});
+			w.src().sks().forEach((pp, qq) -> m.put(pp, w.sks().apply(pp, qq)));
 			ret.put(fk2, m); 
 		}
 		return ret;

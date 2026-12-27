@@ -189,9 +189,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
     h.src()
         .gens()
         .entrySet(
-            (v, t) -> {
-              l.add(new Pair<>(v, convert(qdirty(h.gens().apply(v, t), idCol, tick), ty, vlen)));
-            });
+            (v, t) -> l.add(new Pair<>(v, convert(qdirty(h.gens().apply(v, t), idCol, tick), ty, vlen))));
 
     return sk(l, ty, vlen);
   }

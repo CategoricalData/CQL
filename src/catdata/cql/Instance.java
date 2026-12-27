@@ -303,7 +303,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
     }
 
     public default void putAll(Map<X, Y> m) {
-      entrySet((k, v) -> m.put(k, v));
+      entrySet(m::put);
     }
 
     public int size();
@@ -389,19 +389,13 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
     gens()
         .entrySet(
-            (k, v) -> {
-              collage().gens().put(k, v);
-            });
+            (k, v) -> collage().gens().put(k, v));
     sks()
         .entrySet(
-            (k, v) -> {
-              collage().sks().put(k, v);
-            });
+            (k, v) -> collage().sks().put(k, v));
 
     eqs(
-        (a, b) -> {
-          collage.eqs().add(new Eq<>(null, a, b));
-        });
+        (a, b) -> collage.eqs().add(new Eq<>(null, a, b)));
     return collage;
   }
 
@@ -529,7 +523,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
       @Override
       public synchronized Set<X> keySet() {
         Set<X> ret = new HashSet<>();
-        map.keySet(x -> ret.add(x));
+        map.keySet(ret::add);
         return ret;
       }
 
@@ -594,9 +588,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
     final StringBuilder sb = new StringBuilder();
     final List<String> eqs0 = new ArrayList<>(size());
     eqs(
-        (a, b) -> {
-          eqs0.add("\n" + a.toString(true) + " = " + b.toString(true));
-        });
+        (a, b) -> eqs0.add("\n" + a.toString(true) + " = " + b.toString(true)));
     sb.append(g);
 
     if (!gens().isEmpty()) {

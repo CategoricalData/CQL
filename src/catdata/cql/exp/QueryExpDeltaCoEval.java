@@ -108,9 +108,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
     J.gens()
         .keySet(
-            (gen) -> {
-              ret.add(Term.Gen(gen));
-            });
+            (gen) -> ret.add(Term.Gen(gen)));
 
     for (Fk fk : J.schema().fks.keySet()) {
       for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : set) {

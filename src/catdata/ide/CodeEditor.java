@@ -602,17 +602,14 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     q.add(oLabel, gbc);
     JCheckBox alphaBox = new JCheckBox("Sort");
     alphaBox.addActionListener(
-        x -> {
-          outline_alphabetical(alphaBox.isSelected());
-        });
+        x -> outline_alphabetical(alphaBox.isSelected()));
     alphaBox.setHorizontalTextPosition(SwingConstants.LEFT);
     alphaBox.setHorizontalAlignment(SwingConstants.RIGHT);
     validateBox.setHorizontalTextPosition(SwingConstants.LEFT);
     validateBox.setHorizontalAlignment(SwingConstants.LEFT);
-    validateBox.addActionListener(
-        x -> {
-          outline_alphabetical(alphaBox.isSelected()); // just triggers
-        });
+    // just triggers
+	validateBox.addActionListener(
+        x -> outline_alphabetical(alphaBox.isSelected()));
 
     gbc.weightx = 1;
     gbc.anchor = GridBagConstraints.EAST;
@@ -1322,9 +1319,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   private void startThread() {
     Thread t =
         new Thread(
-            () -> {
-                threadBody();
-              });
+            () -> threadBody());
     t.setDaemon(true);
     t.setPriority(Thread.MIN_PRIORITY);
     t.start();

@@ -169,38 +169,22 @@ public final class QueryExpRext extends QueryExp {
       bInst
           .gens()
           .forEach(
-              (g, t) -> {
-                m.put(
-                    "gen" + Integer.toString(((TObjectIntMap) p.first).get(g)), inLeft((String) t));
-              });
+              (g, t) -> m.put("gen" + Integer.toString(((TObjectIntMap) p.first).get(g)), inLeft((String) t)));
 
-      bInst
+      //var ss = (String) t;
+	  bInst
           .sks()
           .forEach(
-              (g, t) -> {
-                //var ss = (String) t;
-                m.put(
-                    "sk" + Integer.toString(((TObjectIntMap) q.first).get(g)),
-                    Chc.inRight((String) t));
-              });
+              (g, t) -> m.put("sk" + Integer.toString(((TObjectIntMap) q.first).get(g)), Chc.inRight((String) t)));
       Collection<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      bInst.eqs(
-          (l, r) -> {
-           // var ll = Integer.toString(((TObjectIntMap) p.first).get(l));
-            // var rr = Integer.toString(((TObjectIntMap) p.first).get(r));
-
-            eqs.add(
-                new Eq(
-                    Collections.emptyMap(),
-                    ((Term) l)
-                        .mapGenSk(
-                            k -> "gen" + Integer.toString(((TObjectIntMap) p.first).get(k)),
-                            k -> "sk" + Integer.toString(((TObjectIntMap) q.first).get(k))),
-                    ((Term) r)
-                        .mapGenSk(
-                            k -> "gen" + Integer.toString(((TObjectIntMap) p.first).get(k)),
-                            k -> "sk" + Integer.toString(((TObjectIntMap) q.first).get(k)))));
-          });
+      // var ll = Integer.toString(((TObjectIntMap) p.first).get(l));
+	  // var rr = Integer.toString(((TObjectIntMap) p.first).get(r));
+	  bInst.eqs(
+          (l, r) -> eqs.add(new Eq(Collections.emptyMap(),
+				((Term) l).mapGenSk(k -> "gen" + Integer.toString(((TObjectIntMap) p.first).get(k)),
+						k -> "sk" + Integer.toString(((TObjectIntMap) q.first).get(k))),
+				((Term) r).mapGenSk(k -> "gen" + Integer.toString(((TObjectIntMap) p.first).get(k)),
+						k -> "sk" + Integer.toString(((TObjectIntMap) q.first).get(k))))));
       ens.put(cen, new Triple<>(m, eqs, ops));
       j.put(cen, (TObjectIntMap) p.first);
       j2.put(cen, (TObjectIntMap) q.first);

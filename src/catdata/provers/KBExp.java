@@ -216,7 +216,7 @@ public interface KBExp<C, V> {
 	return "("
           + f()
           + " "
-          + Util.sep(getArgs().stream().map(z -> z.toEgglog()).collect(Collectors.toList()), " ")
+          + Util.sep(getArgs().stream().map(KBExp::toEgglog).collect(Collectors.toList()), " ")
           + ")";
   }
 }

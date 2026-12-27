@@ -250,7 +250,7 @@ class RowTest {
 
     @Test
     void rowEqualsWithSameValues() {
-      assertTrue(singleRow().rowEquals((a, b) -> a.equals(b), singleRow()));
+      assertTrue(singleRow().rowEquals(Integer::equals, singleRow()));
     }
 
     @Test

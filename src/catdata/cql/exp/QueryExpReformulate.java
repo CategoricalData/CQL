@@ -210,14 +210,10 @@ public class QueryExpReformulate extends QueryExp {
 
     i.gens()
         .forEach(
-            (g, t) -> {
-              set.add(Chc.inLeft(new Pair<>(g, t)));
-            });
+            (g, t) -> set.add(Chc.inLeft(new Pair<>(g, t))));
     i.sks()
         .forEach(
-            (g, t) -> {
-              set.add(Chc.inRight(new Pair<>(g, t)));
-            });
+            (g, t) -> set.add(Chc.inRight(new Pair<>(g, t))));
     Set<Set<Chc<Pair<String, String>, Pair<String, String>>>> cands = Util.powerSet(set);
 
     // System.out.println("Set " + Util.sep(set, ", "));

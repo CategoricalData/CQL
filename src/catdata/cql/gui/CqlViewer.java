@@ -259,7 +259,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
     Function<Quad<Integer, Integer, Integer, Sym>, String> et =
         x -> x.fourth.toString() + "_" + x.third + "^" + x.second;
-    Function<Term<Ty, Void, Sym, Void, Void, Void, Void>, String> vt = x -> x.toString();
+    Function<Term<Ty, Void, Sym, Void, Void, Void, Void>, String> vt = Term::toString;
 
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);
@@ -770,7 +770,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     layout.setSize(new Dimension(600, 400));
     VisualizationViewer<Node<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>, Chc<Integer, Integer>> vv =
         new VisualizationViewer<>(layout);
-    Function<Node<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>, Paint> vertexPaint = x -> x.color();
+    Function<Node<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>, Paint> vertexPaint = Node::color;
     DefaultModalGraphMouse<Chc<Ty, String>, Chc<Fk, Att>> gm = new DefaultModalGraphMouse<>();
     gm.setMode(Mode.TRANSFORMING);
     vv.setGraphMouse(gm);
@@ -791,7 +791,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
             });
 
     Function<Chc<Integer, Integer>, String> et = x -> "";
-    Function<Node<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>, String> vt = x -> x.toString();
+    Function<Node<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2>, String> vt = Node::toString;
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);
 
@@ -911,9 +911,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     t.src()
         .sks()
         .entrySet(
-            (sk, ty) -> {
-              z.get(ty).add(sk);
-            });
+            (sk, ty) -> z.get(ty).add(sk));
     for (Ty ty : tys) {
       List<String> header = new LinkedList<>();
       header.add("Input");
@@ -1216,13 +1214,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     viewAlgebraHelper(top, algebra, out, simp, sl, cache, align);
 
     sl.addChangeListener(
-        (x) -> {
-          viewAlgebraHelper(top, algebra, out, simp, sl, cache, align);
-        });
+        (x) -> viewAlgebraHelper(top, algebra, out, simp, sl, cache, align));
     simp.addChangeListener(
-        (x) -> {
-          viewAlgebraHelper(top, algebra, out, simp, sl, cache, align);
-        });
+        (x) -> viewAlgebraHelper(top, algebra, out, simp, sl, cache, align));
 
     return out;
   }

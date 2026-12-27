@@ -666,12 +666,11 @@ public class ColimitSchema<N> implements Semantics {
 
       for (N n : order) {
         // System.out.println(n + " " + mappings.get(n));
-        mappingsStr0.put(n, conv5(n, col, schemaStr0, mappings.get(n)));
+        mappingsStr0.put(n, conv5(col, schemaStr0, mappings.get(n)));
       }
     }
 
     private Mapping<String, String, Sym, Fk, Att, String, Fk, Att> conv5(
-        N n,
         Collage<String, Set<Pair<N, String>>, Sym, Pair<N, Fk>, Pair<N, Att>, Void, Void> col,
         Schema<String, String, Sym, Fk, Att> s,
         Mapping<String, String, Sym, Fk, Att, Set<Pair<N, String>>, Pair<N, Fk>, Pair<N, Att>> m) {
@@ -1103,7 +1102,7 @@ public class ColimitSchema<N> implements Semantics {
       schemaStr0 = new Schema<>(ty, colX, options);
 
       for (N n : mappings.keySet()) {
-        mappingsStr0.put(n, conv5(col, schemaStr0, n, mappings.get(n)));
+        mappingsStr0.put(n, conv5(col, schemaStr0, mappings.get(n)));
       }
     }
 
@@ -1186,7 +1185,6 @@ public class ColimitSchema<N> implements Semantics {
     private Mapping<String, String, Sym, Fk, Att, String, Fk, Att> conv5(
         Collage<String, Set<Pair<N, String>>, Sym, Pair<N, Fk>, Pair<N, Att>, Void, Void> col,
         Schema<String, String, Sym, Fk, Att> s,
-        N n,
         Mapping<String, String, Sym, Fk, Att, Set<Pair<N, String>>, Pair<N, Fk>, Pair<N, Att>> m) {
       Map<String, String> ens = Util.map(m.ens, (k, v) -> new Pair<>(k, conv1(v)));
       Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts =

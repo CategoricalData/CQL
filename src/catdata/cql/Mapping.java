@@ -36,7 +36,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       Function<Att, En> fk1,
       Function<Fk, En> fk2,
       String pre) {
-    Function<String, String> fn = (y) -> coq(y);
+    Function<String, String> fn = Mapping::coq;
     return s.toCoq(fn, sb, fk1, fk2, pre);
   }
 
@@ -249,12 +249,12 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
           eq.second
               .<Chc<En1, En2>>mapEn()
               .mapFk(x -> Chc.<Chc<Fk1, Fk2>, En1>inLeft(Chc.inLeft(x)))
-              .mapAtt(x -> Chc.inLeft(x));
+              .mapAtt(Chc::inLeft);
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> t2 =
           eq.third
               .<Chc<En1, En2>>mapEn()
               .mapFk(x -> Chc.<Chc<Fk1, Fk2>, En1>inLeft(Chc.inLeft(x)))
-              .mapAtt(x -> Chc.inLeft(x));
+              .mapAtt(Chc::inLeft);
       eqs2.add(new Triple<>(new Pair<>(eq.first.first, Chc.inLeft(eq.first.second)), t1, t2));
     }
     for (Triple<
@@ -266,12 +266,12 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
           eq.second
               .<Chc<En1, En2>>mapEn()
               .mapFk(x -> Chc.<Chc<Fk1, Fk2>, En1>inLeft(Chc.inRight(x)))
-              .mapAtt(x -> Chc.inRight(x));
+              .mapAtt(Chc::inRight);
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> t2 =
           eq.third
               .<Chc<En1, En2>>mapEn()
               .mapFk(x -> Chc.<Chc<Fk1, Fk2>, En1>inLeft(Chc.inRight(x)))
-              .mapAtt(x -> Chc.inRight(x));
+              .mapAtt(Chc::inRight);
 
       eqs2.add(new Triple<>(new Pair<>(eq.first.first, Chc.inRight(eq.first.second)), t1, t2));
     }
@@ -292,19 +292,15 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     }
     for (Att1 a : src.atts.keySet()) {
       En1 v = src.atts.get(a).first;
-      @SuppressWarnings("unused")
-      Ty w = src.atts.get(a).second;
       // a = m_v.F(a)
       String x = atts.get(a).first;
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> lhs =
           Term.Att(Chc.inLeft(a), Term.Var(x));
 
-      @SuppressWarnings("unused")
-      En2 en2 = atts.get(a).second;
       Term<Ty, Chc<En1, En2>, Sym, Fk2, Att2, Void, Void> l = atts.get(a).third.mapEn();
       Function<Fk2, Chc<Chc<Fk1, Fk2>, En1>> f = xx -> Chc.inLeft(Chc.inRight(xx));
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> term =
-          l.mapFk(f).mapAtt(xx -> Chc.inRight(xx));
+          l.mapFk(f).mapAtt(Chc::inRight);
 
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> rhs =
           term.subst(Collections.singletonMap(x, Term.Fk(Chc.inRight(v), Term.Var(x))));

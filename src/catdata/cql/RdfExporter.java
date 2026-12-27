@@ -76,7 +76,7 @@ public class RdfExporter {
   }
 
   private static <Y> Property skToNode0(
-      Term<String, Void, Sym, Void, Void, Void, Y> t, Map<Y, Resource> blanks) {
+      Term<String, Void, Sym, Void, Void, Void, Y> t) {
     if (t.sk() != null) {
       throw new RuntimeException("Anonymous predicates not supported in Jena");
     }
@@ -103,7 +103,7 @@ public class RdfExporter {
     }
     for (X x : i.algebra().en(("R"))) {
       Resource sX = skToNode(i.algebra().att(s, x), blanks);
-      Property pX = skToNode0(i.algebra().att(p, x), blanks);
+      Property pX = skToNode0(i.algebra().att(p, x));
       RDFNode oX = skToNode1(i.algebra().att(o, x), blanks);
 
       ret.add(sX, pX, oX);

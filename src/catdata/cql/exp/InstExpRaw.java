@@ -249,9 +249,7 @@ public final class InstExpRaw
               k.eval(env, isC);
       col.addAll(v.collage());
       v.eqs(
-          (a, b) -> {
-            eqs0.add(new Pair<>(a, b));
-          });
+          (a, b) -> eqs0.add(new Pair<>(a, b)));
     }
 
     for (Pair<String, String> p : gens) {

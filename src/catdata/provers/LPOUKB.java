@@ -366,17 +366,13 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
         }
       }
       orientable.sort(
-          (x, y) -> {
-            return (x.first.size() + x.second.size()) - (y.first.size() + y.second.size());
-          });
+          (x, y) -> (x.first.size() + x.second.size()) - (y.first.size() + y.second.size()));
       l.clear();
       l.addAll(orientable);
       l.addAll(unorientable);
     } else {
       l.sort(
-          (x, y) -> {
-            return (x.first.size() + x.second.size()) - (y.first.size() + y.second.size());
-          });
+          (x, y) -> (x.first.size() + x.second.size()) - (y.first.size() + y.second.size()));
     }
   }
 
@@ -844,7 +840,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   private static <X> List<List<X>> allSubsetsOrderedBySize(Set<X> set) {
     List<List<X>> ret =
         new LinkedList<>(
-            Util.powerSet(set).stream().map(x -> new LinkedList<>(x)).collect(Collectors.toList()));
+            Util.powerSet(set).stream().map(LinkedList::new).collect(Collectors.toList()));
     ret.sort((x, y) -> x.size() > y.size() ? 1 : x.size() == y.size() ? 0 : -1);
     return ret;
   }

@@ -327,8 +327,8 @@ public class InstExpCsv
         var attt = Att.Att(en, att);
         Term<String, Void, Sym, Void, Void, Void, String> r =
             skol
-                ? objectToSk2(sch, o, l0, attt, tys0, nullOnErr, js)
-                : objectToSk(sch, o, l0, attt, tys0, nullOnErr, js);
+                ? objectToSk2(sch, o, attt, tys0, nullOnErr, js)
+                : objectToSk(sch, o, attt, nullOnErr, js);
         data.get(en0).get(l0).second.put(Att.Att(en, att), r);
       }
     }
@@ -339,7 +339,6 @@ public class InstExpCsv
   private static Term<String, Void, Sym, Void, Void, Void, String> objectToSk2(
       Collage<String, String, Sym, Fk, Att, Void, Void> sch,
       String rhs,
-      String l0,
       Att att,
       Map<String, Collection<String>> tys0,
       boolean errMeansNull,
@@ -378,9 +377,7 @@ public class InstExpCsv
   private static Term<String, Void, Sym, Void, Void, Void, String> objectToSk(
       Collage<String, String, Sym, Fk, Att, Void, Void> sch,
       String rhs,
-      String l0,
       Att att,
-      Map<String, Collection<String>> tys0,
       boolean errMeansNull,
       CqlJs js) {
     String ty = sch.atts().get(att).second;
