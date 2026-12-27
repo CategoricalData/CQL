@@ -435,7 +435,6 @@ public EvalAlgebra(
         for (var v : order) {
           var x = pair.second.get(rs.getInt(v));
           if (x == null) {
-            stmt.close();
             rs.close();
             throw new RuntimeException("Encountered a NULL generator");
           }

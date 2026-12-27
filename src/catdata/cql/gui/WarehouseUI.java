@@ -261,7 +261,7 @@ public class WarehouseUI<N, T> {
     @Override
     public String toString() {
 
-      if (w.equals(WarehouseWhich.SOURCE) || w.equals(WarehouseWhich.TARGET)) {
+      if (w == WarehouseWhich.SOURCE || w == WarehouseWhich.TARGET) {
         return name;
       }
       if (name2 != null) {
@@ -859,7 +859,7 @@ public class WarehouseUI<N, T> {
         map = new HashMap<>();
     for (var e : last_env.prog.order) {
       var v0 = prog.exps.get(e);
-      if (!v0.kind().equals(Kind.SCHEMA)) {
+      if (v0.kind() != Kind.SCHEMA) {
         continue;
       }
       map.put(
@@ -975,7 +975,7 @@ public class WarehouseUI<N, T> {
                 Query<String, String, Sym, Fk, Att, String, Fk, Att>>>
         map = new HashMap<>();
     for (var v : prog.exps.entrySet()) {
-      if (!v.getValue().kind().equals(Kind.SCHEMA)) {
+      if (v.getValue().kind() != Kind.SCHEMA) {
         continue;
       }
       map.put(

@@ -470,7 +470,7 @@ public class CqlHelp {
           new TypingInversion().covisit(Unit.unit, x -> new CqlTyping());
       Set<String> generatedSyntaxPages = new THashSet<>();
       for (var k : Kind.class.getEnumConstants()) {
-        if (k.equals(Kind.COMMENT)) {
+        if (k == Kind.COMMENT) {
           continue;
         }
         for (var pair : z.get(k)) {
@@ -508,7 +508,7 @@ public class CqlHelp {
         for (Exp<?> e : prog.exps.values()) {
           // Comments have no syntax page (see the Kind.COMMENT skip in the syntax loop), and their
           // "keyword" is free-form body text, so linking them would emit a broken href.
-          if (e.kind().equals(Kind.COMMENT)) {
+          if (e.kind() == Kind.COMMENT) {
             continue;
           }
           if (!set.contains(e.getSyntax())) {
@@ -637,7 +637,7 @@ public class CqlHelp {
       boolean isFirstK = true;
       for (var k : Util.alphabetical(Arrays.asList(Kind.class.getEnumConstants()))) {
 
-        if (k.equals(Kind.COMMENT)) {
+        if (k == Kind.COMMENT) {
           continue;
         }
         if (!isFirstK) {

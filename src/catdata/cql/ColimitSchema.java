@@ -893,8 +893,7 @@ public class ColimitSchema<N> implements Semantics {
             .add(n + "." + att.en + "." + att.str);
       }
     }
-    List<String> ret = new ArrayList<>();
-    ret.addAll(clashesOf("entity", ens, k -> k));
+    List<String> ret = new ArrayList<>(clashesOf("entity", ens, k -> k));
     ret.addAll(clashesOf("foreign key", fks, k -> k.first + "." + k.second));
     ret.addAll(clashesOf("attribute", atts, k -> k.first + "." + k.second));
     return ret;

@@ -753,7 +753,7 @@ public final class RawTerm {
   public static RawTerm fold(List<String> l, String v) {
     var ret = new RawTerm(v, (String) null);
     for (var o : l) {
-      ret = new RawTerm(o.toString(), Collections.singletonList(ret));
+      ret = new RawTerm(o, Collections.singletonList(ret));
     }
     return ret;
   }

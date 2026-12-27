@@ -2948,7 +2948,7 @@ public class CombinatorParser implements ICqlParser {
   static Parser<Kind> kind() {
     Parser<Kind> p = Parsers.fail("Not a kind");
     for (var k : Kind.values()) {
-      if (!k.equals(Kind.COMMENT)) {
+      if (k != Kind.COMMENT) {
         p = Parsers.or(p, token(k.toString().toLowerCase()).map(x -> k));
       }
     }

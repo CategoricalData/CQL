@@ -86,7 +86,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       }
       for (var k : p.order) {
         Exp<?> o = p.exps.get(k);
-        if (o.kind().equals(Kind.COMMENT)) {
+        if (o.kind() == Kind.COMMENT) {
           sb.append("md { (* \"" + o + "\" *) }\n\n");
         } else {
           sb.append(o.kind() + " " + k + " = " + o.toString() + "\n\n");
@@ -368,7 +368,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
   @Override
   protected boolean omit(String s, Program<Exp<?>> p) {
-    return p.exps.get(s).kind().equals(Kind.COMMENT);
+    return p.exps.get(s).kind() == Kind.COMMENT;
   }
 
   @Override
@@ -536,7 +536,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       if (e == null) {
         return Util.anomaly();
       }
-      if (e.kind().equals(Kind.COMMENT)) {
+      if (e.kind() == Kind.COMMENT) {
         continue;
       }
       var k0 = k;
@@ -596,7 +596,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
     // synchronized (parsed_prog_lock) {
     if (parsed_prog != null) {
       for (var s : Util.alphabetical(parsed_prog.keySet())) {
-        if (Kind.COMMENT.toString() != parsed_prog.kind(s)) {
+        if (!Kind.COMMENT.toString().equals(parsed_prog.kind(s))) {
           model.addElement(s);
         }
       }

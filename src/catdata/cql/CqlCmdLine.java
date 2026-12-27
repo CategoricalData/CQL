@@ -59,7 +59,7 @@ class CqlCmdLine {
         Object val = env.get(exp.kind(), n);
         if (val == null) {
           html += exp.kind() + " " + n + " = no result for " + n + "\n\n";
-        } else if (exp.kind().equals(Kind.QUERY)) {
+        } else if (exp.kind() == Kind.QUERY) {
           html += exp.kind() + " " + n + " = " + queryToSql((Query) val) + "\n\n";
         } else {
           // html += exp.kind() + " " + n + " ok\n";

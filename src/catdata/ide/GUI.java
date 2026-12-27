@@ -326,8 +326,7 @@ public class GUI extends JPanel {
 		      }
 		    });
 
-		    List<Example> l = new LinkedList<>();
-		    l.addAll(Examples.getExamples(Language.EASIK));
+		    List<Example> l = new LinkedList<>(Examples.getExamples(Language.EASIK));
 		    l.addAll(Examples.getExamples(Language.SKETCH));
 		    JComboBox<Example> box = new JComboBox<>(l.toArray(new Example[0]));
 		    box.setSelectedIndex(-1);
@@ -708,7 +707,9 @@ public class GUI extends JPanel {
     if (e == null) {
       return;
     }
-    if (e.lang().equals(Language.EASIK)) {
+    // a temporary copy of the example, deleted once it has been read; the document opened from it
+	// has no file of its own
+	if (e.lang() == Language.EASIK) {
       // a temporary copy of the example, deleted once it has been read; the document opened from it
       // has no file of its own
       Path file = null;
@@ -883,10 +884,10 @@ public class GUI extends JPanel {
     if (s == null) {
       return;
     }
-    if (lang.equals(Language.EASIK)) {
+    if (lang == Language.EASIK) {
       Easik.getInstance().getFrame().getOverview().openOverview(f);
       return;
-    } else if (lang.equals(Language.SKETCH)) {
+    } else if (lang == Language.SKETCH) {
       new ImportSketchAction(new Point(0, 0), Easik.getInstance().getFrame().getOverview())
           .actionPerformed0(f);
       return;
@@ -1022,7 +1023,7 @@ public class GUI extends JPanel {
     if (title == null) {
       title = "Untitled " + untitled_count + "." + lang.fileExtension();
     }
-    if (lang.equals(Language.EASIK) || lang.equals(Language.SKETCH)) {
+    if (lang == Language.EASIK || lang == Language.SKETCH) {
       easik.Easik.main(new String[0], getEasik());
       return untitled_count;
     }
@@ -1047,7 +1048,7 @@ public class GUI extends JPanel {
 
   private static void formatActionCql() {
     CodeEditor<?, ?, ?> c = getSelectedEditor();
-    if (c == null || !c.lang().equals(Language.CQL)) {
+    if (c == null || c.lang() != Language.CQL) {
       return;
     }
     var cc = (CqlCodeEditor) c;

@@ -65,7 +65,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
     Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col_simpl;
     Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col_big;
 
-    if (col.eqs().isEmpty() && name.equals(ProverName.auto)) {
+    if (col.eqs().isEmpty() && name == ProverName.auto) {
       shouldSimplify = false;
       name = ProverName.free;
     }
@@ -81,7 +81,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       fn = Function.identity();
     }
 
-    if (name.equals(ProverName.auto)) {
+    if (name == ProverName.auto) {
       name = auto(ops, col_simpl);
       if (name == null) {
         var ex =

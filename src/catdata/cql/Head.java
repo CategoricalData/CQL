@@ -130,7 +130,7 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
   @SuppressWarnings("unchecked")
   public boolean equals2(Object x) {
     var o = (Head<Ty, En, Sym, Fk, Att, Gen, Sk>) x;
-    return !which.equals(o.which) ? false : object.equals(o.object);
+    return which != o.which ? false : object.equals(o.object);
   }
 
   @Override

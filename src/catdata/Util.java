@@ -420,8 +420,7 @@ public class Util {
     if (xs == null) {
       Util.anomaly();
     }
-    List<X> ret = new LinkedList<>();
-    ret.addAll(Arrays.asList(xs));
+    List<X> ret = new LinkedList<>(Arrays.asList(xs));
     return ret;
   }
 

@@ -43,7 +43,7 @@ public class CqlInACan {
                 10 * 1000,
                 "Error in " + n + ": "); // hardcode timeout, do not exec pragmas
         env.defs.put(n, exp.kind(), o);
-        if (exp.kind().equals(Kind.INSTANCE)) {
+        if (exp.kind() == Kind.INSTANCE) {
           html +=
               "<p><h2>"
                   + n

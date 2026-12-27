@@ -61,11 +61,11 @@ public final class CqlMultiDriver implements Callable<Unit> {
         break;
       }
       // each expression depends on all the pragmas before it
-      if (prog.exps.get(s0).kind().equals(Kind.PRAGMA)) {
+      if (prog.exps.get(s0).kind() == Kind.PRAGMA) {
         ret.add(new Pair<>(s0, Kind.PRAGMA));
       }
       // each pragma depends on all expressions before it
-      if (exp.kind().equals(Kind.PRAGMA)) {
+      if (exp.kind() == Kind.PRAGMA) {
         ret.add(new Pair<>(s0, prog.exps.get(s0).kind()));
       }
     }
@@ -103,7 +103,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
     sb.append(t / (1024 * 1024));
     sb.append(" MB Total\nProcessing: ");
     for (var x : Util.alphabetical(processing)) {
-      if (env.prog.exps.get(x).kind().equals(Kind.COMMENT)) {
+      if (env.prog.exps.get(x).kind() == Kind.COMMENT) {
         continue;
       }
       sb.append(x);
@@ -111,7 +111,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
     }
     sb.append("\nTodo: ");
     for (var x : Util.alphabetical(todo)) {
-      if (env.prog.exps.get(x).kind().equals(Kind.COMMENT)) {
+      if (env.prog.exps.get(x).kind() == Kind.COMMENT) {
         continue;
       }
       sb.append(x);
@@ -410,7 +410,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
         if (val == null) {
           throw new RuntimeException("anomaly, please report: null result on " + exp);
-        } else if (k.equals(Kind.PRAGMA)) {
+        } else if (k == Kind.PRAGMA) {
           ((Pragma) val).execute();
         }
         long time2 = System.currentTimeMillis();

@@ -237,7 +237,7 @@ public final class CqlDisplay implements Disp {
         rowData[i][1] = I.size();
         rowData[i][2] = env.performance.get(k);
         i++;
-      } else if (prog.exps.get(k).kind().equals(Kind.INSTANCE)) {
+      } else if (prog.exps.get(k).kind() == Kind.INSTANCE) {
         missing.add(k);
       }
     }
