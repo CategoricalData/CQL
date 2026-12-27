@@ -134,7 +134,6 @@ class SkolemInstanceTest {
       return d;
     }
 
-    @SuppressWarnings("unchecked")
     private static SkolemInstance<String, String, Sym, Fk, Att, String, String, Object, Object> k(
         CqlMultiDriver d) {
       return (SkolemInstance<String, String, Sym, Fk, Att, String, String, Object, Object>)

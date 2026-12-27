@@ -65,7 +65,7 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     MapExpPivot<?, ?, ?, ?> other = (MapExpPivot<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

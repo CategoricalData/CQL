@@ -22,7 +22,7 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
               Head<Ty, En, Sym, Fk, Att, Gen, Sk>,
               List<String>,
               Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>
-      list = (new TreeList<>());
+      list = new TreeList<>();
 
   public Function<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> simp =
       term -> {
@@ -68,7 +68,7 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
       return false;
     }
     List<String> vars = Collage.getVarArgsUnique(lhs);
-    if ((vars == null) || !new THashSet<>(vars).equals(ctx.keySet())) {
+    if (vars == null || !new THashSet<>(vars).equals(ctx.keySet())) {
       return false; // forall x, y. f(y) = ... kind of thing
     }
 

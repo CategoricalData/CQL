@@ -74,7 +74,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (sk() != null) {
       return skf.apply(sk());
     } else if (sym() != null) {
-      var l = (new ArrayList<X>(args.size()));
+      var l = new ArrayList<X>(args.size());
       for (var x : args) {
         l.add(x.visit(varf, tyf, symf, fkf, attf, genf, skf));
       }
@@ -162,7 +162,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   public final Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg;
 
   public Term<Void, En, Void, Fk, Void, Gen, Void> asArgForAtt() {
-    if ((gen() != null) || (var != null)) {
+    if (gen() != null || var != null) {
       return convert();
     } else if (fk() != null) {
       return asArgForFk();
@@ -171,7 +171,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public Term<Void, En, Void, Fk, Void, Gen, Void> asArgForFk() {
-    if ((fk() != null) || (gen() != null) || (var != null)) {
+    if (fk() != null || gen() != null || var != null) {
       return convert();
     }
     throw new RuntimeException("Anomaly: please report " + this);
@@ -231,7 +231,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (var != null) {
       return map.get(var).left;
     }
-    if ((obj() != null) || (sk() != null)) {
+    if (obj() != null || sk() != null) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -246,7 +246,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public boolean hasTypeType() {
-    if ((obj() != null) || (sk() != null)) {
+    if (obj() != null || sk() != null) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -261,7 +261,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public boolean monoidal(boolean varIsTy) {
-    if ((obj() != null) || (sk() != null)) {
+    if (obj() != null || sk() != null) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -278,7 +278,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public <Ty, En> boolean monoidal(Map<String, Chc<Ty, En>> ctx) {
-    if ((obj() != null) || (sk() != null)) {
+    if (obj() != null || sk() != null) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -478,7 +478,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       ret = Chc.inLeft(tye);
     }
-    if (ret == null || (ret.left && ret.l == null) || (!ret.left && ret.r == null)) {
+    if (ret == null || (ret.left ? ret.l == null : ret.r == null)) {
       throw new RuntimeException(
           "In "
               + this
@@ -757,7 +757,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (obj() != null) {
       return obj().toString() + "@" + ty() + "[" + obj().getClass() + "]";
     }
-    return ("Anomaly: please report");
+    return "Anomaly: please report";
   }
 
   @Override
@@ -925,7 +925,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       return this;
     }
 
-    List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = (new ArrayList<>(argSize()));
+    List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = new ArrayList<>(argSize());
     forEachArg(
         arg -> {
           var x = arg.replaceHead(replacee, vars);
@@ -1013,8 +1013,8 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       var z = map.get(var);
       return z != null ? z : this;
     }
-    var args = (new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>(args().size()));
-    for (var x : args()) {     
+    var args = new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>(args().size());
+    for (var x : args()) {
       args.add(x.subst(map));
     }
     return make(this, args);
@@ -1300,16 +1300,16 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   public int hashCode2() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((arg == null) ? 0 : arg.hashCode2());
+    result = prime * result + (arg == null ? 0 : arg.hashCode2());
     if (args != null) {
       for (var x : args) {
-        result = prime * result + (x.hashCode2());
+        result = prime * result + x.hashCode2();
       }
     } // else {
     // result = prime * result; // + ((args == null) ? 0 : args.hashCode());
     // }
-    result = prime * result + ((var == null) ? 0 : var.hashCode());
-    return prime * result + ((_head == null) ? 0 : _head.hashCode());
+    result = prime * result + (var == null ? 0 : var.hashCode());
+    return prime * result + (_head == null ? 0 : _head.hashCode());
   }
 
   public boolean equals2(Object x) {
@@ -1322,7 +1322,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     var o = (Term) x;
 
     if (ty() != null) {
-      return (o.ty() != null && ty().equals(o.ty()) && obj().equals(o.obj()));
+      return o.ty() != null && ty().equals(o.ty()) && obj().equals(o.obj());
     }
     if (gen() != null) {
       return o.gen() != null && gen().equals(o.gen());
@@ -1365,15 +1365,15 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       return fn.apply(var);
     } else if (sym() != null) {
       return fn.apply(sym().toString())
-          + ((args.size() == 0)
+          + (args.size() == 0
               ? ""
-              : ("("
+              : "("
                   + Util.sep(
                       args.stream()
                           .map(x -> x.toCoq(fn, sb, fk1, fk2, pre))
                           .collect(Collectors.toList()),
                       ", ")
-                  + ")"));
+                  + ")");
     } else if (att() != null) {
       if (fk1 != null)
         return pre
@@ -1404,6 +1404,6 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       sb.add("Parameter " + fn.apply(obj().toString()) + " : " + fn.apply(ty().toString()) + ".");
       return fn.apply(obj().toString());
     }
-    return ("Anomaly: please report");
+    return "Anomaly: please report";
   }
 }

@@ -43,7 +43,7 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {

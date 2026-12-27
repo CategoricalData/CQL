@@ -143,9 +143,9 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
     Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>> atts0 =
         Collections.synchronizedMap(new THashMap<>((int) model.size(), 2));
-    atts0x.put(("R"), atts0);
+    atts0x.put("R", atts0);
     Map<String, Collection<Null<?>>> tys0 = Collections.synchronizedMap(new THashMap<>(2, 2));
-    tys0.put(("Dom"), Collections.synchronizedSet(new THashSet<>(1024 * 16)));
+    tys0.put("Dom", Collections.synchronizedSet(new THashSet<>(1024 * 16)));
 
     int i = 0;
     var ll = new ArrayList<String>((int) model.size());
@@ -159,42 +159,42 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
       if (subject.isAnon()) {
         var v = new Null<>(subject.toString());
-        tys0.get(("Dom")).add(v);
-        map.put(Att.Att(("R"), "subject"), Term.Sk(v));
+        tys0.get("Dom").add(v);
+        map.put(Att.Att("R", "subject"), Term.Sk(v));
       } else if (subject.isLiteral()) {
-	    map.put(Att.Att(("R"), "subject"), Term.Obj(subject.asLiteral().getValue(), ("Dom")));
+	    map.put(Att.Att("R", "subject"), Term.Obj(subject.asLiteral().getValue(), "Dom"));
 	  } else if (subject.isURIResource()) {
-	    map.put(Att.Att(("R"), "subject"), Term.Obj(subject.asResource().toString(), ("Dom")));
+	    map.put(Att.Att("R", "subject"), Term.Obj(subject.asResource().toString(), "Dom"));
 	  } else {
-	    map.put(Att.Att(("R"), "subject"), Term.Obj(subject, ("Dom")));
+	    map.put(Att.Att("R", "subject"), Term.Obj(subject, "Dom"));
 	  }
       if (object.isAnon()) {
         var v = new Null<>(object.toString());
-        tys0.get(("Dom")).add(v);
-        map.put(Att.Att(("R"), "object"), Term.Sk(v));
+        tys0.get("Dom").add(v);
+        map.put(Att.Att("R", "object"), Term.Sk(v));
       } else if (object.isLiteral()) {
-	    map.put(Att.Att(("R"), "object"), Term.Obj(object.asLiteral().getValue(), ("Dom")));
+	    map.put(Att.Att("R", "object"), Term.Obj(object.asLiteral().getValue(), "Dom"));
 	  } else if (object.isURIResource()) {
-	    map.put(Att.Att(("R"), "object"), Term.Obj(object.asResource().toString(), ("Dom")));
+	    map.put(Att.Att("R", "object"), Term.Obj(object.asResource().toString(), "Dom"));
 	  } else {
-	    map.put(Att.Att(("R"), "object"), Term.Obj(object, ("Dom")));
+	    map.put(Att.Att("R", "object"), Term.Obj(object, "Dom"));
 	  }
 
-      map.put(Att.Att(("R"), "predicate"), Term.Obj(predicate.toString(), ("Dom")));
-      atts0.put((Integer.toString(i)), map);
-      ll.add((Integer.toString(i)));
+      map.put(Att.Att("R", "predicate"), Term.Obj(predicate.toString(), "Dom"));
+      atts0.put(Integer.toString(i), map);
+      ll.add(Integer.toString(i));
       i++;
     }
 
-    ens0.put(("R"), ll);
+    ens0.put("R", ll);
 
     List<String> ensX = new LinkedList<>();
     List<Pair<String, Pair<String, String>>> fksX = new LinkedList<>();
     List<Pair<String, Pair<String, String>>> l = new LinkedList<>();
 
-    l.add(new Pair<>("subject", new Pair<>("R", ("Dom"))));
-    l.add(new Pair<>("predicate", new Pair<>("R", ("Dom"))));
-    l.add(new Pair<>("object", new Pair<>("R", ("Dom"))));
+    l.add(new Pair<>("subject", new Pair<>("R", "Dom")));
+    l.add(new Pair<>("predicate", new Pair<>("R", "Dom")));
+    l.add(new Pair<>("object", new Pair<>("R", "Dom")));
     ensX.add("R");
 
     var sch =
@@ -256,9 +256,9 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
 	public static SchExpRaw makeSch(TyExp ty) {
 		List<Pair<String, Pair<String, String>>> l = new LinkedList<>();
-		l.add(new Pair<>("subject", new Pair<>("R", ("Dom"))));
-		l.add(new Pair<>("predicate", new Pair<>("R", ("Dom"))));
-		l.add(new Pair<>("object", new Pair<>("R", ("Dom"))));
+		l.add(new Pair<>("subject", new Pair<>("R", "Dom")));
+		l.add(new Pair<>("predicate", new Pair<>("R", "Dom")));
+		l.add(new Pair<>("object", new Pair<>("R", "Dom")));
 		return new SchExpRaw(ty, Collections.emptyList(), Collections.singletonList("R"), Collections.emptyList(),
 				Collections.emptyList(), l, Collections.emptyList(), Collections.emptyList(), Unit.unit, null);
 	}
@@ -272,7 +272,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
-		if ((obj == null) || (getClass() != obj.getClass()))
+		if (obj == null || getClass() != obj.getClass())
 			return false;
 		var other = (InstExpRdfAll) obj;
 		return Objects.equals(jdbcString, other.jdbcString) && Objects.equals(options, other.options)

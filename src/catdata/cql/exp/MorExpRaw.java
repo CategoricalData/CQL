@@ -53,7 +53,7 @@ public class MorExpRaw extends MorExp implements Raw {
 
     for (var x : listA) {
       this.tys.add(new Pair<>(x.first.str, x.second));
-      tyPos.put((x.first.str), x.first.loc);
+      tyPos.put(x.first.str, x.first.loc);
     }
     for (var x : listB) {
       Pair<List<Pair<String, String>>, RawTerm> p = new Pair<>(x.second.first, x.second.second);
@@ -71,7 +71,7 @@ public class MorExpRaw extends MorExp implements Raw {
     for (var p : tys) {
       List<InteriorLabel<Object>> inner = new LinkedList<>();
       raw.put(p.first, inner);
-      var x = (p.first);
+      var x = p.first;
       inner.add(
           new InteriorLabel<>("types", p, tyPos.get(x), xx -> xx.first + " -> " + xx.second)
               .conv());
@@ -130,7 +130,7 @@ public class MorExpRaw extends MorExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MorExpRaw) obj;
     if (!Objects.equals(dst, other.dst)) {
       return false;
@@ -198,7 +198,7 @@ public class MorExpRaw extends MorExp implements Raw {
     Util.putAllSafely(
         ens0,
         Util.toMapSafely(
-            tys.stream().map(x -> new Pair<>((x.first), (x.second))).collect(Collectors.toList())));
+            tys.stream().map(x -> new Pair<>(x.first, x.second)).collect(Collectors.toList())));
     for (var k : ens0.keySet()) {
       if (!dst0.tys.contains(ens0.get(k))) {
         throw new LocException(
@@ -232,7 +232,7 @@ public class MorExpRaw extends MorExp implements Raw {
     }
     //  CqlOptions ops = new CqlOptions(options, env.defaults);
 
-    
+
     // (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
     return null;
   }

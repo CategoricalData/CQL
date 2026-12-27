@@ -849,9 +849,9 @@ class InstanceTest {
           Instance.transformValues(Instance.mapToIMap(m), (k, v) -> v, k -> false, 0).isEmpty());
       m.clear();
       assertTrue(all.isEmpty());
-    } 
+    }
 
-    /** Its only caller (SigmaChaseAlgebra.java:48) passes no predicate. 
+    /** Its only caller (SigmaChaseAlgebra.java:48) passes no predicate.
     @Test
     void transformValuesFiltersOnlyItsEntries() {
       IMap<String, Integer> some =

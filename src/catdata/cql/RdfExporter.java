@@ -85,11 +85,11 @@ public class RdfExporter {
   public static <X, Y> Model xmlExportRdf(
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> i) {
     var ret = ModelFactory.createDefaultModel();
-    var s = Att.Att(("R"), "subject");
-    var p = Att.Att(("R"), "predicate");
-    var o = Att.Att(("R"), "object");
+    var s = Att.Att("R", "subject");
+    var p = Att.Att("R", "predicate");
+    var o = Att.Att("R", "object");
 
-    if (!i.schema().ens.contains(("R"))
+    if (!i.schema().ens.contains("R")
         || !i.schema().atts.containsKey(s)
         || !i.schema().atts.containsKey(p)
         || !i.schema().atts.containsKey(o)) {
@@ -100,7 +100,7 @@ public class RdfExporter {
     for (var y : i.algebra().talg().sks.keySet()) {
       blanks.put(y, ResourceFactory.createResource());
     }
-    for (var x : i.algebra().en(("R"))) {
+    for (var x : i.algebra().en("R")) {
       Resource sX = skToNode(i.algebra().att(s, x), blanks);
       Property pX = skToNode0(i.algebra().att(p, x));
       RDFNode oX = skToNode1(i.algebra().att(o, x), blanks);
@@ -123,7 +123,7 @@ public class RdfExporter {
       int ii = 0;
       for (var x : i.algebra().en(en)) {
         //	var r = ResourceFactory.createResource();
-        var r = ResourceFactory.createResource("cql://entity/" + en + "/" + ii); 
+        var r = ResourceFactory.createResource("cql://entity/" + en + "/" + ii);
         var p = ResourceFactory.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
         var o = ResourceFactory.createResource("cql://entity/" + en);
         ret.add(r, p, o);

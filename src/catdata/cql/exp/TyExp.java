@@ -121,7 +121,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (TyExpLit) obj;
       return typeSide.equals(other.typeSide);
     }
@@ -201,7 +201,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (TyExpVar) obj;
       return var.equals(other.var);
     }

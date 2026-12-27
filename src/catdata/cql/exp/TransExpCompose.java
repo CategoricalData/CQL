@@ -52,7 +52,7 @@ public class TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpCompose<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpCompose<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(t1, other.t1)) {

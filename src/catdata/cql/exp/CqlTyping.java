@@ -89,7 +89,7 @@ public class CqlTyping {
   }
 
   public boolean eq(SchExp s1, SchExp s2) {
-    if ((s1 == null) || (s2 == null)) {
+    if (s1 == null || s2 == null) {
       return Util.anomaly();
     }
     return s1.resolve(this, prog).equals(s2.resolve(this, prog));

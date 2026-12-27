@@ -34,7 +34,7 @@ import jakarta.json.stream.JsonParser;
 
 /**
  * Converts JSON stream to RDF stream.
- * 
+ *
  * @author Martynas Jusevičius <martynas@atomgraph.com>
  */
 public class JsonStreamRDFWriter
@@ -55,23 +55,23 @@ public class JsonStreamRDFWriter
     {
         this(Json.createParser(is), rdfStream, baseURI);
     }
-    
+
     public JsonStreamRDFWriter(JsonParser parser, StreamRDF rdfStream, String baseURI)
     {
         this.parser = parser;
         this.rdfStream = rdfStream;
         this.iriResolver = IRIxResolver.create(baseURI).build();
-    } 
-    
+    }
+
     public void convert()
     {
         getStreamRDF().start();
         var mm = getParser();
-        write(mm, getStreamRDF(), getIRIResolver());       
+        write(mm, getStreamRDF(), getIRIResolver());
         getStreamRDF().finish();
         mm.close();
     }
-    
+
     public static void write(JsonParser parser, StreamRDF rdfStream, IRIxResolver iriResolver)
     {
         Deque<Node> subjectStack = new ArrayDeque<>();
@@ -123,12 +123,12 @@ public class JsonStreamRDFWriter
 			}
         }
     }
-    
+
     protected JsonParser getParser()
     {
         return parser;
     }
-    
+
     protected StreamRDF getStreamRDF()
     {
         return rdfStream;

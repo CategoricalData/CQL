@@ -129,7 +129,6 @@ class MorExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() {
       MorExpVisitor<String, Unit, RuntimeException> v = mock(MorExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

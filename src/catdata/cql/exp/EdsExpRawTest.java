@@ -164,7 +164,6 @@ class EdsExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       var e = exp(ED);
       EdsExpVisitor<String, Unit, RuntimeException> v = mock(EdsExpVisitor.class);

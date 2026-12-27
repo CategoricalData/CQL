@@ -121,9 +121,9 @@ public class Util {
       throw new RuntimeException(
           pre
               + "Timeout after "
-              + (timeout / 1000)
+              + timeout / 1000
               + " seconds. \n\nPossible solution: add options timeout=X where X > "
-              + (timeout / 1000)
+              + timeout / 1000
               + " is how many seconds to wait.  Or, if compile time, static_timeout.");
     } catch (ThreadDeath d) {
     	throw new RuntimeInterruptedException(d);
@@ -316,7 +316,7 @@ public class Util {
     Map<X, X> a = compose0(m, n);
     Map<Y, Y> b = compose0(n, m);
 
-    return a.equals(id(X)) && (!b.equals(id(Y)));
+    return a.equals(id(X)) && !b.equals(id(Y));
   }
 
   public static <X> Map<X, X> id(Collection<X> X) {
@@ -377,7 +377,7 @@ public class Util {
   }
 
   public static <X> List<X> append(List<X> x, List<X> y) {
-    var ret = (new ArrayList<X>(x.size() + y.size()));
+    var ret = new ArrayList<X>(x.size() + y.size());
     ret.addAll(x);
     ret.addAll(y);
     return ret;
@@ -421,7 +421,7 @@ public class Util {
   }
 
   public static <K, V> Map<K, V> listToMap(List<Pair<K, V>> list) {
-    var map = (new THashMap<K, V>(list.size()));
+    var map = new THashMap<K, V>(list.size());
     for (var p : list) {
       if (map.containsKey(p.first)) {
         throw new RuntimeException("Duplicate entry for " + p.first + " in " + list);
@@ -706,7 +706,7 @@ public class Util {
   public static <X, Y> Y lookup(Collection<Pair<X, Y>> s, X x) {
     Y y = lookupNull(s, x);
     if (y == null) {
-      throw new RuntimeException("Cannot find " + (x.toString()) + " in " + (s.toString()));
+      throw new RuntimeException("Cannot find " + x.toString() + " in " + s.toString());
     }
     return y;
   }
@@ -1000,9 +1000,9 @@ public class Util {
   }
 
   public static <X, Y> Map<X, Set<Y>> newSetsFor(Collection<X> xs) {
-    var ret = (new THashMap<X, Set<Y>>(xs.size()));
+    var ret = new THashMap<X, Set<Y>>(xs.size());
     for (var x : xs) {
-      ret.put(x, (new THashSet<>()));
+      ret.put(x, new THashSet<>());
     }
     return ret;
   }
@@ -1013,9 +1013,9 @@ public class Util {
 
   */
   public static <X, Y> Map<X, Collection<Y>> newSetsFor0(Collection<X> xs) {
-    var ret = (new THashMap<X, Collection<Y>>(2 * xs.size()));
+    var ret = new THashMap<X, Collection<Y>>(2 * xs.size());
     for (var x : xs) {
-      ret.put(x, (new THashSet<>()));
+      ret.put(x, new THashSet<>());
     }
     return ret;
   }
@@ -1023,13 +1023,13 @@ public class Util {
   public static <X, Y> Map<X, List<Y>> newListsFor(Collection<X> xs) {
     Map<X, List<Y>> ret = new THashMap<>(2 * xs.size());
     for (var x : xs) {
-      ret.put(x, (new TreeList<>()));
+      ret.put(x, new TreeList<>());
     }
     return ret;
   }
 
   public static <X, Y> Map<X, Y> constMap(Collection<X> xs, Y y) {
-    var ret = (new THashMap<X, Y>(xs.size()));
+    var ret = new THashMap<X, Y>(xs.size());
     for (var x : xs) {
       ret.put(x, y);
     }
@@ -1194,7 +1194,7 @@ public class Util {
    * Calculates a similarity (a number within 0 and 1) between two strings as 1 / 1 + editDistance
    */
   public static double similarity(String s1, String s2) { // TODO cql
-    return (1) / ((double) 1 + editDistance(s1, s2));
+    return 1 / ((double) 1 + editDistance(s1, s2));
   }
 
   public static String readFile2(File third) throws IOException {
@@ -1455,7 +1455,7 @@ public class Util {
     @Override
     public Y get(Object key) {
       assertNotNull(key);
-      
+
       // assertNotNull(y);
       return m.get(key);
     }
@@ -1505,7 +1505,7 @@ public class Util {
 
   public static <X, Y> Map<X, Y> mk() {
     Map<X, Y> m = Collections.synchronizedMap(new LinkedHashMap<>());
-    return (new NiceMap<>(m));
+    return new NiceMap<>(m);
   }
 
   public static <X> X findMinimal(Collection<X> s, BiPredicate<X, X> leq) {

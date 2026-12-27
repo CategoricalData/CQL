@@ -68,7 +68,6 @@ class EvalAlgebraTest {
     return d;
   }
 
-  @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> instance(
       CqlMultiDriver d, String name) {
     return d.env.defs.insts.get(name);
@@ -274,7 +273,6 @@ class EvalAlgebraTest {
               query Q = identity S
               instance I = literal : S2 { generators a : A2 }
               """);
-      @SuppressWarnings("unchecked")
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q = d.env.defs.qs.get("Q");
       var i = instance(d, "I");
       RuntimeException e =

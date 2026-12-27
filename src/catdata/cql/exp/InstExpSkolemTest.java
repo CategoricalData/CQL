@@ -344,7 +344,6 @@ class InstExpSkolemTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       InstExpSkolem<?, ?, ?, ?> i = inst("I");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

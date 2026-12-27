@@ -62,9 +62,9 @@ public final class EdsExpSqlNull extends EdsExp {
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
-    var x = ("x");
-    var y = ("y");
-    var z = ("z");
+    var x = "x";
+    var y = "y";
+    var z = "z";
     Term<String, String, Sym, Fk, Att, Void, Void> t = SqlTypeSide.t.convert();
     Term<String, String, Sym, Fk, Att, Void, Void> f = SqlTypeSide.f.convert();
 
@@ -162,7 +162,7 @@ public final class EdsExpSqlNull extends EdsExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (EdsExpSqlNull) obj;
     if (!Objects.equals(parent, other.parent)) {
       return false;

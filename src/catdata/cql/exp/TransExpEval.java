@@ -130,7 +130,7 @@ public class TransExpEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpEval<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpEval<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(Q, other.Q)) {
       return false;

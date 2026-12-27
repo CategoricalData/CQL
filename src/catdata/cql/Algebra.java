@@ -137,7 +137,7 @@ public abstract class Algebra<
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (TAlg) obj;
       if (!Objects.equals(eqs, other.eqs)) {
         return false;
@@ -279,7 +279,7 @@ public abstract class Algebra<
   public abstract Iterable<X> en(En en);
 
   private final Map<Triple<En, List<Pair<Fk, X>>, List<Pair<Att, Object>>>, Collection<X>>
-      en_index2 = (new THashMap<>());
+      en_index2 = new THashMap<>();
 
   public synchronized Iterable<X> en_indexed(
       En en, List<Pair<Fk, X>> fks, List<Pair<Att, Object>> atts) {
@@ -305,7 +305,7 @@ public abstract class Algebra<
     return l;
   }
 
-  private final Map<Triple<En, Fk, X>, Collection<X>> fk_index = (new THashMap<>());
+  private final Map<Triple<En, Fk, X>, Collection<X>> fk_index = new THashMap<>();
 
   public synchronized Collection<X> en_indexedFk(En en, Fk fk, X x) {
     Triple<En, Fk, X> t = new Triple<>(en, fk, x);
@@ -355,7 +355,7 @@ public abstract class Algebra<
     return ret;
   }
 
-  private final Map<Triple<En, Att, Object>, Collection<X>> att_index = (new THashMap<>());
+  private final Map<Triple<En, Att, Object>, Collection<X>> att_index = new THashMap<>();
 
   public abstract X gen(Gen gen);
 

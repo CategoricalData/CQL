@@ -62,9 +62,9 @@ public class CompletionProver<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     // Util.assertNoDups(prec);
 
-    var sigMinusPrec = (new THashSet<>(kb.syms.keySet()));
+    var sigMinusPrec = new THashSet<>(kb.syms.keySet());
     prec.forEach(sigMinusPrec::remove);
-    if (!sigMinusPrec.isEmpty() && !kb.syms.keySet().isEmpty()) {
+    if (!sigMinusPrec.isEmpty() && !kb.syms.isEmpty()) {
 
       throw new RuntimeException(
           "Incorrect precedence. Symbols in signature but not precedence: " + sigMinusPrec);

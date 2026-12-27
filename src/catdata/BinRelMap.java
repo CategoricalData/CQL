@@ -18,7 +18,7 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof BinRelMap)) return false;
+    if (obj == null || !(obj instanceof BinRelMap)) return false;
     BinRelMap<?, ?> other = (BinRelMap<?, ?>) obj;
     if (!Objects.equals(R, other.R)) {
       return false;

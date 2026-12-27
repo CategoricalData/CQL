@@ -24,7 +24,7 @@ public class Null<X> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Null<?> other = (Null<?>) obj;
     if (!Objects.equals(x, other.x)) {
       return false;

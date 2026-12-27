@@ -989,7 +989,7 @@ class TermTest {
     void replaceHeadDoesNotWaitForTheLockOfItsReplacement() throws Exception {
       var swapped =
           sym("plus", v("b"), v("a"));
-    
+
       try ( var other = Executors.newSingleThreadExecutor()) {
         synchronized (swapped) {
           Future<Term<String, String, String, String, String, String, String>> rewritten =
@@ -999,7 +999,7 @@ class TermTest {
                           .replaceHead(Head.SymHead("plus"), List.of("a", "b"), swapped));
           assertSame(sym("plus", sym("zero"), v("x")), rewritten.get(10, TimeUnit.SECONDS));
         }
-      } 
+      }
     }
 
     @Test

@@ -135,7 +135,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgSchExpVar) obj;
       return var.equals(other.var);
     }
@@ -162,7 +162,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
           "literal : "
               + typeside
               + " {\n"
-              + (imports.isEmpty() ? "" : ("\n" + Util.sep(imports, " ")))
+              + (imports.isEmpty() ? "" : "\n" + Util.sep(imports, " "))
               + "\nlabels\n\t"
               + Util.sep(Ls, " -> ", "\n\t");
       var x = "";
@@ -338,7 +338,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgSchExpRaw) obj;
       if (!Objects.equals(typeside, other.typeside)) {
         return false;
@@ -389,7 +389,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgSchExpInitial) obj;
       if (!Objects.equals(typeside, other.typeside)) {
         return false;
@@ -443,14 +443,14 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     public int hashCode() {
       final int prime = 31;
       int result = 1;
-      result = prime * result + ((typeside == null) ? 0 : typeside.hashCode());
+      result = prime * result + (typeside == null ? 0 : typeside.hashCode());
       return typeside.hashCode();
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgSchExpTerminal) obj;
       if (!Objects.equals(typeside, other.typeside)) {
         return false;
@@ -518,7 +518,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgSchExpTimes) obj;
       if (!Objects.equals(l, other.l)) {
         return false;
@@ -590,7 +590,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgSchExpPlus) obj;
       if (!Objects.equals(l, other.l)) {
         return false;

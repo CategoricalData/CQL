@@ -32,15 +32,15 @@ public class Eq<Ty, En, Sym, Fk, Att, Gen, Sk> {
   public int hashCode2() {
     int prime = 31;
     int result = 1;
-    result = prime * result + ((ctx == null) ? 0 : ctx.hashCode());
-    result = prime * result + ((lhs == null) ? 0 : lhs.hashCode());
-    return prime * result + ((rhs == null) ? 0 : rhs.hashCode());
+    result = prime * result + (ctx == null ? 0 : ctx.hashCode());
+    result = prime * result + (lhs == null ? 0 : lhs.hashCode());
+    return prime * result + (rhs == null ? 0 : rhs.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Eq<?, ?, ?, ?, ?, ?, ?> other = (Eq<?, ?, ?, ?, ?, ?, ?>) obj;
     if (code != other.code) {
       return false;

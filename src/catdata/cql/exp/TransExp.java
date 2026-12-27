@@ -87,7 +87,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (TransExpVar) obj;
       if (!Objects.equals(var, other.var)) {
         return false;
@@ -109,7 +109,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       }
       return (Pair<
               InstExp<Object, Object, Object, Object>, InstExp<Object, Object, Object, Object>>)
-          ((Object) G.defs.trans.get(var));
+          (Object) G.defs.trans.get(var);
     }
 
     public <R, P, E extends Exception> R accept(P params, TransExpVisitor<R, P, E> v) throws E {
@@ -161,7 +161,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       TransExpLit<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpLit<?, ?, ?, ?, ?, ?, ?, ?>) obj;
       return trans.equals(other.trans);
     }

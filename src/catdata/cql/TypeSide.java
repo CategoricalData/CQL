@@ -30,7 +30,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
     Map<String, Chc<Ty, Void>> ret = Util.mk();
     int i = 0;
     for (var t : ctx) {
-      ret.put((t.toString() + i), Chc.inLeft(t));
+      ret.put(t.toString() + i, Chc.inLeft(t));
 	  i++;
     }
     return makeModel(ret, 64).get(ty);
@@ -61,7 +61,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
       Map<String, Chc<Ty, Void>> ctx, int inbound) {
     Map<Ty, Set<Term<Ty, Void, Sym, Void, Void, Void, Void>>> model = Util.mk();
     for (var ty : collage().tys()) {
-      model.put(ty, (new THashSet<>()));
+      model.put(ty, new THashSet<>());
       if (this.model != null) {
         model.get(ty).addAll(this.model.get(ty));
       }
@@ -267,7 +267,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
     for (var
         eq : eqs) {
       // check that the context is valid for each eq
-      var used_tys = (new THashSet<>(eq.first.values()));
+      var used_tys = new THashSet<>(eq.first.values());
       used_tys.removeAll(tys);
       if (!used_tys.isEmpty()) {
         throw new RuntimeException(
@@ -355,7 +355,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
   }
 
   private boolean noJava(Pair<List<Ty>, Ty> t) {
-    var l = (new LinkedList<>(t.first));
+    var l = new LinkedList<>(t.first);
     l.add(t.second);
 
     for (var ty : l) {
@@ -368,7 +368,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
   }
 
   private boolean allJava(Pair<List<Ty>, Ty> t) {
-    var l = (new LinkedList<>(t.first));
+    var l = new LinkedList<>(t.first);
     l.add(t.second);
 
     for (var ty : l) {
@@ -390,7 +390,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
       var x = syms.get(t.sym());
       if (!Collections.disjoint(x.first, js.java_tys.keySet())) {
         throw new RuntimeException("In " + t + ", functions with java types are not allowed ");
-      } else if (js.java_tys.keySet().contains(x.second)) {
+      } else if (js.java_tys.containsKey(x.second)) {
         throw new RuntimeException("In " + t + ", functions with java types are not allowed");
       }
       for (var arg : t.args) {

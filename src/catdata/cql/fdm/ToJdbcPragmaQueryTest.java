@@ -78,7 +78,6 @@ class ToJdbcPragmaQueryTest {
     }
   }
 
-  @SuppressWarnings("unchecked")
   private static Query<String, String, Sym, Fk, Att, String, Fk, Att> query(String program)
       throws Exception {
     var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);

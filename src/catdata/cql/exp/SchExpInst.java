@@ -59,7 +59,7 @@ public final class SchExpInst<Gen, Sk, X, Y> extends SchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     SchExpInst<?, ?, ?, ?> other = (SchExpInst<?, ?, ?, ?>) obj;
     return inst.equals(other.inst);
   }

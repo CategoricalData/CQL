@@ -52,7 +52,7 @@ public final class PragmaExpBitsy extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (PragmaExpBitsy) obj;
 
     if (!Objects.equals(options, other.options)) {

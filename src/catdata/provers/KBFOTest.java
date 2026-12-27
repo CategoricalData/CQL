@@ -130,7 +130,6 @@ class KBFOTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptAVisitor() {
       var eq = fxIsC();
       var not = new Not<>(eq);

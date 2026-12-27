@@ -51,7 +51,6 @@ class InitialAlgebraTest {
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
-  @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> instance(
       CqlMultiDriver d) {
     return d.env.defs.insts.get("I");

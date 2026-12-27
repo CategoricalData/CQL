@@ -15,7 +15,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
-@SuppressWarnings("hiding")
 public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
 
   public final String jdbcString;
@@ -113,7 +112,7 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     PragmaExpToJdbcInst<?, ?> other = (PragmaExpToJdbcInst<?, ?>) obj;
 
     if (!Objects.equals(I, other.I)) {

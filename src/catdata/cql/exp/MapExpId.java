@@ -60,14 +60,14 @@ public final class MapExpId extends MapExp {
   public int hashCode() {
     int prime = 31;
     int result = 1;
-    result = prime * result + (sch.hashCode());
-    return prime * result + (sch2.hashCode());
+    result = prime * result + sch.hashCode();
+    return prime * result + sch2.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MapExpId) obj;
     return sch.equals(other.sch) && sch2.equals(other.sch2);
   }

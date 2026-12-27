@@ -45,7 +45,7 @@ public final class InstExpFrozen extends InstExp<String, String, ID, Chc<String,
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (InstExpFrozen) obj;
     if (!Objects.equals(I, other.I)) {
       return false;
@@ -68,10 +68,10 @@ public final class InstExpFrozen extends InstExp<String, String, ID, Chc<String,
 
   @Override
   public synchronized Frozen<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    if (Q.eval(env, isC).ens.containsKey((I))) {
-      return Q.eval(env, isC).ens.get((I));
+    if (Q.eval(env, isC).ens.containsKey(I)) {
+      return Q.eval(env, isC).ens.get(I);
     }
-    return Q.eval(env, isC).tys.get((I));
+    return Q.eval(env, isC).tys.get(I);
   }
 
   @Override

@@ -70,7 +70,7 @@ public class TransExpSubseteq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TransExpSubseteq) obj;
     return Objects.equals(Q1, other.Q1) && Objects.equals(Q2, other.Q2);
   }

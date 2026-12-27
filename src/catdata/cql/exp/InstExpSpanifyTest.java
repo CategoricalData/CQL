@@ -241,7 +241,6 @@ class InstExpSpanifyTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

@@ -173,7 +173,6 @@ class TyExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() throws Exception {
       var e = exp(LITERAL);
       TyExpVisitor<String, Unit, RuntimeException> v = mock(TyExpVisitor.class);

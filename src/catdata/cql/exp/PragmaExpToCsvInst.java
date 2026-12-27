@@ -15,7 +15,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
-@SuppressWarnings("hiding")
 public final class PragmaExpToCsvInst<X, Y> extends PragmaExp {
 
   public final String file;
@@ -98,7 +97,7 @@ public final class PragmaExpToCsvInst<X, Y> extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     PragmaExpToCsvInst<?, ?> other = (PragmaExpToCsvInst<?, ?>) obj;
     if (!Objects.equals(file, other.file)) {
       return false;

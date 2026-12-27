@@ -102,7 +102,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     this.options = Util.toMapSafely(options);
 
     this.col = new CCollage<>();
-    col.tys().addAll(this.types.stream().map(x -> (x)).toList());
+    col.tys().addAll(this.types.stream().map(x -> x).toList());
     for (var x : this.functions) {
       col.syms().put(Sym.Sym(x.first, x.second), x.second);
     }
@@ -112,8 +112,8 @@ public final class TyExpRaw extends TyExp implements Raw {
     col.java_parsers().putAll(conv3(Util.toMapSafely(this.java_parser)));
     for (var kv :
         Util.toMapSafely(this.java_fns).entrySet()) {
-      List<String> l1 = kv.getValue().first.stream().map(x -> (x)).collect(Collectors.toList());
-      var zzz = new Pair<>(l1, (kv.getValue().second));
+      List<String> l1 = kv.getValue().first.stream().map(x -> x).collect(Collectors.toList());
+      var zzz = new Pair<>(l1, kv.getValue().second);
       var s = Sym.Sym(kv.getKey(), zzz);
       col.syms().put(s, zzz);
       col.java_fns().put(s, kv.getValue().third);
@@ -136,7 +136,7 @@ public final class TyExpRaw extends TyExp implements Raw {
           @SuppressWarnings("rawtypes") Collage col,
           String pre,
           CqlJs<String, Sym> js) {
-    return RawTerm.infer1x(Map0, e0, f, (Chc<String, String>) ((Object) expected), col, pre, js)
+    return RawTerm.infer1x(Map0, e0, f, (Chc<String, String>) (Object) expected, col, pre, js)
         .first3();
   }
 
@@ -234,7 +234,7 @@ public final class TyExpRaw extends TyExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TyExpRaw) obj;
     if (!Objects.equals(eqs, other.eqs)) {
       return false;
@@ -327,7 +327,7 @@ public final class TyExpRaw extends TyExp implements Raw {
       sb.append("\n\t\t" + Util.sep(temp, "\n\t\t") + "\n");
     }
 
-    Function<List<String>, String> fff = x -> x.isEmpty() ? "" : (Util.sep(x, ", ") + " -> ");
+    Function<List<String>, String> fff = x -> x.isEmpty() ? "" : Util.sep(x, ", ") + " -> ";
     if (!java_fns.isEmpty()) {
       sb.append("\tjava_functions");
       temp = new LinkedList<>();
@@ -350,7 +350,7 @@ public final class TyExpRaw extends TyExp implements Raw {
       for (var sym : Util.alphabetical(eqs)) {
         List<String> vars =
             sym.first.stream()
-                .map(x -> (x.second == null) ? x.first : x.first + ":" + x.second)
+                .map(x -> x.second == null ? x.first : x.first + ":" + x.second)
                 .collect(Collectors.toList());
         temp.add("forall " + Util.sep(vars, ", ") + ". " + sym.second + " = " + sym.third);
       }
@@ -404,7 +404,7 @@ public final class TyExpRaw extends TyExp implements Raw {
                 .collect(Collectors.toSet());
 
     return new TypeSide<>(
-	    col.tys(), col.syms(), (eqs0), col.java_tys(), col.java_parsers(), col.java_fns(), ops);
+	    col.tys(), col.syms(), eqs0, col.java_tys(), col.java_parsers(), col.java_fns(), ops);
   }
 
   private static Map<String, String> xxx(Map<String, Chc<String, Void>> x) {
@@ -412,12 +412,12 @@ public final class TyExpRaw extends TyExp implements Raw {
   }
 
   static Map<String, Chc<String, String>> yyy(List<Pair<String, String>> l) {
-    var ret = (new THashMap<String, Chc<String, String>>(l.size()));
+    var ret = new THashMap<String, Chc<String, String>>(l.size());
     for (var p : l) {
       if (ret.containsKey(p.first)) {
         throw new RuntimeException("Duplicate bound variable: " + p.first);
       }
-      ret.put(p.first, p.second == null ? null : Chc.inLeft((p.second)));
+      ret.put(p.first, p.second == null ? null : Chc.inLeft(p.second));
     }
     return ret;
   }

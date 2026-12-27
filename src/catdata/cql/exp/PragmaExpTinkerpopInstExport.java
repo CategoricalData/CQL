@@ -53,7 +53,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (PragmaExpTinkerpopInstExport) obj;
 
     if (!Objects.equals(options, other.options)) {

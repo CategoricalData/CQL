@@ -55,7 +55,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
   private static <X> Collection<Pair<String, Kind>> wrapDeps(
       String s, Exp<X> exp, Program<Exp<?>> prog) {
-    var ret = (new THashSet<>(exp.deps()));
+    var ret = new THashSet<>(exp.deps());
     for (var s0 : prog.order) {
       if (s.equals(s0)) {
         break;
@@ -217,16 +217,16 @@ public final class CqlMultiDriver implements Callable<Unit> {
     long f2 = Runtime.getRuntime().freeMemory();
     long m2 = Runtime.getRuntime().totalMemory();
     long u2 = m2 - f2;
-    env.fd = (f2 - f);
-    env.md = (m2 - m);
-    env.ud = (u2 - u);
+    env.fd = f2 - f;
+    env.md = m2 - m;
+    env.ud = u2 - u;
 
     ///	  System.out.println(env);
   }
 
   private boolean isEnded() {
     synchronized (ended) {
-      return ended.i == numProcs || (todo.isEmpty() && processing.isEmpty());
+      return ended.i == numProcs || todo.isEmpty() && processing.isEmpty();
     }
   }
 
@@ -267,8 +267,8 @@ public final class CqlMultiDriver implements Callable<Unit> {
     int done = 1 + completed.size();
     int todo = this.todo.size() + this.processing.size();
 
-    var m = ((time - start_time) / 1000);
-    long est = (m * (todo + done) / done);
+    var m = (time - start_time) / 1000;
+    long est = m * (todo + done) / done;
     if (est > 999) {}
 
     sb.append("Elapsed: " + (m < 0 ? "?" : m) + "(s). ETA: " + (est > 999 ? "?" : est) + "(s).");
@@ -418,7 +418,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
         synchronized (this) {
           env.defs.put(n, k, val);
-          env.performance.put(n, (time2 - time1) / (1000f));
+          env.performance.put(n, (time2 - time1) / 1000f);
           processing.remove(n);
           completed.add(n);
           update();

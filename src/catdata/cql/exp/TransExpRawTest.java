@@ -142,7 +142,6 @@ class TransExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       var e = exp(LITERAL);
       TransExpVisitor<String, Unit, RuntimeException> v = mock(TransExpVisitor.class);

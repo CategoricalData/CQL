@@ -84,7 +84,7 @@ public class KBUnifier<C, V> {
     var it2 = t.getArgs().iterator();
     while (it1.hasNext()) {
       Map<V, KBExp<C, V>> m = unify0(it1.next().substitute(ret), it2.next().substitute(ret));
-      if ((m == null) || (andThen(ret, m) == null)) {
+      if (m == null || andThen(ret, m) == null) {
         return null;
       }
     }

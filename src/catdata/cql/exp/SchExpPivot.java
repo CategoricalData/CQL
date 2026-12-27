@@ -69,7 +69,7 @@ public final class SchExpPivot<Gen, Sk, X, Y> extends SchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     SchExpPivot<?, ?, ?, ?> other = (SchExpPivot<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

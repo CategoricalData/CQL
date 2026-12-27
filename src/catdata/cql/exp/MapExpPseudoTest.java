@@ -126,7 +126,6 @@ class MapExpPseudoTest {
 
     /** The co-visitor treats the expression as getSchema C. */
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsVisitors() {
       MapExpVisitor<String, Unit, RuntimeException> v = mock(MapExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("mapping");

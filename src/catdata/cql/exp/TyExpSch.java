@@ -37,7 +37,7 @@ public final class TyExpSch extends TyExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TyExpSch) obj;
     return schema.equals(other.schema);
   }

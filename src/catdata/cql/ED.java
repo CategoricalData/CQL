@@ -113,7 +113,7 @@ public class ED {
     if (!Util.union(l2, u).isEmpty()) {
       sb.append("(" + Util.sep(Util.union(l2, u), " & ") + ")");
     } else {
-      sb.append("$true"); 
+      sb.append("$true");
     }
     sb.append(")))");
 
@@ -172,7 +172,7 @@ public class ED {
     if (!Util.union(l2, u).isEmpty()) {
       sb.append("(" + Util.sep(Util.union(l2, u), " & ") + ")");
     } else {
-      sb.append("$true"); 
+      sb.append("$true");
     }
     sb.append("))");
 
@@ -224,7 +224,7 @@ public class ED {
     Pair<
         Term<String, String, Sym, Fk, Att, String, String>,
         Term<String, String, Sym, Fk, Att, String, String>>>
-        eqs0 = (new THashSet<>());
+        eqs0 = new THashSet<>();
 
     for (var p : As.entrySet()) {
       var gen = p.getKey();
@@ -271,7 +271,7 @@ public class ED {
     Pair<
         Term<String, String, Sym, Fk, Att, String, String>,
         Term<String, String, Sym, Fk, Att, String, String>>>
-        eqs0 = (new THashSet<>());
+        eqs0 = new THashSet<>();
 
     for (var p : As.entrySet()) {
       var gen = p.getKey();
@@ -314,9 +314,9 @@ public class ED {
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>();
 
     var
-        eqs0 = (new THashSet< Pair<
+        eqs0 = new THashSet< Pair<
                 Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>>());
+                Term<String, String, Sym, Fk, Att, String, String>>>();
 
     for (var p : As.entrySet()) {
       var gen = p.getKey();
@@ -371,8 +371,8 @@ public class ED {
     return x;
   }
 
-  public static final String FRONT = ("front");
-  public static final String BACK = ("back");
+  public static final String FRONT = "front";
+  public static final String BACK = "back";
   public static final Fk UNIT = Fk.Fk(BACK, "unit");
 
   public final boolean isUnique;
@@ -490,7 +490,7 @@ public class ED {
       Term<String, String, Sym, Fk, Att, Void, Void> t) {
     Term<String, String, Sym, Fk, Att, String, String> ret =
         t.mapGenSk(Util.voidFn(), Util.voidFn());
-    var m = (new THashMap<String, Term<String, String, Sym, Fk, Att, String, String>>());
+    var m = new THashMap<String, Term<String, String, Sym, Fk, Att, String, String>>();
     for (var v : As.keySet()) {
       if (As.get(v).left) {
         m.put(v, Term.Sk(v));
@@ -515,7 +515,7 @@ public class ED {
                   Term<String, String, Sym, Fk, Att, Void, Void>>>
           eqs) {
     var ret =
-        (new ArrayList<Eq<String, String, Sym, Fk, Att, String, String>>(eqs.size()));
+        new ArrayList<Eq<String, String, Sym, Fk, Att, String, String>>(eqs.size());
     for (var
         eq : eqs) {
       ret.add(new Eq<>(null, freeze(eq.first), freeze(eq.second)));
@@ -538,11 +538,10 @@ public class ED {
   <Ty, En, Sym, Fk, Att, Gen, Sk> Term<Ty, En, Sym, Fk, Att, Void, Void> unfreeze(
       String prefix, Term<Ty, En, Sym, Fk, Att, Gen, Sk> r) {
     if (r.var != null) {
-      return Util.anomaly();
     } else if (r.gen() != null) {
-      return Term.Var((prefix + r.gen()));
+      return Term.Var(prefix + r.gen());
     } else if (r.sk() != null) {
-      return Term.Var((prefix + r.sk()));
+      return Term.Var(prefix + r.sk());
     } else if (r.fk() != null) {
       return Term.Fk(r.fk(), unfreeze(prefix, r.arg));
     } else if (r.att() != null) {
@@ -574,7 +573,7 @@ public class ED {
         .gens()
         .entrySet(
             (gen1, t) -> {
-              As.put(("A" + gen1), Chc.inRight(h.src().gens().get(gen1)));
+              As.put("A" + gen1, Chc.inRight(h.src().gens().get(gen1)));
               Term<String, String, Sym, Fk, Att, Void, Void> l = unfreeze("A", Term.Gen(gen1));
               Term<String, String, Sym, Fk, Att, Void, Void> r =
                   unfreeze("E", h.gens().apply(gen1, t).convert());
@@ -584,7 +583,7 @@ public class ED {
         .sks()
         .entrySet(
             (sk1, t) -> {
-              As.put(("A" + sk1), Chc.inLeft(h.src().sks().get(sk1)));
+              As.put("A" + sk1, Chc.inLeft(h.src().sks().get(sk1)));
               Term<String, String, Sym, Fk, Att, Void, Void> l = unfreeze("A", Term.Sk(sk1));
               Term<String, String, Sym, Fk, Att, Void, Void> r =
                   unfreeze("E", h.sks().apply(sk1, t));
@@ -593,11 +592,11 @@ public class ED {
     h.dst()
         .gens()
         .entrySet(
-            (gen2, x) -> Es.put(("E" + gen2), Chc.inRight(x)));
+            (gen2, x) -> Es.put("E" + gen2, Chc.inRight(x)));
     h.dst()
         .sks()
         .entrySet(
-            (sk2, x) -> Es.put(("E" + sk2), Chc.inLeft(h.dst().sks().get(sk2))));
+            (sk2, x) -> Es.put("E" + sk2, Chc.inLeft(h.dst().sks().get(sk2))));
     // System.out.println(h);
     // System.out.println(h.src());
     // System.out.println(h.dst());
@@ -936,7 +935,7 @@ public class ED {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ED) obj;
     if (!Objects.equals(As, other.As)) {
       return false;
@@ -990,7 +989,7 @@ public class ED {
       Ewh0.add(new Pair<>(F.trans(eq.first.convert()), F.trans(eq.second.convert())));
     }
 
-    
+
     // System.out.println("f " + F);
     // System.out.println("in: " + this);
     // System.out.println("out: " + ret);
@@ -998,7 +997,7 @@ public class ED {
   }
 
   private String toSql(Term t) {
-    if ((t.gen() != null) || (t.att() != null)) {
+    if (t.gen() != null || t.att() != null) {
       return "[" + t + "]";
     }
     return t.toString();
@@ -1021,11 +1020,11 @@ public class ED {
       var lhs2 =
           Awh.isEmpty()
               ? ""
-              : ("\tWHERE "
+              : "\tWHERE "
                   + Util.sep(
                       Util.alphabetical(Awh),
                       " and\n\t\t",
-                      j -> toSql(j.first) + "=" + toSql(j.second)));
+                      j -> toSql(j.first) + "=" + toSql(j.second));
 
       var s = "\n\tSELECT ";
 
@@ -1033,7 +1032,7 @@ public class ED {
       for (var eq : Util.alphabetical(Ewh)) {
         if (eq.first.att() == null || !eq.first.arg.var.equals(x.getKey())) continue;
 
-        if (eq.second.att() != null && !As.keySet().contains(eq.second.arg.var)) {
+        if (eq.second.att() != null && !As.containsKey(eq.second.arg.var)) {
           lx.add(new Pair<>(eq.first.att(), "NULL" + " AS [" + eq.first.att() + "]"));
         } else {
           lx.add(new Pair<>(eq.first.att(), eq.second + " AS [" + eq.first.att() + "]"));

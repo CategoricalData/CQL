@@ -111,7 +111,6 @@ class DistinctInstanceParallelTest {
           equations a1.f = b1 a2.f = b1 a3.f = b2 b1.m = x b2.m = y }
         """;
 
-    @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
         String program) throws Exception {
       var d =

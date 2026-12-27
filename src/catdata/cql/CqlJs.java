@@ -188,14 +188,14 @@ public CqlJs(
     } else if (term.att() != null) {
       return Term.Att(term.att(), arg);
     } else if (term.args != null) {
-      var args = (new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk> >(term.args.size()));
+      var args = new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk> >(term.args.size());
       for (var x : term.args) {
         args.add(reduce1(x));
       }
       if (!java_fns.containsKey(term.sym())) {
         return Term.Sym(term.sym(), args);
       }
-      var unwrapped_args = (new ArrayList<>(args.size()));
+      var unwrapped_args = new ArrayList<>(args.size());
       for (var t : args) {
         if (t.obj() != null) {
           unwrapped_args.add(t.obj());

@@ -100,7 +100,7 @@ public class KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk
   @Override
   public String toStringProver() {
     return "Definitional simplification and reflexivity wrapping plus java of "
-        + (dpkb.getClass().getName())
+        + dpkb.getClass().getName()
         + "\n\n"
         + dpkb;
   }

@@ -5,7 +5,7 @@ package catdata;
  */
 public class Pair<T1, T2> /* Comparable<Pair<T1, T2>>, */ {
 
-  public T1 first; 
+  public T1 first;
   public T2 second;
 
   public void setFirst(T1 x) {
@@ -35,8 +35,8 @@ public class Pair<T1, T2> /* Comparable<Pair<T1, T2>>, */ {
     }
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((first == null) ? 0 : first.hashCode());
-    result = prime * result + ((second == null) ? 0 : second.hashCode());
+    result = prime * result + (first == null ? 0 : first.hashCode());
+    result = prime * result + (second == null ? 0 : second.hashCode());
     code = result;
     return result;
   }
@@ -44,11 +44,11 @@ public class Pair<T1, T2> /* Comparable<Pair<T1, T2>>, */ {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Pair<?, ?> other = (Pair<?, ?>) obj;
 
-    return ((first == null && other.first == null) || first.equals(other.first))
-        && ((second == null && other.second == null) || second.equals(other.second));
+    return (first == null && other.first == null || first.equals(other.first))
+        && (second == null && other.second == null || second.equals(other.second));
   }
 
   // public Pair<T2, T1> reverse() {

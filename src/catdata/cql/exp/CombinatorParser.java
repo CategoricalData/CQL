@@ -172,7 +172,7 @@ public class CombinatorParser implements ICqlParser {
 							 **** Possible problem: only identifiers allowed in . notation (lest left-recusion ensue)
 
 							"""),
-                (Parsers.tuple(token("."), ident).map(x -> x.b)).many1())
+                Parsers.tuple(token("."), ident).map(x -> x.b).many1())
             .map(
                 x -> {
                   var r = new RawTerm(x.a, Collections.emptyList());
@@ -358,52 +358,36 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static void schExp() {
-    @SuppressWarnings("unchecked")
     Parser<SchExp> var = ident.map(SchExpVar::new);
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> empty =
 	    Parsers.tuple(token("empty"), token(":"), ty_ref.get()).map(x -> new SchExpEmpty(x.c));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> unit = Parsers.tuple(token("unit"), token(":"), ty_ref.get()).map(x -> new SchExpUnit(x.c));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> pivot =
 	    Parsers.tuple(
 	            token("pivot"),
 	            inst_ref.lazy(),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new SchExpPivot<>(x.b, x.c == null ? Collections.emptyList() : x.c));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> inst = Parsers.tuple(token("schemaOf"), inst_ref.lazy()).map(x -> new SchExpInst<>(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> colim = Parsers.tuple(token("getSchema"), colim_ref.lazy()).map(x -> new SchExpColim(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> cod = Parsers.tuple(token("cod_q"), query_ref.lazy()).map(x -> new SchExpCod(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> dom = Parsers.tuple(token("dom_q"), query_ref.lazy()).map(x -> new SchExpDom(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> cod2 = Parsers.tuple(token("cod_m"), map_ref.lazy()).map(x -> new SchExpDst(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> dom2 = Parsers.tuple(token("dom_m"), map_ref.lazy()).map(x -> new SchExpSrc(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> diff =
 	    Parsers.tuple(token("except"), sch_ref.lazy(), sch_ref.lazy())
 	        .map(x -> new SchExpDiff(x.b, x.c));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> // rdf = token("rdf").map(x -> new SchExpRdf())
 	rdf =
 	    Parsers.tuple(token("rdf").followedBy(token(":")), ty_ref.lazy())
 	        .map(x -> new SchExpRdf(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> prefix =
 	    Parsers.tuple(token("prefix"), sch_ref.lazy(), ident)
 	        .map(x -> new SchExpPrefix(x.b, x.c));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> front =
 	    Parsers.tuple(token("front"), eds_ref.lazy(), ident)
 	        .map(x -> new SchExpFront(x.b, x.c));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> spanify = Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new SchExpSpan(x.b));
-	@SuppressWarnings("unchecked")
 	Parser<SchExp> csv =
 	    Parsers.tuple(
 	            token("import_csv"),
@@ -411,8 +395,7 @@ public class CombinatorParser implements ICqlParser {
 	            ty_ref.lazy(),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new SchExpCsv(x.b, x.d == null ? Collections.emptyList() : x.d, x.c));
-	@SuppressWarnings("unchecked")
-	Parser<SchExp> tp = (token("tinkerpop")).map(x -> new SchExpTinkerpop());
+	Parser<SchExp> tp = token("tinkerpop").map(x -> new SchExpTinkerpop());
 	@SuppressWarnings("unchecked")
 	Parser<SchExp> ret =
 	    Parsers.or(
@@ -1721,7 +1704,7 @@ public class CombinatorParser implements ICqlParser {
 	Parser<EdsExp> fc = Parsers.tuple(token("fromSchema"), sch_ref.lazy()).map(x -> new EdsExpSch(x.b));
 	Parser<EdsExp> sql = Parsers.tuple(token("sql"), sch_ref.lazy()).map(x -> new EdsExpSql(x.b));
 	Parser<EdsExp> sqlNull = Parsers.tuple(token("sqlNull"), ty_ref.lazy()).map(x -> new EdsExpSqlNull(x.b));
-	Parser<EdsExp> tp = (token("tinkerpop")).map(x -> new EdsExpTinkerpop());
+	Parser<EdsExp> tp = token("tinkerpop").map(x -> new EdsExpTinkerpop());
 	Parser<EdsExp> edsSigma =
 	    Parsers.tuple(token("sigma"), map_ref.lazy(), eds_ref.lazy())
 	        .map(x -> new EdsExpSigma(x.b, x.c));
@@ -2203,27 +2186,27 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static void queryExp() {
-    @SuppressWarnings({"unchecked"})
+    @SuppressWarnings({})
     Parser<QueryExp> var = ident.map(QueryExpVar::new);
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> deltaQueryEval =
 	    Parsers.tuple(
 	            token("toQuery"),
 	            map_ref.lazy(),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new QueryExpDeltaEval(x.b, Util.newIfNull(x.c)));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> deltaQueryCoEval =
 	    Parsers.tuple(
 	            token("toCoQuery"),
 	            map_ref.lazy(),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new QueryExpDeltaCoEval(x.b, Util.newIfNull(x.c)));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> fi =
 	    Parsers.tuple(token("fromInstance"), inst_ref.lazy())
 	        .map(x -> new QueryExpFromInst(x.b));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> comp =
 	    Parsers.tuple(
 	            token("["),
@@ -2232,18 +2215,18 @@ public class CombinatorParser implements ICqlParser {
 	            query_ref.lazy().followedBy(token("]")),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new QueryExpCompose(x.b, x.d, Util.newIfNull(x.e)));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> spanify =
 	    Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new QueryExpSpanify(x.b));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> sm =
 	    Parsers.tuple(token("spanify_mapping"), map_ref.lazy())
 	        .map(x -> new QueryExpMapToSpanQuery(x.b));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> delta =
 	    Parsers.tuple(token("delta"), map_ref.lazy(), query_ref.lazy())
 	        .map(x -> new QueryExpDeltaMigrate(x.b, x.c));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> rext =
 	    Parsers.tuple(
 	            token("rext"),
@@ -2251,7 +2234,7 @@ public class CombinatorParser implements ICqlParser {
 	            query_ref.lazy(),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new QueryExpRext(x.b, x.c, Util.newIfNull(x.d)));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> fromCoSpan =
 	    Parsers.tuple(
 	            token("fromCoSpan"),
@@ -2259,7 +2242,7 @@ public class CombinatorParser implements ICqlParser {
 	            map_ref.lazy(),
 	            options.between(token("{"), token("}")).optional())
 	        .map(x -> new QueryExpFromCoSpan(x.b, x.c, Util.newIfNull(x.d)));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> front =
 	    Parsers.tuple(
 	            token("back"),
@@ -2270,7 +2253,7 @@ public class CombinatorParser implements ICqlParser {
 	            x ->
 	                new QueryExpFront(
 	                    x.b, x.c, true, x.d == null ? Collections.emptyList() : x.d));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> back =
 	    Parsers.tuple(
 	            token("front"),
@@ -2281,30 +2264,30 @@ public class CombinatorParser implements ICqlParser {
 	            x ->
 	                new QueryExpFront(
 	                    x.b, x.c, false, x.d == null ? Collections.emptyList() : x.d));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> id = Parsers.tuple(token("identity"), sch_ref.lazy()).map(x -> new QueryExpId(x.b));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> id2 =
 	    Parsers.tuple(token("include"), sch_ref.lazy(), sch_ref.lazy())
 	        .map(x -> new QueryExpId(x.b, x.c));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> fromConstraints =
 	    Parsers.tuple(token("fromConstraints"), ident, eds_ref.lazy())
 	        .map(x -> new QueryExpFromEds(x.c, Integer.parseInt(x.b)));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> chase =
 	    Parsers.tuple(token("chase"), eds_ref.lazy(), query_ref.lazy())
 	        .map(x -> new QueryExpChase(x.c, x.b));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> star =
 	    Parsers.tuple(token("select_star"), query_ref.lazy())
 	        .map(x -> new QueryExpSelectStar(x.b));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> refl =
 	    Parsers.tuple(
 	            token("reformulate"), eds_ref.lazy(), query_ref.lazy(), sch_ref.lazy(), ident)
 	        .map(x -> new QueryExpReformulate(x.c, x.b, x.d, x.e));
-	@SuppressWarnings({ "unchecked" })
+	@SuppressWarnings({ })
 	Parser<QueryExp> fkeys =
 	    Parsers.tuple(token("foreign_keys"), sch_ref.lazy(), foreignKeysBlock())
 	        .map(x -> new QueryExpForeignKeys(x.b, x.c.first, x.c.second, x.c.third));
@@ -2835,7 +2818,7 @@ public class CombinatorParser implements ICqlParser {
                   decls.add(decl);
                 }
               }
-              return new Program<>(decls, s, x.b, q -> ( q).kind().toString(), imports);
+              return new Program<>(decls, s, x.b, q -> q.kind().toString(), imports);
             });
   }
 

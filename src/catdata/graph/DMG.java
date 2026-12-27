@@ -106,7 +106,7 @@ public class DMG<N, E> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     DMG<?, ?> other = (DMG<?, ?>) obj;
     if (!Objects.equals(edges, other.edges)) {
       return false;

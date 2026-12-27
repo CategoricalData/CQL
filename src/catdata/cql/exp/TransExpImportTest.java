@@ -139,7 +139,6 @@ class TransExpImportTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void bothAcceptAVisitor() {
       TransExpVisitor<String, Unit, RuntimeException> v = mock(TransExpVisitor.class);
       TransExpCsv<?, ?, ?, ?> c = csv("I", "J");

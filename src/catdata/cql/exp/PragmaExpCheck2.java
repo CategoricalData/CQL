@@ -68,7 +68,7 @@ public class PragmaExpCheck2 extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (PragmaExpCheck2) obj;
     if (!Objects.equals(C, other.C)) {
       return false;
@@ -164,7 +164,7 @@ public class PragmaExpCheck2 extends PragmaExp {
     return new Pragma() {
       String ret = "";
 
-      @SuppressWarnings({"rawtypes", "unchecked"})
+      @SuppressWarnings({})
       @Override
       public void execute() {
         var D0 = D.eval(env, isC);

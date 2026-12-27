@@ -127,7 +127,6 @@ public class ThueSlow<Y, Z> {
     return null;
   }
 
-  @SuppressWarnings("unused")
   private <X> void simplify(List<Pair<List<X>, List<X>>> t) {
     var it = t.iterator();
     while (it.hasNext()) {

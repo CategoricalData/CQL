@@ -137,7 +137,6 @@ class PragmaExpToJdbcQueryTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       PragmaExpVisitor<String, Unit, RuntimeException> v = mock(PragmaExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

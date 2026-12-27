@@ -51,7 +51,7 @@ public class InstExpColim<Gen, Sk, X, Y>
   @SuppressWarnings("unchecked")
   @Override
   public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
-    return (Collection<InstExp<?, ?, ?, ?>>) ((Object) nodes.values());
+    return (Collection<InstExp<?, ?, ?, ?>>) (Object) nodes.values();
   }
 
   @Override
@@ -118,7 +118,7 @@ public class InstExpColim<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpColim<?, ?, ?, ?> other = (InstExpColim<?, ?, ?, ?>) obj;
     if (!Objects.equals(edges, other.edges)) {
       return false;

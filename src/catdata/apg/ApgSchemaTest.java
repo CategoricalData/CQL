@@ -99,8 +99,8 @@ class ApgSchemaTest {
     @Test
     void keySetDelegates() {
       var schema = singleLabelSchema();
-      assertTrue(schema.keySet().contains("Person"));
-      assertEquals(1, schema.keySet().size());
+      assertTrue(schema.containsKey("Person"));
+      assertEquals(1, schema.size());
     }
   }
 

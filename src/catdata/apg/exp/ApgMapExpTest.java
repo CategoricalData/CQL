@@ -104,7 +104,6 @@ class ApgMapExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var v = new ApgMapExpVar("m");
-      @SuppressWarnings("unchecked")
       ApgMapExp.ApgMapExpVisitor<String, Void> visitor = mock(ApgMapExp.ApgMapExpVisitor.class);
       v.accept(null, visitor);
       verify(visitor).visit(null, v);
@@ -113,7 +112,6 @@ class ApgMapExpTest {
     @Test
     void coAcceptDelegatesToCoVisitor() {
       var v = new ApgMapExpVar("m");
-      @SuppressWarnings("unchecked")
       ApgMapExp.ApgMapExpCoVisitor<String, Void> coVisitor =
           mock(ApgMapExp.ApgMapExpCoVisitor.class);
       v.coaccept(null, coVisitor, "r");
@@ -171,7 +169,6 @@ class ApgMapExpTest {
     void acceptReturnsNull() {
       // ApgMapExpCompose.accept returns null (commented-out delegation)
       var compose = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
-      @SuppressWarnings("unchecked")
       ApgMapExp.ApgMapExpVisitor<String, Void> visitor = mock(ApgMapExp.ApgMapExpVisitor.class);
       assertNull(compose.accept(null, visitor));
     }

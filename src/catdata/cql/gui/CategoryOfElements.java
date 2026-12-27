@@ -101,8 +101,8 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
     for (var n : sgv.getVertices()) {
       var s = map0.get(n);
-      var columnNames = new Object[s.keySet().size()];
-      var rowData = new Object[1][s.keySet().size()];
+      var columnNames = new Object[s.size()];
+      var rowData = new Object[1][s.size()];
 
       int i = 0;
       for (var a : s.keySet()) {
@@ -121,7 +121,7 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       cards.add(p, n.second.toString());
     }
     cards.add(new JPanel(), "blank");
-    var cl = (CardLayout) (cards.getLayout());
+    var cl = (CardLayout) cards.getLayout();
     cl.show(cards, "blank");
 
     pane.add(new GraphZoomScrollPane(vv));

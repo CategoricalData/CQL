@@ -748,7 +748,7 @@ public class TypingInversion implements ExpCoVisitor<CqlTyping, Unit, RuntimeExc
     return new InstExpSigma(m, i, Collections.emptyMap());
   }
 
-  
+
 
   @Override
   public InstExpVar visitInstExpVar(Unit param, CqlTyping exp) {

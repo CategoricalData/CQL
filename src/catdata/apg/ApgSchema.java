@@ -83,7 +83,7 @@ public class ApgSchema<L> implements Map<L, ApgTy<L>>, Semantics {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     ApgSchema<?> other = (ApgSchema<?>) obj;
     if (!Objects.equals(typeside, other.typeside)) {
       return false;

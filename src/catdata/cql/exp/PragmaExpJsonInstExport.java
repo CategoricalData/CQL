@@ -35,7 +35,7 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (PragmaExpJsonInstExport) obj;
     if (!Objects.equals(I, other.I)) {
       return false;
@@ -109,8 +109,8 @@ public class PragmaExpJsonInstExport<X, Y> extends PragmaExp {
     var lang = (String) op.getOrDefault(CqlOptions.CqlOption.graal_language);
     for (var k : tycons.entrySet()) {
       Function<Object, String> f = x -> ext.invoke(lang, String.class, k.getValue().second, x);
-      map1.put((k.getKey()), k.getValue().first);
-      map2.put((k.getKey()), f);
+      map1.put(k.getKey(), k.getValue().first);
+      map2.put(k.getKey(), f);
     }
     return new Pragma() {
 

@@ -76,13 +76,13 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
   public int hashCode() {
     int prime = 31;
     int result = super.hashCode(); // TODO cql note
-    return prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
+    return prime * result + (jdbcString == null ? 0 : jdbcString.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpJdbc<?, ?, ?, ?> other = (TransExpJdbc<?, ?, ?, ?>) obj;
     // if (clazz == null) {
     // if (other.clazz != null)

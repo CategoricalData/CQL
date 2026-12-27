@@ -38,20 +38,20 @@ import picocli.CommandLine;
  */
 @CommandLine.Command(name = "json2rdf")
 public class JSON2RDF
-{ 
-    
+{
+
     private final InputStream jsonIn;
     private final OutputStream rdfOut;
-    
+
     @CommandLine.Parameters(paramLabel = "base", index = "0", description = "Base URI of the RDF output data\nExample: https://localhost/")
     private URI baseURI;
-    
+
     @CommandLine.Option(names = { "--input-charset" }, description = "Input charset (default: ${DEFAULT-VALUE})")
     private Charset inputCharset = StandardCharsets.UTF_8;
 
     @CommandLine.Option(names = { "--output-charset" }, description = "Output charset (default: ${DEFAULT-VALUE})")
     private Charset outputCharset = StandardCharsets.UTF_8;
-    
+
     public static void main(String[] args) throws IOException
     {
         var json2rdf = new JSON2RDF(System.in, System.out);
@@ -67,22 +67,22 @@ public class JSON2RDF
             ex.getCommandLine().usage(System.err);
         }
     }
-    
+
     public JSON2RDF(InputStream csvIn, OutputStream rdfOut)
     {
         this.jsonIn = csvIn;
         this.rdfOut = rdfOut;
     }
-    
+
     public void convert() throws IOException
     {
         if (jsonIn.available() == 0) throw new IllegalStateException("JSON input not provided");
-        
+
         try (var reader =  new BufferedReader(new InputStreamReader(jsonIn, inputCharset)))
         {
             var rdfStream = StreamRDFLib.writer(new BufferedWriter(new OutputStreamWriter(rdfOut, outputCharset)));
             new JsonStreamRDFWriter(reader, rdfStream, baseURI.toString()).convert();
         }
     }
-    
+
 }

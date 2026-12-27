@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 class NRSchemaTest {
 
   @Test
-  @SuppressWarnings("unchecked")
   void dispatchesEachKindToItsVisitor() {
     var dom = new Dom();
     var rcd = new Rcd(Map.of("a", dom));

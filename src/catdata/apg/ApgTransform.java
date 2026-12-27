@@ -90,7 +90,7 @@ public class ApgTransform<L1, E1, L2, E2> implements Semantics {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     ApgTransform<?, ?, ?, ?> other = (ApgTransform<?, ?, ?, ?>) obj;
     if (!Objects.equals(dst, other.dst)) {
       return false;

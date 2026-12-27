@@ -145,7 +145,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgMapExpVar) obj;
       return var.equals(other.var);
     }
@@ -174,7 +174,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
               + " -> "
               + dst
               + " {\n"
-              + (imports.isEmpty() ? "" : ("\n" + Util.sep(imports, " ")))
+              + (imports.isEmpty() ? "" : "\n" + Util.sep(imports, " "))
               + "\nlabels\n\t"
               + Util.sep(
                   Ls,
@@ -271,13 +271,13 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
         Util.putAllSafely(Ls0, x.mapping);
       }
       for (var z : Ls.entrySet()) {
-        var var = (z.getValue().first);
+        var var = z.getValue().first;
         var ty = z.getValue().second;
         var term = z.getValue().third;
         Map<String, ApgTy<Object>> map = new THashMap<>();
         map.put(var, ty);
         var u = infer(s.typeside, map, term, t.schema);
-        Ls0.put(z.getKey(), new Triple<>((z.getValue().first), z.getValue().second, u.second));
+        Ls0.put(z.getKey(), new Triple<>(z.getValue().first, z.getValue().second, u.second));
       }
       return new ApgMapping<>(s, t, Ls0);
     }
@@ -307,7 +307,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
           throw new RuntimeException("Unbound variable or un-annotated value: " + term.str);
         }
         var z = ctx.get(term.str);
-        return new Pair<>(z, ApgTerm.ApgTermVar((term.str)));
+        return new Pair<>(z, ApgTerm.ApgTermVar(term.str));
       }
       if (term.str != null && term.ty != null) {
         if (term.ty.b == null || !ts.Bs.containsKey(term.ty.b)) {
@@ -395,7 +395,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
             throw new RuntimeException(
                 "Branch return type " + w.first + " is not " + term.ty + " as expected.");
           }
-          map.put(z.getKey(), new Pair<>((z.getValue().first), w.second));
+          map.put(z.getKey(), new Pair<>(z.getValue().first, w.second));
         }
 
         return new Pair<>(term.ty, ApgTerm.ApgTermCase(x.second, map, term.ty));
@@ -462,7 +462,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgMapExpRaw) obj;
       if (!Objects.equals(src, other.src)) {
         return false;
@@ -494,7 +494,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgMapExpCompose) obj;
       if (!Objects.equals(h1, other.h1)) {
         return false;

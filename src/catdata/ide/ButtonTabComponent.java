@@ -90,7 +90,7 @@ class ButtonTabComponent extends JPanel {
 		return;
 	}
 	  @SuppressWarnings("rawtypes")
-	  var c = ((CodeEditor) pane.getComponentAt(i));
+	  var c = (CodeEditor) pane.getComponentAt(i);
 	  if (c.abortBecauseDirty()) {
 	    return;
 	  }

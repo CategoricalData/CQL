@@ -132,10 +132,10 @@ public class Examples {
                         @Override
                         public String getName() {
                           return s.replaceAll("." + l.fileExtension(), "")
-                              .replaceAll("/examples/", "")
-                              .replaceAll("examples/", "")
-                              .replaceAll("/examples_extra/", "")
-                              .replaceAll("examples_extra/", "");
+                              .replace("/examples/", "")
+                              .replace("examples/", "")
+                              .replace("/examples_extra/", "")
+                              .replace("examples_extra/", "");
                         }
 
                         @Override

@@ -63,7 +63,7 @@ public final class InstExpEval<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpEval<?, ?, ?, ?> other = (InstExpEval<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

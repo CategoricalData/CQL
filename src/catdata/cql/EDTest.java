@@ -645,7 +645,7 @@ class EDTest {
 
     /** {@code frontQ}, which nothing calls either, builds the same generators as {@code front}. */
     @Test
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked"})
     void buildsItsFrontTwoWays() throws Exception {
       var h = transform("idj");
       var e = new ED(ops(), h);

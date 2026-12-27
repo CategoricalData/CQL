@@ -120,7 +120,7 @@ public final class TransExpRaw
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TransExpRaw) obj;
     if (!Objects.equals(dst, other.dst)) {
       return false;

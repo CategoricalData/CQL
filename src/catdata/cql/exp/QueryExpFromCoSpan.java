@@ -53,15 +53,15 @@ public final class QueryExpFromCoSpan extends QueryExp {
   public int hashCode() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + (M1.hashCode());
-    result = prime * result + (M2.hashCode());
-    return prime * result + (options.hashCode());
+    result = prime * result + M1.hashCode();
+    result = prime * result + M2.hashCode();
+    return prime * result + options.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof QueryExpCompose)) return false;
+    if (obj == null || !(obj instanceof QueryExpCompose)) return false;
     var other = (QueryExpFromCoSpan) obj;
     if (!Objects.equals(M1, other.M1)) {
       return false;

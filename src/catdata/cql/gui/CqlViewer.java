@@ -103,7 +103,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   private boolean showAtts;
 
-  public CqlViewer(int maxrows, @SuppressWarnings("unused") CqlEnv env, boolean showAtts) {
+  public CqlViewer(int maxrows, CqlEnv env, boolean showAtts) {
     this.maxrows = maxrows;
     this.showAtts = showAtts;
     this.env = env;
@@ -341,11 +341,11 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           continue;
         }
         Map<String, Chc<Ty, En>> ctx =
-            Collections.singletonMap((x.first.toString()), Chc.inRight(x.first));
+            Collections.singletonMap(x.first.toString(), Chc.inRight(x.first));
         Term<Ty, En, Sym, Fk, Att, Void, Void> t =
-            Term.Fks(x.third, Term.Var((x.first.toString())));
+            Term.Fks(x.third, Term.Var(x.first.toString()));
         Term<Ty, En, Sym, Fk, Att, Void, Void> s =
-            Term.Fks(y.third, Term.Var((y.first.toString())));
+            Term.Fks(y.third, Term.Var(y.first.toString()));
 
         boolean b = schema.dp.eq(ctx, t, s);
 
@@ -365,10 +365,10 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           List<Fk> l = new LinkedList<>(y.third);
           l.add(fk);
           Map<String, Chc<Ty, En>> ctx =
-              Collections.singletonMap((x.first.toString()), Chc.inRight(x.first));
+              Collections.singletonMap(x.first.toString(), Chc.inRight(x.first));
           Term<Ty, En, Sym, Fk, Att, Void, Void> t =
-              Term.Fks(x.third, Term.Var((x.first.toString())));
-          Term<Ty, En, Sym, Fk, Att, Void, Void> s = Term.Fks(l, Term.Var((y.first.toString())));
+              Term.Fks(x.third, Term.Var(x.first.toString()));
+          Term<Ty, En, Sym, Fk, Att, Void, Void> s = Term.Fks(l, Term.Var(y.first.toString()));
           if (schema.dp.eq(ctx, t, s)) {
             sgv.addEdge(new Pair<>(temp, fk), y, x);
 			temp++;
@@ -633,7 +633,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       Node<?, ?, ?, ?, ?, ?, ?, ?> other = (Node<?, ?, ?, ?, ?, ?, ?, ?>) obj;
       if (!Objects.equals(att1, other.att1)) {
         return false;
@@ -1013,7 +1013,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     fresh = 0;
     for (var en : ens) {
       var atts0 =
-          (alg.schema().attsFrom(en).stream().map((Att x) -> x).collect(Collectors.toList()));
+          alg.schema().attsFrom(en).stream().map((Att x) -> x).collect(Collectors.toList());
       List<Fk> fks0 =
           Util.alphabetical(
               alg.schema().fksFrom(en).stream().map((Fk x) -> x).collect(Collectors.toList()));
@@ -1055,7 +1055,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               row.add(t);
             } catch (Exception ex) {
               ex.printStackTrace();
-              row.add(Term.Var(("ERR")));
+              row.add(Term.Var("ERR"));
             }
 
             j++;
@@ -1374,7 +1374,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           if (l.isEmpty()) {
             return;
           }
-          var r0 = (dst.getText().trim());
+          var r0 = dst.getText().trim();
           var r = r0;
           Runnable runnable =
               () -> {
@@ -1447,12 +1447,12 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
             return;
           }
           var l = src.getText().split(",");
-          var r = (b);
+          var r = b;
           List<String> l0 = new LinkedList<>();
           for (var j : l) {
             var j2 = j.trim();
             if (!j2.isEmpty()) {
-              l0.add((j2));
+              l0.add(j2);
             }
           }
           Runnable runnable =
@@ -1508,14 +1508,14 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     	  try {
     		  for (var en2 : S.ens) {
     			  m += S.pathsFrom(en2).size();
-    		  }	  
+    		  }
     		  return new CodeTextPanel(BorderFactory.createEmptyBorder(), "", m + " paths.");
     	  } catch (Exception ex) {
     		  return new CodeTextPanel(BorderFactory.createEmptyBorder(), "", "Timeout, paths was " + m);
-    	  }    	  
+    	  }
       });
   }
-  
+
   @SuppressWarnings("hiding")
   @Override
   public <Ty, En, Sym, Fk, Att> Unit visit(
@@ -1697,7 +1697,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 	    ? SwingConstants.CENTER
 	    : SwingConstants.LEFT;
 
-    if (I.algebra().talg().sks.size() < (1024 * 8)) {
+    if (I.algebra().talg().sks.size() < 1024 * 8) {
       ret.addTab(
           "Tables",
           viewAlgebra(
@@ -1737,7 +1737,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
                       align));
       ret.addTab("Tables", pp);
     }
-    if (I.algebra().size() < (1024 * 8)) {
+    if (I.algebra().size() < 1024 * 8) {
       ret.addTab("TyAlg", new CodeTextPanel("", I.algebra().talgToString()));
       ret.addTab("Hom-sets", makeHomSet((Instance<String, En, Sym, Fk, Att, Gen, Sk, X, Y>) I));
       ret.addTab("DP", viewDP(I.dp(), x -> I.collage(), I.schema().typeSide.js));
@@ -1980,7 +1980,6 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     return visit(k, arg, S.schemaStr);
   }
 
-  @SuppressWarnings("hiding")
   @Override
   public Unit visit(String k, JTabbedPane arg, Constraints S) {
 

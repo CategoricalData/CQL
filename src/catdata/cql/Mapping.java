@@ -39,7 +39,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 	}
     if (s.isEmpty()) return "";
     s = s.replaceAll("[^a-zA-Z0-9]", "");
-    if (!Character.isAlphabetic(s.charAt(0))) s = ("cql" + s);
+    if (!Character.isAlphabetic(s.charAt(0))) s = "cql" + s;
     return s;
   }
 
@@ -56,7 +56,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
   public static <Ty> String toCoq(Map<String, Ty> m) {
     var ret = "";
     for (var x : m.entrySet()) {
-      ret += "(" + (coq(x.getKey()) + " : " + coq(x.getValue().toString())) + ")";
+      ret += "(" + coq(x.getKey()) + " : " + coq(x.getValue().toString()) + ")";
     }
     if (!ret.isEmpty()) ret = "forall " + ret + ", ";
     return ret;
@@ -64,7 +64,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public static <Ty> String toCoq(String s, Ty m) {
     var ret = "";
-    ret += "(" + (coq(s) + " : " + coq(m.toString())) + ")";
+    ret += "(" + coq(s) + " : " + coq(m.toString()) + ")";
     if (!ret.isEmpty()) ret = "forall " + ret + ", ";
     return ret;
   }
@@ -80,11 +80,11 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
           "Parameter "
               + coq(x.getKey().toString())
               + " : "
-              + (Util.sep(
+              + Util.sep(
                   x.getValue().first.stream()
                       .map(y -> coq(y.toString()))
                       .collect(Collectors.toList()),
-                  " * "))
+                  " * ")
               + (x.getValue().first.isEmpty() ? " " : " -> ")
               + coq(x.getValue().second.toString())
               + ".\n");
@@ -248,7 +248,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
     Set<Chc<En1, En2>> ens2 = Chc.or(src.ens, dst.ens);
     var atts2 =
-        or(src.atts, dst.atts); 
+        or(src.atts, dst.atts);
     Map<Chc<Chc<Fk1, Fk2>, En1>, Pair<Chc<En1, En2>, Chc<En1, En2>>> fks2 = or2(src.fks, dst.fks);
     Set<
             Triple<
@@ -285,7 +285,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
       eqs2.add(new Triple<>(new Pair<>(eq.first.first, Chc.inRight(eq.first.second)), t1, t2));
     }
-    var xxx = ("x");
+    var xxx = "x";
     for (var a : src.fks.keySet()) {
       var v = src.fks.get(a).first;
       var w = src.fks.get(a).second;
@@ -487,7 +487,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public synchronized <Gen, Sk> Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk> trans(
       Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> term) {
-    if ((term.var != null) || (term.obj() != null)) {
+    if (term.var != null || term.obj() != null) {
       return term.convert();
     } else if (term.gen() != null) {
       return Term.Gen(term.gen());
@@ -534,7 +534,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       fks.put(fk, new Pair<>(s.fks.get(fk).first, Collections.singletonList(fk)));
     }
     Map<Att, Triple<String, En, Term<Ty, En, Sym, Fk, Att, Void, Void>>> atts = Util.mk();
-    var v = ("v");
+    var v = "v";
     for (var att : s.atts.keySet()) {
       atts.put(att, new Triple<>(v, s.atts.get(att).first, Term.Att(att, Term.Var(v))));
     }
@@ -614,7 +614,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + " as expected");
       }
     }
-    var v = ("v");
+    var v = "v";
 
     for (var fk1 : src.fks.keySet()) {
       var p = fks.get(fk1);
@@ -711,7 +711,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Mapping<?, ?, ?, ?, ?, ?, ?, ?> other = (Mapping<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(atts, other.atts)) {
       return false;

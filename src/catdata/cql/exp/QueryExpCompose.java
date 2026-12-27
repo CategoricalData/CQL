@@ -63,15 +63,15 @@ public final class QueryExpCompose extends QueryExp {
   public int hashCode() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + (Q1.hashCode());
-    result = prime * result + (Q2.hashCode());
-    return prime * result + (options.hashCode());
+    result = prime * result + Q1.hashCode();
+    result = prime * result + Q2.hashCode();
+    return prime * result + options.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof QueryExpCompose other)) return false;
+    if (obj == null || !(obj instanceof QueryExpCompose other)) return false;
     if (!Objects.equals(Q1, other.Q1)) {
       return false;
     }
@@ -135,7 +135,7 @@ public final class QueryExpCompose extends QueryExp {
     Map<Fk, Map<String, Term<Ty, En, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
     var isos =
-        (new THashMap<En, Pair<Map<String, Pair<String, String>>, Map<Pair<String, String>, String>>>());
+        new THashMap<En, Pair<Map<String, Pair<String, String>>, Map<Pair<String, String>, String>>>();
 
     for (var En : Util.alphabetical(q2.dst.ens)) {
       int i = 0;
@@ -147,14 +147,14 @@ public final class QueryExpCompose extends QueryExp {
       for (var v : Util.alphabetical(q2.ens.get(En).gens.entrySet())) {
         var I = q1.ens.get(v.getValue());
         for (var u : Util.alphabetical(I.gens.entrySet())) {
-          var newV = ("vv" + i);
+          var newV = "vv" + i;
 		  i++;
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inLeft(u.getValue()));
         }
         for (var u : Util.alphabetical(I.sks.entrySet())) {
-          var newV = ("vv" + i);
+          var newV = "vv" + i;
 		  i++;
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
@@ -171,7 +171,7 @@ public final class QueryExpCompose extends QueryExp {
 
         var I = q1.tys.get(v.getValue());
         for (var u : Util.alphabetical(I.sks.entrySet())) {
-          var newV = ("vv" + i);
+          var newV = "vv" + i;
 		  i++;
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
@@ -282,7 +282,7 @@ public final class QueryExpCompose extends QueryExp {
 
       fks.put(Fk, new Pair<>(g, ops));
     }
-    var yy = ("_y_");
+    var yy = "_y_";
     for (var Att : q2.dst.atts.keySet()) {
       if (!q2.atts.get(Att).left) {
         throw new RuntimeException("Cannot compose with aggregation");

@@ -210,8 +210,8 @@ public class IdeOptions {
   private static int size(boolean onlyColors) {
     int i = 0;
     for (var o : IdeOption.values()) {
-      if ((onlyColors && o.type == IdeOptionType.COLOR)
-          || (!onlyColors && o.type != IdeOptionType.COLOR)) {
+      if (onlyColors && o.type == IdeOptionType.COLOR
+          || !onlyColors && o.type != IdeOptionType.COLOR) {
         i++;
       }
     }
@@ -792,7 +792,7 @@ public class IdeOptions {
 	  case OPERATOR_COLOR -> "Operator color";
 	  default -> Util.anomaly();
 	  };
-     
+
     }
   }
 

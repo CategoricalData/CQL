@@ -34,7 +34,7 @@ public final class TransExpDiffReturn<Gen, Sk, X, Y> extends TransExp<X, Y, Gen,
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpDiffReturn<?, ?, ?, ?> other = (TransExpDiffReturn<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

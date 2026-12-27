@@ -57,7 +57,7 @@ public final class TyExpEmpty extends TyExp {
 
   @Override
   public boolean equals(Object o) {
-    return (o instanceof TyExpEmpty);
+    return o instanceof TyExpEmpty;
   }
 
   @Override

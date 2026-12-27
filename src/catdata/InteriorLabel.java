@@ -40,7 +40,7 @@ public class InteriorLabel<X> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InteriorLabel<?> other = (InteriorLabel<?>) obj;
     if (!Objects.equals(s, other.s)) {
       return false;

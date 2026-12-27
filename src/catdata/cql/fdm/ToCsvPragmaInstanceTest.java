@@ -34,7 +34,6 @@ class ToCsvPragmaInstanceTest {
       instance I = literal : S { generators a b : A equations a.n = hello }
       """;
 
-  @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance()
       throws Exception {
     var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);

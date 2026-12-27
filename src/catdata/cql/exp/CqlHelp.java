@@ -666,7 +666,7 @@ public class CqlHelp {
             var vvv = new File(uuu).getAbsolutePath() + "/" + pair.second.getSyntax() + ".md";
 
             //		desc =  Util.readFile(new FileReader(new File(vvv)));
-            desc = Files.readString(new File(vvv).toPath()); 
+            desc = Files.readString(new File(vvv).toPath());
           } catch (java.lang.Exception fnfe) {
             fnfe.printStackTrace();
             // System.out.println("Missing doc: " + new File(vvv).getAbsolutePath());

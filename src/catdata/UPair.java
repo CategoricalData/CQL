@@ -32,9 +32,9 @@ public class UPair<T> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     UPair<?> other = (UPair<?>) obj;
 
-    return (a.equals(other.a) && b.equals(other.b)) || (b.equals(other.a) && a.equals(other.b));
+    return a.equals(other.a) && b.equals(other.b) || b.equals(other.a) && a.equals(other.b);
   }
 }

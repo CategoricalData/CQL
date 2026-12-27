@@ -8,7 +8,7 @@ public class OilExample extends Example {
 	public String getName() {
 		return "MASP";
 	}
-	
+
 	@Override
 	public String getOptions() {
 		return """
@@ -29,20 +29,20 @@ typeside Ty = literal {
 		Integer -> "java.lang.Integer"
 		Float -> "java.math.BigDecimal"
 		String -> "java.lang.String"
-	external_parsers 
+	external_parsers
 		Float -> "x => java.math.BigDecimal.valueOf(java.lang.Double.parseDouble(x))"
 		Integer -> "x => java.lang.Integer.parseInt(x)"
 		String -> "x => x"
 	external_functions
-		"+" : Float,Float->Float = "(x, y) => x.add(y)"	
-		"*" : Float,Float->Float = "(x, y) => x.multiply(y)"	
-		"-" : Float,Float->Float = "(x, y) => x.subtract(y)"	
-		"/" : Float,Float->Float = "(x, y) => x.divide(y)"	
+		"+" : Float,Float->Float = "(x, y) => x.add(y)"
+		"*" : Float,Float->Float = "(x, y) => x.multiply(y)"
+		"-" : Float,Float->Float = "(x, y) => x.subtract(y)"
+		"/" : Float,Float->Float = "(x, y) => x.divide(y)"
 		"MAX" : Float,Float->Float = "(x, y) => x.max(y)"
-		"MIN" : Float,Float->Float = "(x, y) => x.min(y)"		
+		"MIN" : Float,Float->Float = "(x, y) => x.min(y)"
 	equations
-		
-}		
+
+}
 
 
 				schema Brandon = literal : Ty {
@@ -185,15 +185,15 @@ typeside Ty = literal {
 
 
 				}
-				
+
 				constraints BrandonConstraints = literal : Brandon {
 					forall x:"MASP Calc. Step 1" -> where x."70% Burst (corrected)" = "-"("*"(x."De-Rated Percent", x."Casing Section"."Burst Rating"), "*"(x."RKB TVD"."RKB TVD", "*"(".052"@Float, "-"(x."Interval"."Downhole Mud Weight",x."Zone Name"."Backup Pore Pressure"))))
  forall x:"MASP Calc. Step 2a"  -> where x."MASP Shoe" = (x."Frac Pressure at Deepest Shoe" "-" (x."Mud Hydrostatic (Shoe)" "+" (x."Gas Hydrostatic (Shoe)" "+" x."SW Hydrostatic")))
-	
+
 		 forall x: "MASP Calc. Step 2a" -> where x."MASP BHP" = (x."Pressure at Deepest OH Depth" "-" (x."Mud Hydrostatic (BHP)" "+" (x."Gas Hydrostatic (BHP)" "+" x."SW Hydrostatic")))
 
 				}
-				
+
 				schema James = literal : Ty {
 					entity "Well Data Key"
 					attributes
@@ -1689,15 +1689,15 @@ forall x:"MASP Key"  -> where x."MASP Open Hole Key"."MASP Open Hole" = ("*"(x."
  		"*"(x."MASP Open Hole Key"."Constant", x."MASP Open Hole Key"."Open Hole Depth yielding highest MASP- RKB TVD (Ft)"))
 		 "-" ("*"("*"(x."MASP Open Hole Key"."MW",  x."MASP Open Hole Key"."TVDmud"), x."MASP Open Hole Key"."Constant") "+" ("*"(x."MASP Open Hole Key"."HC Grad.", x."MASP Open Hole Key"."TVDHC") "+" x."MASP Open Hole Key"."Sw Hydrostatic")))
 
-	
- 
+
+
 	forall x:"MASP Key"  -> where x."MASP Shoe Key"."MASP Shoe" = ("*"("*"(x."MASP Shoe Key"."Deepest Exposed Shoe Below This Shoe - RKB TVD (Ft)", x."MASP Shoe Key"."Frac Gradient at Deepest Exposed Shoe (ppg)"), x."MASP Shoe Key"."Constant") "-" ("*"("*"(x."MASP Shoe Key"."TVDmud", x."MASP Shoe Key"."MW"), x."MASP Shoe Key"."Constant") "+" ("*"(x."MASP Shoe Key"."HC Grad.", x."MASP Shoe Key"."TVDHC") "+" x."MASP Shoe Key"."Sw Hydrostatic")))
-	
+
 								}
 
 instance JamesInstance = literal : James {
 	generators
-	
+
 "WD1" : "Well Data Key"
 "WD2" : "Well Data Key"
 S1 : "Casing Section Key"
@@ -1738,7 +1738,7 @@ PPFP1 PPFP133 PPFP699 PPFP56 PPFP3459 PPFP3460 PPFP713 : "Pore Pressure Frac Pre
 	PPFP56."Pore Pressure_mid (ppg)" = "8.6"
 	PPFP56."Fracture Gradient (ppg)" = "8.715"
 	PPFP56."Salt FG (Using OBG + 1000 psi (ppg)" = "8.715"
-	
+
 	PPFP133."RKB TVD" = 7672
 	PPFP133."Pore Pressure_mid (ppg)" = "8.666"
 	PPFP133."Fracture Gradient (ppg)" = "9.026"
@@ -1824,7 +1824,7 @@ WD1.Block = "Walker Ridge 678 OCS-G-21245"
 WD1.Well = "IS001"
 WD1.WellBore	="ST00BP00"
 WD1."Field/Prospect" = "St.Malo"
-WD1.WD = "6936"	
+WD1.WD = "6936"
 WD1."RKB-ML" = "7017"
 
 
@@ -1983,7 +1983,7 @@ WD1."RKB-ML" = "7017"
 
 "MASPOH1"."Casing Section Key" = "S1"
 "MASPOH1"."PPFP Key" = "PPFP3460" #no change 6/30
-"MASPOH1"."Open Hole Depth yielding highest MASP- RKB TVD (Ft)" = "24307" #changed 
+"MASPOH1"."Open Hole Depth yielding highest MASP- RKB TVD (Ft)" = "24307" #changed
 "MASPOH1"."Pore Pressure at OH Depth (ppg)" = "12.008"
 "MASPOH1"."Constant" = "0.052"
 "MASPOH1"."TVDmud" = "8645"
@@ -2028,12 +2028,12 @@ WD1."RKB-ML" = "7017"
 	public String getLinks() {
 		return """
 			entity_isomorphisms
-		bck : James."Burst Calculation Key" -> Brandon."MASP Calc. Step 1" 
+		bck : James."Burst Calculation Key" -> Brandon."MASP Calc. Step 1"
 		mk  : James."MASP Key" -> Brandon."MASP Calc. Step 2a"
-		 
+
 	equations
  		eq1: forall x:James."Burst Calculation Key",   x.Constant=".052"@Float
-	
+
 		eq2: forall bc:Brandon."MASP Calc. Step 1",  bc."Casing Section" =  bc."Zone Name"."Casing Section"
 		eq3: forall bc:Brandon."MASP Calc. Step 1",  bc."Casing Section".Interval = bc.Interval
 		eq4: forall bc:Brandon."MASP Calc. Step 1",	 bc.Interval.Well = bc."RKB TVD".Well
@@ -2050,44 +2050,44 @@ WD1."RKB-ML" = "7017"
 		eq12: forall x:Brandon."MASP Calc. Step 2a",	 x.Well = x."Interval"."Planned Section Total Depth".Well
 
 		eq13: forall x:James."Item of Inteerest Key", x."Liner Hangoff Key"."Top Casing Section / Nominal Casing - Size" = x."Top Casing Section / Nominal Casing - Size"
- 	
+
  		eq14: forall x:James."MASP Key", x."Casing Section Key" = x."MASP Open Hole Key"."Casing Section Key"
  		eq15: forall x:James."MASP Key", x."Casing Section Key" = x."MASP Open Hole Key"."Mud Gradient Key"."Casing Section Key"
  		eq16: forall x:James."MASP Key", x."Casing Section Key" = x."MASP Open Hole Key"."OH Key"."Top Casing Section / Nominal Casing - Size"
  		eq17: forall x:James."MASP Key", x."MASP Open Hole Key"."Mud Gradient Key"."Casing Section Key" = x."MASP Shoe Key"."Casing Section Key"
  		eq18: forall x:James."MASP Key",	x."MASP Shoe Key"."Exposed Shoe Key"."Top Casing Section / Nominal Casing - Size" = x."MASP Shoe Key"."Casing Section Key"
  		eq19: forall x:James."MASP Key",	x."MASP Open Hole Key"."OH Key"."Top Casing Section / Nominal Casing - Size"  = x."MASP Shoe Key"."Casing Section Key"
-	
+
 	constraints
 
-     r1: forall x:"Brandon_MASP Calc. Step 1" -> where x."70% Burst (corrected)" = x.bck_inv."Burst Rating Corrected for MW & Backside" 
-                                         x."Interval"."Downhole Mud Weight" = x.bck_inv."DHEMW" 
+     r1: forall x:"Brandon_MASP Calc. Step 1" -> where x."70% Burst (corrected)" = x.bck_inv."Burst Rating Corrected for MW & Backside"
+                                         x."Interval"."Downhole Mud Weight" = x.bck_inv."DHEMW"
 										 x."Casing Section"."Burst Rating" = x.bck_inv."Item of Interest"."Item of Interest - Burst Rating (psi)"
 									     x."Zone Name"."Backup Pore Pressure" = x.bck_inv."Backside EMW" #ppore
    										 x."RKB TVD"."RKB TVD" = x.bck_inv.TVD #tvd
    									     x."De-Rated Percent"  = x.bck_inv."Material Utilization Factor" #seventy
 
- 
+
 	r2: forall x y: "Brandon_MASP Calc. Step 1" where x."70% Burst (corrected)" = y.bck_inv."Burst Rating Corrected for MW & Backside" -> where x = y
-	 
+
 	r3: forall x y: "Brandon_MASP Calc. Step 2a" where x."MASP BHP" = y.mk_inv."MASP Openhole" -> where x = y
 
 
 	r4: forall x:"Brandon_MASP Calc. Step 2a" -> where x."Mud Hydrostatic (BHP)" = "*"("*"(x.mk_inv."MASP Open Hole Key"."MW",  x.mk_inv."MASP Open Hole Key"."TVDmud"), x.mk_inv."MASP Open Hole Key"."Constant")
-											x."Gas Hydrostatic (BHP)" = "*"(x.mk_inv."MASP Open Hole Key"."HC Grad.", x.mk_inv."MASP Open Hole Key"."TVDHC")  
+											x."Gas Hydrostatic (BHP)" = "*"(x.mk_inv."MASP Open Hole Key"."HC Grad.", x.mk_inv."MASP Open Hole Key"."TVDHC")
  											x."SW Hydrostatic" = x.mk_inv."MASP Open Hole Key"."Sw Hydrostatic"
 											x."MASP BHP"  = x.mk_inv."MASP Open Hole Key"."MASP Open Hole"
  											x."Pressure at Deepest OH Depth" = "*"(x.mk_inv."MASP Open Hole Key"."Pore Pressure at OH Depth (ppg)",
- 												"*"(x.mk_inv."MASP Open Hole Key"."Constant", x.mk_inv."MASP Open Hole Key"."Open Hole Depth yielding highest MASP- RKB TVD (Ft)")) 
+ 												"*"(x.mk_inv."MASP Open Hole Key"."Constant", x.mk_inv."MASP Open Hole Key"."Open Hole Depth yielding highest MASP- RKB TVD (Ft)"))
 
-	r5: forall x:"Brandon_MASP Calc. Step 2a" -> where x."Mud Hydrostatic (Shoe)" = "*"("*"(x.mk_inv."MASP Shoe Key"."TVDmud", x.mk_inv."MASP Shoe Key"."MW"), x.mk_inv."MASP Shoe Key"."Constant") 
+	r5: forall x:"Brandon_MASP Calc. Step 2a" -> where x."Mud Hydrostatic (Shoe)" = "*"("*"(x.mk_inv."MASP Shoe Key"."TVDmud", x.mk_inv."MASP Shoe Key"."MW"), x.mk_inv."MASP Shoe Key"."Constant")
 											x."Gas Hydrostatic (Shoe)" = "*"(x.mk_inv."MASP Shoe Key"."HC Grad.", x.mk_inv."MASP Shoe Key"."TVDHC")
 											x."SW Hydrostatic" =  x.mk_inv."MASP Shoe Key"."Sw Hydrostatic"
 											x."MASP Shoe"  = x.mk_inv."MASP Shoe Key"."MASP Shoe"
 											x."Frac Pressure at Deepest Shoe" = "*"("*"(x.mk_inv."MASP Shoe Key"."Deepest Exposed Shoe Below This Shoe - RKB TVD (Ft)", x.mk_inv."MASP Shoe Key"."Frac Gradient at Deepest Exposed Shoe (ppg)"), x.mk_inv."MASP Shoe Key"."Constant")
 
-	
- 
+
+
 
 								""";
 	}

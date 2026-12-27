@@ -136,13 +136,13 @@ public class SchExpCsv extends SchExp {
         }
         xx.list(
             (File dir, String name) -> name.endsWith("." + ext));
-        var e = (en);
+        var e = en;
         col.getEns().add(e);
         for (var c0 : rows) {
           if (c0 == null) continue;
           var c = c0; // .replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
           var d = c;
-          var att = Att.Att((en), d);
+          var att = Att.Att(en, d);
           col.atts().put(att, new Pair<>(e, vc));
         }
       } catch (Exception ex) {
@@ -162,7 +162,7 @@ public class SchExpCsv extends SchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (SchExpCsv) obj;
     if (!Objects.equals(options, other.options)) {
       return false;

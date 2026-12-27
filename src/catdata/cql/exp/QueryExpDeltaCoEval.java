@@ -75,7 +75,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof QueryExpDeltaCoEval other)) return false;
+    if (obj == null || !(obj instanceof QueryExpDeltaCoEval other)) return false;
     if (!Objects.equals(F, other.F)) {
       return false;
     }
@@ -211,7 +211,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
     Map<String, Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>>>
         isos = new THashMap<>();
-    var v = ("v");
+    var v = "v";
     Map<
             String,
             Map<
@@ -275,7 +275,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
       for (var en1 : J.schema().ens) {
         for (var id : J.algebra().en(en1)) {
-          fr.put(("gen" + iso.first.get(id)), Chc.inLeft(en1));
+          fr.put("gen" + iso.first.get(id), Chc.inLeft(en1));
         }
       }
 
@@ -300,7 +300,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
           set.addAll(set2);
         }
         if (u == null) {
-          var vv = ("sk" + skidx);
+          var vv = "sk" + skidx;
           fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
           iso2.first.put(p, skidx);
           iso2.second.put(skidx, p);
@@ -308,7 +308,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
           surjX.put(Term.Sk(p), Term.Sk(vv));
           // surjective on attributes
         } else {
-          var vv = ("sk" + skidx);
+          var vv = "sk" + skidx;
           fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
           iso2.first.put(p, skidx);
           iso2.second.put(skidx, p);
@@ -405,7 +405,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
         Function<Pair<String, Integer>, String> genf =
             p -> {
               Integer y1 = iso1.first.get(p);
-              return ("gen" + y1);
+              return "gen" + y1;
             };
         Integer u0;
         if (u.getValue().left) {
@@ -439,7 +439,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
                           + "\n\n"
                           + isos2);
                 }
-                return ("sk" + y1);
+                return "sk" + y1;
               };
 
           Term<String, String, Sym, Fk, Att, String, String> tt = y.mapGenSk(genf, skf);
@@ -465,7 +465,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
       Function<Pair<String, Integer>, String> genf =
           p -> {
             Integer y1 = iso1.first.get(p);
-            return ("gen" + y1);
+            return "gen" + y1;
           };
 
       Term<String, String, Sym, Fk, Att, String, ?> tz = s.mapGen(genf);

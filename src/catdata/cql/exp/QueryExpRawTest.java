@@ -428,7 +428,6 @@ class QueryExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       var e = query(QUERY);
       QueryExpVisitor<String, Unit, RuntimeException> v = mock(QueryExpVisitor.class);

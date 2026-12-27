@@ -222,7 +222,6 @@ class CoprodInstanceTest {
       return driver;
     }
 
-    @SuppressWarnings("unchecked")
     private Instance<
             String,
             String,

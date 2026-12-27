@@ -9,7 +9,7 @@ public class ApgPreTerm {
 
   @Override
   public String toString() {
-    if (str != null & ty == null) {
+    if (str != null && ty == null) {
       return str;
     }
     if (str != null) {
@@ -122,7 +122,7 @@ public class ApgPreTerm {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ApgPreTerm) obj;
     if (!Objects.equals(inj, other.inj)) {
       return false;

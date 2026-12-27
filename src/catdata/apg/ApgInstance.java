@@ -212,7 +212,7 @@ public class ApgInstance<L, E> implements Semantics {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     ApgInstance<?, ?> other = (ApgInstance<?, ?>) obj;
     if (!Objects.equals(Es, other.Es)) {
       return false;

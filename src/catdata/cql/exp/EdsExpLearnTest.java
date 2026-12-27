@@ -157,7 +157,6 @@ class EdsExpLearnTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       EdsExpVisitor<String, Unit, RuntimeException> v = mock(EdsExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

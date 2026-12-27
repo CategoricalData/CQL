@@ -100,14 +100,14 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       xxx.put("c", Chc.inLeft(relMap.ens.get(en)));
       ens.put(en, new Triple<>(xxx, eqs, ops));
       atts.put(
-          subatt, Chc.inLeft(Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen(("c")))));
+          subatt, Chc.inLeft(Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen("c"))));
     }
     for (var fk : srcR.fks.entrySet()) {
-      var enX = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
+      var enX = fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second;
       LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
 
-      ctx.put(("rs"), Chc.inLeft(relMap.ens.get(fk.getValue().first)));
-      ctx.put(("rt"), Chc.inLeft(relMap.ens.get(fk.getValue().second)));
+      ctx.put("rs", Chc.inLeft(relMap.ens.get(fk.getValue().first)));
+      ctx.put("rt", Chc.inLeft(relMap.ens.get(fk.getValue().second)));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
       var p = relMap.fks.get(fk.getKey());
@@ -117,18 +117,18 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       Term<String, String, Sym, Fk, Att, String, String> term2 = null;
       String first = null;
       for (var fk2 : p.second) {
-        var en2 = (fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second);
+        var en2 = fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second;
         if (first == null) {
           first = en2;
         }
-        ctx.put(("r" + i), Chc.inLeft(en2));
+        ctx.put("r" + i, Chc.inLeft(en2));
         var subfk1 = Fk.Fk(en2, "subject");
         var subfk2 = Fk.Fk(en2, "object");
 
         Term<String, String, Sym, Fk, Att, String, String> newterm =
-            Term.Fk(subfk1, Term.Gen(("r" + i)));
+            Term.Fk(subfk1, Term.Gen("r" + i));
         Term<String, String, Sym, Fk, Att, String, String> newterm2 =
-            Term.Fk(subfk2, Term.Gen(("r" + i)));
+            Term.Fk(subfk2, Term.Gen("r" + i));
 
         if (term != null) {
           eqs.add(new Eq<>(null, term2, newterm));
@@ -141,28 +141,28 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
       if (p.second.size() > 0) {
         eqs.add(
-            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen(("r0"))), Term.Gen(("rs"))));
+            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen("r0")), Term.Gen("rs")));
 
-        eqs.add(new Eq<>(null, term2, Term.Gen(("rt"))));
+        eqs.add(new Eq<>(null, term2, Term.Gen("rt")));
       }
 
       ens.put(enX, new Triple<>(ctx, eqs, ops));
 
       fks.put(
           Fk.Fk(enX, "subject"),
-          new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
+          new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
 
       fks.put(
-          Fk.Fk(enX, "object"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rt"))), ops));
+          Fk.Fk(enX, "object"), new Pair<>(Collections.singletonMap("c", Term.Gen("rt")), ops));
 
       fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
       fks2.put(Fk.Fk(enX, "object"), Collections.emptyMap());
     }
     for (var att : srcR.atts.entrySet()) {
-      var enX = (att.getKey().str + "_" + att.getValue().first);
+      var enX = att.getKey().str + "_" + att.getValue().first;
       LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
 
-      ctx.put(("rs"), Chc.inLeft(relMap.ens.get(att.getValue().first)));
+      ctx.put("rs", Chc.inLeft(relMap.ens.get(att.getValue().first)));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
       var p =
@@ -179,18 +179,18 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       Term<String, String, Sym, Fk, Att, String, String> term2 = null;
       String first = null;
       for (var fk2 : xxx) {
-        var en2 = (fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second);
+        var en2 = fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second;
         if (first == null) {
           first = en2;
         }
-        ctx.put(("r" + i), Chc.inLeft(en2));
+        ctx.put("r" + i, Chc.inLeft(en2));
         var subfk1 = Fk.Fk(en2, "subject");
         var subfk2 = Fk.Fk(en2, "object");
 
         Term<String, String, Sym, Fk, Att, String, String> newterm =
-            Term.Fk(subfk1, Term.Gen(("r" + i)));
+            Term.Fk(subfk1, Term.Gen("r" + i));
         Term<String, String, Sym, Fk, Att, String, String> newterm2 =
-            Term.Fk(subfk2, Term.Gen(("r" + i)));
+            Term.Fk(subfk2, Term.Gen("r" + i));
 
         if (term != null) {
           eqs.add(new Eq<>(null, term2, newterm));
@@ -203,14 +203,14 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
       if (xxx.size() > 0) {
         eqs.add(
-            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen(("r0"))), Term.Gen(("rs"))));
+            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen("r0")), Term.Gen("rs")));
 
-        eqs.add(new Eq<>(null, term2, Term.Gen(("rt"))));
+        eqs.add(new Eq<>(null, term2, Term.Gen("rt")));
       }
 
       Att a = Util.get0(p.third.atts());
-      var en2 = (a.str + "_" + dstR.atts.get(a).first);
-      ctx.put(("rt"), Chc.inLeft(en2));
+      var en2 = a.str + "_" + dstR.atts.get(a).first;
+      ctx.put("rt", Chc.inLeft(en2));
 
       var att2 = Att.Att(en2, "object");
 
@@ -218,10 +218,10 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
       fks.put(
           Fk.Fk(enX, "subject"),
-          new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
+          new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
 
       fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
-      atts.put(Att.Att(enX, "object"), Chc.inLeft(Term.Att(att2, Term.Gen(("rt")))));
+      atts.put(Att.Att(enX, "object"), Chc.inLeft(Term.Att(att2, Term.Gen("rt"))));
     }
 
     return new Query<>(
@@ -236,7 +236,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (QueryExpMapToSpanQuery) obj;
     if (!Objects.equals(map, other.map)) {
       return false;

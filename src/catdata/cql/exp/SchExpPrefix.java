@@ -59,13 +59,13 @@ public final class SchExpPrefix extends SchExp {
     Map<Att, Pair<String, String>> atts = new THashMap<>(old.atts.size(), 2);
     Map<Fk, Pair<String, String>> fks = new THashMap<>(old.fks.size(), 2);
     for (var en : old.ens) {
-      var en2 = (dom + en);
+      var en2 = dom + en;
       ens.add(en2);
       for (var att : old.attsFrom(en)) {
         atts.put(Att.Att(en2, att.str), new Pair<>(en2, old.atts.get(att).second));
       }
       for (var fk : old.fksFrom(en)) {
-        fks.put(Fk.Fk(en2, fk.str), new Pair<>(en2, (dom + old.fks.get(fk).second)));
+        fks.put(Fk.Fk(en2, fk.str), new Pair<>(en2, dom + old.fks.get(fk).second));
       }
     }
 
@@ -81,19 +81,19 @@ public final class SchExpPrefix extends SchExp {
           eq.second.map(
               w -> w,
               w -> w,
-              fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
-              att -> Att.Att((dom + old.atts.get(att).first), att.str),
+              fk -> Fk.Fk(dom + old.fks.get(fk).first, fk.str),
+              att -> Att.Att(dom + old.atts.get(att).first, att.str),
               Util::abort,
               Util::abort);
       Term<String, String, Sym, Fk, Att, Void, Void> b =
           eq.third.map(
               w -> w,
               w -> w,
-              fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
-              att -> Att.Att((dom + old.atts.get(att).first), att.str),
+              fk -> Fk.Fk(dom + old.fks.get(fk).first, fk.str),
+              att -> Att.Att(dom + old.atts.get(att).first, att.str),
               Util::abort,
               Util::abort);
-      eqs.add(new Triple<>(new Pair<>(eq.first.first, (dom + eq.first.second)), a, b));
+      eqs.add(new Triple<>(new Pair<>(eq.first.first, dom + eq.first.second), a, b));
     }
 
     DP<String, String, Sym, Fk, Att, Void, Void> dp =
@@ -118,7 +118,7 @@ public final class SchExpPrefix extends SchExp {
                     k.getKey(),
                     k.getValue().left
                         ? Chc.inLeft(k.getValue().l)
-                        : Chc.inRight((dom + k.getValue().r)));
+                        : Chc.inRight(dom + k.getValue().r));
               }
             }
 
@@ -126,16 +126,16 @@ public final class SchExpPrefix extends SchExp {
                 lhs.map(
                     w -> w,
                     w -> w,
-                    fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
-                    att -> Att.Att((dom + old.atts.get(att).first), att.str),
+                    fk -> Fk.Fk(dom + old.fks.get(fk).first, fk.str),
+                    att -> Att.Att(dom + old.atts.get(att).first, att.str),
                     Util::abort,
                     Util::abort);
             Term<String, String, Sym, Fk, Att, Object, Object> b =
                 rhs.map(
                     w -> w,
                     w -> w,
-                    fk -> Fk.Fk((dom + old.fks.get(fk).first), fk.str),
-                    att -> Att.Att((dom + old.atts.get(att).first), att.str),
+                    fk -> Fk.Fk(dom + old.fks.get(fk).first, fk.str),
+                    att -> Att.Att(dom + old.atts.get(att).first, att.str),
                     Util::abort,
                     Util::abort);
 
@@ -153,7 +153,7 @@ public final class SchExpPrefix extends SchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (SchExpPrefix) obj;
     if (!Objects.equals(dom, other.dom)) {
       return false;

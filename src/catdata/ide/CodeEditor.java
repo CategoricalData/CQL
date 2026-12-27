@@ -118,7 +118,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
           && !temp.equals("\n")) {
         i++;
       }
-      
+
       // int selectionEnd = content.length() + selectionStart;
       return content.substring(0, i);
     } catch (StringIndexOutOfBoundsException e) {
@@ -140,8 +140,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
         showGotoDialog();
       }
   }
-  
-  
+
+
 
   public void showGotoDialog() {
     var panel = new JPanel(new BorderLayout());
@@ -899,7 +899,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     try {
       setCaretPos(
           topArea.getDocument().getDefaultRootElement().getElement(line - 1).getStartOffset()
-              + (col - 1));
+              + col - 1);
     } catch (Exception ex) {
     }
   }
@@ -964,7 +964,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
             null,
             new Object[] {"Yes", "No"},
             "No");
-    return (choice != JOptionPane.YES_OPTION);
+    return choice != JOptionPane.YES_OPTION;
   }
 
   public void optionsHaveChanged() {
@@ -1155,7 +1155,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   }
 
   private boolean nodeEq(DefaultMutableTreeNode m, DefaultMutableTreeNode n) {
-    if (!n.getUserObject().equals(m.getUserObject()) || (m.getChildCount() != n.getChildCount())) {
+    if (!n.getUserObject().equals(m.getUserObject()) || m.getChildCount() != n.getChildCount()) {
       return false;
     }
     var e1 = m.children();
@@ -1291,13 +1291,13 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     public int hashCode() {
       final int prime = 31;
       int result = 1;
-      return prime * result + (s.hashCode());
+      return prime * result + s.hashCode();
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (TreeLabel) obj;
       return !s.equals(other.s) ? false : true;
     }

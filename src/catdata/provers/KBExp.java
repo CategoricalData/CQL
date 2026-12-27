@@ -183,7 +183,7 @@ public interface KBExp<C, V> {
     synchronized (pred) {
       if (isVar()) {
         if (!pred.get(o).containsKey(this)) {
-          pred.get(o).put(this, (new THashSet<>()));
+          pred.get(o).put(this, new THashSet<>());
           return true;
         }
         return false;
@@ -194,15 +194,15 @@ public interface KBExp<C, V> {
         throw new RuntimeException("Anomaly: " + o + " not in " + Util.sep(pred, " -> ", "\n"));
       }
       if (!pred.get(o).containsKey(this)) {
-        pred.get(o).put(this, (new THashSet<>()));
+        pred.get(o).put(this, new THashSet<>());
         ret = true;
       }
       var z = fn.get(this.f()).first;
       var it = z.iterator();
       for (var arg : getArgs()) {
         var x = it.next();
-        ret = arg.allSubExps0(fn, x, pred) | ret;
-        ret = pred.get(x).get(arg).add(this) | ret;
+        ret = arg.allSubExps0(fn, x, pred) || ret;
+        ret = pred.get(x).get(arg).add(this) || ret;
       }
       return ret;
     }

@@ -7,7 +7,7 @@ public class KBHorn {
   public static final String _eq = "_eq";
   public static final String _not = "_not";
   public static final String _or = "_or";
-  public static final String[] reserved = new String[] {_false, _true, _eq, _not, _or};
+  public static final String[] reserved = {_false, _true, _eq, _not, _or};
 
   // private static KBExp falseAtom, trueAtom;
   /*

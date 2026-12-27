@@ -11,7 +11,7 @@ import java.util.Comparator;
  */
 public class AlphanumComparator implements Comparator<Object> {
   private static final boolean isDigit(char ch) {
-    return ((ch >= 48) && (ch <= 57));
+    return ch >= 48 && ch <= 57;
   }
 
   /** Length of string is passed in for improved efficiency (only need to calculate it once) */
@@ -42,7 +42,7 @@ public class AlphanumComparator implements Comparator<Object> {
     var s1 = s1o.toString();
     var s2 = s2o.toString();
 
-    if ((s1 == null) || (s2 == null)) {
+    if (s1 == null || s2 == null) {
       return 0;
     }
 

@@ -141,7 +141,6 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   }
   ;
 
-  @SuppressWarnings("hiding")
   private Object iso1(Object obj, Ty ty) {
     // if (I.schema().typeSide.js.java_tys.containsKey(ty)) {
     // String ty2 = I.schema().typeSide.js.java_tys.get(ty);

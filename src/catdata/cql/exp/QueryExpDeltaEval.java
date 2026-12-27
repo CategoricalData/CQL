@@ -63,14 +63,14 @@ public final class QueryExpDeltaEval extends QueryExp {
   public int hashCode() {
     final int prime = 3;
     int result = 1;
-    result = prime * result + ((F == null) ? 0 : F.hashCode());
-    return prime * result + ((options == null) ? 0 : options.hashCode());
+    result = prime * result + (F == null ? 0 : F.hashCode());
+    return prime * result + (options == null ? 0 : options.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof QueryExpDeltaEval other)) return false;
+    if (obj == null || !(obj instanceof QueryExpDeltaEval other)) return false;
     if (!Objects.equals(F, other.F)) {
       return false;
     }
@@ -130,7 +130,7 @@ public final class QueryExpDeltaEval extends QueryExp {
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
-    var v = ("v");
+    var v = "v";
     for (var en : F0.src.ens) {
       LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
       fr.put(v, Chc.inLeft(F0.ens.get(en)));

@@ -221,7 +221,6 @@ class PragmaExpBitsyTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
     var e = new PragmaExpBitsy(List.of());
     PragmaExpVisitor<String, Unit, RuntimeException> v = mock(PragmaExpVisitor.class);

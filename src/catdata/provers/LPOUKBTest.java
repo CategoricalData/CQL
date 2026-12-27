@@ -29,7 +29,6 @@ class LPOUKBTest {
 
   private TypeSide<String, Sym> typeside;
 
-  @SuppressWarnings("unchecked")
   private DP<String, Void, Sym, Void, Void, Void, Void> dp(String options) throws Exception {
     var d =
         new CqlMultiDriver(
@@ -107,7 +106,6 @@ class LPOUKBTest {
   @Nested
   class Subsumption {
 
-    @SuppressWarnings("unchecked")
     private DP<String, Void, Sym, Void, Void, Void, Void> dp(String equations, String options)
         throws Exception {
       var d =
@@ -192,7 +190,6 @@ class LPOUKBTest {
      * prove nothing, and the prover says so instead of answering that the terms are not equal.
      */
     @Test
-    @SuppressWarnings("unchecked")
     void cannotSayTwoTermsDifferWhileAnEquationHasAVariableOnOneSide() throws Exception {
       var d =
           run(

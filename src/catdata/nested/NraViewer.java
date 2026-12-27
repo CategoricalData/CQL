@@ -224,7 +224,7 @@ public class NraViewer {
     Map<NRel, Set<Map>> ret = new HashMap<>();
     ret.put(t, s);
 
-    int[] ref = new int[] {0};
+    int[] ref = {0};
     while (true) {
       Map<NRel, Set<Map>> ret2 = new HashMap<>();
       for (var e : ret.entrySet()) {
@@ -325,7 +325,6 @@ public class NraViewer {
       r++;
     }
 
-    @SuppressWarnings("serial")
     JTable tbl =
         new JTable(rowData, colNames) {
           @Override
@@ -482,9 +481,9 @@ public class NraViewer {
   static final Parser<Integer> NUMBER = IntegerLiteral.PARSER.map(Integer::valueOf);
 
   private static final String[] ops =
-      new String[] {",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^", "|"};
+      {",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^", "|"};
 
-  private static final String[] res = new String[] {"set", "string"};
+  private static final String[] res = {"set", "string"};
 
   private static final Terminals RESERVED = Terminals.caseSensitive(ops, res);
 

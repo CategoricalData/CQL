@@ -105,7 +105,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 	case "timestamp_with_timezone" -> Types.TIMESTAMP_WITH_TIMEZONE;
 	default -> throw new RuntimeException("Unknown sql type: " + s);
 	};
-   
+
   }
 
   /**
@@ -162,134 +162,134 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 
   public static Map<String, String> jts() {
     Map<String, String> m = new THashMap<>(32);
-    m.put(("Longvarbinary"), "java.util.Optional"); // TODO cql
-    m.put(("Varbinary"), "java.util.Optional"); // TODO cql
-    m.put(("Binary"), "java.util.Optional"); // TODO cql
-    m.put(("Bigint"), "java.util.Optional");
-    m.put(("Boolean"), "java.util.Optional");
-    m.put(("Bit"), "java.util.Optional");
-    m.put(("Char"), "java.util.Optional"); // TODO cql
-    m.put(("Double"), "java.util.Optional");
-    m.put(("Double precision"), "java.util.Optional");
-    m.put(("Decimal"), "java.util.Optional");
-    m.put(("Numeric"), "java.util.Optional");
-    m.put(("Float"), "java.util.Optional");
-    m.put(("Real"), "java.util.Optional");
-    m.put(("Integer"), "java.util.Optional");
-    m.put(("Smallint"), "java.util.Optional");
-    m.put(("Tinyint"), "java.util.Optional");
-    m.put(("Text"), "java.util.Optional");
-    m.put(("Nvarchar"), "java.util.Optional");
-    m.put(("Varchar"), "java.util.Optional");
-    m.put(("Longvarchar"), "java.util.Optional");
-    m.put(("String"), "java.util.Optional");
-    m.put(("Custom"), "java.util.Optional");
-    m.put(("Blob"), "java.util.Optional");
-    m.put(("Clob"), "java.util.Optional");
-    m.put(("Other"), "java.util.Optional");
-    m.put(("Date"), "java.util.Optional");
-    m.put(("Time"), "java.util.Optional");
-    m.put(("Timestamp"), "java.util.Optional");
+    m.put("Longvarbinary", "java.util.Optional"); // TODO cql
+    m.put("Varbinary", "java.util.Optional"); // TODO cql
+    m.put("Binary", "java.util.Optional"); // TODO cql
+    m.put("Bigint", "java.util.Optional");
+    m.put("Boolean", "java.util.Optional");
+    m.put("Bit", "java.util.Optional");
+    m.put("Char", "java.util.Optional"); // TODO cql
+    m.put("Double", "java.util.Optional");
+    m.put("Double precision", "java.util.Optional");
+    m.put("Decimal", "java.util.Optional");
+    m.put("Numeric", "java.util.Optional");
+    m.put("Float", "java.util.Optional");
+    m.put("Real", "java.util.Optional");
+    m.put("Integer", "java.util.Optional");
+    m.put("Smallint", "java.util.Optional");
+    m.put("Tinyint", "java.util.Optional");
+    m.put("Text", "java.util.Optional");
+    m.put("Nvarchar", "java.util.Optional");
+    m.put("Varchar", "java.util.Optional");
+    m.put("Longvarchar", "java.util.Optional");
+    m.put("String", "java.util.Optional");
+    m.put("Custom", "java.util.Optional");
+    m.put("Blob", "java.util.Optional");
+    m.put("Clob", "java.util.Optional");
+    m.put("Other", "java.util.Optional");
+    m.put("Date", "java.util.Optional");
+    m.put("Time", "java.util.Optional");
+    m.put("Timestamp", "java.util.Optional");
     // the remaining JDBC types, so that every java.sql.Types constant has a type
-    m.put(("Array"), "java.util.Optional");
-    m.put(("Datalink"), "java.util.Optional");
-    m.put(("Distinct"), "java.util.Optional");
-    m.put(("Java_object"), "java.util.Optional");
-    m.put(("Longnvarchar"), "java.util.Optional");
-    m.put(("Nchar"), "java.util.Optional");
-    m.put(("Nclob"), "java.util.Optional");
-    m.put(("Null"), "java.util.Optional");
-    m.put(("Ref"), "java.util.Optional");
-    m.put(("Ref_cursor"), "java.util.Optional");
-    m.put(("Rowid"), "java.util.Optional");
-    m.put(("Sqlxml"), "java.util.Optional");
-    m.put(("Struct"), "java.util.Optional");
-    m.put(("Time_with_timezone"), "java.util.Optional");
-    m.put(("Timestamp_with_timezone"), "java.util.Optional");
+    m.put("Array", "java.util.Optional");
+    m.put("Datalink", "java.util.Optional");
+    m.put("Distinct", "java.util.Optional");
+    m.put("Java_object", "java.util.Optional");
+    m.put("Longnvarchar", "java.util.Optional");
+    m.put("Nchar", "java.util.Optional");
+    m.put("Nclob", "java.util.Optional");
+    m.put("Null", "java.util.Optional");
+    m.put("Ref", "java.util.Optional");
+    m.put("Ref_cursor", "java.util.Optional");
+    m.put("Rowid", "java.util.Optional");
+    m.put("Sqlxml", "java.util.Optional");
+    m.put("Struct", "java.util.Optional");
+    m.put("Time_with_timezone", "java.util.Optional");
+    m.put("Timestamp_with_timezone", "java.util.Optional");
 
     return m;
   }
 
   private static Map<String, String> jps() {
-    var m = (new THashMap<String, String>(32));
+    var m = new THashMap<String, String>(32);
 
     final var ID =
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(x) } else { return java.util.Optional.empty() } }";
 
-    m.put(("Longvarbinary"), ID); // TODO CQL
-    m.put(("Varbinary"), ID); // TODO CQL
-    m.put(("Binary"), ID); // TODO CQL
-    m.put(("Clob"), ID);
-    m.put(("Date"), ID); // java.sql.Date.valueOf(input[0])");
+    m.put("Longvarbinary", ID); // TODO CQL
+    m.put("Varbinary", ID); // TODO CQL
+    m.put("Binary", ID); // TODO CQL
+    m.put("Clob", ID);
+    m.put("Date", ID); // java.sql.Date.valueOf(input[0])");
     m.put(
-        ("Time"),
+        "Time",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(java.sql.Time.valueOf(x)) } else { return java.util.Optional.empty() } }");
     m.put(
-        ("Timestamp"),
+        "Timestamp",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(java.sql.Timestamp.valueOf(x)) } else { return java.util.Optional.empty() } } ");
     m.put(
-        ("Bigint"),
+        "Bigint",
         " x => { if (!(x.toLowerCase() === \"null\" )) { return java.util.Optional.of(new java.lang.Long(x)) } else { return java.util.Optional.empty() } } ");
     m.put(
-        ("Boolean"),
+        "Boolean",
         "x => { if (!(x.toLowerCase() === \"null\" )) { return java.util.Optional.of(new java.lang.Boolean(x.toLowerCase())) } else { return java.util.Optional.empty() } } ");
-    m.put(("Char"), ID); // TODO cql
+    m.put("Char", ID); // TODO cql
     m.put(
-        ("Bit"),
+        "Bit",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.lang.Boolean(x)) } else { return java.util.Optional.empty() } }");
     m.put(
-        ("Double"),
+        "Double",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.lang.Double(x)) } else { return java.util.Optional.empty() } }");
     m.put(
-        ("Double precision"),
+        "Double precision",
         " x => { if ( (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.lang.Double(x)) } else { return java.util.Optional.empty() } } ");
     m.put(
-        ("Numeric"),
+        "Numeric",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.math.BigDecimal(x))} else { java.util.Optional.empty() } }");
     m.put(
-        ("Decimal"),
+        "Decimal",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.math.BigDecimal(x))} else { java.util.Optional.empty() } }");
     m.put(
-        ("Real"),
+        "Real",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.lang.Double(x))} else { return java.util.Optional.empty() } }");
     m.put(
-        ("Float"),
+        "Float",
         "x => { if (!(x.toLowerCase() === \"null\")) { return  java.util.Optional.of(new java.lang.Double(x))} else { return java.util.Optional.empty() } }");
     m.put(
-        ("Integer"),
+        "Integer",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(new java.lang.Integer(x)) } else { return java.util.Optional.empty() } }");
     m.put(
-        ("Tinyint"),
+        "Tinyint",
         "x => { if (!(x.toLowerCase( )=== \"null\")) { return java.util.Optional.of(new java.lang.Integer(x)) } else { return java.util.Optional.empty() } } ");
     m.put(
-        ("Smallint"),
+        "Smallint",
         "x => { if (!(x.toLowerCase() ===\"null\")) { return java.util.Optional.of(new java.lang.Integer(x)) } else { return ava.util.Optional.empty() } }");
-    m.put(("Text"), ID);
-    m.put(("String"), ID);
-    m.put(("Nvarchar"), ID);
-    m.put(("Varchar"), ID);
-    m.put(("Longvarchar"), ID);
-    m.put(("Custom"), ID);
-    m.put(("Other"), ID);
-    m.put(("Blob"), ID);
-    m.put(("Array"), ID);
-    m.put(("Datalink"), ID);
-    m.put(("Distinct"), ID);
-    m.put(("Java_object"), ID);
-    m.put(("Longnvarchar"), ID);
-    m.put(("Nchar"), ID);
-    m.put(("Nclob"), ID);
-    m.put(("Null"), ID);
-    m.put(("Ref"), ID);
-    m.put(("Ref_cursor"), ID);
-    m.put(("Rowid"), ID);
-    m.put(("Sqlxml"), ID);
-    m.put(("Struct"), ID);
+    m.put("Text", ID);
+    m.put("String", ID);
+    m.put("Nvarchar", ID);
+    m.put("Varchar", ID);
+    m.put("Longvarchar", ID);
+    m.put("Custom", ID);
+    m.put("Other", ID);
+    m.put("Blob", ID);
+    m.put("Array", ID);
+    m.put("Datalink", ID);
+    m.put("Distinct", ID);
+    m.put("Java_object", ID);
+    m.put("Longnvarchar", ID);
+    m.put("Nchar", ID);
+    m.put("Nclob", ID);
+    m.put("Null", ID);
+    m.put("Ref", ID);
+    m.put("Ref_cursor", ID);
+    m.put("Rowid", ID);
+    m.put("Sqlxml", ID);
+    m.put("Struct", ID);
     m.put(
-        ("Time_with_timezone"),
+        "Time_with_timezone",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(java.time.OffsetTime.parse(x)) } else { return java.util.Optional.empty() } }");
     m.put(
-        ("Timestamp_with_timezone"),
+        "Timestamp_with_timezone",
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(java.time.OffsetDateTime.parse(x)) } else { return java.util.Optional.empty() } }");
 
     return m;
@@ -581,9 +581,9 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
-    var x = ("x");
-    var y = ("y");
-    var z = ("z");
+    var x = "x";
+    var y = "y";
+    var z = "z";
     Term<String, String, Sym, Fk, Att, Void, Void> t = SqlTypeSide.t.convert();
     Term<String, String, Sym, Fk, Att, Void, Void> f = SqlTypeSide.f.convert();
 

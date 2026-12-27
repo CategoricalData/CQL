@@ -141,7 +141,6 @@ class TalgSimplifierTest {
 
     private static final Sym F = Sym.Sym("f", new Pair<>(List.of("String"), "String"));
 
-    @SuppressWarnings("unchecked")
     private Pair<
             Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>,
             TalgSimplifier<String, String, Sym, Fk, Att, String, String, Integer, Object>>
@@ -149,7 +148,6 @@ class TalgSimplifierTest {
       return simplifier(Integer.MAX_VALUE);
     }
 
-    @SuppressWarnings("unchecked")
     private Pair<
             Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>,
             TalgSimplifier<String, String, Sym, Fk, Att, String, String, Integer, Object>>

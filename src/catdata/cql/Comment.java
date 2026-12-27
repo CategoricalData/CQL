@@ -25,7 +25,7 @@ public class Comment implements Semantics {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (Comment) obj;
     if (!Objects.equals(comment, other.comment)) {
       return false;

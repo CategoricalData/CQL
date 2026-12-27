@@ -58,7 +58,7 @@ public final class InstExpDelta<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpDelta<?, ?, ?, ?> other = (InstExpDelta<?, ?, ?, ?>) obj;
     if (!Objects.equals(F, other.F)) {
       return false;

@@ -84,7 +84,6 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
     return ret;
   }
 
-  @SuppressWarnings("unchecked")
   @Override
   public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     if (isC) {
@@ -129,7 +128,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       			// continue;
       			// }
       */
-      if ((as.isEmpty() && es.isEmpty()) || as.isEmpty() || (as.size() + es.size() > 2)) {
+      if (as.isEmpty() && es.isEmpty() || as.isEmpty() || as.size() + es.size() > 2) {
         continue;
       }
       var allEqs1 = mkW(as, i.schema());
@@ -396,7 +395,7 @@ private boolean tauto(
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (EdsExpAll) obj;
     return Objects.equals(I, other.I) && Objects.equals(T, other.T);
   }

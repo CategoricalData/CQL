@@ -51,7 +51,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (EdsExpRaw) obj;
     if (!Objects.equals(eds, other.eds)) {
       return false;
@@ -265,7 +265,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (EdExpRaw) obj;
       if (!Objects.equals(As, other.As)) {
         return false;
@@ -391,12 +391,12 @@ public class EdsExpRaw extends EdsExp implements Raw {
       for (var p : As) {
         var gen = p.first;
         var ty = p.second;
-        var tt = (ty);
-        if (col.getEns().contains((ty))) {
-          As0.put((gen), Chc.inRight((ty)));
-          As1.put(gen, Chc.inRight((ty)));
+        var tt = ty;
+        if (col.getEns().contains(ty)) {
+          As0.put(gen, Chc.inRight(ty));
+          As1.put(gen, Chc.inRight(ty));
         } else if (col.tys().contains(tt)) {
-          As0.put((gen), Chc.inLeft(tt));
+          As0.put(gen, Chc.inLeft(tt));
           As1.put(gen, Chc.inLeft(tt));
         } else {
           throw new RuntimeException(

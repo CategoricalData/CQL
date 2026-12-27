@@ -43,7 +43,7 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpDiff<?, ?, ?, ?, ?, ?, ?> other = (InstExpDiff<?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

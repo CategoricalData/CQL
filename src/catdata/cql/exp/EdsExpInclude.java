@@ -68,12 +68,12 @@ public final class EdsExpInclude extends EdsExp {
       CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
 
-    var o = ("old");
-    var n = ("new");
+    var o = "old";
+    var n = "new";
 
     for (var en : base.ens) {
-      Map<String, Chc<String, String>> as = Collections.singletonMap(o, Chc.inRight((old + en)));
-      Map<String, Chc<String, String>> es = Collections.singletonMap(n, Chc.inRight((nw + en)));
+      Map<String, Chc<String, String>> as = Collections.singletonMap(o, Chc.inRight(old + en));
+      Map<String, Chc<String, String>> es = Collections.singletonMap(n, Chc.inRight(nw + en));
       Set<
               Pair<
                   Term<String, String, Sym, Fk, Att, Void, Void>,
@@ -82,14 +82,14 @@ public final class EdsExpInclude extends EdsExp {
       for (var fk : base.fksFrom(en)) {
         ewh.add(
             new Pair<>(
-                Term.Fk(Fk.Fk((old + en), fk.str), Term.Var(o)),
-                Term.Fk(Fk.Fk((nw + en), fk.str), Term.Var(n))));
+                Term.Fk(Fk.Fk(old + en, fk.str), Term.Var(o)),
+                Term.Fk(Fk.Fk(nw + en, fk.str), Term.Var(n))));
       }
       for (var att : base.attsFrom(en)) {
         ewh.add(
             new Pair<>(
-                Term.Att(Att.Att((old + en), att.str), Term.Var(o)),
-                Term.Att(Att.Att((nw + en), att.str), Term.Var(n))));
+                Term.Att(Att.Att(old + en, att.str), Term.Var(o)),
+                Term.Att(Att.Att(nw + en, att.str), Term.Var(n))));
       }
 
       ret.add(new ED(as, es, Collections.emptySet(), ewh, false, op));
@@ -111,7 +111,7 @@ public final class EdsExpInclude extends EdsExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (EdsExpInclude) obj;
     if (!Objects.equals(nw, other.nw)) {
       return false;

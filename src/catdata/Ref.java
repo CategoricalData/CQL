@@ -66,7 +66,7 @@ public class Ref<X> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Ref<?> other = (Ref<?>) obj;
     if (var != other.var) return false;
     if (!Objects.equals(x, other.x)) {

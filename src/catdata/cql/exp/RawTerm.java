@@ -31,7 +31,7 @@ public final class RawTerm {
 
   @Override
   public String toString() {
-    final var str = (annotation == null ? "" : "@" + annotation);
+    final var str = annotation == null ? "" : "@" + annotation;
     if (args.isEmpty()) {
       return Util.maybeQuote(head) + str;
     }
@@ -55,7 +55,7 @@ public final class RawTerm {
     final var str = "";
     if (args.isEmpty()) {
       if (head.toLowerCase().equals("null")) return "NULL";
-      return tick + (head) + tick + str;
+      return tick + head + tick + str;
     }
     if (args.size() == 1) {
       return tick + args.get(0) + tick + "." + tick + head + tick;
@@ -135,7 +135,7 @@ public final class RawTerm {
           String pre,
           CqlJs<String, Sym> js,
           Map<String, Chc<String, String>> vars) {
-    if (e.annotation != null && !col.tys().contains((e.annotation))) {
+    if (e.annotation != null && !col.tys().contains(e.annotation)) {
       throw new RuntimeException(
           pre + "Annotation " + e.annotation + " is not a type (" + col.tys() + ").");
     }
@@ -147,7 +147,7 @@ public final class RawTerm {
                 Map<String, Chc<String, String>>,
                 Chc<String, String>>>
         ret = new THashSet<>();
-    if (vars.keySet().contains(vv) && e.annotation == null && e.args.size() == 0) {
+    if (vars.containsKey(vv) && e.annotation == null && e.args.size() == 0) {
       Term<String, String, Sym, Fk, Att, String, String> ret1 = Term.Var(vv);
       if (expected != null) {
         Map<String, Chc<String, String>> ret2 = new THashMap<>();
@@ -171,7 +171,7 @@ public final class RawTerm {
           ret.add(new Triple<>(ret1, ret2, Chc.inLeft(ty)));
         }
       }
-    } else if (e.annotation == null && !(vars.keySet().contains(vv) && e.args.size() == 0)) {
+    } else if (e.annotation == null && !(vars.containsKey(vv) && e.args.size() == 0)) {
       for (var www : col.syms().entrySet()) {
         var ss = www.getKey();
         if (!ss.str.equals(e.head)) {
@@ -240,11 +240,11 @@ public final class RawTerm {
             var arg = e.args.get(i);
             Chc<String, String> ty = Chc.inLeft(col.syms().get(ss).first.get(i));
             var v = arg.head;
-            if (vars.keySet().contains(v)) {
+            if (vars.containsKey(v)) {
               if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
                 continue;
               } else if (!ret2.containsKey(v)) {
-                ret2.put((e.args.get(i).head), ty);
+                ret2.put(e.args.get(i).head, ty);
               }
             }
           }
@@ -275,9 +275,9 @@ public final class RawTerm {
           Term<String, String, Sym, Fk, Att, String, String> ret1 =
               Term.Fk(Fk.Fk(en, e.head), outcome.first);
           Map<String, Chc<String, String>> ret2 = new THashMap<>(outcome.second);
-          var v = (e.args.get(0).head);
+          var v = e.args.get(0).head;
           Chc<String, String> ty = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).first);
-          if (vars.keySet().contains(v)) {
+          if (vars.containsKey(v)) {
             if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
               continue;
             } else
@@ -286,7 +286,7 @@ public final class RawTerm {
           Chc<String, String> ret3 = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).second);
           Chc<String, String> argt = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).first);
 
-          if ((expected != null && !expected.equals(ret3)) || !argt.equals(outcome.third) || !Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
+          if (expected != null && !expected.equals(ret3) || !argt.equals(outcome.third) || !Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
           } else {
 		    ret.add(new Triple<>(ret1, ret2, ret3));
 		  }
@@ -309,9 +309,9 @@ public final class RawTerm {
           Term<String, String, Sym, Fk, Att, String, String> ret1 =
               Term.Att(Att.Att(en, e.head), outcome.first);
           Map<String, Chc<String, String>> ret2 = new THashMap<>(outcome.second);
-          var v = (e.args.get(0).head);
+          var v = e.args.get(0).head;
           Chc<String, String> ty = Chc.inRight(col.atts().get(Att.Att(en, e.head)).first);
-          if (vars.keySet().contains(v)) {
+          if (vars.containsKey(v)) {
             if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
               continue;
             } else
@@ -345,7 +345,7 @@ public final class RawTerm {
         ret.add(new Triple<>(ret1, new THashMap<>(), ret3));
       }
     } else if (e.args.isEmpty() && e.annotation != null) {
-      var ty = (e.annotation);
+      var ty = e.annotation;
       Term<String, String, Sym, Fk, Att, String, String> ret1 = Term.Obj(js.parse(ty, e.head), ty);
       Chc<String, String> ret3 = Chc.inLeft(ty);
       if (expected != null && !expected.equals(ret3)) {
@@ -468,7 +468,7 @@ public final class RawTerm {
         return Util.anomaly();
       }
       var msg = "Cannot infer a well-sorted term for " + f + ".\n";
-      if (!vars.contains((f.head)) && !isSymbolAll(col, f.head) && f.annotation == null) {
+      if (!vars.contains(f.head) && !isSymbolAll(col, f.head) && f.annotation == null) {
         msg += "Undefined (or not java-parseable) symbol: " + f.head + "\n";
         msg +=
             "\nAvailable symbols:\n\t"
@@ -500,7 +500,7 @@ public final class RawTerm {
         p : lhs) {
       for (var
           q : rhs) {
-        if (!Util.agreeOnOverlap(p.second, (q.second)) || !Util.agreeOnOverlap(p.second, (initial)) || !Util.agreeOnOverlap(q.second, (initial))) {
+        if (!Util.agreeOnOverlap(p.second, q.second) || !Util.agreeOnOverlap(p.second, initial) || !Util.agreeOnOverlap(q.second, initial)) {
           continue;
         }
         if (!p.third.equals(q.third)) {
@@ -525,7 +525,7 @@ public final class RawTerm {
     }
 
     if (ret.size() == 0) {
-      var e = (f == null) ? e0.toString() : (e0 + " = " + f);
+      var e = f == null ? e0.toString() : e0 + " = " + f;
       var msg = "Cannot infer a well-sorted term for " + e + ".\n";
       if (expected != null) {
         msg += "Expected sort: " + expected.toStringMash() + " (isType=" + expected.left + ")";
@@ -542,7 +542,7 @@ public final class RawTerm {
       Util.anomaly();
     }
     if (ret.size() > 1) {
-      var e = (f == null) ? (e0.toString()) : (e0 + " = " + f);
+      var e = f == null ? e0.toString() : e0 + " = " + f;
 
       var msg =
           "Cannot infer a unique well-sorted term for "
@@ -640,7 +640,7 @@ public final class RawTerm {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (RawTerm) obj;
     if (!Objects.equals(annotation, other.annotation)) {
       return false;
@@ -665,11 +665,11 @@ public final class RawTerm {
     this.head = head;
     this.args = args;
     this.annotation = annotation;
-    if (head.contains(("0@Float"))) {
+    if (head.contains("0@Float")) {
       new RuntimeException("ExA").printStackTrace();
       throw new RuntimeException("ExA");
     }
-    if (toString().contains(("\"0@Float\""))) {
+    if (toString().contains("\"0@Float\"")) {
       System.out.println(toString());
       new RuntimeException("ExB").printStackTrace();
       throw new RuntimeException("ExB");
@@ -715,7 +715,7 @@ public final class RawTerm {
   // TODO: cql use of toString here is ugly
   public static RawTerm fold(Set<String> entities, List<String> l, String v) {
     var head = l.get(0);
-    if (!entities.contains((head))) {
+    if (!entities.contains(head)) {
       throw new RuntimeException("Not an entity: " + head + ".  Paths must start with entities.");
     }
     l = l.subList(1, l.size());
@@ -752,14 +752,14 @@ public final class RawTerm {
             "Duplicate variable " + p.first + " in context " + Util.sep(l, ", "));
       }
       if (p.second != null) {
-        var tt = (p.second);
-        if (col.tys().contains(tt) && col.getEns().contains((p.second))) {
+        var tt = p.second;
+        if (col.tys().contains(tt) && col.getEns().contains(p.second)) {
           throw new RuntimeException("Ambiguous: " + p.second + " is an entity and a type");
         } else if (col.tys().contains(tt)) {
           // Ty tt = new Ty(p.second);
           Map.put(p.first, Chc.inLeft(tt));
-        } else if (col.getEns().contains((p.second))) {
-          var tt0 = (p.second);
+        } else if (col.getEns().contains(p.second)) {
+          var tt0 = p.second;
           Map.put(p.first, Chc.inRight(tt0));
         } else {
           throw new RuntimeException(p.second + " is neither a type nor entity");
@@ -773,7 +773,7 @@ public final class RawTerm {
 
     Map<String, Chc<String, String>> map = new THashMap<>(Map.size());
     for (var k : Map.keySet()) {
-      var vv = (k);
+      var vv = k;
       var v = eq0.first.get(vv);
       map.put(vv, v);
     }

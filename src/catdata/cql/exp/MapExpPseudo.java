@@ -48,7 +48,7 @@ public class MapExpPseudo extends MapExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MapExpPseudo) obj;
     if (!Objects.equals(exp, other.exp)) {
       return false;

@@ -211,7 +211,6 @@ public class GUI extends JPanel {
     return fileMenu;
   }
 
-  @SuppressWarnings("deprecation")
   private static Menu makesToolsMenu() {
 
     var toolsMenu = new Menu("Tools");
@@ -654,7 +653,7 @@ public class GUI extends JPanel {
     ih.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> c = getSelectedEditor();
-          if (c == null) { 
+          if (c == null) {
             return;
           }
           if (c instanceof CqlCodeEditor a) {
@@ -667,7 +666,7 @@ public class GUI extends JPanel {
     menu.add(formatItem);
     formatItem.addActionListener(x -> formatActionCql());
 
-   
+
 
     var runItem = new MenuItem("Run");
     menu.add(runItem);
@@ -721,10 +720,10 @@ public class GUI extends JPanel {
     newAction(
         e.toString().trim(),
         e.getText().replace("\r", ""),
-        e.lang()); 
+        e.lang());
   }
 
-  
+
 
   private static Unit deInc(CodeEditor<?, ?, ?> c) {
     c.close();

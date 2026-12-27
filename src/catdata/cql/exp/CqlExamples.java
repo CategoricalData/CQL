@@ -103,7 +103,6 @@ public final class CqlExamples {
    * Any parse/run failure is rendered inline rather than thrown, so one bad example cannot abort
    * generation of the whole site.
    */
-  @SuppressWarnings("unchecked")
   static String renderExecutedOutput(Example ex) {
     var sb = new StringBuilder();
     try {

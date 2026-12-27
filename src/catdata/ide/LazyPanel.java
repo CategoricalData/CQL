@@ -59,7 +59,7 @@ public class LazyPanel extends JPanel {
   }
 
   public final synchronized void callLazyConstructor() {
-    if (!(!lazyConstructorCalled && (getParent() != null))) {
+    if (!(!lazyConstructorCalled && getParent() != null)) {
 		return;
 	}
 	add(lazyConstructor.apply(Unit.unit));

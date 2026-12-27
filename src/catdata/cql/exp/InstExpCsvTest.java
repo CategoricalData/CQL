@@ -285,7 +285,6 @@ class InstExpCsvTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       var e = exp("");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

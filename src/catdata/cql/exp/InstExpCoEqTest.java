@@ -79,7 +79,6 @@ class InstExpCoEqTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
     var a = new InstExpCoEq<>(new TransExpVar("h"), new TransExpVar("k"), List.of());
     InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

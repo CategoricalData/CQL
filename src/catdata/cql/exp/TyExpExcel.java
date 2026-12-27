@@ -105,7 +105,7 @@ public class TyExpExcel extends TyExp {
 
   @Override
   public boolean equals(Object o) {
-    return (o instanceof TyExpExcel);
+    return o instanceof TyExpExcel;
   }
 
   @Override

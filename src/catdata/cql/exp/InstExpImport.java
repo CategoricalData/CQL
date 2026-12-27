@@ -43,9 +43,8 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     return raw;
   }
 
-  @SuppressWarnings("hiding")
   public static <En> String toGen(En en, String o, boolean b, String sep) {
-    return b ? (en + sep + o) : o;
+    return b ? en + sep + o : o;
   }
 
   public static String toGen(String en, String o, CqlOptions op) {

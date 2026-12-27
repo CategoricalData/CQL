@@ -64,7 +64,7 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
       };
 
   @SuppressWarnings("rawtypes")
-  static Map<Head, Head> cache = (new TCustomHashMap<>(strategy));
+  static Map<Head, Head> cache = new TCustomHashMap<>(strategy);
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   public static synchronized <Ty, En, Sym, Fk, Att, Gen, Sk>
@@ -141,8 +141,8 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
   public int hashCode2() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((object == null) ? 0 : object.hashCode());
-    return prime * result + ((which == null) ? 0 : which.hashCode());
+    result = prime * result + (object == null ? 0 : object.hashCode());
+    return prime * result + (which == null ? 0 : which.hashCode());
   }
 
   @Override

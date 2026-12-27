@@ -220,7 +220,6 @@ class MapExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       MapExpRaw f = ExpTestHelpers.exp(mapping(BODY), "F");
       MapExpVisitor<String, Unit, RuntimeException> v = mock(MapExpVisitor.class);

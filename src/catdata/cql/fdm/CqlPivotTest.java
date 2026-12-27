@@ -169,7 +169,6 @@ class CqlPivotTest {
   @Nested
   class OfValues {
 
-    @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> j(String program)
         throws Exception {
       var d =

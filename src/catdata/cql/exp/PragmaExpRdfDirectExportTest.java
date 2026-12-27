@@ -145,7 +145,6 @@ class PragmaExpRdfDirectExportTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       PragmaExpRdfDirectExport<?, ?> e = exp("f", List.of());
       PragmaExpVisitor<String, Unit, RuntimeException> v = mock(PragmaExpVisitor.class);

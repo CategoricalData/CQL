@@ -111,7 +111,6 @@ class TransExpChaseReturnTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       TransExpVisitor<String, Unit, RuntimeException> v = mock(TransExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

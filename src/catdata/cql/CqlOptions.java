@@ -235,7 +235,7 @@ public final class CqlOptions {
   }
 
   public CqlOptions(ProverName name) {
-    options = (new THashMap<>());
+    options = new THashMap<>();
     options.put(CqlOption.prover, name);
   }
 
@@ -528,7 +528,7 @@ public final class CqlOptions {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (CqlOptions) obj;
     return options.equals(other.options);
   }

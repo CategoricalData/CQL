@@ -20,7 +20,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
 
   public abstract Pair<SchExp, SchExp> type(CqlTyping G);
 
-  @SuppressWarnings({"unchecked", "rawtypes"})
+  @SuppressWarnings({})
   @Override
   public Exp<Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> Var(String v) {
     return new MapExpVar(v);
@@ -124,7 +124,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (MapExpVar) obj;
       return var.equals(other.var);
     }
@@ -140,7 +140,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
       if (!G.defs.maps.containsKey(var)) {
         throw new RuntimeException("Not a mapping: " + var);
       }
-      return (Pair<SchExp, SchExp>) ((Object) G.defs.maps.get(var));
+      return (Pair<SchExp, SchExp>) (Object) G.defs.maps.get(var);
     }
 
     @Override
@@ -190,7 +190,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (MapExpLit) obj;
       return map.equals(other.map);
     }

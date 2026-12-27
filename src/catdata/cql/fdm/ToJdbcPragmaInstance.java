@@ -201,11 +201,11 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
       throw new RuntimeException(
           "Cannot JDBC export: attributes and foreign keys share names: " + Util.sep(attfks, ","));
     }
-    if (I.schema().atts.keySet().contains(idCol)) {
+    if (I.schema().atts.containsKey(idCol)) {
       throw new RuntimeException(
           "Cannot JDBC export: id column (" + idCol + ") is also an attribute");
     }
-    if (I.schema().fks.keySet().contains(idCol)) {
+    if (I.schema().fks.containsKey(idCol)) {
       throw new RuntimeException(
           "Cannot JDBC export: id column (" + idCol + ") is also a foreign key");
     }

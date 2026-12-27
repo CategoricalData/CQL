@@ -193,7 +193,7 @@ public class ImportAlgebra<Ty, En, Sym, Fk, Att, X, Y>
       // System.out.println("Att " + att + " on " + x + " and " + schema.atts.keySet()
       // );
       // System.out.println(schema.atts.get(att) == null );
-     
+
       // System.out.println(schema.atts.get(att) == null );
       Util.anomaly();
     }

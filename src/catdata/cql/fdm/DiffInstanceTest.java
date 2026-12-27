@@ -89,7 +89,6 @@ class DiffInstanceTest {
     }
   }
 
-  @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
       CqlMultiDriver d, String name) {
     return d.env.defs.insts.get(name);

@@ -509,7 +509,7 @@ class MonoidalFreeDPFixedTest {
     }
 
     /** The rows of J, or -1 with the error printed if the program stopped. */
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({})
     private int rows(String program) throws Exception {
       var d = run(program);
       assertNull(d.env.exn, () -> String.valueOf(d.env.exn));

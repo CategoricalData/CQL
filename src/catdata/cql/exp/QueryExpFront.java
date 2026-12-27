@@ -33,7 +33,7 @@ public final class QueryExpFront extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (QueryExpFront) obj;
     if (!Objects.equals(eds, other.eds)) {
       return false;
@@ -145,10 +145,9 @@ public final class QueryExpFront extends QueryExp {
   public static RawTerm conv(Term<String, String, Sym, Fk, Att, Void, Void> t) {
     if (t.var != null) {
       return new RawTerm(t.var);
-    } else if ((t.gen() != null) || (t.sk() != null)) {
+    } else if (t.gen() != null || t.sk() != null) {
       return Util.abort(t.gen());
     } else if (t.fk() != null) {
-      return Util.anomaly();
     } else if (t.att() != null) {
       return new RawTerm(t.att().str, Collections.singletonList(conv(t.arg)));
     } else if (t.obj() != null) {

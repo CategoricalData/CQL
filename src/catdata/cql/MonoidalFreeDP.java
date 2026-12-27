@@ -67,8 +67,8 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
         || e.gen() != null
         || e.sk() != null
         || e.obj() != null
-        || (e.sym() != null && e.args().size() == 0)
-        || (e.sym() != null && e.args().size() == 1)) {
+        || e.sym() != null && e.args().size() == 0
+        || e.sym() != null && e.args().size() == 1) {
       return true;
     } else if (e.args().size() > 1) {
       return false;
@@ -84,7 +84,6 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> boolean ok(
       KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> e) {
     if (e.isVar()) {
-      return true;
     } else if (e.getArgs().size() > 1) {
       return false;
     } else if (e.getArgs().size() == 1) {

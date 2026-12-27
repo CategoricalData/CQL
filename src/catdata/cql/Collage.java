@@ -119,7 +119,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (CCollage) obj;
       if (!Objects.equals(atts, other.atts)) {
         return false;
@@ -433,7 +433,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
     for (var att : col.atts().keySet()) {
-      signature.put(Head.AttHead(att), new Pair<>((Collections.singletonList(Chc.inRight(col.atts().get(att).first))), Chc.inLeft(col.atts().get(att).second)));
+      signature.put(Head.AttHead(att), new Pair<>(Collections.singletonList(Chc.inRight(col.atts().get(att).first)), Chc.inLeft(col.atts().get(att).second)));
     }
   }
 
@@ -441,7 +441,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
     for (var fk : col.fks().keySet()) {
-      signature.put(Head.FkHead(fk), new Pair<>((Collections.singletonList(Chc.inRight(col.fks().get(fk).first))), Chc.inRight(col.fks().get(fk).second)));
+      signature.put(Head.FkHead(fk), new Pair<>(Collections.singletonList(Chc.inRight(col.fks().get(fk).first)), Chc.inRight(col.fks().get(fk).second)));
     }
   }
 
@@ -449,7 +449,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
     for (var sym : col.syms().keySet()) {
-      signature.put(Head.SymHead(sym), new Pair<>((Chc.inLeft(col.syms().get(sym).first)), Chc.inLeft(col.syms().get(sym).second)));
+      signature.put(Head.SymHead(sym), new Pair<>(Chc.inLeft(col.syms().get(sym).first), Chc.inLeft(col.syms().get(sym).second)));
     }
   }
 
@@ -548,7 +548,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       return false;
     }
     List<String> vars = getVarArgsUnique(lhs);
-    if ((vars == null) || !new THashSet<>(vars).equals(ctx.keySet())) {
+    if (vars == null || !new THashSet<>(vars).equals(ctx.keySet())) {
       return false; // forall x, y. f(y) = ... kind of thing
     }
 
@@ -558,7 +558,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> List<String> getVarArgsUnique(
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> term) {
-    var ret = (new LinkedList<String>());
+    var ret = new LinkedList<String>();
     for (var arg : term.args()) {
       if (arg.var == null || ret.contains(arg.var)) {
         return null;

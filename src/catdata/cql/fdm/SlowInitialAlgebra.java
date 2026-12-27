@@ -127,7 +127,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     ens.get(col.type(Collections.emptyMap(), term.convert()).r).add(x);
     reprs.put(x, term);
 
-    var map = (new THashMap<Fk, X>());
+    var map = new THashMap<Fk, X>();
     for (var fk : schema().fks.keySet()) {
       if (!col.type(Collections.emptyMap(), term.convert()).r.equals(schema().fks.get(fk).first)) {
         continue;
@@ -153,7 +153,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     }
     for (var fk : col.fks().keySet()) {
       var en = col.fks().get(fk).first;
-      var set = (new ArrayList<>(ens.get(schema().fks.get(fk).first)));
+      var set = new ArrayList<>(ens.get(schema().fks.get(fk).first));
       for (var x : set) { // concurrent modification otherwise
         changed = changed | add(Term.Fk(fk, repr(en, x)));
       }
@@ -277,7 +277,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     initDp();
     talg();
     var l =
-        (new THashSet<>(schema().typeSide.eqs.size()));
+        new THashSet<>(schema().typeSide.eqs.size());
     for (var
         eq : schema().typeSide.eqs) {
       l.add(

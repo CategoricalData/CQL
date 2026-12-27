@@ -190,7 +190,7 @@ public final class TyExpAdt extends TyExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TyExpAdt) obj;
     if (!Objects.equals(base, other.base)) {
       return false;

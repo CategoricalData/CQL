@@ -85,7 +85,7 @@ public abstract class SkeletonSaturatedInstance<Ty, En, Sym, Fk, Att>
   public int numEqs() {
     int n = 0;
     for (var en : schema().ens) {
-      n += (xs(en) * (schema().fksFrom(en).size() + schema().attsFrom(en).size()));
+      n += xs(en) * (schema().fksFrom(en).size() + schema().attsFrom(en).size());
     }
     return n + numEqsT();
   }

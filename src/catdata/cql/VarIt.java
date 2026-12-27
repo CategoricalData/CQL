@@ -13,7 +13,7 @@ public class VarIt implements Iterator<String> {
   }
 
   private static String fresh() {
-    return ("v" + index++);
+    return "v" + index++;
   }
 
   @Override

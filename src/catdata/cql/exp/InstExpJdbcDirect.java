@@ -122,7 +122,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
 
       String z =
           Util.sep(
-              Iterators.transform(sch.attsFrom(en).iterator(), x -> qu + (x.str) + qu),
+              Iterators.transform(sch.attsFrom(en).iterator(), x -> qu + x.str + qu),
               ", ",
               x -> x);
       if (sch.attsFrom(en).isEmpty()) {
@@ -157,7 +157,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (InstExpJdbcDirect) obj;
     if (!Objects.equals(jdbcString, other.jdbcString)) {
       return false;

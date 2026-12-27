@@ -375,7 +375,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             // System.out.println(" " + b);
             return b;
           }
-          
+
 		//		 System.out.println(" " + b);
           return schema()
 		        .typeSide

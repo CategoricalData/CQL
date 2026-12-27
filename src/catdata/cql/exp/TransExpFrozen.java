@@ -44,7 +44,7 @@ public class TransExpFrozen
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TransExpFrozen) obj;
     if (!Objects.equals(Q, other.Q)) {
       return false;
@@ -113,12 +113,12 @@ public class TransExpFrozen
     }
 
     Map<String, Chc<String, String>> Map = new THashMap<>();
-    Map.put(var, Chc.inRight((src)));
+    Map.put(var, Chc.inRight(src));
     Chc<String, String> expected;
-    if (!q.tys.keySet().contains((dst))) {
-      expected = Chc.inRight((dst));
+    if (!q.tys.containsKey(dst)) {
+      expected = Chc.inRight(dst);
     } else {
-      expected = Chc.inLeft((dst));
+      expected = Chc.inLeft(dst);
     }
 
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(q.dst.collage());
@@ -128,9 +128,9 @@ public class TransExpFrozen
         result = RawTerm.infer1x(Map, term, term, expected, col, "", js);
 
     if (expected.left) {
-      return q.composeT(result.second.convert(), (src));
+      return q.composeT(result.second.convert(), src);
     }
-    return q.compose(q.transP(result.second.convert()), (src));
+    return q.compose(q.transP(result.second.convert()), src);
   }
 
   public TransExpFrozen(QueryExp q, String var, String src, RawTerm term, String dst) {

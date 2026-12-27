@@ -145,7 +145,6 @@ class PragmaExpTinkerpopTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
     var e = new PragmaExpTinkerpop(List.of("a"), List.of());
     PragmaExpVisitor<String, Unit, RuntimeException> v = mock(PragmaExpVisitor.class);

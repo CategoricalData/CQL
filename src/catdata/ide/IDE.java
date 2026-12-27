@@ -94,7 +94,7 @@ public class IDE {
                 });
 
             var inputFilePath = cmdLine.getOptionValues("input");
-            if ((inputFilePath == null) || (inputFilePath.length == 0)) {
+            if (inputFilePath == null || inputFilePath.length == 0) {
               GUI.newAction(null, "", Language.getDefault());
             } else {
               var fs = new File[inputFilePath.length];

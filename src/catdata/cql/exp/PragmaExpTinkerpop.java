@@ -64,7 +64,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (PragmaExpTinkerpop) obj;
 
     if (!Objects.equals(options, other.options)) {
@@ -205,7 +205,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
       } else if (o instanceof GraphTraversal<?, ?> t) {
         str += "Java class: GraphTraversal\n";
         for (var x : t.toList()) {
-          str += (x + "  [ " + x.getClass() + "]\n");
+          str += x + "  [ " + x.getClass() + "]\n";
         }
         t.close();
       } else {

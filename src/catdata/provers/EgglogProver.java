@@ -868,8 +868,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       for (var f : schema.typeSide.syms.entrySet()) {
         functions =
             functions
-                || (!f.getValue().first.isEmpty()
-                    && !schema.typeSide.js.java_fns.containsKey(f.getKey()));
+                || !f.getValue().first.isEmpty()
+                    && !schema.typeSide.js.java_fns.containsKey(f.getKey());
       }
       if (!functions) {
         for (var ty : types) {
@@ -1324,7 +1324,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     /** An underscore and the letters and digits that tell a person which CQL name this was. */
     private static String kept(Object named) {
       var s =
-          String.valueOf(named instanceof Chc<?, ?> sort ? (sort.left ? sort.l : sort.r) : named);
+          String.valueOf(named instanceof Chc<?, ?> sort ? sort.left ? sort.l : sort.r : named);
       var sb = new StringBuilder("_");
       for (int i = 0; i < s.length() && sb.length() <= KEPT; i++) {
         char ch = s.charAt(i);
@@ -1709,7 +1709,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       for (var ty : schema.typeSide.tys) {
         for (var term : model.rows.get(Chc.inLeft(ty))) {
           var head = model.names.cql(term);
-          if (head == null || (head instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.sk() != null)) {
+          if (head == null || head instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.sk() != null) {
             value(model, term);
           }
         }

@@ -82,7 +82,7 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpCascadeDelete<?, ?, ?, ?> other = (InstExpCascadeDelete<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

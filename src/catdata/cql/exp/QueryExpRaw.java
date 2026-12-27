@@ -116,7 +116,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     public Trans(List<Pair<LocStr, RawTerm>> gens, List<Pair<String, String>> options) {
       this.gens = new THashSet<>();
       for (var gen : gens) {
-        this.gens.add(new Pair<>((gen.first.str), gen.second));
+        this.gens.add(new Pair<>(gen.first.str, gen.second));
       }
       this.options = Util.toMapSafely(options);
 
@@ -141,7 +141,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (Trans) obj;
       if (!Objects.equals(gens, other.gens)) {
         return false;
@@ -221,7 +221,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (PreAgg) obj;
       if (!Objects.equals(ctx, other.ctx)) {
         return false;
@@ -319,7 +319,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (Block) obj;
       if (!Objects.equals(atts, other.atts)) {
         return false;
@@ -353,7 +353,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     public final Integer enLoc;
 
     public Block(PreBlock b, LocStr en, boolean star) {
-      this.en = (en.str);
+      this.en = en.str;
       this.enLoc = en.loc;
       this.star = star;
       this.gens = new LinkedList<>();
@@ -367,7 +367,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
               .collect(Collectors.toSet());
 
       for (var gen : b.gens) {
-        this.gens.add(new Pair<>((gen.first.str), gen.second));
+        this.gens.add(new Pair<>(gen.first.str, gen.second));
       }
       this.eqs = LocStr.proj2(b.eqs);
       this.options = Util.toMapSafely(b.options);
@@ -567,7 +567,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (QueryExpRaw) obj;
     if (!Objects.equals(blocks, other.blocks)) {
       return false;
@@ -633,7 +633,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     }
 
     for (var x : list) {
-      var z = (x.first.str);
+      var z = x.first.str;
       if (x.second.star) {
         throw new RuntimeException("Cannot use * in non-simple queries");
       }
@@ -659,7 +659,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
   @Override
   public Map<String, List<InteriorLabel<Object>>> raw() {
-    return (raw);
+    return raw;
   }
 
   @Override
@@ -678,9 +678,9 @@ public class QueryExpRaw extends QueryExp implements Raw {
     dst.type(G);
     for (var x : imports) {
 		x.type(G);
-		
+
 	}
-    
+
     return new Pair<>(src, dst);
   }
 
@@ -723,7 +723,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     for (var k : imports) {
       var v = k.eval(env, isC);
 
-      
+
       for (var En : v.ens.keySet()) {
         var
             x = v.ens.get(En).eqs;
@@ -775,7 +775,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       }
       Set<String> set = new THashSet<>(p.gens.size());
       for (var z : p.gens) {
-        if (src0.typeSide.tys.contains((z.second))) {
+        if (src0.typeSide.tys.contains(z.second)) {
           set.add(z.first);
         }
       }
@@ -794,7 +794,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
     for (var p : blocks.values()) {
       Set<String> set = new THashSet<>();
       for (var z : p.gens) {
-        if (src0.typeSide.tys.contains((z.second))) {
+        if (src0.typeSide.tys.contains(z.second)) {
           set.add(z.first);
         }
       }
@@ -859,7 +859,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       }
     }
 
-   
+
     return Query.makeQuery2(
         ens0, atts0, fks0, sks0, src0, dst0, new CqlOptions(options, env.defaults));
   }
@@ -894,11 +894,11 @@ public class QueryExpRaw extends QueryExp implements Raw {
         throw new RuntimeException("Not an entity: " + dst0.atts.get(pp.first));
       }
     }
-    var Map = (www.first);
+    var Map = www.first;
     var col =
         cols.get(dst0.atts.get(pp.first).first);
     Chc<String, String> required = Chc.inLeft(dst0.atts.get(pp.first).second);
-   
+
     Map<String, Chc<String, String>> ens1 = Util.map(Map, (y, x) -> new Pair<>(y, x.reverse()));
 
     if (pp.second.left) {
@@ -922,8 +922,8 @@ public class QueryExpRaw extends QueryExp implements Raw {
       ens1x.put(pre.ctx.first, required);
       ens1x.put(pre.ctx.second, required);
       Set<String> setq = new THashSet<>(set);
-      setq.add((pre.ctx.first));
-      setq.add((pre.ctx.second));
+      setq.add(pre.ctx.first);
+      setq.add(pre.ctx.second);
 
       var zeroX =
           RawTerm.infer1x(ens1x, pre.zero, null, required, col.convert(), "", src0.typeSide.js)
@@ -958,11 +958,11 @@ public class QueryExpRaw extends QueryExp implements Raw {
         if (ens1.containsKey(k.first)) {
           throw new RuntimeException("Duplicate FROM variable: " + k.first);
         }
-        var v = (k.first);
+        var v = k.first;
         if (lfrom.containsKey(v)) {
           throw new RuntimeException("Duplicate FROM variable: " + k.first);
         }
-        var en = (k.second);
+        var en = k.second;
         lfrom.put(v, en);
         col.gens().put(k.first, en);
       }
@@ -1032,7 +1032,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
                 Query.freeze(x.third.convert(), set)));
       }
 
-      Pair<String, String> ctx = new Pair<>((pre.ctx.first), (pre.ctx.second));
+      Pair<String, String> ctx = new Pair<>(pre.ctx.first, pre.ctx.second);
 
       Agg<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att> agg =
           new Agg<>(zero, op, lfrom, lwhere, ret, ctx);
@@ -1059,13 +1059,13 @@ public class QueryExpRaw extends QueryExp implements Raw {
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(src0.collage());
     Set<String> set = new THashSet<>(p.gens.size());
     for (var z : p.gens) {
-      if (src0.typeSide.tys.contains((z.second))) {
+      if (src0.typeSide.tys.contains(z.second)) {
         set.add(z.first);
       }
     }
     for (var v : xx.keySet()) {
-      var en = (xx.get(v));
-      var tt = (en);
+      var en = xx.get(v);
+      var tt = en;
       if (src0.ens.contains(en)) {
         Map.put(v, Chc.inLeft(en));
         col.gens().put(v, en);
@@ -1086,7 +1086,7 @@ public class QueryExpRaw extends QueryExp implements Raw {
       }
     }
 
-   
+
 
     cols.put(p.en, col);
     Collection<Eq<String, String, Sym, Fk, Att, String, String>> eqs =

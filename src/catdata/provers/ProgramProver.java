@@ -24,7 +24,7 @@ in worst case, must try all combinations of orientations, but maybe can do bette
 public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
 
   private final Iterator<V> fresh;
-  private Set<T> groundInhabited = (new THashSet<>());
+  private Set<T> groundInhabited = new THashSet<>();
 
   public ProgramProver(boolean check, Iterator<V> fresh, KBTheory<T, C, V> th) {
     super(th);
@@ -71,7 +71,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
             LPOUKB.freshen(theory, fresh, new Pair<>(gd0.second, gd0.third));
 
         var cps =
-            gd.first.cp((new LinkedList<>()), ab0.second, ab0.third, gd.first, gd.second);
+            gd.first.cp(new LinkedList<>(), ab0.second, ab0.third, gd.first, gd.second);
         for (var cp : cps) {
           if (!cp.first.equals(cp.second)) {
             if (throwerror) {
@@ -119,7 +119,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
     if (ee.isVar()) {
       return step1(ee, ctx);
     }
-    var args0 = (new ArrayList<KBExp<C, V>>(ee.getArgs().size()));
+    var args0 = new ArrayList<KBExp<C, V>>(ee.getArgs().size());
     for (var arg : ee.getArgs()) {
       args0.add(step(arg, ctx)); // needs to be step for correctness
     }
@@ -167,7 +167,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
       var rhs = r.second;
       Map<V, KBExp<C, V>> s = KBUnifier.findSubst(lhs, e);
       // System.out.println("s " + s + " applies " + applies(r0.first, s, g) + " g " + g);
-      if ((s == null) || !applies(s, ruleCtx, ctx)) {
+      if (s == null || !applies(s, ruleCtx, ctx)) {
         continue;
       }
       e = rhs.substitute(s);
@@ -192,7 +192,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   @Override
   public boolean eq(Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
     Util.assertNotNull(ctx, lhs, rhs);
-    var g = (new THashSet<T>());
+    var g = new THashSet<T>();
     g.addAll(ctx.values());
     inhabGen(g);
     // System.out.println(g);

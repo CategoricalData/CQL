@@ -260,7 +260,7 @@ public class Program<X> implements Prog {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (Program) obj;
     if (!Objects.equals(exps, other.exps)) {
       return false;

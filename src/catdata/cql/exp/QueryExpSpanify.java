@@ -92,93 +92,93 @@ public class QueryExpSpanify extends QueryExp {
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 =
         new THashMap<>();
 
-    var subatt = Att.Att(("R"), "subject");
-    var predatt = Att.Att(("R"), "predicate");
-    var obatt = Att.Att(("R"), "object");
+    var subatt = Att.Att("R", "subject");
+    var predatt = Att.Att("R", "predicate");
+    var obatt = Att.Att("R", "object");
     for (var en : relOlog.ens) {
       col.getEns().add(en);
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       eqs.add(
           new Eq<>(
               null,
-              Term.Att(predatt, Term.Gen(("c"))),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("c"))), Term.Obj(en, ("Dom"))));
+              Term.Att(predatt, Term.Gen("c")),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
+      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("c")), Term.Obj(en, "Dom")));
       LinkedHashMap<String, Chc<String, String>> xxx =
           new LinkedHashMap<>();
-      xxx.put("c", Chc.inLeft(("R")));
+      xxx.put("c", Chc.inLeft("R"));
       ens.put(en, new Triple<>(xxx, eqs, ops));
-      atts.put(Att.Att(en, "subject"), Chc.inLeft(Term.Att(subatt, Term.Gen(("c")))));
-      col.atts().put(Att.Att(en, "subject"), new Pair<>(en, ("Dom")));
+      atts.put(Att.Att(en, "subject"), Chc.inLeft(Term.Att(subatt, Term.Gen("c"))));
+      col.atts().put(Att.Att(en, "subject"), new Pair<>(en, "Dom"));
     }
     for (var fk : relOlog.fks.entrySet()) {
-      var en = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
+      var en = fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second;
       col.getEns().add(en);
       col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, fk.getValue().first));
       col.fks().put(Fk.Fk(en, "object"), new Pair<>(en, fk.getValue().second));
 
       LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
-      ctx.put(("r"), Chc.inLeft(("R")));
-      ctx.put(("rs"), Chc.inLeft(("R")));
-      ctx.put(("rt"), Chc.inLeft(("R")));
+      ctx.put("r", Chc.inLeft("R"));
+      ctx.put("rs", Chc.inLeft("R"));
+      ctx.put("rt", Chc.inLeft("R"));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       eqs.add(
-          new Eq<>(null, Term.Att(predatt, Term.Gen(("r"))), Term.Obj(fk.getKey().str, ("Dom"))));
+          new Eq<>(null, Term.Att(predatt, Term.Gen("r")), Term.Obj(fk.getKey().str, "Dom")));
       eqs.add(
           new Eq<>(
               null,
-              Term.Att(predatt, Term.Gen(("rs"))),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+              Term.Att(predatt, Term.Gen("rs")),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
       eqs.add(
           new Eq<>(
               null,
-              Term.Att(predatt, Term.Gen(("rt"))),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+              Term.Att(predatt, Term.Gen("rt")),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
       eqs.add(
           new Eq<>(
-              null, Term.Att(obatt, Term.Gen(("rs"))), Term.Obj(fk.getValue().first, ("Dom"))));
+              null, Term.Att(obatt, Term.Gen("rs")), Term.Obj(fk.getValue().first, "Dom")));
       eqs.add(
           new Eq<>(
-              null, Term.Att(obatt, Term.Gen(("rt"))), Term.Obj(fk.getValue().second, ("Dom"))));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("r"))), Term.Att(subatt, Term.Gen(("rt")))));
+              null, Term.Att(obatt, Term.Gen("rt")), Term.Obj(fk.getValue().second, "Dom")));
+      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rt"))));
       eqs.add(
-          new Eq<>(null, Term.Att(subatt, Term.Gen(("r"))), Term.Att(subatt, Term.Gen(("rs")))));
+          new Eq<>(null, Term.Att(subatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rs"))));
 
       ens.put(en, new Triple<>(ctx, eqs, ops));
       fks.put(
-          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
+          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
       fks.put(
-          Fk.Fk(en, "object"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rt"))), ops));
+          Fk.Fk(en, "object"), new Pair<>(Collections.singletonMap("c", Term.Gen("rt")), ops));
       fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
       fks2.put(Fk.Fk(en, "object"), Collections.emptyMap());
     }
     for (var att : relOlog.atts.entrySet()) {
-      var en = (att.getKey().str + "_" + att.getValue().first);
+      var en = att.getKey().str + "_" + att.getValue().first;
       col.getEns().add(en);
       col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, att.getValue().first));
       col.atts().put(Att.Att(en, "object"), new Pair<>(en, att.getValue().second));
 
       LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
-      ctx.put(("r"), Chc.inLeft(("R")));
-      ctx.put(("rs"), Chc.inLeft(("R")));
+      ctx.put("r", Chc.inLeft("R"));
+      ctx.put("rs", Chc.inLeft("R"));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       eqs.add(
-          new Eq<>(null, Term.Att(predatt, Term.Gen(("r"))), Term.Obj(att.getKey().str, ("Dom"))));
+          new Eq<>(null, Term.Att(predatt, Term.Gen("r")), Term.Obj(att.getKey().str, "Dom")));
       eqs.add(
           new Eq<>(
               null,
-              Term.Att(predatt, Term.Gen(("rs"))),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
+              Term.Att(predatt, Term.Gen("rs")),
+              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
       eqs.add(
           new Eq<>(
-              null, Term.Att(obatt, Term.Gen(("rs"))), Term.Obj(att.getValue().first, ("Dom"))));
+              null, Term.Att(obatt, Term.Gen("rs")), Term.Obj(att.getValue().first, "Dom")));
       eqs.add(
-          new Eq<>(null, Term.Att(subatt, Term.Gen(("r"))), Term.Att(subatt, Term.Gen(("rs")))));
+          new Eq<>(null, Term.Att(subatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rs"))));
 
       ens.put(en, new Triple<>(ctx, eqs, ops));
       fks.put(
-          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap(("c"), Term.Gen(("rs"))), ops));
-      atts.put(Att.Att(en, "object"), Chc.inLeft(Term.Att(obatt, Term.Gen(("r")))));
+          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
+      atts.put(Att.Att(en, "object"), Chc.inLeft(Term.Att(obatt, Term.Gen("r"))));
       fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
     }
 
@@ -197,7 +197,7 @@ public class QueryExpSpanify extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (QueryExpSpanify) obj;
     if (!Objects.equals(rel, other.rel)) {
       return false;

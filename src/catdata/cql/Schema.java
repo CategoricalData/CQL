@@ -117,7 +117,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
       if (checkJava) {
         collage().type(eq.ctx, eq.lhs);
         if (Collage.defn(eq.ctx, eq.lhs, eq.rhs) || Collage.defn(eq.ctx, eq.rhs, eq.lhs)) {
-        }  
+        }
       }
     }
   }
@@ -283,11 +283,11 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
           "Parameter "
               + Mapping.coq(x.getKey().toString())
               + " : "
-              + (Util.sep(
+              + Util.sep(
                   x.getValue().first.stream()
                       .map(y -> Mapping.coq(y.toString()))
                       .collect(Collectors.toList()),
-                  " * "))
+                  " * ")
               + (x.getValue().first.isEmpty() ? " " : " -> ")
               + Mapping.coq(x.getValue().second.toString())
               + ".\n");
@@ -755,7 +755,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
       List<String> l = new LinkedList<>();
       List<Chc<Fk, Att>> k = new LinkedList<>();
       if (idCol != null && !isHive) {
-        l.add((tick + idCol + tick + " " + idTy) + (" primary key"));
+        l.add(tick + idCol + tick + " " + idTy + " primary key");
       }
       List<String> f = new LinkedList<>();
       for (var fk1 : fksFrom(en1)) {

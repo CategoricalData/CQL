@@ -151,7 +151,7 @@ class EgglogProverTest {
    * row the premise speaks of.
    */
   @Test
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({})
   void appliesWhatAPremiseApplies() throws Exception {
     var d =
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
@@ -202,7 +202,7 @@ class EgglogProverTest {
    * g(x.b) unless something else applied f or g to that row.
    */
   @Test
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({})
   void appliesAnEquationOfTheSchemaToEveryRow() throws Exception {
     var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(LAW), null);
     d.start();
@@ -236,7 +236,7 @@ class EgglogProverTest {
    * rule once.
    */
   @Test
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({})
   void sendsEachRuleOnce() throws Exception {
     var d =
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
@@ -278,7 +278,6 @@ class EgglogProverTest {
         (Object) typeside(program).collage().toKB();
   }
 
-  @SuppressWarnings("unchecked")
   private static TypeSide<String, Sym> typeside(String program) throws Exception {
     var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
@@ -723,7 +722,6 @@ class EgglogProverTest {
     }
 
     /** The rows of Person in J, each as the instance shows where it comes from. */
-    @SuppressWarnings("unchecked")
     private <X, Y> List<String> shown(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> j = d.env.defs.insts.get("J");
       List<String> ret = new ArrayList<>();
@@ -863,7 +861,6 @@ class EgglogProverTest {
      * terms, it is shown by its generator, and a value is what the table gives, with no equations.
      */
     @Test
-    @SuppressWarnings("unchecked")
     void makesTheResultFromTheNumbersOfTheRows() throws Exception {
       var d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
@@ -887,7 +884,6 @@ class EgglogProverTest {
      * end with one: the value of b's name is Bob, and Bob = Alice.
      */
     @Test
-    @SuppressWarnings("unchecked")
     void keepsAnEquationThatTheValuesDoNotShow() throws Exception {
       var names =
           """
@@ -914,7 +910,6 @@ class EgglogProverTest {
     }
 
     /** Asks J whether its two rows are equal, and whether their names are. */
-    @SuppressWarnings("unchecked")
     private <X, Y> void askAboutItsTwoRows(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, X, Y, X, Y> j = d.env.defs.insts.get("J");
       List<X> rows = new ArrayList<>();
@@ -1095,7 +1090,7 @@ class EgglogProverTest {
 
     /** Nothing calls {@code entails}: it checks that egglog is there and answers false. */
     @Test
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({})
     void neverEntails() throws Exception {
       var quiet = dir.resolve("quiet");
       Files.writeString(quiet, "#!/bin/sh\nexit 0\n");
@@ -1286,7 +1281,6 @@ class EgglogProverTest {
       return d;
     }
 
-    @SuppressWarnings("unchecked")
     private <X, Y> Instance<String, String, Sym, Fk, Att, String, String, X, Y> instance(
         CqlMultiDriver d, String name) {
       return d.env.defs.insts.get(name);
@@ -1333,7 +1327,7 @@ class EgglogProverTest {
     }
 
     /** Whether an instance satisfies constraints, found as CQL's check command finds it. */
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"unchecked"})
     private boolean satisfies(CqlMultiDriver d, String instance, String constraints) {
       var c = d.env.defs.eds.get(constraints);
       return c.triggers(d.env.defs.insts.get(instance), d.env.defaults).isEmpty();

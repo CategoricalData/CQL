@@ -202,7 +202,7 @@ public final class InstExpRaw
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (InstExpRaw) obj;
     if (!Objects.equals(eqs, other.eqs)) {
       return false;
@@ -248,10 +248,10 @@ public final class InstExpRaw
     for (var p : gens) {
       var gen = p.first;
       var ty = p.second;
-      if (sch.ens.contains((ty))) {
-        col.gens().put(gen, (ty));
-      } else if (sch.typeSide.tys.contains((ty))) {
-        col.sks().put(gen, (ty));
+      if (sch.ens.contains(ty)) {
+        col.gens().put(gen, ty);
+      } else if (sch.typeSide.tys.contains(ty)) {
+        col.sks().put(gen, ty);
       } else {
         throw new LocException(
             find("generators", p),
@@ -300,7 +300,7 @@ public final class InstExpRaw
               String,
               Integer,
               Chc<String, Pair<Integer, Att>>>)
-          ((Object) new NoAlgInstance(col, sch, strat));
+          (Object) new NoAlgInstance(col, sch, strat);
     }
 
     // col.validate();
@@ -340,7 +340,7 @@ public final class InstExpRaw
     }
     Map<String, Collection<Null<?>>> tys0 = Util.mk();
     for (var ty : sch.typeSide.tys) {
-      tys0.put(ty, (new THashSet<>()));
+      tys0.put(ty, new THashSet<>());
     }
     Map<String, Map<String, Map<Fk, String>>> fks0x = new THashMap<>(col.getEns().size(), 2);
     Map<String, Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>>> atts0x =

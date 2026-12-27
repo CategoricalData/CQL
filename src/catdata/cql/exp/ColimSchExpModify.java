@@ -164,7 +164,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ColimSchExpModify) obj;
     if (!Objects.equals(atts, other.atts)) {
       return false;
@@ -267,30 +267,30 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     for (var k : fks0) {
       colim0 =
           colim0.renameFk(
-                  Fk.Fk((k.first.first), k.first.second),
-                  Fk.Fk((k.first.first), k.second),
+                  Fk.Fk(k.first.first, k.first.second),
+                  Fk.Fk(k.first.first, k.second),
                   checkJava)
               .first;
     }
     for (var k : atts0) {
       colim0 =
           colim0.renameAtt(
-                  Att.Att((k.first.first), k.first.second),
-                  Att.Att((k.first.first), k.second),
+                  Att.Att(k.first.first, k.first.second),
+                  Att.Att(k.first.first, k.second),
                   checkJava)
               .first;
     }
     for (var k : fks) {
-      if (!colim0.schemaStr.fks.containsKey(Fk.Fk((k.first.first), k.first.second))) {
+      if (!colim0.schemaStr.fks.containsKey(Fk.Fk(k.first.first, k.first.second))) {
         throw new RuntimeException("Not an fk: " + k.first + " in\n\n" + colim0.schemaStr);
       }
       var pre = "In processing " + k.first + " -> " + k.second + ", ";
       Collage<String, String, Sym, Fk, Att, Void, Void> xxx = colim0.schemaStr.collage();
       var term = RawTerm.fold(k.second, "v");
-      var tr = colim0.schemaStr.fks.get(Fk.Fk((k.first.first), k.first.second)).second;
+      var tr = colim0.schemaStr.fks.get(Fk.Fk(k.first.first, k.first.second)).second;
 
       Map<String, Chc<String, String>> Map =
-          Collections.singletonMap("v", Chc.inRight((k.first.first)));
+          Collections.singletonMap("v", Chc.inRight(k.first.first));
       var t =
           RawTerm.infer1x(
                   Map,
@@ -303,15 +303,15 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
               .second;
 
       colim0 =
-          colim0.removeFk(Fk.Fk((k.first.first), k.first.second), t.toFkList(), checkJava).first;
+          colim0.removeFk(Fk.Fk(k.first.first, k.first.second), t.toFkList(), checkJava).first;
     }
     for (var k : atts) {
-      if (!colim0.schemaStr.atts.containsKey(Att.Att((k.first.first), k.first.second))) {
+      if (!colim0.schemaStr.atts.containsKey(Att.Att(k.first.first, k.first.second))) {
         throw new RuntimeException("Not an attribute: " + k.first + " in\n\n" + colim0.schemaStr);
       }
       var pre =
           "In processing " + k.first + " -> lambda " + k.second.first + "." + k.second.third + ", ";
-      var r = colim0.schemaStr.atts.get(Att.Att((k.first.first), k.first.second));
+      var r = colim0.schemaStr.atts.get(Att.Att(k.first.first, k.first.second));
       if (k.second.second != null && !k.second.second.equals(r.first)) {
         throw new RuntimeException(
             pre + " given type is " + k.second.second + " but expected " + r.first);
@@ -331,8 +331,8 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
               .second;
       colim0 =
           colim0.removeAtt(
-                  Att.Att((k.first.first), k.first.second),
-                  (k.second.first),
+                  Att.Att(k.first.first, k.first.second),
+                  k.second.first,
                   t.convert(),
                   checkJava)
               .first;

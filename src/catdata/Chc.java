@@ -61,7 +61,7 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public static <X, Y> Set<Y> projIfAllRight(Set<Chc<X, Y>> set) {
-    var ret = (new THashSet<Y>(set.size()));
+    var ret = new THashSet<Y>(set.size());
 
     for (var x : set) {
       if (x.left) {
@@ -74,7 +74,7 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public static <X, Y> List<Chc<X, Y>> inLeft(Collection<X> l) {
-    var ret = (new ArrayList<Chc<X, Y>>(l.size()));
+    var ret = new ArrayList<Chc<X, Y>>(l.size());
 
     for (var x : l) {
       ret.add(inLeft(x));
@@ -84,7 +84,7 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public static <X, Y> List<Chc<Y, X>> inRight(Collection<X> l) {
-    var ret = (new ArrayList<Chc<Y, X>>(l.size()));
+    var ret = new ArrayList<Chc<Y, X>>(l.size());
 
     for (var x : l) {
       ret.add(inRight(x));
@@ -161,7 +161,7 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Chc<?, ?> other = (Chc<?, ?>) obj;
     if (left != other.left) return false;
     return left ? l.equals(other.l) : r.equals(other.r);
@@ -176,9 +176,9 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
     }
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((l == null) ? 0 : l.hashCode());
+    result = prime * result + (l == null ? 0 : l.hashCode());
     result = prime * result + (left ? 1231 : 1237);
-    result = prime * result + ((r == null) ? 0 : r.hashCode());
+    result = prime * result + (r == null ? 0 : r.hashCode());
     code = result;
     return result;
   }

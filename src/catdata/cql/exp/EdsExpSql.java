@@ -72,7 +72,7 @@ public class EdsExpSql extends EdsExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (EdsExpSql) obj;
     if (!Objects.equals(S, other.S)) {
       return false;

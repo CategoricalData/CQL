@@ -114,7 +114,6 @@ class ApgSchExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var v = new ApgSchExpVar("s");
-      @SuppressWarnings("unchecked")
       ApgSchExp.ApgSchExpVisitor<String, Void> visitor = mock(ApgSchExp.ApgSchExpVisitor.class);
       v.accept(null, visitor);
       verify(visitor).visit(null, v);
@@ -123,7 +122,6 @@ class ApgSchExpTest {
     @Test
     void coAcceptDelegatesToCoVisitor() {
       var v = new ApgSchExpVar("s");
-      @SuppressWarnings("unchecked")
       ApgSchExp.ApgSchExpCoVisitor<String, Void> coVisitor =
           mock(ApgSchExp.ApgSchExpCoVisitor.class);
       v.coaccept(null, coVisitor, "r");
@@ -204,7 +202,6 @@ class ApgSchExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var raw = createEmptyRaw();
-      @SuppressWarnings("unchecked")
       ApgSchExp.ApgSchExpVisitor<String, Void> visitor = mock(ApgSchExp.ApgSchExpVisitor.class);
       raw.accept(null, visitor);
       verify(visitor).visit(null, raw);
@@ -272,7 +269,6 @@ class ApgSchExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var init = new ApgSchExpInitial(new ApgTyExpVar("ts"));
-      @SuppressWarnings("unchecked")
       ApgSchExp.ApgSchExpVisitor<String, Void> visitor = mock(ApgSchExp.ApgSchExpVisitor.class);
       init.accept(null, visitor);
       verify(visitor).visit(null, init);
@@ -312,7 +308,6 @@ class ApgSchExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var term = new ApgSchExpTerminal(new ApgTyExpVar("ts"));
-      @SuppressWarnings("unchecked")
       ApgSchExp.ApgSchExpVisitor<String, Void> visitor = mock(ApgSchExp.ApgSchExpVisitor.class);
       term.accept(null, visitor);
       verify(visitor).visit(null, term);
@@ -422,7 +417,6 @@ class ApgSchExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var plus = new ApgSchExpPlus(new ApgSchExpVar("a"), new ApgSchExpVar("b"));
-      @SuppressWarnings("unchecked")
       ApgSchExp.ApgSchExpVisitor<String, Void> visitor = mock(ApgSchExp.ApgSchExpVisitor.class);
       plus.accept(null, visitor);
       verify(visitor).visit(null, plus);
@@ -464,7 +458,6 @@ class ApgSchExpTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void coVisitsEachKindInItsOwnCase() throws Exception {
     var exps =
         ApgExpTestHelpers.exps(

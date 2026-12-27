@@ -112,7 +112,6 @@ class InstExpCoreTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       InstExpCore<?, ?, ?, ?> e = exp("I");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

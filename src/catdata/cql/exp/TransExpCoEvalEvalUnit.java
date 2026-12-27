@@ -80,7 +80,7 @@ public class TransExpCoEvalEvalUnit<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpCoEvalEvalUnit<?, ?, ?, ?> other = (TransExpCoEvalEvalUnit<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

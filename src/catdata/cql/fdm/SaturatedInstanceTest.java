@@ -186,7 +186,6 @@ class SaturatedInstanceTest {
               instance I = literal : S { generators a b : A c : B
                 equations a.f = c b.f = c a.n = hello options interpret_as_algebra = true }
               """);
-      @SuppressWarnings("unchecked")
       var i =
           d.env.defs.insts.get("I");
       var alg = i.algebra();

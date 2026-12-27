@@ -50,7 +50,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
         for (var att : schema().attsFrom(en)) {
           l.add(att.toString() + ": " + algebra().att(att, x));
           att_i++;
-          if (att_i > (2 * size)) {
+          if (att_i > 2 * size) {
             break;
           }
         }
@@ -262,7 +262,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   public static interface IMap<X, Y> {
     public default String sep(String x, String y, Function<Object, String> f) {
       var sb = new StringBuffer();
-      boolean[] first = new boolean[] {true};
+      boolean[] first = {true};
       /*
        * if (size() > 8096) { return "too big to show"; }
        */
@@ -412,7 +412,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
     return collage.equals(other.collage);
   }
 
-  /* let's keep this 
+  /* let's keep this
   public static <X, Y, Z> IMap<X, Z> transformValues(
       IMap<X, Y> map, BiFunction<X, Y, Z> g, Predicate<X> p, int size) {
     return new IMap<>() {

@@ -181,7 +181,6 @@ class InstExpTinkerpopTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
     var e = new InstExpTinkerpop(List.of());
     InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

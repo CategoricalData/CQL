@@ -205,8 +205,8 @@ public final class CqlDisplay implements Disp {
       }
     }
     long end = System.currentTimeMillis();
-    float c1 = ((middle - start) / (1000f));
-    float c2 = ((end - middle) / (1000f));
+    float c1 = (middle - start) / 1000f;
+    float c2 = (end - middle) / 1000f;
     var pre = exn == null ? "" : "(ERROR, PARTIAL RESULT) | ";
     var report = report(p, env, p.order, c1, c2, pre + title);
     frames.add(0, new Pair<>("Summary", report));
@@ -281,15 +281,15 @@ public final class CqlDisplay implements Disp {
       // text += "\n";
     }
 
-    text += ("\n\nJVM Used Change: ");
+    text += "\n\nJVM Used Change: ";
     // text += (env.fd / (1024*1024));
     // text += (" MB to Free, ");
     // text += (env.md / (1024*1024));
     // text += (" MB to Limit, ");
-    text += (env.ud / (1024 * 1024)) + " MB";
+    text += env.ud / (1024 * 1024) + " MB";
     text +=
         ".  Used Max: "
-            + (env.uh / (1024 * 1024))
+            + env.uh / (1024 * 1024)
             + " MB."; // . Free Minimum MB: " + (env.fl / (1024*1024)) +
     // ".";
     jtb.addTab("Text", new CodeTextPanel("", text));
@@ -634,19 +634,19 @@ public final class CqlDisplay implements Disp {
 
   private int cindex = 0;
   private static final Color[] colors_arr =
-      new Color[] {
-        Color.BLACK,
-        Color.white,
-        Color.GRAY,
-        Color.RED,
-        Color.GREEN,
-        Color.BLUE,
-        Color.MAGENTA,
-        Color.yellow,
-        Color.CYAN,
-        Color.ORANGE,
-        Color.PINK,
-      };
+      {
+    Color.BLACK,
+    Color.white,
+    Color.GRAY,
+    Color.RED,
+    Color.GREEN,
+    Color.BLUE,
+    Color.MAGENTA,
+    Color.yellow,
+    Color.CYAN,
+    Color.ORANGE,
+    Color.PINK,
+  };
 
   private Color nColor() {
     if (cindex < colors_arr.length) {

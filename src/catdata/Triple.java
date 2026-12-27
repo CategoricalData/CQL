@@ -20,7 +20,7 @@ public class Triple<S1, S2, S3> implements Comparable<Triple<S1, S2, S3>> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Triple<?, ?, ?> other = (Triple<?, ?, ?>) obj;
     if (!Objects.equals(first, other.first)) {
       return false;

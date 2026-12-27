@@ -19,6 +19,7 @@ import catdata.cql.Transform;
 import catdata.cql.fdm.LiteralTransform;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -218,7 +219,7 @@ public class QueryExpReformulate extends QueryExp {
 
     List<Set<Chc<Pair<String, String>, Pair<String, String>>>> cands0 = new LinkedList<>(cands);
     cands0.sort(
-        (o1, o2) -> Integer.compare(o1.size(), o2.size()));
+        Comparator.comparing(Set<Chc<Pair<String, String>, Pair<String, String>>>::size));
     for (var can : cands0) {
       // System.out.println("Consider " + Util.sep(can, " , "));
       for (var x : ignoreList) {
@@ -569,7 +570,7 @@ public class QueryExpReformulate extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (QueryExpReformulate) obj;
     return Objects.equals(C, other.C)
         && Objects.equals(Q, other.Q)

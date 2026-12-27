@@ -33,7 +33,7 @@ public class QueryExpFromEds extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (QueryExpFromEds) obj;
     if (n != other.n) return false;
     if (!Objects.equals(eds, other.eds)) {

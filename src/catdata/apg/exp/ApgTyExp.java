@@ -107,7 +107,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     @Override
     public String toString() {
       return "literal {"
-          + (imports.isEmpty() ? "" : ("\n" + Util.sep(imports, " ")))
+          + (imports.isEmpty() ? "" : "\n" + Util.sep(imports, " "))
           + "\ntypes"
           + Util.sep(types, " -> ", "\n\t", x -> x.first + " " + x.second)
           + Util.sep(
@@ -198,7 +198,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTyExpRaw) obj;
       if (!Objects.equals(imports, other.imports)) {
         return false;
@@ -256,7 +256,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTyExpVar) obj;
       return var.equals(other.var);
     }

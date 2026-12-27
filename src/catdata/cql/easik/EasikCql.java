@@ -34,7 +34,7 @@ public class EasikCql {
 
   private static String removePrefix(String en, String s) {
     if (s.startsWith(en + "_")) {
-      return s.substring(s.indexOf("_") + 1, s.length());
+      return s.substring(s.indexOf("_") + 1);
     }
     return s;
   }
@@ -76,7 +76,6 @@ public class EasikCql {
   }
 
   //////////////////////////////////////////////////////////////////////////////////////////////
-  @SuppressWarnings("hiding")
   private static <Ty, En, Sym, Fk, Att> String cqlToEasik(
       String name,
       Schema<Ty, En, Sym, Fk, Att> schema,
@@ -168,14 +167,12 @@ public class EasikCql {
     return pre + str;
   }
 
-  @SuppressWarnings("hiding")
   private static <Ty, En, Sym, Fk, Att> String cqlTypeToString(
       Schema<Ty, En, Sym, Fk, Att> schema, Ty t) {
     var s = schema.typeSide.js.java_tys.containsKey(t) ? schema.typeSide.js.java_tys.get(t) : "";
     return easikTypeFor(s);
   }
 
-  @SuppressWarnings("hiding")
   private static <Ty, En, Sym, Fk, Att> String cqlToEasik(
       Schema<Ty, En, Sym, Fk, Att> schema,
       Pair<String, En> p,
@@ -194,7 +191,7 @@ public class EasikCql {
   }
 
   private static String safe(String s) {
-    return s.replace(" ", "_").replace("-", "_").replace(".", "_").replaceAll("/", "_");
+    return s.replace(" ", "_").replace("-", "_").replace(".", "_").replace('/', '_');
   }
 
   private static Pair<SchExp, List<Pair<String, EdsExpRaw>>> translate1(
@@ -228,7 +225,7 @@ public class EasikCql {
               atts.add(
                   new Pair<>(
                       nodeName + "_" + attName.replace(" ", "_"),
-                      new Pair<>(nodeName, (easikTypeToString(tyName)))));
+                      new Pair<>(nodeName, easikTypeToString(tyName))));
             }
           }
         } else if (m.getNodeName().equals("edge")) {

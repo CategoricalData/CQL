@@ -86,7 +86,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpCoProdFull<?, ?, ?, ?> other = (InstExpCoProdFull<?, ?, ?, ?>) obj;
     if (!Objects.equals(Is, other.Is)) {
       return false;
@@ -131,9 +131,9 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
     Pair<
         Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>,
         Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>>>
-        eqs0 = (new THashSet<>());
+        eqs0 = new THashSet<>();
 
-    Map<String, Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>> m = (new THashMap<>());
+    Map<String, Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>> m = new THashMap<>();
     boolean onlyFree = true;
     for (var x : Is) {
       var I =
@@ -151,7 +151,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
     }
 
     if (onlyFree) {
-    	
+
       CoprodInstance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> k =
           new CoprodInstance<>(
               m,

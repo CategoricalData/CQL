@@ -112,7 +112,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       var
           v = list2.get(en);
       this.ens.add(new Pair<>(en.str, v.first));
-      var x = (en.str);
+      var x = en.str;
       enPos.put(x, en.loc);
 
       for (var fk : v.second) {
@@ -140,7 +140,7 @@ public final class MapExpRaw extends MapExp implements Raw {
     for (var p : ens) {
       List<InteriorLabel<Object>> inner = new LinkedList<>();
       raw.put(p.first, inner);
-      var x = (p.first);
+      var x = p.first;
       inner.add(
           new InteriorLabel<>(
                   "entities",
@@ -252,7 +252,7 @@ public final class MapExpRaw extends MapExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MapExpRaw) obj;
     if (!Objects.equals(atts, other.atts)) {
       return false;
@@ -301,7 +301,7 @@ public final class MapExpRaw extends MapExp implements Raw {
     Util.putAllSafely(
         ens0,
         Util.toMapSafely(
-            ens.stream().map(x -> new Pair<>((x.first), (x.second))).collect(Collectors.toList())));
+            ens.stream().map(x -> new Pair<>(x.first, x.second)).collect(Collectors.toList())));
     for (var k : ens0.keySet()) {
       if (!dst0.ens.contains(ens0.get(k))) {
         throw new LocException(
@@ -319,7 +319,7 @@ public final class MapExpRaw extends MapExp implements Raw {
     }
 
     for (var p : this.fks) {
-      var x = (p.first.first);
+      var x = p.first.first;
       var theFk = Fk.Fk(x, p.first.second);
       if (!src0.fks.containsKey(theFk)) {
         throw new RuntimeException("Not a foreign key in source: " + theFk.en + "." + theFk.str);
@@ -358,7 +358,7 @@ public final class MapExpRaw extends MapExp implements Raw {
         var var_en = att.second.second;
         var term = att.second.third;
 
-        var p = src0.atts.get(Att.Att((att.first.first), att.first.second));
+        var p = src0.atts.get(Att.Att(att.first.first, att.first.second));
         if (p == null) {
           throw new RuntimeException(att.first + " is not a source attribute.");
         }
@@ -372,7 +372,7 @@ public final class MapExpRaw extends MapExp implements Raw {
                   + att.first);
         }
 
-        if (var_en != null && !(var_en).equals(dst_att_dom_en)) {
+        if (var_en != null && !var_en.equals(dst_att_dom_en)) {
           throw new RuntimeException(
               "the given source entity for the variable, "
                   + var_en
@@ -397,12 +397,12 @@ public final class MapExpRaw extends MapExp implements Raw {
 
         Util.putSafely(
             atts0,
-            Att.Att((att.first.first), att.first.second),
-            new Triple<>((var), dst_att_dom_en, term0.convert()));
+            Att.Att(att.first.first, att.first.second),
+            new Triple<>(var, dst_att_dom_en, term0.convert()));
       } catch (RuntimeException ex) {
         ex.printStackTrace();
         throw new LocException(
-            attPos.get(Att.Att((att.first.first), att.first.second)),
+            attPos.get(Att.Att(att.first.first, att.first.second)),
             "in mapping for " + att.first + ", " + ex.getMessage());
       }
     }

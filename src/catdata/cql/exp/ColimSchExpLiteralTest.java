@@ -148,7 +148,6 @@ class ColimSchExpLiteralTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       ColimSchExpRaw e = exp(COLIMIT);
       ColimSchExpVisitor<String, Unit, RuntimeException> v = mock(ColimSchExpVisitor.class);
@@ -261,7 +260,6 @@ class ColimSchExpLiteralTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       ColimSchExpPseudo e = exp(COLIMIT);
       ColimSchExpVisitor<String, Unit, RuntimeException> v = mock(ColimSchExpVisitor.class);
@@ -436,7 +434,6 @@ class ColimSchExpLiteralTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       ColimSchExpQuotient e = exp(COLIMIT);
       ColimSchExpVisitor<String, Unit, RuntimeException> v = mock(ColimSchExpVisitor.class);

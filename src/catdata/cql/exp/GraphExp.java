@@ -42,7 +42,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     return resolve(env.prog);
   }
 
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({})
   @Override
   public Exp<Graph<String, String>> Var(String v) {
     return new GraphExpVar(v);
@@ -128,7 +128,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (GraphExpRaw) obj;
       if (!Objects.equals(edges, other.edges)) {
         return false;
@@ -144,8 +144,8 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
 
     @Override
     public synchronized Graph<String, String> resolve(Program<Exp<?>> G) {
-      var nodes = (new THashSet<>(this.nodes));
-      var edges = (new THashMap<>(this.edges));
+      var nodes = new THashSet<>(this.nodes);
+      var edges = new THashMap<>(this.edges);
       for (var s : imports) {
         var g = s.resolve(G);
         nodes.addAll(g.dmg.nodes);
@@ -222,7 +222,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (GraphExpLiteral) obj;
       if (!Objects.equals(graph, other.graph)) {
         return false;
@@ -284,7 +284,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (GraphExpVar) obj;
       if (!Objects.equals(var, other.var)) {
         return false;

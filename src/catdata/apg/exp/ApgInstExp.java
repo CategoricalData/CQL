@@ -146,7 +146,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpVar) obj;
       return var.equals(other.var);
     }
@@ -173,7 +173,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
           "literal : "
               + typeside
               + " {\n"
-              + (imports.isEmpty() ? "" : ("\n" + Util.sep(imports, " ")))
+              + (imports.isEmpty() ? "" : "\n" + Util.sep(imports, " "))
               + "\nelements\n\t";
       var x = "";
       for (var e : Es.entrySet()) {
@@ -377,7 +377,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpRaw) obj;
       if (!Objects.equals(Es, other.Es)) {
         return false;
@@ -426,7 +426,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpInitial) obj;
       if (!Objects.equals(typeside, other.typeside)) {
         return false;
@@ -481,14 +481,14 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     public int hashCode() {
       final int prime = 31;
       int result = 1;
-      result = prime * result + ((typeside == null) ? 0 : typeside.hashCode());
+      result = prime * result + (typeside == null ? 0 : typeside.hashCode());
       return typeside.hashCode();
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpTerminal) obj;
       if (!Objects.equals(typeside, other.typeside)) {
         return false;
@@ -557,7 +557,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpTimes) obj;
       if (!Objects.equals(l, other.l)) {
         return false;
@@ -632,7 +632,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpPlus) obj;
       if (!Objects.equals(l, other.l)) {
         return false;
@@ -712,7 +712,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpEqualize) obj;
       if (!Objects.equals(l, other.l)) {
         return false;
@@ -787,7 +787,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpCoEqualize) obj;
       if (!Objects.equals(l, other.l)) {
         return false;
@@ -859,7 +859,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgInstExpDelta) obj;
       if (!Objects.equals(F, other.F)) {
         return false;

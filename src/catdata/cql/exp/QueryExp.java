@@ -20,7 +20,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
 
   public abstract Pair<SchExp, SchExp> type(CqlTyping G);
 
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({})
   @Override
   public Exp<Query<String, String, Sym, Fk, Att, String, Fk, Att>> Var(String v) {
     return new QueryExpVar(v);
@@ -120,7 +120,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (QueryExpVar) obj;
       return var.equals(other.var);
     }
@@ -136,7 +136,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
       if (!G.defs.qs.containsKey(var)) {
         throw new RuntimeException("Not a query: " + var);
       }
-      return (Pair<SchExp, SchExp>) ((Object) G.defs.qs.get(var));
+      return (Pair<SchExp, SchExp>) (Object) G.defs.qs.get(var);
     }
 
     public QueryExpVar(String var) {
@@ -182,7 +182,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (QueryExpLit) obj;
       return q.equals(other.q);
     }

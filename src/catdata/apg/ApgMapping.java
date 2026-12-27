@@ -145,7 +145,7 @@ public class ApgMapping<L1, L2> implements Semantics {
 
   public static <L> ApgMapping<L, L> id(ApgSchema<L> s) {
     Map<L, Triple<String, ApgTy<L>, ApgTerm<L, Void>>> m = new THashMap<>();
-    var v = ("v");
+    var v = "v";
     for (var l : s.schema.keySet()) {
       m.put(l, new Triple<>(v, ApgTy.ApgTyL(l), ApgTerm.ApgTermVar(v)));
     }

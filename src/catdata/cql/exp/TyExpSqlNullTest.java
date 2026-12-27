@@ -80,7 +80,6 @@ class TyExpSqlNullTest {
 
     /** The co-visitor treats the expression as the sql typeside. */
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() {
       TyExpVisitor<String, Unit, RuntimeException> v = mock(TyExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

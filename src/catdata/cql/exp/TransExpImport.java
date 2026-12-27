@@ -86,7 +86,7 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
     var sch = src0.schema();
 
     for (var o : map.keySet()) {
-      if (!sch.ens.contains((o))) {
+      if (!sch.ens.contains(o)) {
         throw new RuntimeException(
             "there is an import for " + o + ", which is not an entity in the schema ");
       }
@@ -149,7 +149,7 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof TransExpImport)) // TODO cql note!!!!
+    if (obj == null || !(obj instanceof TransExpImport)) // TODO cql note!!!!
     return false;
     TransExpImport<?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpImport<?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;

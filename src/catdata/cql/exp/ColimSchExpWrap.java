@@ -52,7 +52,7 @@ public class ColimSchExpWrap extends ColimSchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ColimSchExpWrap) obj;
     if (!Objects.equals(colim, other.colim)) {
       return false;

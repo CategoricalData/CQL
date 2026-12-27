@@ -91,7 +91,6 @@ class SchExpTinkerpopTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void bothAcceptAVisitor() {
     var s = new SchExpTinkerpop();
     SchExpVisitor<String, Unit, RuntimeException> v = mock(SchExpVisitor.class);

@@ -20,7 +20,7 @@ public class Quad<A, B, C, D> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Quad<?, ?, ?, ?> other = (Quad<?, ?, ?, ?>) obj;
     if (!Objects.equals(first, other.first)) {
       return false;

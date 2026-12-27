@@ -176,7 +176,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpVar) obj;
       return var.equals(other.var);
     }
@@ -205,7 +205,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
               + " -> "
               + dst
               + " {\n"
-              + (imports.isEmpty() ? "" : ("\n" + Util.sep(imports, " ")))
+              + (imports.isEmpty() ? "" : "\n" + Util.sep(imports, " "))
               + "\nlabels\n\t"
               + Util.sep(Ls, " -> ", "\n\t")
               + "\nelements\n\t"
@@ -321,7 +321,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpRaw) obj;
       if (!Objects.equals(Es, other.Es)) {
         return false;
@@ -358,7 +358,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpTerminal) obj;
       if (!Objects.equals(G, other.G)) {
         return false;
@@ -416,7 +416,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpInitial) obj;
       if (!Objects.equals(G, other.G)) {
         return false;
@@ -482,7 +482,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpFst) obj;
       if (!Objects.equals(G1, other.G1)) {
         return false;
@@ -553,7 +553,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpSnd) obj;
       if (!Objects.equals(G1, other.G1)) {
         return false;
@@ -619,7 +619,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpPair) obj;
       if (!Objects.equals(h1, other.h1)) {
         return false;
@@ -690,7 +690,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpInl) obj;
       if (!Objects.equals(G1, other.G1)) {
         return false;
@@ -766,7 +766,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpInr) obj;
       if (!Objects.equals(G1, other.G1)) {
         return false;
@@ -832,7 +832,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpCase) obj;
       if (!Objects.equals(h1, other.h1)) {
         return false;
@@ -907,7 +907,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpId) obj;
       if (!Objects.equals(G, other.G)) {
         return false;
@@ -970,7 +970,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpCompose) obj;
       if (!Objects.equals(h1, other.h1)) {
         return false;
@@ -1042,7 +1042,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpEqualize) obj;
       if (!Objects.equals(h1, other.h1)) {
         return false;
@@ -1128,7 +1128,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpEqualizeU) obj;
       if (!Objects.equals(h, other.h)) {
         return false;
@@ -1202,7 +1202,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpCoEqualize) obj;
       if (!Objects.equals(h1, other.h1)) {
         return false;
@@ -1288,7 +1288,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpCoEqualizeU) obj;
       if (!Objects.equals(h, other.h)) {
         return false;
@@ -1369,7 +1369,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (ApgTransExpDelta) obj;
       if (!Objects.equals(F, other.F)) {
         return false;

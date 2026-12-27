@@ -216,7 +216,6 @@ class InstExpColimTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       InstExpColim<?, ?, ?, ?> e = exp(COLIMIT);
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

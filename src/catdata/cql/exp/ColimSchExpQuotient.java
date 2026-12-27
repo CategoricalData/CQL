@@ -74,7 +74,7 @@ public class ColimSchExpQuotient extends ColimSchExp implements Raw {
     this.nodes = new LinkedHashMap<>(nodes.size());
     this.eqEn =
         LocStr.proj2(eqEn).stream()
-            .map(x -> new Quad<>(x.first, (x.second), x.third, (x.fourth)))
+            .map(x -> new Quad<>(x.first, x.second, x.third, x.fourth))
             .collect(Collectors.toSet());
     this.eqTerms = LocStr.proj2(eqTerms);
     this.eqTerms2 = LocStr.proj2(eqTerms2);
@@ -149,7 +149,7 @@ public class ColimSchExpQuotient extends ColimSchExp implements Raw {
   public String toString() {
     final var sb = new StringBuilder();
 
-    if (nodes.keySet().isEmpty() & eqEn.isEmpty() && eqTerms.isEmpty() && eqTerms2.isEmpty()) {
+    if (nodes.isEmpty() & eqEn.isEmpty() && eqTerms.isEmpty() && eqTerms2.isEmpty()) {
       return sb.append("coproduct : ").append(this.ty).toString();
     }
 
@@ -219,7 +219,7 @@ public class ColimSchExpQuotient extends ColimSchExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ColimSchExpQuotient) obj;
     if (!Objects.equals(eqEn, other.eqEn)) {
       return false;

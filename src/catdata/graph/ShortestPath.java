@@ -57,7 +57,7 @@ class ShortestPath<N, E> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       DirectedEdge<?, ?> other = (DirectedEdge<?, ?>) obj;
       if (!Objects.equals(e, other.e)) {
         return false;

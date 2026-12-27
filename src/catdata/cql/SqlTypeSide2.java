@@ -26,7 +26,7 @@ public class SqlTypeSide2<Ty> {
     this.boolTy = boolTy;
   }
 
-  public static final SqlTypeSide2<String> FOR_TY = new SqlTypeSide2<>(ty -> ty, ("Boolean"));
+  public static final SqlTypeSide2<String> FOR_TY = new SqlTypeSide2<>(ty -> ty, "Boolean");
 
   public synchronized TypeSide<Ty, Sym> make(TypeSide<Ty, Sym> parent, CqlOptions ops) {
     if (!parent.js.java_tys.isEmpty()) {
@@ -232,7 +232,7 @@ public class SqlTypeSide2<Ty> {
             l.add(Term.Sym(typedNull(arg), Collections.emptyList()));
             continue;
           }
-          var v = ("x" + i);
+          var v = "x" + i;
 		  i++;
           l.add(Term.Var(v));
           m.put(v, arg);

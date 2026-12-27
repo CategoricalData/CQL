@@ -71,7 +71,7 @@ public class TransExpCsv<X1, Y1, X2, Y2>
 
   @Override
   public boolean equals(Object obj) {
-    return (obj instanceof TransExpCsv) && super.equals(obj);
+    return obj instanceof TransExpCsv && super.equals(obj);
   }
 
   @Override

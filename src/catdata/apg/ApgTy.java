@@ -90,14 +90,14 @@ public class ApgTy<L> {
     final int prime = 31;
     int result = 1;
     result = prime * result + (all ? 1231 : 1237);
-    result = prime * result + ((b == null) ? 0 : b.hashCode());
-    result = prime * result + ((l == null) ? 0 : l.hashCode());
-    return prime * result + ((m == null) ? 0 : m.hashCode());
+    result = prime * result + (b == null ? 0 : b.hashCode());
+    result = prime * result + (l == null ? 0 : l.hashCode());
+    return prime * result + (m == null ? 0 : m.hashCode());
   }
 
   public boolean equals2(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ApgTy) obj;
     if (all != other.all) return false;
     if (!Objects.equals(b, other.b)) {
@@ -134,10 +134,8 @@ public class ApgTy<L> {
       for (var x : m.entrySet()) {
         x.getValue().validate(dst);
       }
-    } else if (l != null) {
-      if (!dst.schema.containsKey(l)) {
+    } else if ((l != null) && !dst.schema.containsKey(l)) {
         throw new RuntimeException("Not a schema abel: " + l);
       }
-    }
   }
 }

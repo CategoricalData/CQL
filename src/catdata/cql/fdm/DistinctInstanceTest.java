@@ -95,7 +95,6 @@ class DistinctInstanceTest {
     }
   }
 
-  @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> run(
       String program, String name) throws Exception {
     var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);

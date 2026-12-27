@@ -63,7 +63,7 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpPi<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpPi<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(F, other.F)) {
       return false;

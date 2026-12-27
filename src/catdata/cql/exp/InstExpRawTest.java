@@ -222,7 +222,6 @@ class InstExpRawTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       var e = exp("generators a : A");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

@@ -14,6 +14,7 @@ import catdata.cql.exp.QueryExpReformulate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
@@ -134,7 +135,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     var z = new LinkedList<>(Util.powerSet(p));
     z.sort(
-        (o1, o2) -> Integer.compare(o1.size(), o2.size()));
+        Comparator.comparing(Set<Pair<En, X>>::size));
 
     for (var s : z) {
       //			System.out.println("trying " + Util.sep(s, " "));

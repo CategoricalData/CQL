@@ -55,7 +55,7 @@ public final class PragmaExpSql extends PragmaExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (PragmaExpSql) obj;
     if (!Objects.equals(jdbcString, other.jdbcString)) {
       return false;

@@ -53,12 +53,12 @@ public abstract class KBFO<S, C, V> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       AndOr<?, ?, ?> other = (AndOr<?, ?, ?>) obj;
       if (!Objects.equals(es, other.es)) {
         return false;
       }
-      return (isAnd == other.isAnd);
+      return isAnd == other.isAnd;
     }
 
     @Override
@@ -107,7 +107,7 @@ public abstract class KBFO<S, C, V> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       Implies<?, ?, ?> other = (Implies<?, ?, ?>) obj;
       if (!Objects.equals(a, other.a)) {
         return false;
@@ -156,7 +156,7 @@ public abstract class KBFO<S, C, V> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       Not<?, ?, ?> other = (Not<?, ?, ?>) obj;
       if (!Objects.equals(e, other.e)) {
         return false;
@@ -207,7 +207,7 @@ public abstract class KBFO<S, C, V> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       Bind<?, ?, ?> other = (Bind<?, ?, ?>) obj;
       if (!Objects.equals(e, other.e)) {
         return false;
@@ -302,7 +302,7 @@ public abstract class KBFO<S, C, V> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       Eq<?, ?, ?> other = (Eq<?, ?, ?>) obj;
       if (!Objects.equals(l, other.l)) {
         return false;

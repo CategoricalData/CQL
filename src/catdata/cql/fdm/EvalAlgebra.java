@@ -168,7 +168,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   public TAlg<Ty, Sym, Y> talg0() {
     return I.algebra().talg();
   }
-  
+
   public void printTest() {
 	  for (var row : this.allXs0()) {
 		  printX(row.first, row.second);
@@ -220,15 +220,15 @@ public EvalAlgebra(
     this.options = options;
     if (!I.schema().equals(q.src)) {
       throw new RuntimeException("Anomaly: please report");
-    } 
+    }
     Connection conn = null;
     boolean safe =
-        (I.algebra().talg().sks.isEmpty() && I.algebra().talg().eqsNoDefns().isEmpty())
+        I.algebra().talg().sks.isEmpty() && I.algebra().talg().eqsNoDefns().isEmpty()
             || allowUnsafeSql();
     boolean useSql =
         I.size() >= minSizeForSql()
             && safe
-            && (SqlTypeSide.tys().containsAll(I.schema().typeSide.tys))
+            && SqlTypeSide.tys().containsAll(I.schema().typeSide.tys)
             && SqlTypeSide.syms()
                 .keySet()
                 .containsAll(I.schema().typeSide.syms.keySet()) /* && !q.hasAgg() should be fine */;
@@ -341,7 +341,7 @@ public EvalAlgebra(
           ex.printStackTrace();
         }
       }
-    
+
     //printTest();
   }
 
@@ -419,7 +419,7 @@ public EvalAlgebra(
       Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
           new LinkedList<>();
       ret.add(new Row<>(en2));
-      return new Pair<>((Collections.emptyList()), ret);
+      return new Pair<>(Collections.emptyList(), ret);
     }
     var order = new LinkedList<String>();
     q.gens()
@@ -428,7 +428,7 @@ public EvalAlgebra(
     try (var stmt = conn.createStatement()) {
       var rs = stmt.executeQuery(Q.toSQL("", true).get(en2));
       var ret =
-          (new LinkedList<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>>());
+          new LinkedList<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>>();
       // ResultSetMetaData rsmd = rs.getMetaData();
       while (rs.next()) {
         Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> r = new Row<>(en2);
@@ -536,17 +536,17 @@ public EvalAlgebra(
       return first.asObj();
     } else if (first.fk() != null) {
       Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> arg = trans1x(tuple, first.arg, i2, Q);
-      return (Term.Fk(first.fk(), arg));
+      return Term.Fk(first.fk(), arg);
     } else if (first.att() != null) {
       Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> arg = trans1x(tuple, first.arg, i2, Q);
       return Term.Att(first.att(), arg);
     } else if (first.sym() != null) {
-      var args = (new ArrayList<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>(first.args.size()));
+      var args = new ArrayList<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>(first.args.size());
       for (var arg : first.args) {
         Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> arg2 = trans1x(tuple, arg, i2, Q);
         args.add(arg2);
       }
-      return (Term.Sym(first.sym(), args));
+      return Term.Sym(first.sym(), args);
     }
     throw new RuntimeException("Anomaly: please report");
   }
@@ -596,7 +596,7 @@ public EvalAlgebra(
       }
       return Optional.of(Term.Att(first.att(), arg.get()));
     } else if (first.sym() != null) {
-      var args = (new ArrayList<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>(first.args.size()));
+      var args = new ArrayList<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>(first.args.size());
       for (var arg : first.args) {
         Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> arg2 = trans1(tuple, arg, i2, Q, done);
         if (!arg2.isPresent()) {

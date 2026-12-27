@@ -238,7 +238,6 @@ class SchExpCsvTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       SchExpVisitor<String, Unit, RuntimeException> v = mock(SchExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

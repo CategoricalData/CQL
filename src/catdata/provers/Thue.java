@@ -258,7 +258,7 @@ public class Thue<X> {
 
     private synchronized boolean close(ConsList<X> e, ConsList<X> f0) {
 
-      var init = (new THashSet<ConsList<X>>());
+      var init = new THashSet<ConsList<X>>();
       init.add(e);
 
       while (true) {

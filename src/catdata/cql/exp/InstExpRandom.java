@@ -92,7 +92,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (InstExpRandom) obj;
     if (!Objects.equals(ens, other.ens)) {
       return false;

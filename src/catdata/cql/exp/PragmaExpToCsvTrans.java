@@ -15,7 +15,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
-@SuppressWarnings("hiding")
 public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> extends PragmaExp {
 
   public final String file;
@@ -75,7 +74,7 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     PragmaExpToCsvTrans<?, ?, ?, ?, ?, ?, ?, ?> other =
         (PragmaExpToCsvTrans<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (!Objects.equals(file, other.file)) {

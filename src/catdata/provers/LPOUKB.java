@@ -51,14 +51,14 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
   private static <T, C, V> Pair<Map<V, KBExp<C, V>>, Map<V, KBExp<C, V>>> freshenMap(
       KBTheory<T, C, V> kb, Iterator<V> fresh, Pair<KBExp<C, V>, KBExp<C, V>> eq) {
-    var vars = (new THashSet<V>());
+    var vars = new THashSet<V>();
     var lhs = eq.first;
     var rhs = eq.second;
     lhs.vars(vars);
     rhs.vars(vars);
     //    vars.addAll(lhs.vars());
     //    vars.addAll(rhs.vars());
-    var subst = (new THashMap<V, KBExp<C, V>>());
+    var subst = new THashMap<V, KBExp<C, V>>();
     // Map<V, KBExp<C, V>> subst_inv = new THashMap<>();
     for (var v : vars) {
       var fr = fresh.next();
@@ -87,7 +87,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     return changed;
   }
 
-  private final Set<T> groundInhabited = (new THashSet<>());
+  private final Set<T> groundInhabited = new THashSet<>();
 
   private final List<C> prec;
 
@@ -138,7 +138,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     this.prec = prec;
     R = new ArrayList<>(2 * R0.size());
     for (var r : R0) {
-      R.add(freshen(fresh, new Triple<>((r.first), (r.second), r.third)));
+      R.add(freshen(fresh, new Triple<>(r.first, r.second, r.third)));
     }
     this.fresh = fresh;
     E = new ArrayList<>(2 * E0.size());
@@ -212,21 +212,21 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     var x = kb.factory.KBVar(xx);
     var y = kb.factory.KBVar(yy);
     var z = kb.factory.KBVar(zz);
-    var yz = (new LinkedList<KBExp<C, V>>());
+    var yz = new LinkedList<KBExp<C, V>>();
     yz.add(y);
     yz.add(z);
-    var xfyz = (new LinkedList<KBExp<C, V>>());
+    var xfyz = new LinkedList<KBExp<C, V>>();
     xfyz.add(x);
     xfyz.add(kb.factory.KBApp(f, yz));
     return kb.factory.KBApp(f, xfyz);
   }
 
   private List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> AC_E0(C f) {
-    var ret = (new LinkedList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>());
+    var ret = new LinkedList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>();
     var x = fresh.next();
     var y = fresh.next();
     var z = fresh.next();
-    var ctx = (new THashMap<V, T>());
+    var ctx = new THashMap<V, T>();
     var t = kb.syms.get(f).second;
     ctx.put(x, t);
     ctx.put(y, t);
@@ -240,18 +240,18 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   }
 
   private List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> AC_E(C f) {
-    var ret = (new LinkedList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>());
+    var ret = new LinkedList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>();
     var v1 = fresh.next();
     var v2 = fresh.next();
     var x = kb.factory.KBVar(v1);
     var y = kb.factory.KBVar(v2);
-    var xy = (new LinkedList<KBExp<C, V>>());
+    var xy = new LinkedList<KBExp<C, V>>();
     xy.add(x);
     xy.add(y);
-    var yx = (new LinkedList<KBExp<C, V>>());
+    var yx = new LinkedList<KBExp<C, V>>();
     yx.add(y);
     yx.add(x);
-    var ctx = (new THashMap<V, T>());
+    var ctx = new THashMap<V, T>();
     var t = kb.syms.get(f).second;
     ctx.put(v1, t);
     ctx.put(v2, t);
@@ -263,19 +263,19 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     y = kb.factory.KBVar(v2);
     var v3 = fresh.next();
     var z = kb.factory.KBVar(v3);
-    var yz = (new LinkedList<KBExp<C, V>>());
+    var yz = new LinkedList<KBExp<C, V>>();
     yz.add(y);
     yz.add(z);
-    xy = (new LinkedList<>());
+    xy = new LinkedList<>();
     xy.add(x);
     xy.add(y);
-    var xfyz = (new LinkedList<KBExp<C, V>>());
+    var xfyz = new LinkedList<KBExp<C, V>>();
     xfyz.add(x);
     xfyz.add(kb.factory.KBApp(f, yz));
-    var fxyz = (new LinkedList<KBExp<C, V>>());
+    var fxyz = new LinkedList<KBExp<C, V>>();
     fxyz.add(kb.factory.KBApp(f, xy));
     fxyz.add(z);
-    ctx = (new THashMap<>());
+    ctx = new THashMap<>();
     ctx.put(v1, t);
     ctx.put(v2, t);
     ctx.put(v3, t);
@@ -296,7 +296,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   }
 
   private static <V, T> Map<V, T> subst(Map<V, T> m, Map<V, V> subst) {
-    var ret = (new THashMap<V, T>());
+    var ret = new THashMap<V, T>();
 
     for (var v : m.keySet()) {
       var vv = subst.get(v);
@@ -317,10 +317,10 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     var rhs = eq.second;
     vars.addAll(lhs.getVars());
     vars.addAll(rhs.getVars());
-    var subst = (new THashMap<V, KBExp<C, V>>());
-    var subst_inv = (new THashMap<V, KBExp<C, V>>());
-    var subst1 = (new THashMap<V,V>());
-    var subst_inv1 = (new THashMap<V,V>());
+    var subst = new THashMap<V, KBExp<C, V>>();
+    var subst_inv = new THashMap<V, KBExp<C, V>>();
+    var subst1 = new THashMap<V,V>();
+    var subst_inv1 = new THashMap<V,V>();
     for (var v : vars) {
       var fr = fresh.next();
       subst.put(v, kb.factory.KBVar(fr));
@@ -358,8 +358,8 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
   private void sortByStrLen(List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> l) {
     if (options.unfailing) {
-      var unorientable = (new ArrayList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>(l.size()));
-      var orientable = (new ArrayList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>(l.size()));
+      var unorientable = new ArrayList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>(l.size());
+      var orientable = new ArrayList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>(l.size());
       for (var k : l) {
         if (orientable(k)) {
           orientable.add(k);
@@ -368,13 +368,13 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
         }
       }
       orientable.sort(
-          (x, y) -> (x.first.size() + x.second.size()) - (y.first.size() + y.second.size()));
+          (x, y) -> x.first.size() + x.second.size() - (y.first.size() + y.second.size()));
       l.clear();
       l.addAll(orientable);
       l.addAll(unorientable);
     } else {
       l.sort(
-          (x, y) -> (x.first.size() + x.second.size()) - (y.first.size() + y.second.size()));
+          (x, y) -> x.first.size() + x.second.size() - (y.first.size() + y.second.size()));
     }
   }
 
@@ -399,7 +399,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   private boolean subsumes(
       Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> cand,
       Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> other) {
-    return (subsumes0(cand, other) != null);
+    return subsumes0(cand, other) != null;
   }
 
   /**
@@ -427,7 +427,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
   private List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> filterSubsumed(
       Collection<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> CPX) {
-    var CP = (new LinkedList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>());
+    var CP = new LinkedList<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>();
     outer:
     for (var cand : CPX) {
       for (var e : E) {
@@ -642,9 +642,9 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
                   Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>>
           seen,
       Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> ab) {
-    var ret = (new THashSet<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>());
+    var ret = new THashSet<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>>();
 
-    var E0 = (new THashSet<>(E));
+    var E0 = new THashSet<>(E);
     E0.add(ab);
     E0.add(ab.reverse12());
     var ba = ab.reverse12();
@@ -769,13 +769,13 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       // ds !>= gs
       var gs = gd.first.substitute(c.third);
       var ds = gd.second.substitute(c.third);
-      if ((gt_lpo(this::gtX, ds, gs)) || gs.equals(ds)) {
+      if (gt_lpo(this::gtX, ds, gs) || gs.equals(ds)) {
         continue;
       }
       // bs !>= as
       var as = ab.first.substitute(c.third);
       var bs = ab.second.substitute(c.third);
-      if ((gt_lpo(this::gtX, bs, as)) || as.equals(bs)) {
+      if (gt_lpo(this::gtX, bs, as) || as.equals(bs)) {
         continue;
       }
       Map<V, T> newCtx = new THashMap<>();
@@ -845,7 +845,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       for (var cand : cands) {
         BiFunction<Chc<V, C>, Chc<V, C>, Boolean> r = wrapPreorderSk(cand, lift(prec));
         Map<V, KBExp<C, V>> m = new THashMap<>();
-        UnionFind<V> uf = new UnionFind<>(ctx.keySet().size(), ctx.keySet());
+        UnionFind<V> uf = new UnionFind<>(ctx.size(), ctx.keySet());
         for (var v : vars) {
           for (var v2 : vars) {
             if (cand.gte(v, v2) && cand.gte(v2, v)) {
@@ -873,7 +873,6 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       PreOrder<V> p, BiFunction<X, X, Boolean> gt) {
     return (lhs, rhs) -> {
       if (lhs.equals(rhs)) {
-        return false;
       } else if (lhs.left && rhs.left) {
         return p.gte(lhs.l, rhs.l); // && !p.gte(rhs.l, lhs.l);
       } else if (!lhs.left && !rhs.left) {
@@ -1073,7 +1072,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   //
   private boolean orientable(
       BiFunction<Chc<V, C>, Chc<V, C>, Boolean> gt, Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> e) {
-    return (gt_lpo(gt, e.first, e.second) || gt_lpo(gt, e.second, e.first));
+    return gt_lpo(gt, e.first, e.second) || gt_lpo(gt, e.second, e.first);
   }
 
   private boolean checkEmpty() {
@@ -1082,7 +1081,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       isCompleteGround = true;
       return true;
     }
-    if (!allUnorientable() || !((options.semantic_ac && allCpsConfluent(false, true)) || allCpsConfluent(false, false))) {
+    if (!allUnorientable() || !(options.semantic_ac && allCpsConfluent(false, true) || allCpsConfluent(false, false))) {
 		return false;
 	}
 	// Ordered rewriting applies an equation only in a direction that leaves no variable unbound.
@@ -1169,7 +1168,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
   private boolean eqUpToSorting(KBExp<C, V> a, KBExp<C, V> b, Collection<T> inhab) {
     List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> R0 =
-        new ArrayList<>(AC_symbols.keySet().size());
+        new ArrayList<>(AC_symbols.size());
     List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> E0 = new LinkedList<>();
 
     for (var f : AC_symbols.keySet()) {
@@ -1209,7 +1208,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
             continue outer;
           }
         }
-        if ((options.semantic_ac && eqUpToSorting(e.first, e.second, e.third.values())) || (options.syntactic_ac && strongGroundJoinableSyntactic(e.first, e.second, e.third))) {
+        if (options.semantic_ac && eqUpToSorting(e.first, e.second, e.third.values()) || options.syntactic_ac && strongGroundJoinableSyntactic(e.first, e.second, e.third)) {
           continue;
         }
         return false;
@@ -1528,7 +1527,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       Pair<Integer, List<C>> cand0 = toPrec(symbols, cand);
       rets.add(cand0);
     }
-    rets.sort((x, y) -> Integer.compare(y.first, x.first));
+    rets.sort(Comparator.comparing((Pair<Integer, List<C>> x) -> x.first).reversed());
     return Util.get0X(rets).second;
     // TODO: cql just pick one randomly and make it total randomly.
   }
@@ -1545,7 +1544,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       i += cs.get(c);
     }
     ret.addAll(0, extra);
-    return new Pair<>(i, (Util.reverse(ret)));
+    return new Pair<>(i, Util.reverse(ret));
   }
 
   @Override

@@ -43,7 +43,6 @@ public class ProgressMonitorWrapper implements ActionListener {
 
   class Update implements Runnable {
     @Override
-    @SuppressWarnings("deprecation")
     public void run() {
       if (pbar.isCanceled()) {
         try {
@@ -57,7 +56,7 @@ public class ProgressMonitorWrapper implements ActionListener {
       pbar.setProgress(counter % 4);
       pbar.setNote(
           "Elapsed: "
-              + ((double) (System.currentTimeMillis() - start_time) / ((double) 1000) + " secs"));
+              + (double) (System.currentTimeMillis() - start_time) / (double) 1000 + " secs");
       counter++;
     }
   }

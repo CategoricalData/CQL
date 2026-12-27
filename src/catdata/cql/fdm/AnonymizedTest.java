@@ -114,7 +114,6 @@ class AnonymizedTest {
         instance I = literal : S { generators a : A equations a.n = hello }
         """;
 
-    @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
         String program) throws Exception {
       var d =

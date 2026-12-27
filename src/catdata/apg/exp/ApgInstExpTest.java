@@ -109,7 +109,6 @@ class ApgInstExpTest {
     @Test
     void acceptDelegatesToVisitor() throws Exception {
       var v = new ApgInstExpVar("i");
-      @SuppressWarnings("unchecked")
       ApgInstExp.ApgInstExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgInstExp.ApgInstExpVisitor.class);
       v.accept(null, visitor);
@@ -166,7 +165,6 @@ class ApgInstExpTest {
     @Test
     void acceptDelegatesToVisitor() throws Exception {
       var init = new ApgInstExpInitial(new ApgSchExpVar("s"));
-      @SuppressWarnings("unchecked")
       ApgInstExp.ApgInstExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgInstExp.ApgInstExpVisitor.class);
       init.accept(null, visitor);
@@ -292,7 +290,6 @@ class ApgInstExpTest {
     @Test
     void acceptDelegatesToVisitor() throws Exception {
       var plus = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
-      @SuppressWarnings("unchecked")
       ApgInstExp.ApgInstExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgInstExp.ApgInstExpVisitor.class);
       plus.accept(null, visitor);
@@ -534,7 +531,6 @@ class ApgInstExpTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void coVisitsEachKindInItsOwnCase() throws Exception {
     var exps =
         ApgExpTestHelpers.exps(

@@ -72,11 +72,11 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
   }
 
   private void assertDisjoint(String idCol) {
-    if (Q.dst.atts.keySet().contains(idCol)) {
+    if (Q.dst.atts.containsKey(idCol)) {
       throw new RuntimeException(
           "Cannot JDBC export: id column (" + idCol + ") is also an attribute");
     }
-    if (Q.dst.fks.keySet().contains(idCol)) {
+    if (Q.dst.fks.containsKey(idCol)) {
       throw new RuntimeException(
           "Cannot JDBC export: id column (" + idCol + ") is also a foreign key");
     }
@@ -197,11 +197,11 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       Util.anomaly();
     }
     var l =
-        (vs.stream()
-            .map(
-                x ->
-                    "concat('(" + x.first + "=', concat(" + convert(x.second, ty, vlen) + ", ')'))")
-            .collect(Collectors.toList()));
+        vs.stream()
+	    .map(
+	        x ->
+	            "concat('(" + x.first + "=', concat(" + convert(x.second, ty, vlen) + ", ')'))")
+	    .collect(Collectors.toList());
 
     var s = l.get(0);
     for (int i = 1; i < l.size(); i++) {
@@ -253,7 +253,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newLhs = eq.first.gen() + "." + idCol;
       } else if (eq.first.sk() != null) {
         newLhs = "?";
-        
+
       } else {
         newLhs = eq.first.toStringSql(Q.src, tick, truncate);
       }
@@ -262,7 +262,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newRhs = eq.second.gen() + "." + idCol;
       } else if (eq.second.sk() != null) {
         newRhs = "?";
-       
+
       } else {
         newRhs = eq.second.toStringSql(Q.src, tick, truncate);
       }
@@ -298,7 +298,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newLhs = eq.first.gen() + "." + idCol;
       } else if (eq.first.sk() != null) {
         newLhs = "?";
-        
+
       } else {
         newLhs = eq.first.toStringSql(Q.src, tick, truncate);
       }
@@ -308,7 +308,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         newRhs = eq.second.gen() + "." + idCol;
       } else if (eq.second.sk() != null) {
         newRhs = "?";
-       
+
       } else {
         newRhs = eq.second.toStringSql(Q.src, tick, truncate);
       }

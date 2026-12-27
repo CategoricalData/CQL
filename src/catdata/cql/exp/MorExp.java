@@ -19,7 +19,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
 
   public abstract Pair<TyExp, TyExp> type(CqlTyping G);
 
-  @SuppressWarnings({"unchecked", "rawtypes"})
+  @SuppressWarnings({})
   @Override
   public Exp<Mor<String, Sym, String, Sym>> Var(String v) {
     return new MorExpVar(v);
@@ -108,7 +108,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (MorExpVar) obj;
       return var.equals(other.var);
     }
@@ -124,7 +124,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
       if (!G.defs.tms.containsKey(var)) {
         throw new RuntimeException("Not a theory_morphism: " + var);
       }
-      return (Pair<TyExp, TyExp>) (G.defs.tms.get(var));
+      return (Pair<TyExp, TyExp>) G.defs.tms.get(var);
     }
 
     @Override

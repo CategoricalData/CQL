@@ -101,7 +101,7 @@ public class TransExpCoEvalEvalCoUnit<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpCoEvalEvalCoUnit<?, ?, ?, ?> other = (TransExpCoEvalEvalCoUnit<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;
@@ -155,7 +155,7 @@ public class TransExpCoEvalEvalCoUnit<Gen, Sk, X, Y>
       type(CqlTyping G) {
     if (!Q.type(G).first.equals(I.type(G))) {
       throw new RuntimeException(
-          "Q has src schema " + Q.type(G).first + " but instance has schema " + I.type(G));                                                                    
+          "Q has src schema " + Q.type(G).first + " but instance has schema " + I.type(G));
     }
     return new Pair<>(
         new InstExpCoEval<>(Q, new InstExpEval<>(Q, I, Util.toList(options)), Util.toList(options)),

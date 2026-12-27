@@ -112,7 +112,6 @@ class ApgTyExpTest {
     @Test
     void acceptDelegatesToVisitor() throws Exception {
       var v = new ApgTyExpVar("x");
-      @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgTyExp.ApgTyExpVisitor.class);
       v.accept(null, visitor);
@@ -122,7 +121,6 @@ class ApgTyExpTest {
     @Test
     void coAcceptDelegatesToCoVisitor() throws Exception {
       var v = new ApgTyExpVar("x");
-      @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpCoVisitor<String, Void, RuntimeException> coVisitor =
           mock(ApgTyExp.ApgTyExpCoVisitor.class);
       v.coaccept(null, coVisitor, "result");
@@ -242,7 +240,6 @@ class ApgTyExpTest {
     @Test
     void acceptDelegatesToVisitor() throws Exception {
       var raw = createEmptyRaw();
-      @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgTyExp.ApgTyExpVisitor.class);
       raw.accept(null, visitor);
@@ -252,7 +249,6 @@ class ApgTyExpTest {
     @Test
     void coAcceptDelegatesToCoVisitor() throws Exception {
       var raw = createEmptyRaw();
-      @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpCoVisitor<String, Void, RuntimeException> coVisitor =
           mock(ApgTyExp.ApgTyExpCoVisitor.class);
       raw.coaccept(null, coVisitor, "result");

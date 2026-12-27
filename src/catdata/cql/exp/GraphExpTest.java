@@ -103,7 +103,6 @@ class GraphExpTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       GraphExpRaw g = ExpTestHelpers.exp(PROGRAM, "G");
       GraphExpVisitor<String, Unit, RuntimeException> v = mock(GraphExpVisitor.class);
@@ -150,7 +149,6 @@ class GraphExpTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       GraphExpVisitor<String, Unit, RuntimeException> v = mock(GraphExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");
@@ -186,7 +184,6 @@ class GraphExpTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       GraphExpVisitor<String, Unit, RuntimeException> v = mock(GraphExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

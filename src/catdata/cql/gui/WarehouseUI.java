@@ -127,7 +127,7 @@ public class WarehouseUI<N, T> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (WarehouseTreeNode) obj;
       return Objects.equals(name, other.name) && Objects.equals(name2, other.name2) && w == other.w;
     }
@@ -393,9 +393,9 @@ public class WarehouseUI<N, T> {
 	case TARGET_Verification -> {
 		var v = warehouse.isTargetConstraintsOk(name);
 		var s =
-              (v.left && v.l)
+              v.left && v.l
                   ? "Verification Succeeded"
-                  : ("Verification Failed " + (v.left ? "" : v.r));
+                  : "Verification Failed " + (v.left ? "" : v.r);
 		//					(v.left && !v.l) ? "Verification Failed" : ""
           pane.addTab("Text", new CodeTextPanel("", s));
 	}

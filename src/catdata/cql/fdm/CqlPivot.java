@@ -65,10 +65,10 @@ public class CqlPivot<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> {
     List<Eq<Ty, Void, Sym, Void, Void, Void, Y>> eqsX = new LinkedList<>();
     Map<String, Map<X, Map<Att, Term<Ty, Void, Sym, Void, Void, Void, Y>>>> attsX0 =
         new THashMap<>(I.algebra().size() * 2);
-    var vx = ("x");
+    var vx = "x";
     for (var en : I.schema().ens) {
       for (var x0 : I.algebra().en(en)) {
-        var x = (x0.toString());
+        var x = x0.toString();
         ens.add(x);
         Map<X, Map<Fk, X>> fksX = new THashMap<>(I.schema().fksFrom(en).size() * 2);
         Map<X, Map<Att, Term<Ty, Void, Sym, Void, Void, Void, Y>>> attsX =
@@ -97,7 +97,7 @@ public class CqlPivot<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> {
         }
         for (var fk : I.schema().fksFrom(en)) {
           var xxx = Fk.Fk(x, fk.toString());
-          fks.put(xxx, new Pair<>(x, (I.algebra().fk(fk, x0).toString())));
+          fks.put(xxx, new Pair<>(x, I.algebra().fk(fk, x0).toString()));
           fks0.put(xxx, new Pair<>(en, Collections.singletonList(fk)));
           Term<Ty, String, Sym, Fk, Att, X, Y> l = Term.Fk(xxx, Term.Gen(x0));
           Term<Ty, String, Sym, Fk, Att, X, Y> r = Term.Gen(I.algebra().fk(fk, x0));
@@ -276,7 +276,7 @@ public class CqlPivot<Ty, En0, Sym, Fk0, Att0, Gen, Sk, X, Y> {
       return I.algebra().sk(t.sk()).convert();
     } else if (t.att() != null) {
       var x = bar(t.arg.convert());
-      return Term.Att(Att.Att((x.toString()), t.att().toString()), Term.Gen(x));
+      return Term.Att(Att.Att(x.toString(), t.att().toString()), Term.Gen(x));
     }
     return Util.anomaly();
   }

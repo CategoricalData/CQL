@@ -96,7 +96,6 @@ class CoEvalInstanceTest {
         instance K = coeval Q J
         """;
 
-    @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> k()
         throws Exception {
       var d = run(PROGRAM);

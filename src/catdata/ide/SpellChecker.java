@@ -91,10 +91,10 @@ class SpellChecker extends AbstractParser {
                   .apply(Unit.unit)
                   .contains(
                       word.replace("`", "")
-                          .replaceAll("\"", "")
+                          .replace("\"", "")
                           .replaceAll(".", "")
-                          .replaceAll(",", "")
-                          .replaceAll(":", ""))) {
+                          .replace(",", "")
+                          .replace(":", ""))) {
             spellingError(word, startOffs + matcher.start());
           }
         }

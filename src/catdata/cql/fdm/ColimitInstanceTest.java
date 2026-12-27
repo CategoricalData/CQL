@@ -231,7 +231,6 @@ class ColimitInstanceTest {
         instance C = colimit G S { nodes n1 -> I n2 -> J edges e -> t }
         """;
 
-    @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> c()
         throws Exception {
       var d = run(PROGRAM);

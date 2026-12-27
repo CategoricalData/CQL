@@ -34,7 +34,7 @@ public final class DAG<N> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       MultiMap<?, ?> other = (MultiMap<?, ?>) obj;
       if (!Objects.equals(fMap, other.fMap)) {
         return false;
@@ -253,14 +253,14 @@ public final class DAG<N> {
   public int hashCode() {
     int prime = 31;
     int result = 1;
-    result = prime * result + (fIn.hashCode());
-    return prime * result + (fOut.hashCode());
+    result = prime * result + fIn.hashCode();
+    return prime * result + fOut.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     @SuppressWarnings("unchecked")
     var other = (DAG<N>) obj;
     if (!other.vertices().equals(vertices())) {

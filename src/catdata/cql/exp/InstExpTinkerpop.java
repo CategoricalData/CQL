@@ -325,7 +325,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (InstExpTinkerpop) obj;
     if (!Objects.equals(options, other.options)) {
       return false;

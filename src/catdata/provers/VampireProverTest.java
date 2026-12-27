@@ -57,7 +57,6 @@ class VampireProverTest {
     return p.toString();
   }
 
-  @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
     var d =

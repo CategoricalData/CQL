@@ -247,7 +247,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (InstExpVar) obj;
       return var.equals(other.var);
     }
@@ -315,7 +315,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if ((obj == null) || (getClass() != obj.getClass())) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       InstExpLit<?, ?, ?, ?> other = (InstExpLit<?, ?, ?, ?>) obj;
       return inst.equals(other.inst);
     }

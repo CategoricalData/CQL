@@ -129,7 +129,6 @@ class ApgTransExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var v = new ApgTransExpVar("t");
-      @SuppressWarnings("unchecked")
       ApgTransExp.ApgTransExpVisitor<String, Void> visitor =
           mock(ApgTransExp.ApgTransExpVisitor.class);
       v.accept(null, visitor);
@@ -195,7 +194,6 @@ class ApgTransExpTest {
     @Test
     void acceptDelegatesToVisitor() {
       var term = new ApgTransExpTerminal(new ApgInstExpVar("i"));
-      @SuppressWarnings("unchecked")
       ApgTransExp.ApgTransExpVisitor<String, Void> visitor =
           mock(ApgTransExp.ApgTransExpVisitor.class);
       term.accept(null, visitor);
@@ -682,7 +680,6 @@ class ApgTransExpTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void coVisitsEachKindInItsOwnCase() throws Exception {
     var exps =
         ApgExpTestHelpers.exps(

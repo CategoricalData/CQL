@@ -102,7 +102,7 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
       if (!t.first.isEmpty()) {
         continue;
       }
-      (th.factory.KBApp(c, Collections.emptyList())).allSubExps0(th.syms, t.second, pred);
+      th.factory.KBApp(c, Collections.emptyList()).allSubExps0(th.syms, t.second, pred);
     }
     for (var c : th.syms.keySet()) {
       var t = th.syms.get(c);
@@ -129,7 +129,7 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
   private void doCong() {
     ufs = new THashMap<>(kb.tys.size());
     for (var t : kb.tys) {
-      ufs.put(t, new UnionFind<>(pred.get(t).keySet().size(), pred.get(t).keySet()));
+      ufs.put(t, new UnionFind<>(pred.get(t).size(), pred.get(t).keySet()));
     }
     for (var eq : kb.eqs) {
       merge1(eq.second, eq.third);
@@ -167,7 +167,7 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
       // cache.get(t).put(lhs, ret);
       return ret;
     }
-    
+
     // cache.get(t).put(lhs, ret);
     return kb.factory.KBApp(c, l);
   }

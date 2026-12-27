@@ -200,7 +200,6 @@ class ColimSchExpModifyTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
       var e = exp(MODIFY);
       ColimSchExpVisitor<String, Unit, RuntimeException> v = mock(ColimSchExpVisitor.class);

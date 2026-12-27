@@ -49,7 +49,7 @@ public class CommentExp extends Exp<Comment> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (CommentExp) obj;
     if (isM != other.isM) return false;
     if (!Objects.equals(s, other.s)) {

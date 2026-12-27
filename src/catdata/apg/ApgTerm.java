@@ -156,34 +156,34 @@ public class ApgTerm<L, E> {
   public int hashCode2() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((a == null) ? 0 : a.hashCode2());
-    result = prime * result + ((e == null) ? 0 : e.hashCode());
-    result = prime * result + ((inj == null) ? 0 : inj.hashCode());
-    result = prime * result + ((proj == null) ? 0 : proj.hashCode());
-    result = prime * result + ((var == null) ? 0 : var.hashCode());
-    result = prime * result + ((deref == null) ? 0 : deref.hashCode());
-    result = prime * result + ((prim == null) ? 0 : prim.hashCode());
-    result = prime * result + ((head == null) ? 0 : head.hashCode());
-    result = prime * result + ((args == null) ? 0 : args.hashCode());
+    result = prime * result + (a == null ? 0 : a.hashCode2());
+    result = prime * result + (e == null ? 0 : e.hashCode());
+    result = prime * result + (inj == null ? 0 : inj.hashCode());
+    result = prime * result + (proj == null ? 0 : proj.hashCode());
+    result = prime * result + (var == null ? 0 : var.hashCode());
+    result = prime * result + (deref == null ? 0 : deref.hashCode());
+    result = prime * result + (prim == null ? 0 : prim.hashCode());
+    result = prime * result + (head == null ? 0 : head.hashCode());
+    result = prime * result + (args == null ? 0 : args.hashCode());
     if (fields != null) {
       for (var z : fields.entrySet()) {
-        result = prime * result + (z.getValue().hashCode2());
-        result = prime * result + (z.getKey().hashCode());
+        result = prime * result + z.getValue().hashCode2();
+        result = prime * result + z.getKey().hashCode();
       }
     }
     if (cases != null) {
       for (var z : cases.entrySet()) {
-        result = prime * result + (z.getKey().hashCode());
-        result = prime * result + (z.getValue().second.hashCode2());
-        result = prime * result + (z.getValue().first.hashCode());
+        result = prime * result + z.getKey().hashCode();
+        result = prime * result + z.getValue().second.hashCode2();
+        result = prime * result + z.getValue().first.hashCode();
       }
     }
-    return prime * result + ((value == null) ? 0 : value.hashCode());
+    return prime * result + (value == null ? 0 : value.hashCode());
   }
 
   public boolean equals2(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     @SuppressWarnings("unchecked")
     var other = (ApgTerm<L, E>) obj;
     if (!Objects.equals(e, other.e)) {
@@ -410,7 +410,7 @@ public class ApgTerm<L, E> {
   private static int i = 0;
 
   private static synchronized String findNext() {
-    return ("_gensym_" + (i++));
+    return "_gensym_" + i++;
   }
 
   public ApgTerm<L, E> rename(String from, String to) {

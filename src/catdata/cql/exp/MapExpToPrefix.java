@@ -53,14 +53,14 @@ public class MapExpToPrefix extends MapExp {
   public int hashCode() {
     int prime = 31;
     int result = 1;
-    result = prime * result + (sch.hashCode());
-    return prime * result + (prefix.hashCode());
+    result = prime * result + sch.hashCode();
+    return prime * result + prefix.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MapExpToPrefix) obj;
     return sch.equals(other.sch) && prefix.equals(other.prefix);
   }
@@ -83,19 +83,19 @@ public class MapExpToPrefix extends MapExp {
       fks.put(
           fk,
           new Pair<>(
-              (prefix + s.fks.get(fk).first),
-              Collections.singletonList(Fk.Fk((prefix + s.fks.get(fk).first), fk.str))));
+              prefix + s.fks.get(fk).first,
+              Collections.singletonList(Fk.Fk(prefix + s.fks.get(fk).first, fk.str))));
     }
     Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts =
         Util.mk();
-    var v = ("v");
+    var v = "v";
     for (var att : s.atts.keySet()) {
       atts.put(
           att,
           new Triple<>(
               v,
-              (prefix + s.atts.get(att).first),
-              Term.Att(Att.Att((prefix + s.atts.get(att).first), att.str), Term.Var(v))));
+              prefix + s.atts.get(att).first,
+              Term.Att(Att.Att(prefix + s.atts.get(att).first, att.str), Term.Var(v))));
     }
     return new Mapping<>(ens, atts, fks, s, t, true);
   }

@@ -25,7 +25,7 @@ public class LocStr {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof LocStr other)) return false;
+    if (obj == null || !(obj instanceof LocStr other)) return false;
     if (!Objects.equals(loc, other.loc)) {
       return false;
     }

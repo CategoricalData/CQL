@@ -107,7 +107,6 @@ class ExpLitTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() {
       SchExpVisitor<String, Unit, RuntimeException> v = mock(SchExpVisitor.class);
       when(v.visit(Unit.unit, lit)).thenReturn("visited");
@@ -143,7 +142,6 @@ class ExpLitTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() {
       TyExpVisitor<String, Unit, RuntimeException> v = mock(TyExpVisitor.class);
       when(v.visit(Unit.unit, lit)).thenReturn("visited");
@@ -186,7 +184,6 @@ class ExpLitTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);
       when(v.visit(Unit.unit, lit)).thenReturn("visited");
@@ -220,7 +217,6 @@ class ExpLitTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() {
       MapExpVisitor<String, Unit, RuntimeException> v = mock(MapExpVisitor.class);
       when(v.visit(Unit.unit, lit)).thenReturn("visited");
@@ -277,7 +273,6 @@ class ExpLitTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       TransExpVisitor<String, Unit, RuntimeException> v = mock(TransExpVisitor.class);
       when(v.visit(Unit.unit, lit)).thenReturn("visited");
@@ -311,7 +306,6 @@ class ExpLitTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       EdsExpVisitor<String, Unit, RuntimeException> v = mock(EdsExpVisitor.class);
       when(v.visit(Unit.unit, lit)).thenReturn("visited");

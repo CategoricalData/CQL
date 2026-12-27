@@ -139,7 +139,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
         for (var fk : Util.alphabetical(I.schema().fksFrom(en))) {
           header.add(fk.toString());
         }
-        for (var att : (I.schema().attsFrom(en))) {
+        for (var att : I.schema().attsFrom(en)) {
           header.add(att.toString());
         }
         printer.printRecord(header);
@@ -188,7 +188,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
           for (var fk : Util.alphabetical(I.schema().fksFrom(en))) {
             row.add(Integer.toString(J.first.get(I.algebra().fk(fk, x))));
           }
-          for (var att : (I.schema().attsFrom(en))) {
+          for (var att : I.schema().attsFrom(en)) {
             row.add(print(I.algebra().att(att, x), nulls, emit_nulls));
           }
           printer.printRecord(row);

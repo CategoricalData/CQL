@@ -117,7 +117,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
     return I.type(G);
   }
 
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({"unchecked"})
   @Override
   public synchronized Instance<
           String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>
@@ -164,7 +164,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
 
     EvalInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Void, Void, X, Y> J =
         new EvalInstance<>(q, I0, op);
-    
+
     return evalProver(env, I0, J);
   }
 
@@ -260,7 +260,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpQueryQuotient<?, ?, ?, ?> other = (InstExpQueryQuotient<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

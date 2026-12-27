@@ -53,14 +53,14 @@ public class MapExpFromPrefix extends MapExp {
   public int hashCode() {
     int prime = 31;
     int result = 1;
-    result = prime * result + (sch.hashCode());
-    return prime * result + (prefix.hashCode());
+    result = prime * result + sch.hashCode();
+    return prime * result + prefix.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MapExpFromPrefix) obj;
     return sch.equals(other.sch) && prefix.equals(other.prefix);
   }
@@ -86,10 +86,10 @@ public class MapExpFromPrefix extends MapExp {
     }
     Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts =
         Util.mk();
-    var v = ("v");
+    var v = "v";
     for (var att : s.atts.keySet()) {
       atts.put(
-          Att.Att((prefix + s.atts.get(att).first), att.str),
+          Att.Att(prefix + s.atts.get(att).first, att.str),
           new Triple<>(v, s.atts.get(att).first, Term.Att(att, Term.Var(v))));
     }
     return new Mapping<>(ens, atts, fks, t, s, true);

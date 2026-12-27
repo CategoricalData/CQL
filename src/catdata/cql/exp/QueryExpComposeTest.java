@@ -169,7 +169,6 @@ class QueryExpComposeTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       QueryExpVisitor<String, Unit, RuntimeException> v = mock(QueryExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");

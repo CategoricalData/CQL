@@ -175,7 +175,7 @@ public class InstExpCsv
         }
       }
       map2.put(k, new Pair<>(new LinkedList<>(), new LinkedList<>()));
-      ret.put((k), rows);
+      ret.put(k, rows);
       reader.close();
       r.close();
     }
@@ -214,7 +214,7 @@ public class InstExpCsv
       }
       try {
         var r = csvReader(makeURL(en.getAbsolutePath()));
-        m.put(en.getName().substring(0, (en.getName().length() - ext.length()) - 1), r);
+        m.put(en.getName().substring(0, en.getName().length() - ext.length() - 1), r);
       } catch (Exception ex) {
         System.out.println(en.getAbsolutePath());
         ex.printStackTrace();

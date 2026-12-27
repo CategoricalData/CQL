@@ -107,7 +107,7 @@ public class Row<En2, X, T> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Row<?, ?, ?> other = (Row<?, ?, ?>) obj;
     if (!Objects.equals(en2, other.en2)) {
       return false;

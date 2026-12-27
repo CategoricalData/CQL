@@ -48,7 +48,7 @@ public final class MapExpComp extends MapExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (MapExpComp) obj;
     if (!Objects.equals(m1, other.m1)) {
       return false;

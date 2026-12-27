@@ -177,7 +177,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ColimSchExpPseudo) obj;
     if (!Objects.equals(eqEn, other.eqEn)) {
       return false;

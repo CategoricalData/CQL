@@ -181,7 +181,6 @@ class QueryExpReformulateTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       QueryExpVisitor<String, Unit, RuntimeException> v = mock(QueryExpVisitor.class);
       when(v.visit(Unit.unit, exp)).thenReturn("visited");
@@ -222,7 +221,7 @@ class QueryExpReformulateTest {
       return env;
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked"})
     private static Transform<
             String,
             String,
@@ -242,7 +241,7 @@ class QueryExpReformulateTest {
           env().defs.insts.get(i1), env().defs.insts.get(i2));
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({})
     private static Transform<
             String,
             String,

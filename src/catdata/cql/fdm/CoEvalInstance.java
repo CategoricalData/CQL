@@ -68,7 +68,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
               + Q.dst
               + ", but instance has type "
               + J.schema());
-    } 
+    }
 
     // J.algebra().talg();
 

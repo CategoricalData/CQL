@@ -163,7 +163,7 @@ class UtilTest {
     }
 
     @Test
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"unchecked"})
     void stripsNestedChoices() {
       var p = Util.stripChcs(Chc.inLeft(Chc.inRight("x")));
       assertEquals("x", p.second);

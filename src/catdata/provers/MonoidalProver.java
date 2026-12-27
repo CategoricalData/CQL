@@ -31,7 +31,7 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
     // e : t -> 1 = !_1 - don't have any
     Map<Chc<Chc<Unit, T>, C>, Pair<Chc<Unit, T>, Chc<Unit, T>>> typing = new THashMap<>();
-    var types = (new ArrayList<>(th.tys.size() + 1));
+    var types = new ArrayList<>(th.tys.size() + 1);
     types.add(Chc.inLeft(Unit.unit));
 
     // (e : t -> t').!_t' = !_t
@@ -45,8 +45,8 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
               : Chc.inRight(th.syms.get(c).first.get(0));
       Chc<Unit, T> t0 = Chc.inRight(th.syms.get(c).second);
       typing.put(Chc.inRight(c), new Pair<>(t, t0));
-      List<Chc<Chc<Unit, T>, C>> lhs = (Util.list(Chc.inRight(c), Chc.inLeft(t0)));
-      List<Chc<Chc<Unit, T>, C>> rhs = (Collections.singletonList(Chc.inLeft(t)));
+      List<Chc<Chc<Unit, T>, C>> lhs = Util.list(Chc.inRight(c), Chc.inLeft(t0));
+      List<Chc<Chc<Unit, T>, C>> rhs = Collections.singletonList(Chc.inLeft(t));
       rules.add(new Pair<>(lhs, rhs));
     }
     typing.put(
@@ -69,7 +69,7 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
   private List<Chc<Chc<Unit, T>, C>> trans(Map<V, T> ctx, KBExp<C, V> term) {
 
-    var ret = (new TreeList<Chc<Chc<Unit, T>, C>>());
+    var ret = new TreeList<Chc<Chc<Unit, T>, C>>();
 
     while (true) {
       if (term.isVar()) {

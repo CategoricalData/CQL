@@ -311,7 +311,7 @@ public abstract class Exp<X> {
         sb.append(" : " + p.first + " -> " + p.second);
       } else if (u instanceof Set) {
         if (!((Set<?>) u).isEmpty()) {
-          sb.append(" : " + Util.sep(((Set<?>) u), ", "));
+          sb.append(" : " + Util.sep((Set<?>) u, ", "));
         }
       } else {
         sb.append(" : " + u);

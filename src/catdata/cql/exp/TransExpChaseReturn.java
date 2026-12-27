@@ -25,7 +25,7 @@ public class TransExpChaseReturn<N, Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TransExpChaseReturn) obj;
     if (!Objects.equals(C, other.C)) {
       return false;

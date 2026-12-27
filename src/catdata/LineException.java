@@ -19,7 +19,7 @@ public class LineException extends RuntimeException {
     if (!(o instanceof LineException oe)) {
       return false;
     }
-    return (oe.decl.equals(decl) && oe.kind.equals(kind) && oe.str.equals(str));
+    return oe.decl.equals(decl) && oe.kind.equals(kind) && oe.str.equals(str);
   }
 
   @Override

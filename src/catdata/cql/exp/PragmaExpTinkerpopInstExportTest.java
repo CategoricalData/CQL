@@ -170,7 +170,6 @@ class PragmaExpTinkerpopInstExportTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
     PragmaExpTinkerpopInstExport<?, ?, ?, ?> e =
         new PragmaExpTinkerpopInstExport<>(new InstExpVar("J"), List.of());

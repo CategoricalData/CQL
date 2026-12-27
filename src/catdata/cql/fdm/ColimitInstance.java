@@ -39,7 +39,6 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   @SuppressWarnings("unused")
   private final DMG<N, E> shape;
 
-  @SuppressWarnings("unused")
   private final Map<N, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> nodes;
 
   @SuppressWarnings("unused")

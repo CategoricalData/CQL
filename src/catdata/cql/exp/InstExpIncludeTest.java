@@ -131,7 +131,6 @@ class InstExpIncludeTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitor() {
       InstExpInclude<?, ?, ?, ?> e = include("I", "T");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);

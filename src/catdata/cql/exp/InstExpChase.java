@@ -64,7 +64,7 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     InstExpChase<?, ?, ?, ?> other = (InstExpChase<?, ?, ?, ?>) obj;
     if (!Objects.equals(I, other.I)) {
       return false;

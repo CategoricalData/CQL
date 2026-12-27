@@ -141,7 +141,6 @@ class TyExpAdtTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void acceptsAVisitorAndTheTypingInversion() {
       TyExpVisitor<String, Unit, RuntimeException> v = mock(TyExpVisitor.class);
       when(v.visit(Unit.unit, EXP)).thenReturn("visited");

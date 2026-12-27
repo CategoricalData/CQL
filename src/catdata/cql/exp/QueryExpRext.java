@@ -67,15 +67,15 @@ public final class QueryExpRext extends QueryExp {
   public int hashCode() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + (Q1.hashCode());
-    result = prime * result + (Q2.hashCode());
-    return prime * result + (options.hashCode());
+    result = prime * result + Q1.hashCode();
+    result = prime * result + Q2.hashCode();
+    return prime * result + options.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof QueryExpRext other)) return false;
+    if (obj == null || !(obj instanceof QueryExpRext other)) return false;
     if (!Objects.equals(Q1, other.Q1)) {
       return false;
     }
@@ -214,7 +214,7 @@ public final class QueryExpRext extends QueryExp {
                 Chc<String, Pair<ID, Att>>>
             tX = new EvalTransform<>(qAB, t, ops);
 
-        Term v = tX.trans(Term.Sk(Chc.inLeft(("_y_"))));
+        Term v = tX.trans(Term.Sk(Chc.inLeft("_y_")));
 
         // tX.trans(v)
 

@@ -39,7 +39,7 @@ public class SchExpFront extends SchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (SchExpFront) obj;
     if (!Objects.equals(eds, other.eds)) {
       return false;

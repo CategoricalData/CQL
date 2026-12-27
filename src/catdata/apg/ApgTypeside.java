@@ -42,7 +42,7 @@ public class ApgTypeside implements Semantics {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ApgTypeside) obj;
     if (!Objects.equals(Bs, other.Bs)) {
       return false;

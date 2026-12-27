@@ -156,15 +156,15 @@ public class Constraints implements Semantics {
    * existential variables whose second half is not in the list was written without.
    */
   public static ED uniqueness(ED x, CqlOptions options) {
-    Map<String, Chc<String, String>> es2 = Util.map(x.Es, (v, t) -> new Pair<>((v + "_des_0"), t));
+    Map<String, Chc<String, String>> es2 = Util.map(x.Es, (v, t) -> new Pair<>(v + "_des_0", t));
     Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> subst = Util.mk();
     var
-        ewh = (new THashSet< Pair<
+        ewh = new THashSet< Pair<
                 Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>>());
+                Term<String, String, Sym, Fk, Att, Void, Void>>>();
 
     for (var v : x.Es.keySet()) {
-      subst.put(v, Term.Var((v + "_des_0")));
+      subst.put(v, Term.Var(v + "_des_0"));
       ewh.add(new Pair<>(Term.Var(v), subst.get(v)));
     }
     Map<String, Chc<String, String>> as = new THashMap<>();
@@ -762,7 +762,7 @@ public class Constraints implements Semantics {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (Constraints) obj;
     if (!Objects.equals(eds, other.eds)) {
       return false;

@@ -63,15 +63,15 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
   public int hashCode() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((C == null) ? 0 : C.hashCode());
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    return prime * result + ((I == null) ? 0 : ops.hashCode());
+    result = prime * result + (C == null ? 0 : C.hashCode());
+    result = prime * result + (I == null ? 0 : I.hashCode());
+    return prime * result + (I == null ? 0 : ops.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || (getClass() != obj.getClass())) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     PragmaExpCheck<?, ?> other = (PragmaExpCheck<?, ?>) obj;
     if (!Objects.equals(C, other.C)) {
       return false;
@@ -132,7 +132,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
           var xxx =
               outPath.isBlank()
                   ? "Set check_command_export_file=true to record failing rows"
-                  : ("See " + outPath + " for failing rows");
+                  : "See " + outPath + " for failing rows";
           JOptionPane.showMessageDialog(null, "Not satisfied. " + xxx);
         }
 
@@ -151,8 +151,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                           Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
                           Chc<String, String>>>>
               t,
-          @SuppressWarnings("unused")
-              Instance<String, String, Sym, Fk, Att, String, String, X, Y> J) {
+          Instance<String, String, Sym, Fk, Att, String, String, X, Y> J) {
         Map<
                 Integer,
                 List<
@@ -221,7 +220,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
 
       private String helper(
           String v, Chc<X, Term<String, String, Sym, Fk, Att, String, String>> x, ED ed) {
-        if (!(x.left)) {
+        if (!x.left) {
 			return x.r.toString();
 		}
 		var z = ed.As.get(v);

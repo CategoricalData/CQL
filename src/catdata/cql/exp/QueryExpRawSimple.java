@@ -53,7 +53,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if ((obj == null) || !(obj instanceof QueryExpRawSimple other)) return false;
+    if (obj == null || !(obj instanceof QueryExpRawSimple other)) return false;
     if (!Objects.equals(block, other.block)) {
       return false;
     }
@@ -114,7 +114,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
 
     var q = (String) ops.getOrDefault(CqlOption.simple_query_entity);
 
-    var EEn = (q);
+    var EEn = q;
     block.get().en = EEn;
 
     Map<
@@ -142,7 +142,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
     for (var p : block.get().atts) {
 
       if (p.second.left) {
-        Map<String, Chc<String, String>> s = Util.inRight((cols.get(EEn).gens()));
+        Map<String, Chc<String, String>> s = Util.inRight(cols.get(EEn).gens());
         var term =
             RawTerm.infer1x(s, p.second.l, p.second.l, null, srcCol.convert(), "", src0.typeSide.js)
                 .second;
@@ -164,8 +164,8 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
     }
     if (block.get().star) {
       for (var x : block.get().gens) {
-        if (src0.ens.contains((x.second))) {
-          for (var att : src0.attsFrom((x.second))) {
+        if (src0.ens.contains(x.second)) {
+          for (var att : src0.attsFrom(x.second)) {
             var ty = src0.atts.get(att).second;
             colForDst.atts().put(Att.Att(EEn, x.first + "_" + att), new Pair<>(EEn, ty));
             atts0.put(
@@ -180,7 +180,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
     for (var p : block.get().atts) {
       Set<String> set = new THashSet<>(block.get().gens.size());
       for (var z : block.get().gens) {
-        if (src0.typeSide.tys.contains((z.second))) {
+        if (src0.typeSide.tys.contains(z.second)) {
           set.add(z.first);
         }
       }
