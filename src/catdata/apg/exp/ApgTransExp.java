@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -175,8 +176,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpVar) obj;
       return var.equals(other.var);
     }
@@ -315,37 +315,29 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((Es == null) ? 0 : Es.hashCode());
-      result = prime * result + ((Ls == null) ? 0 : Ls.hashCode());
-      result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-      result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-      result = prime * result + ((src == null) ? 0 : src.hashCode());
-      return result;
+      return Objects.hash(Es, Ls, dst, imports, src);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpRaw) obj;
-      if (Es == null) {
-        if (other.Es != null) return false;
-      } else if (!Es.equals(other.Es)) return false;
-      if (Ls == null) {
-        if (other.Ls != null) return false;
-      } else if (!Ls.equals(other.Ls)) return false;
-      if (dst == null) {
-        if (other.dst != null) return false;
-      } else if (!dst.equals(other.dst)) return false;
-      if (imports == null) {
-        if (other.imports != null) return false;
-      } else if (!imports.equals(other.imports)) return false;
-      if (src == null) {
-        if (other.src != null) return false;
-      } else if (!src.equals(other.src)) return false;
+      if (!Objects.equals(Es, other.Es)) {
+        return false;
+      }
+      if (!Objects.equals(Ls, other.Ls)) {
+        return false;
+      }
+      if (!Objects.equals(dst, other.dst)) {
+        return false;
+      }
+      if (!Objects.equals(imports, other.imports)) {
+        return false;
+      }
+      if (!Objects.equals(src, other.src)) {
+        return false;
+      }
       return true;
     }
   }
@@ -360,21 +352,17 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G == null) ? 0 : G.hashCode());
-      return result;
+      return Objects.hash(G);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpTerminal) obj;
-      if (G == null) {
-        if (other.G != null) return false;
-      } else if (!G.equals(other.G)) return false;
+      if (!Objects.equals(G, other.G)) {
+        return false;
+      }
       return true;
     }
 
@@ -422,21 +410,17 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G == null) ? 0 : G.hashCode());
-      return result;
+      return Objects.hash(G);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpInitial) obj;
-      if (G == null) {
-        if (other.G != null) return false;
-      } else if (!G.equals(other.G)) return false;
+      if (!Objects.equals(G, other.G)) {
+        return false;
+      }
       return true;
     }
 
@@ -492,25 +476,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G1 == null) ? 0 : G1.hashCode());
-      result = prime * result + ((G2 == null) ? 0 : G2.hashCode());
-      return result;
+      return Objects.hash(G1, G2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpFst) obj;
-      if (G1 == null) {
-        if (other.G1 != null) return false;
-      } else if (!G1.equals(other.G1)) return false;
-      if (G2 == null) {
-        if (other.G2 != null) return false;
-      } else if (!G2.equals(other.G2)) return false;
+      if (!Objects.equals(G1, other.G1)) {
+        return false;
+      }
+      if (!Objects.equals(G2, other.G2)) {
+        return false;
+      }
       return true;
     }
 
@@ -563,11 +542,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G1 == null) ? 0 : G1.hashCode());
-      result = prime * result + ((G2 == null) ? 0 : G2.hashCode());
-      return result;
+      return Objects.hash(G1, G2);
     }
 
     @Override
@@ -578,15 +553,14 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpSnd) obj;
-      if (G1 == null) {
-        if (other.G1 != null) return false;
-      } else if (!G1.equals(other.G1)) return false;
-      if (G2 == null) {
-        if (other.G2 != null) return false;
-      } else if (!G2.equals(other.G2)) return false;
+      if (!Objects.equals(G1, other.G1)) {
+        return false;
+      }
+      if (!Objects.equals(G2, other.G2)) {
+        return false;
+      }
       return true;
     }
 
@@ -639,25 +613,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpPair) obj;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -715,25 +684,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G1 == null) ? 0 : G1.hashCode());
-      result = prime * result + ((G2 == null) ? 0 : G2.hashCode());
-      return result;
+      return Objects.hash(G1, G2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpInl) obj;
-      if (G1 == null) {
-        if (other.G1 != null) return false;
-      } else if (!G1.equals(other.G1)) return false;
-      if (G2 == null) {
-        if (other.G2 != null) return false;
-      } else if (!G2.equals(other.G2)) return false;
+      if (!Objects.equals(G1, other.G1)) {
+        return false;
+      }
+      if (!Objects.equals(G2, other.G2)) {
+        return false;
+      }
       return true;
     }
 
@@ -796,25 +760,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G1 == null) ? 0 : G1.hashCode());
-      result = prime * result + ((G2 == null) ? 0 : G2.hashCode());
-      return result;
+      return Objects.hash(G1, G2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpInr) obj;
-      if (G1 == null) {
-        if (other.G1 != null) return false;
-      } else if (!G1.equals(other.G1)) return false;
-      if (G2 == null) {
-        if (other.G2 != null) return false;
-      } else if (!G2.equals(other.G2)) return false;
+      if (!Objects.equals(G1, other.G1)) {
+        return false;
+      }
+      if (!Objects.equals(G2, other.G2)) {
+        return false;
+      }
       return true;
     }
 
@@ -867,25 +826,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpCase) obj;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -947,21 +901,17 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((G == null) ? 0 : G.hashCode());
-      return result;
+      return Objects.hash(G);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpId) obj;
-      if (G == null) {
-        if (other.G != null) return false;
-      } else if (!G.equals(other.G)) return false;
+      if (!Objects.equals(G, other.G)) {
+        return false;
+      }
 
       return true;
     }
@@ -1014,25 +964,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpCompose) obj;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -1091,25 +1036,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpEqualize) obj;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -1182,29 +1122,23 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h == null) ? 0 : h.hashCode());
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h, h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpEqualizeU) obj;
-      if (h == null) {
-        if (other.h != null) return false;
-      } else if (!h.equals(other.h)) return false;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h, other.h)) {
+        return false;
+      }
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -1262,25 +1196,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpCoEqualize) obj;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -1353,29 +1282,23 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h == null) ? 0 : h.hashCode());
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h, h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpCoEqualizeU) obj;
-      if (h == null) {
-        if (other.h != null) return false;
-      } else if (!h.equals(other.h)) return false;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h, other.h)) {
+        return false;
+      }
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 
@@ -1440,25 +1363,20 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((F == null) ? 0 : F.hashCode());
-      result = prime * result + ((h == null) ? 0 : h.hashCode());
-      return result;
+      return Objects.hash(F, h);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTransExpDelta) obj;
-      if (F == null) {
-        if (other.F != null) return false;
-      } else if (!F.equals(other.F)) return false;
-      if (h == null) {
-        if (other.h != null) return false;
-      } else if (!h.equals(other.h)) return false;
+      if (!Objects.equals(F, other.F)) {
+        return false;
+      }
+      if (!Objects.equals(h, other.h)) {
+        return false;
+      }
       return true;
     }
 

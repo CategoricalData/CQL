@@ -96,8 +96,7 @@ public final class CqlDoc implements SemanticsVisitor<String, Unit, RuntimeExcep
     if (!(C.isMarkdown)) {
 		return C.toString();
 	}
-	var result = Processor.process(C.comment);
-	return result;
+	return Processor.process(C.comment);
   }
 
   @Override

@@ -247,7 +247,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
     // CqlOptions strat = new CqlOptions(options, col);
 
     Function<Triple<String, X, En2>, Object> printGen =
-        (x) -> "[" + x.first + "=" + J.algebra().repr(x.third, x.second) + "]";
+        x -> "[" + x.first + "=" + J.algebra().repr(x.third, x.second) + "]";
 
     BiFunction<Ty, Chc<Triple<String, X, En2>, Y>, Object> printSk =
         (y, x) ->

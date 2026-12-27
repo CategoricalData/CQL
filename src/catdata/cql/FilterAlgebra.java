@@ -24,16 +24,13 @@ public class FilterAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       Instance<Ty, En, Sym, Fk, Att, X, Y, X, Y> filterInstance(
           Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, Schema<Ty, En, Sym, Fk, Att> schema) {
     Algebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> alg = new FilterAlgebra<>(I, schema);
-    Instance<Ty, En, Sym, Fk, Att, X, Y, X, Y> ret =
-        new SaturatedInstance<>(
-            alg,
-            I.dp(),
-            I.requireConsistency(),
-            I.allowUnsafeJava(),
-            false,
-            Collections.emptyMap());
-
-    return ret;
+    return new SaturatedInstance<>(
+	    alg,
+	    I.dp(),
+	    I.requireConsistency(),
+	    I.allowUnsafeJava(),
+	    false,
+	    Collections.emptyMap());
   }
 
   public FilterAlgebra(

@@ -25,7 +25,7 @@ class InteriorLabelTest {
     assertNotEquals(new InteriorLabel<>(null, "A", 3, f), l);
     assertNotEquals(new InteriorLabel<>("entities", null, 3, f), l);
     assertEquals(
-        new InteriorLabel<String>(null, null, null, f),
-        new InteriorLabel<String>(null, null, null, f));
+        new InteriorLabel<>(null, null, null, f),
+        new InteriorLabel<>(null, null, null, f));
   }
 }

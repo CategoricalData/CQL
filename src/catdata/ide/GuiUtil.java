@@ -145,7 +145,8 @@ public class GuiUtil {
     c.weighty = 1;
     // c.gridwidth = 1;
     // c.weighty = 1;
-    c.gridy = i++;
+    c.gridy = i;
+	i++;
     c.anchor = GridBagConstraints.NORTHWEST;
     c.fill = GridBagConstraints.VERTICAL;
     ret.add(new JLabel(""), c);
@@ -495,11 +496,9 @@ public class GuiUtil {
             if (bar.getValue() == 0 && previousValue == 0) {
               parent.dispatchEvent(cloneEvent(e));
             }
-          } else {
-            if (bar.getValue() == getMax() && previousValue == getMax()) {
-              parent.dispatchEvent(cloneEvent(e));
-            }
-          }
+          } else if (bar.getValue() == getMax() && previousValue == getMax()) {
+		    parent.dispatchEvent(cloneEvent(e));
+		  }
           previousValue = bar.getValue();
         }
         /*

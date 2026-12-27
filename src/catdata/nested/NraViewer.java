@@ -191,7 +191,8 @@ public class NraViewer {
 
       int col = 0;
       for (var k : t.t.entrySet()) {
-        colNames[col++] = k.getKey();
+        colNames[col] = k.getKey();
+		col++;
       }
 
       int r = 0;
@@ -201,7 +202,8 @@ public class NraViewer {
           if (k.getValue().isPresent()) {
             throw new RuntimeException("Not totally shredded");
           }
-          rowData[r][col++] = o.get(k.getKey());
+          rowData[r][col] = o.get(k.getKey());
+		  col++;
         }
         r++;
       }
@@ -210,7 +212,7 @@ public class NraViewer {
               BorderFactory.createEtchedBorder(),
               e.getKey().toString(),
               rowData,
-              JLabel.CENTER,
+              SwingConstants.CENTER,
               colNames);
       ret.add(tbl);
     }
@@ -306,17 +308,19 @@ public class NraViewer {
 
     int col = 0;
     for (var k : t.t.entrySet()) {
-      colNames[col++] = k.getKey();
+      colNames[col] = k.getKey();
+	  col++;
     }
 
     int r = 0;
     for (var o : s) {
       col = 0;
       for (var k : t.t.entrySet()) {
-        rowData[r][col++] =
+        rowData[r][col] =
             !k.getValue().isPresent()
                 ? new JLabel((String) o.get(k.getKey()))
                 : conv(k.getValue().get(), o.get(k.getKey()));
+		col++;
       }
       r++;
     }

@@ -126,14 +126,14 @@ class CqlJsTest {
 
     @Test
     void leavesEveryTermAloneWithoutJavaTypes() {
-      var none = new CqlJs<String, String>(ops(), SYMS, Map.of(), Map.of(), Map.of());
+      var none = new CqlJs<>(ops(), SYMS, Map.of(), Map.of(), Map.of());
       assertSame(app("twice", str("ab")), none.reduce(app("twice", str("ab"))));
     }
 
     /** Without java types there are no parsers, and parse reads a table that does not exist. */
     @Test
     void cannotParseWithoutJavaTypes() {
-      var none = new CqlJs<String, String>(ops(), SYMS, Map.of(), Map.of(), Map.of());
+      var none = new CqlJs<>(ops(), SYMS, Map.of(), Map.of(), Map.of());
       assertThrows(NullPointerException.class, () -> none.parse(STR, "ab"));
     }
   }

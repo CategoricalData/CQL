@@ -22,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -64,24 +65,22 @@ public final class QueryExpCompose extends QueryExp {
     int result = 1;
     result = prime * result + (Q1.hashCode());
     result = prime * result + (Q2.hashCode());
-    result = prime * result + (options.hashCode());
-    return result;
+    return prime * result + (options.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof QueryExpCompose other)) return false;
-    if (Q1 == null) {
-      if (other.Q1 != null) return false;
-    } else if (!Q1.equals(other.Q1)) return false;
-    if (Q2 == null) {
-      if (other.Q2 != null) return false;
-    } else if (!Q2.equals(other.Q2)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if ((obj == null) || !(obj instanceof QueryExpCompose other)) return false;
+    if (!Objects.equals(Q1, other.Q1)) {
+      return false;
+    }
+    if (!Objects.equals(Q2, other.Q2)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 
@@ -148,13 +147,15 @@ public final class QueryExpCompose extends QueryExp {
       for (var v : Util.alphabetical(q2.ens.get(En).gens.entrySet())) {
         var I = q1.ens.get(v.getValue());
         for (var u : Util.alphabetical(I.gens.entrySet())) {
-          var newV = ("vv" + (i++));
+          var newV = ("vv" + i);
+		  i++;
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inLeft(u.getValue()));
         }
         for (var u : Util.alphabetical(I.sks.entrySet())) {
-          var newV = ("vv" + (i++));
+          var newV = ("vv" + i);
+		  i++;
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inRight(u.getValue()));
@@ -170,7 +171,8 @@ public final class QueryExpCompose extends QueryExp {
 
         var I = q1.tys.get(v.getValue());
         for (var u : Util.alphabetical(I.sks.entrySet())) {
-          var newV = ("vv" + (i++));
+          var newV = ("vv" + i);
+		  i++;
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inRight(u.getValue()));

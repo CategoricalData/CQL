@@ -12,6 +12,7 @@ import catdata.cql.Transform;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -54,25 +55,23 @@ public final class QueryExpFromCoSpan extends QueryExp {
     int result = 1;
     result = prime * result + (M1.hashCode());
     result = prime * result + (M2.hashCode());
-    result = prime * result + (options.hashCode());
-    return result;
+    return prime * result + (options.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof QueryExpCompose)) return false;
+    if ((obj == null) || !(obj instanceof QueryExpCompose)) return false;
     var other = (QueryExpFromCoSpan) obj;
-    if (M1 == null) {
-      if (other.M1 != null) return false;
-    } else if (!M1.equals(other.M1)) return false;
-    if (M2 == null) {
-      if (other.M2 != null) return false;
-    } else if (!M2.equals(other.M2)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(M1, other.M1)) {
+      return false;
+    }
+    if (!Objects.equals(M2, other.M2)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 

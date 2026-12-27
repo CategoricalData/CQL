@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -67,25 +68,20 @@ public final class SchExpDiff extends SchExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((S == null) ? 0 : S.hashCode());
-    result = prime * result + ((T == null) ? 0 : T.hashCode());
-    return result;
+    return Objects.hash(S, T);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (SchExpDiff) obj;
-    if (S == null) {
-      if (other.S != null) return false;
-    } else if (!S.equals(other.S)) return false;
-    if (T == null) {
-      if (other.T != null) return false;
-    } else if (!T.equals(other.T)) return false;
+    if (!Objects.equals(S, other.S)) {
+      return false;
+    }
+    if (!Objects.equals(T, other.T)) {
+      return false;
+    }
     return true;
   }
 

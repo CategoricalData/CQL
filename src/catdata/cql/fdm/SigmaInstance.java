@@ -58,7 +58,7 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
         });
 
     Function<Gen, Object> printGen =
-        (x) -> I.algebra().printX(I.type(Term.Gen(x)).r, I.algebra().nf(Term.Gen(x)));
+        x -> I.algebra().printX(I.type(Term.Gen(x)).r, I.algebra().nf(Term.Gen(x)));
     BiFunction<Ty, Sk, Object> printSk =
         (y, x) ->
             I.algebra()

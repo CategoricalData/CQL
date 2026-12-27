@@ -48,7 +48,7 @@ class GraphTest {
   @Test
   void comparesAMissingGraph() {
     Graph<String, String> none = new Graph<>(null);
-    assertEquals(none, new Graph<String, String>(null));
+    assertEquals(none, new Graph<>(null));
     assertEquals(none.hashCode(), new Graph<String, String>(null).hashCode());
     assertNotEquals(none, parallel());
     assertNotEquals(parallel(), none);

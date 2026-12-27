@@ -107,13 +107,6 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
           }
         }
       }
-      if (as.isEmpty() && es.isEmpty()) {
-        continue;
-      }
-      if (as.isEmpty()) {
-        continue;
-      }
-
       //			if (as.size() + es.size() > 4) {
       //				continue;
       //			}
@@ -136,7 +129,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       			// continue;
       			// }
       */
-      if (as.size() + es.size() > 2) {
+      if ((as.isEmpty() && es.isEmpty()) || as.isEmpty() || (as.size() + es.size() > 2)) {
         continue;
       }
       var allEqs1 = mkW(as, i.schema());
@@ -248,8 +241,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
 
     //	System.out.println("***" + ls.size());
 
-    var y = new Constraints(i.schema(), ls, env.defaults);
-    return y;
+    return new Constraints(i.schema(), ls, env.defaults);
   }
 
   @SuppressWarnings("unused")
@@ -298,7 +290,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
 
     var xxx =
         new QueryExpRawSimple(
-            new SchExpInst<Gen, Sk, X, Y>(I),
+            new SchExpInst<>(I),
             0,
             new PreBlock(gens, eqs, atts, Collections.emptyList(), Collections.emptyList(), false));
 
@@ -366,10 +358,7 @@ private boolean tauto(
       for (var att1 : schema.attsFrom(en1)) {
         for (var en2 : as.keySet()) {
           for (var att2 : schema.attsFrom(en2)) {
-            if (att1.equals(att2)) {
-              continue;
-            }
-            if (!schema.atts.get(att1).second.equals(schema.atts.get(att2).second)) {
+            if (att1.equals(att2) || !schema.atts.get(att1).second.equals(schema.atts.get(att2).second)) {
               continue;
             }
             ret.add(new UPair<>(Term.Att(att1, Term.Var(en1)), Term.Att(att2, Term.Var(en2))));
@@ -388,8 +377,7 @@ private boolean tauto(
 
   @Override
   public SchExp type(CqlTyping G) {
-    var st = I.type(G);
-    return st;
+    return I.type(G);
   }
 
   @Override
@@ -408,8 +396,7 @@ private boolean tauto(
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (EdsExpAll) obj;
     return Objects.equals(I, other.I) && Objects.equals(T, other.T);
   }

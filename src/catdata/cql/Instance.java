@@ -466,7 +466,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   } */
 
   public static <X, Y> Map<X, Y> imapToMapNoScan(IMap<X, Y> map) {
-    return new Map<X, Y>() {
+    return new Map<>() {
 
       @Override
       public synchronized void forEach(BiConsumer<? super X, ? super Y> f) {

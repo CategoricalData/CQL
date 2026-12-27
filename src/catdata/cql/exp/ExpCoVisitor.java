@@ -51,9 +51,7 @@ public interface ExpCoVisitor<R, P, E extends Exception>
     try {
       var clazz = this.getClass().getMethod("visit" + x, params.getClass(), exp.getClass());
 
-      Exp<?> ret = (Exp<?>) clazz.invoke(this, params, exp);
-
-      return ret;
+      return (Exp<?>) clazz.invoke(this, params, exp);
     } catch (Exception ex) {
       ex.printStackTrace();
       throw new RuntimeException(ex);

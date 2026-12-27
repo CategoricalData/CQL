@@ -128,12 +128,9 @@ public class Thue<X> {
           if (!es2.get(lr.second.get(0)).remove(lr)) {
             Util.anomaly();
           }
-        } else {
-          if (!rs.get(lr.first.get(0)).remove(lr)) {
+        } else if (!rs.get(lr.first.get(0)).remove(lr)) {
             Util.anomaly();
           }
-        }
-        /* */
 
         if (!normal_form(lr.first).equals(lr.first)) {
           for (var y : lr.first.list) {
@@ -142,8 +139,7 @@ public class Thue<X> {
           for (var y : lr.second.list) {
             index.get(y).remove(lr);
           }
-        } else {
-          if (lr.first.size() == lr.second.size()) {
+        } else if (lr.first.size() == lr.second.size()) {
             if (!es1.get(lr.first.get(0)).add(lr)) {
               Util.anomaly();
             }
@@ -155,7 +151,6 @@ public class Thue<X> {
               Util.anomaly();
             }
           }
-        }
         unmarked.remove(lr);
       }
     }
@@ -168,11 +163,9 @@ public class Thue<X> {
         if (!es2.get(rule.second.get(0)).remove(rule)) {
           Util.anomaly();
         }
-      } else {
-        if (!rs.get(rule.first.get(0)).remove(rule)) {
-          Util.anomaly();
-        }
-      }
+      } else if (!rs.get(rule.first.get(0)).remove(rule)) {
+	    Util.anomaly();
+	  }
       for (var y : rule.first.list) {
         index.get(y).remove(rule);
       }

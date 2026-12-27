@@ -41,9 +41,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
     format = format.withQuote((Character) op.getOrDefault(CqlOption.csv_quote_char));
     format = format.withEscape((Character) op.getOrDefault(CqlOption.csv_escape_char));
     format = format.withQuoteMode(QuoteMode.MINIMAL);
-    format = format.withNullString(null);
-
-    return format;
+    return format.withNullString(null);
   }
 
   public ToCsvPragmaInstance(

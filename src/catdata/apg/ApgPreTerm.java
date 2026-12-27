@@ -3,6 +3,7 @@ package catdata.apg;
 import catdata.Pair;
 import catdata.Util;
 import java.util.List;
+import java.util.Objects;
 
 public class ApgPreTerm {
 
@@ -115,57 +116,44 @@ public class ApgPreTerm {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((inj == null) ? 0 : inj.hashCode());
-    result = prime * result + ((fields == null) ? 0 : fields.hashCode());
-    result = prime * result + ((arg == null) ? 0 : arg.hashCode());
-    result = prime * result + ((str == null) ? 0 : str.hashCode());
-    result = prime * result + ((ty == null) ? 0 : ty.hashCode());
-    result = prime * result + ((proj == null) ? 0 : proj.hashCode());
-    result = prime * result + ((deref == null) ? 0 : deref.hashCode());
-    result = prime * result + ((cases == null) ? 0 : cases.hashCode());
-    result = prime * result + ((args == null) ? 0 : args.hashCode());
-    result = prime * result + ((head == null) ? 0 : head.hashCode());
-    return result;
+    return Objects.hash(inj, fields, arg, str, ty, proj, deref, cases, args, head);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ApgPreTerm) obj;
-    if (inj == null) {
-      if (other.inj != null) return false;
-    } else if (!inj.equals(other.inj)) return false;
-    if (cases == null) {
-      if (other.cases != null) return false;
-    } else if (!cases.equals(other.cases)) return false;
-    if (proj == null) {
-      if (other.proj != null) return false;
-    } else if (!proj.equals(other.proj)) return false;
-    if (deref == null) {
-      if (other.deref != null) return false;
-    } else if (!deref.equals(other.deref)) return false;
-    if (fields == null) {
-      if (other.fields != null) return false;
-    } else if (!fields.equals(other.fields)) return false;
-    if (ty == null) {
-      if (other.ty != null) return false;
-    } else if (!ty.equals(other.ty)) return false;
-    if (arg == null) {
-      if (other.arg != null) return false;
-    } else if (!arg.equals(other.arg)) return false;
-    if (str == null) {
-      if (other.str != null) return false;
-    } else if (!str.equals(other.str)) return false;
-    if (args == null) {
-      if (other.args != null) return false;
-    } else if (!args.equals(other.args)) return false;
-    if (head == null) {
-      if (other.head != null) return false;
-    } else if (!head.equals(other.head)) return false;
+    if (!Objects.equals(inj, other.inj)) {
+      return false;
+    }
+    if (!Objects.equals(cases, other.cases)) {
+      return false;
+    }
+    if (!Objects.equals(proj, other.proj)) {
+      return false;
+    }
+    if (!Objects.equals(deref, other.deref)) {
+      return false;
+    }
+    if (!Objects.equals(fields, other.fields)) {
+      return false;
+    }
+    if (!Objects.equals(ty, other.ty)) {
+      return false;
+    }
+    if (!Objects.equals(arg, other.arg)) {
+      return false;
+    }
+    if (!Objects.equals(str, other.str)) {
+      return false;
+    }
+    if (!Objects.equals(args, other.args)) {
+      return false;
+    }
+    if (!Objects.equals(head, other.head)) {
+      return false;
+    }
     return true;
   }
 }

@@ -1,5 +1,7 @@
 package catdata.cql;
 
+import java.util.Objects;
+
 import catdata.graph.DMG;
 
 public class Graph<N, E> implements Semantics {
@@ -23,21 +25,17 @@ public class Graph<N, E> implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((dmg == null) ? 0 : dmg.hashCode());
-    return result;
+    return Objects.hash(dmg);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     Graph<?, ?> other = (Graph<?, ?>) obj;
-    if (dmg == null) {
-      if (other.dmg != null) return false;
-    } else if (!dmg.equals(other.dmg)) return false;
+    if (!Objects.equals(dmg, other.dmg)) {
+      return false;
+    }
     return true;
   }
 

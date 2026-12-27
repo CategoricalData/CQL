@@ -38,47 +38,47 @@ import org.apache.jena.riot.RDFDataMgr;
 
 public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
-  private final Map<String, String> options;
+	private final Map<String, String> options;
 
-  private final String jdbcString;
+	private final String jdbcString;
 
-  private final TyExp ty;
+	private final TyExp ty;
 
-  @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-    ty.mapSubExps(f);
-  }
+	@Override
+	public void mapSubExps(Consumer<Exp<?>> f) {
+		ty.mapSubExps(f);
+	}
 
-  public <R, P, E extends Exception> R accept(P param, InstExpVisitor<R, P, E> v) throws E {
-    return v.visit(param, this);
-  }
+	public <R, P, E extends Exception> R accept(P param, InstExpVisitor<R, P, E> v) throws E {
+		return v.visit(param, this);
+	}
 
-  @Override
-  public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
-    return Collections.emptySet();
-  }
+	@Override
+	public Collection<InstExp<?, ?, ?, ?>> direct(CqlTyping G) {
+		return Collections.emptySet();
+	}
 
-  @Override
-  public Map<String, String> options() {
-    return options;
-  }
+	@Override
+	public Map<String, String> options() {
+		return options;
+	}
 
-  public InstExpRdfAll(String jdbcString, List<Pair<String, String>> options, TyExp ty) {
-    this.jdbcString = jdbcString;
-    this.options = Util.toMapSafely(options);
-    this.ty = ty;
-  }
+	public InstExpRdfAll(String jdbcString, List<Pair<String, String>> options, TyExp ty) {
+		this.jdbcString = jdbcString;
+		this.options = Util.toMapSafely(options);
+		this.ty = ty;
+	}
 
-  @Override
-  protected void allowedOptions(Set<CqlOption> set) {
-    set.add(CqlOption.jena_reasoner);
-  }
+	@Override
+	protected void allowedOptions(Set<CqlOption> set) {
+		set.add(CqlOption.jena_reasoner);
+	}
 
-  public Schema<String, String, Sym, Fk, Att> makeSchema(CqlEnv env, CqlOptions ops) {
-    return makeSch(ty).eval(env, false);
-  }
+	public Schema<String, String, Sym, Fk, Att> makeSchema(CqlEnv env, CqlOptions ops) {
+		return makeSch(ty).eval(env, false);
+	}
 
-  @Override
+	@Override
   public synchronized Instance<String, String, Sym, Fk, Att, String, Null<?>, String, Null<?>>
       eval0(CqlEnv env, boolean isC) {
     var tt = ty.eval(env, isC);
@@ -105,25 +105,24 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     var rstr = (String) ops.getOrDefault(CqlOption.jena_reasoner);
     Reasoner reasoner;
     if (rstr.equals("getOWLReasoner")) {
-      reasoner = ReasonerRegistry.getOWLReasoner();
-    } else if (rstr.equals("getTransitiveReasoner")) {
-      reasoner = ReasonerRegistry.getTransitiveReasoner();
-    } else if (rstr.equals("getRDFSReasoner")) {
-      reasoner = ReasonerRegistry.getRDFSReasoner();
-    } else if (rstr.equals("getRDFSSimpleReasoner")) {
-      reasoner = ReasonerRegistry.getRDFSSimpleReasoner();
-    } else if (rstr.equals("getOWLMiniReasoner")) {
-      reasoner = ReasonerRegistry.getOWLMiniReasoner();
-    } else if (rstr.equals("getOWLMicroReasoner")) {
-      reasoner = ReasonerRegistry.getOWLMicroReasoner();
-    } else if (rstr.isBlank()) {
-      reasoner = null;
-    } else {
+        reasoner = ReasonerRegistry.getOWLReasoner();
+      } else if (rstr.equals("getTransitiveReasoner")) {
+        reasoner = ReasonerRegistry.getTransitiveReasoner();
+      } else if (rstr.equals("getRDFSReasoner")) {
+        reasoner = ReasonerRegistry.getRDFSReasoner();
+      } else if (rstr.equals("getRDFSSimpleReasoner")) {
+        reasoner = ReasonerRegistry.getRDFSSimpleReasoner();
+      } else if (rstr.equals("getOWLMiniReasoner")) {
+        reasoner = ReasonerRegistry.getOWLMiniReasoner();
+      } else if (rstr.equals("getOWLMicroReasoner")) {
+        reasoner = ReasonerRegistry.getOWLMicroReasoner();
+      } else if (rstr.isBlank()) {    reasoner = null;
+      } else {
       throw new RuntimeException(
           "Not a jena reasoner: "
               + rstr
               + ".  Expecting one of getTransitiveReasoner, getRDFSReasoner, getRDFSSimpleReasoner, getOWLReasoner, getOWLMiniReasoner, getOWLMicroReasoner, or empty string");
-    }
+      };
     if (reasoner != null) {
       reasoner = reasoner.bindSchema(model);
       var model2 = ModelFactory.createInfModel(reasoner, model);
@@ -162,28 +161,24 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
         var v = new Null<>(subject.toString());
         tys0.get(("Dom")).add(v);
         map.put(Att.Att(("R"), "subject"), Term.Sk(v));
-      } else {
-        if (subject.isLiteral()) {
-          map.put(Att.Att(("R"), "subject"), Term.Obj(subject.asLiteral().getValue(), ("Dom")));
-        } else if (subject.isURIResource()) {
-          map.put(Att.Att(("R"), "subject"), Term.Obj(subject.asResource().toString(), ("Dom")));
-        } else {
-          map.put(Att.Att(("R"), "subject"), Term.Obj(subject, ("Dom")));
-        }
-      }
+      } else if (subject.isLiteral()) {
+	    map.put(Att.Att(("R"), "subject"), Term.Obj(subject.asLiteral().getValue(), ("Dom")));
+	  } else if (subject.isURIResource()) {
+	    map.put(Att.Att(("R"), "subject"), Term.Obj(subject.asResource().toString(), ("Dom")));
+	  } else {
+	    map.put(Att.Att(("R"), "subject"), Term.Obj(subject, ("Dom")));
+	  }
       if (object.isAnon()) {
         var v = new Null<>(object.toString());
         tys0.get(("Dom")).add(v);
         map.put(Att.Att(("R"), "object"), Term.Sk(v));
-      } else {
-        if (object.isLiteral()) {
-          map.put(Att.Att(("R"), "object"), Term.Obj(object.asLiteral().getValue(), ("Dom")));
-        } else if (object.isURIResource()) {
-          map.put(Att.Att(("R"), "object"), Term.Obj(object.asResource().toString(), ("Dom")));
-        } else {
-          map.put(Att.Att(("R"), "object"), Term.Obj(object, ("Dom")));
-        }
-      }
+      } else if (object.isLiteral()) {
+	    map.put(Att.Att(("R"), "object"), Term.Obj(object.asLiteral().getValue(), ("Dom")));
+	  } else if (object.isURIResource()) {
+	    map.put(Att.Att(("R"), "object"), Term.Obj(object.asResource().toString(), ("Dom")));
+	  } else {
+	    map.put(Att.Att(("R"), "object"), Term.Obj(object, ("Dom")));
+	  }
 
       map.put(Att.Att(("R"), "predicate"), Term.Obj(predicate.toString(), ("Dom")));
       atts0.put((Integer.toString(i)), map);
@@ -239,63 +234,48 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
         extraRepr);
   }
 
-  @Override
-  public String toString() {
-    final var sb =
-        new StringBuilder()
-            .append("import_rdf_all ")
-            .append(Util.quote(jdbcString) + " : " + ty + " ");
-    if (!options.isEmpty()) {
-      sb.append(" {\n\t")
-          .append("\n\toptions\n\t\t")
-          .append(Util.sep(options, " = ", "\n\t\t"))
-          .append("}");
-    }
-    return sb.toString();
-  }
+	@Override
+	public String toString() {
+		final var sb = new StringBuilder().append("import_rdf_all ").append(Util.quote(jdbcString) + " : " + ty + " ");
+		if (!options.isEmpty()) {
+			sb.append(" {\n\t").append("\n\toptions\n\t\t").append(Util.sep(options, " = ", "\n\t\t")).append("}");
+		}
+		return sb.toString();
+	}
 
-  @Override
-  public Collection<Pair<String, Kind>> deps() {
-    return ty.deps();
-  }
+	@Override
+	public Collection<Pair<String, Kind>> deps() {
+		return ty.deps();
+	}
 
-  @Override
-  public SchExp type(CqlTyping G) {
-    ty.type(G);
-    return makeSch(ty);
-  }
+	@Override
+	public SchExp type(CqlTyping G) {
+		ty.type(G);
+		return makeSch(ty);
+	}
 
-  public static SchExpRaw makeSch(TyExp ty) {
-    List<Pair<String, Pair<String, String>>> l = new LinkedList<>();
-    l.add(new Pair<>("subject", new Pair<>("R", ("Dom"))));
-    l.add(new Pair<>("predicate", new Pair<>("R", ("Dom"))));
-    l.add(new Pair<>("object", new Pair<>("R", ("Dom"))));
-    return new SchExpRaw(
-        ty,
-        Collections.emptyList(),
-        Collections.singletonList("R"),
-        Collections.emptyList(),
-        Collections.emptyList(),
-        l,
-        Collections.emptyList(),
-        Collections.emptyList(),
-        Unit.unit,
-        null);
-  }
+	public static SchExpRaw makeSch(TyExp ty) {
+		List<Pair<String, Pair<String, String>>> l = new LinkedList<>();
+		l.add(new Pair<>("subject", new Pair<>("R", ("Dom"))));
+		l.add(new Pair<>("predicate", new Pair<>("R", ("Dom"))));
+		l.add(new Pair<>("object", new Pair<>("R", ("Dom"))));
+		return new SchExpRaw(ty, Collections.emptyList(), Collections.singletonList("R"), Collections.emptyList(),
+				Collections.emptyList(), l, Collections.emptyList(), Collections.emptyList(), Unit.unit, null);
+	}
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(jdbcString, options, ty);
-  }
+	@Override
+	public int hashCode() {
+		return Objects.hash(jdbcString, options, ty);
+	}
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
-    var other = (InstExpRdfAll) obj;
-    return Objects.equals(jdbcString, other.jdbcString)
-        && Objects.equals(options, other.options)
-        && Objects.equals(ty, other.ty);
-  }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if ((obj == null) || (getClass() != obj.getClass()))
+			return false;
+		var other = (InstExpRdfAll) obj;
+		return Objects.equals(jdbcString, other.jdbcString) && Objects.equals(options, other.options)
+				&& Objects.equals(ty, other.ty);
+	}
 }

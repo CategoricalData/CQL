@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -189,7 +190,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
         });
     J.gens()
         .keySet(
-            (p) -> {
+            p -> {
               var m = p.asMap();
 
               List<String> vs = new TreeList<>(m.keySet());
@@ -206,7 +207,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
             });
 
     InitialAlgebra<String, String, Sym, Fk, Att, Gen, Sk> initial0 =
-        new InitialAlgebra<>(strat, I0.schema(), col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(strat, I0.schema(), col, y -> y, (x, y) -> y);
 
     return new LiteralInstance<>(
 	    I0.schema(),
@@ -253,29 +254,23 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((queries == null) ? 0 : queries.hashCode());
-    return result;
+    return Objects.hash(I, options, queries);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpQueryQuotient<?, ?, ?, ?> other = (InstExpQueryQuotient<?, ?, ?, ?>) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (queries == null) {
-      if (other.queries != null) return false;
-    } else if (!queries.equals(other.queries)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(queries, other.queries)) {
+      return false;
+    }
     return true;
   }
 

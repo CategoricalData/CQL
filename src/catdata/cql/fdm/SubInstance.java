@@ -14,7 +14,6 @@ import catdata.cql.exp.QueryExpReformulate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
@@ -78,24 +77,12 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
       @Override
       public BiFunction<Pair<En, X>, En, Term<Void, En, Void, Fk, Void, Gen, Void>> gens() {
-        return new BiFunction<>() {
-
-          @Override
-          public Term<Void, En, Void, Fk, Void, Gen, Void> apply(Pair<En, X> t, En u) {
-            return I.algebra().repr(t.first, t.second);
-          }
-        };
+        return (t, u) -> I.algebra().repr(t.first, t.second);
       }
 
       @Override
       public BiFunction<Sk, Ty, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> sks() {
-        return new BiFunction<>() {
-
-          @Override
-          public Term<Ty, En, Sym, Fk, Att, Gen, Sk> apply(Sk t, Ty u) {
-            return Term.Sk(t);
-          }
-        };
+        return (t, u) -> Term.Sk(t);
       }
 
       @Override
@@ -121,7 +108,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         continue;
       }
       try {
-        var i = new SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>(s, I, ops);
+        var i = new SubInstance<>(s, I, ops);
         Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Pair<En, X>, Sk, X, Y, Pair<En, X>, Y> t =
             QueryExpReformulate.homI(I, i);
 
@@ -147,18 +134,12 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     var z = new LinkedList<>(Util.powerSet(p));
     z.sort(
-        new Comparator<>() {
-
-          @Override
-          public int compare(Set<Pair<En, X>> o1, Set<Pair<En, X>> o2) {
-            return Integer.compare(o1.size(), o2.size());
-          }
-        });
+        (o1, o2) -> Integer.compare(o1.size(), o2.size()));
 
     for (var s : z) {
       //			System.out.println("trying " + Util.sep(s, " "));
       try {
-        var i = new SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>(s, I, ops);
+        var i = new SubInstance<>(s, I, ops);
         Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Pair<En, X>, Sk, X, Y, Pair<En, X>, Y> t =
             QueryExpReformulate.homI(I, i);
 
@@ -218,7 +199,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   @Override
   public DP<Ty, En, Sym, Fk, Att, Pair<En, X>, Sk> dp() {
-    return new DP<Ty, En, Sym, Fk, Att, Pair<En, X>, Sk>() {
+    return new DP<>() {
 
       @Override
       public String toStringProver() {

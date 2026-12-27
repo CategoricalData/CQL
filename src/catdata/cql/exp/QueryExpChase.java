@@ -159,8 +159,7 @@ public class QueryExpChase extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (QueryExpChase) obj;
     return Objects.equals(C, other.C) && Objects.equals(Q, other.Q);
   }

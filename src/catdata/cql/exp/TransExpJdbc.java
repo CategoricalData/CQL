@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -75,38 +76,35 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
   public int hashCode() {
     int prime = 31;
     int result = super.hashCode(); // TODO cql note
-    // result = prime * result + ((clazz == null) ? 0 : clazz.hashCode());
-    result = prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
-    return result;
+    return prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpJdbc<?, ?, ?, ?> other = (TransExpJdbc<?, ?, ?, ?>) obj;
     // if (clazz == null) {
     // if (other.clazz != null)
     // return false;
     // } else if (!clazz.equals(other.clazz))
     // return false;
-    if (map == null) {
-      if (other.map != null) return false;
-    } else if (!map.equals(other.map)) return false;
+    if (!Objects.equals(map, other.map)) {
+      return false;
+    }
 
-    if (jdbcString == null) {
-      if (other.jdbcString != null) return false;
-    } else if (!jdbcString.equals(other.jdbcString)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
+    if (!Objects.equals(jdbcString, other.jdbcString)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
     return super.equals(obj); // TODO cql note
   }
 

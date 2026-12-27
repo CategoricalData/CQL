@@ -9,6 +9,7 @@ import catdata.cql.fdm.DiffInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -36,25 +37,20 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((J == null) ? 0 : J.hashCode());
-    return result;
+    return Objects.hash(I, J);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpDiff<?, ?, ?, ?, ?, ?, ?> other = (InstExpDiff<?, ?, ?, ?, ?, ?, ?>) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (J == null) {
-      if (other.J != null) return false;
-    } else if (!J.equals(other.J)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(J, other.J)) {
+      return false;
+    }
     return true;
   }
 

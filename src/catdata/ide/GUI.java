@@ -153,13 +153,7 @@ public class GUI extends JPanel {
 
     Map<Language, MenuItem> newItems = new THashMap<>();
     for (var l : Language.values0()) {
-      if (l.toString().contains(" ")) {
-        continue;
-      }
-      if (l.toString().contains("MPL")) {
-        continue;
-      }
-      if (l.toString().contains("EASIK")) {
+      if (l.toString().contains(" ") || l.toString().contains("MPL") || l.toString().contains("EASIK")) {
         continue;
       }
       var newItem = new MenuItem("New " + l);
@@ -268,7 +262,7 @@ public class GUI extends JPanel {
 
   //run on event dispatch thread?
   private static Function<ApplicationFrame,JComboBox> getEasik() {
-	return (tthis) -> {
+	return tthis -> {
 		var toCqlButton = tthis.toCqlButton;
 		var fromCqlButton = tthis.fromCqlButton;
 		  if (GUI.topFrame == null) {
@@ -756,7 +750,7 @@ public class GUI extends JPanel {
     delay();
     int i = 0;
     for (var x : keys.keySet()) {
-      if (dirty.get(x).equals(true)) {
+      if (dirty.get(x)) {
         i++;
       }
     }
@@ -983,7 +977,7 @@ public class GUI extends JPanel {
       CodeEditor<?, ?, ?> ed = (CodeEditor<?, ?, ?>) editors.getComponentAt(tab);
       if (Objects.equals(wanted, ed)) {
         editors.setTitleAt(tab, title);
-        editors.setTabComponentAt(tab, new ButtonTabComponent(editors, x -> GUI.deInc(x)));
+        editors.setTabComponentAt(tab, new ButtonTabComponent(editors, GUI::deInc));
       }
     }
   }
@@ -1035,7 +1029,7 @@ public class GUI extends JPanel {
 
     titles.put(c.id, title);
     editors.addTab("  " + title, c);
-    editors.setTabComponentAt(i, new ButtonTabComponent(editors, x -> GUI.deInc(x)));
+    editors.setTabComponentAt(i, new ButtonTabComponent(editors, GUI::deInc));
     editors.setSelectedIndex(i);
 
     c.topArea.setCaretPosition(0);

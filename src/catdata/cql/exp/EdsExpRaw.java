@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -44,33 +45,26 @@ public class EdsExpRaw extends EdsExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((eds == null) ? 0 : eds.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((schema == null) ? 0 : schema.hashCode());
-    return result;
+    return Objects.hash(eds, imports, options, schema);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (EdsExpRaw) obj;
-    if (eds == null) {
-      if (other.eds != null) return false;
-    } else if (!eds.equals(other.eds)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (schema == null) {
-      if (other.schema != null) return false;
-    } else if (!schema.equals(other.schema)) return false;
+    if (!Objects.equals(eds, other.eds)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(schema, other.schema)) {
+      return false;
+    }
     return true;
   }
 
@@ -265,34 +259,26 @@ public class EdsExpRaw extends EdsExp implements Raw {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((As == null) ? 0 : As.hashCode());
-      result = prime * result + ((Awh == null) ? 0 : Awh.hashCode());
-      result = prime * result + ((Es == null) ? 0 : Es.hashCode());
-      result = prime * result + ((Ewh == null) ? 0 : Ewh.hashCode());
-      result = prime * result + (isUnique ? 1231 : 1237);
-      return result;
+      return Objects.hash(As, Awh, Es, Ewh, isUnique);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (EdExpRaw) obj;
-      if (As == null) {
-        if (other.As != null) return false;
-      } else if (!As.equals(other.As)) return false;
-      if (Awh == null) {
-        if (other.Awh != null) return false;
-      } else if (!Awh.equals(other.Awh)) return false;
-      if (Es == null) {
-        if (other.Es != null) return false;
-      } else if (!Es.equals(other.Es)) return false;
-      if (Ewh == null) {
-        if (other.Ewh != null) return false;
-      } else if (!Ewh.equals(other.Ewh)) return false;
+      if (!Objects.equals(As, other.As)) {
+        return false;
+      }
+      if (!Objects.equals(Awh, other.Awh)) {
+        return false;
+      }
+      if (!Objects.equals(Es, other.Es)) {
+        return false;
+      }
+      if (!Objects.equals(Ewh, other.Ewh)) {
+        return false;
+      }
       if (isUnique != other.isUnique) return false;
       return true;
     }

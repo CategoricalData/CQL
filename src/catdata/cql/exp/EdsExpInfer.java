@@ -248,8 +248,7 @@ public class EdsExpInfer extends EdsExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (EdsExpInfer) obj;
     return Objects.equals(S, other.S)
         && Objects.equals(ST, other.ST)

@@ -9,6 +9,7 @@ import catdata.cql.TypeSide;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -56,21 +57,17 @@ public final class TyExpSqlNull extends TyExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((parent == null) ? 0 : parent.hashCode());
-    return result;
+    return Objects.hash(parent);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (TyExpSqlNull) obj;
-    if (parent == null) {
-      if (other.parent != null) return false;
-    } else if (!parent.equals(other.parent)) return false;
+    if (!Objects.equals(parent, other.parent)) {
+      return false;
+    }
     return true;
   }
 

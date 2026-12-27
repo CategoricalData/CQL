@@ -54,15 +54,13 @@ public class MapExpFromPrefix extends MapExp {
     int prime = 31;
     int result = 1;
     result = prime * result + (sch.hashCode());
-    result = prime * result + (prefix.hashCode());
-    return result;
+    return prime * result + (prefix.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (MapExpFromPrefix) obj;
     return sch.equals(other.sch) && prefix.equals(other.prefix);
   }

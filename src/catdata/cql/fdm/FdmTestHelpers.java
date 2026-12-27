@@ -294,9 +294,7 @@ class FdmTestHelpers {
             schema,
             en -> ensMap.get(en),
             tysMap,
-            (en, x) -> {
-              return en.equals("A") ? a1Fks : Collections.emptyMap();
-            },
+            (en, x) -> (en.equals("A") ? a1Fks : Collections.emptyMap()),
             (en, x) -> Collections.emptyMap(),
             (en, x) -> x,
             (ty, y) -> y,

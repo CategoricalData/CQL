@@ -18,6 +18,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -65,29 +66,23 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((t1 == null) ? 0 : t1.hashCode());
-    result = prime * result + ((t2 == null) ? 0 : t2.hashCode());
-    return result;
+    return Objects.hash(options, t1, t2);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpCoEq<?, ?, ?, ?, ?, ?, ?, ?> other = (InstExpCoEq<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (t1 == null) {
-      if (other.t1 != null) return false;
-    } else if (!t1.equals(other.t1)) return false;
-    if (t2 == null) {
-      if (other.t2 != null) return false;
-    } else if (!t2.equals(other.t2)) return false;
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(t1, other.t1)) {
+      return false;
+    }
+    if (!Objects.equals(t2, other.t2)) {
+      return false;
+    }
     return true;
   }
 
@@ -142,7 +137,7 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
               col.eqs().add(new Eq<>(null, l, r));
             });
     InitialAlgebra<String, String, Sym, Fk, Att, Gen2, Sk2> initial0 =
-        new InitialAlgebra<>(strat, h1.src().schema(), col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(strat, h1.src().schema(), col, y -> y, (x, y) -> y);
 
     return new LiteralInstance<>(
         h1.src().schema(),

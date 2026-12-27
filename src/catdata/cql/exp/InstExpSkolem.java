@@ -65,8 +65,7 @@ public final class InstExpSkolem<Gen, Sk, X, Y>
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpSkolem<?, ?, ?, ?> other = (InstExpSkolem<?, ?, ?, ?>) obj;
     return I.equals(other.I);
   }

@@ -66,7 +66,7 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     size2 = size;
 
     gens =
-        new IMap<X, En>() {
+        new IMap<>() {
 
           /**
            * The entity of each row, listed at the first question. A decision procedure asks it for
@@ -288,9 +288,7 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     }
 
     private Term<Ty, En, Sym, Fk, Att, Gen, Sk> transL(Term<Ty, En, Sym, Fk, Att, X, Y> term) {
-      if (term.obj() != null) {
-        return term.convert();
-      } else if (term.var != null) {
+      if ((term.obj() != null) || (term.var != null)) {
         return term.convert();
       } else if (term.sym() != null) {
         List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l = new ArrayList<>(term.args.size());

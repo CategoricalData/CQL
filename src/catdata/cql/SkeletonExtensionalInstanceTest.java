@@ -64,7 +64,7 @@ class SkeletonExtensionalInstanceTest {
               Map.of(),
               Map.of(),
               arr(),
-              (l, r) -> l.equals(r),
+              Term::equals,
               Chc::inLeft,
               ops());
       assertFalse(none.hasNulls());

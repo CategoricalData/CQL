@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -48,29 +49,23 @@ public final class PragmaExpSql extends PragmaExp {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((sqls == null) ? 0 : sqls.hashCode());
-    return result;
+    return Objects.hash(jdbcString, options, sqls);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (PragmaExpSql) obj;
-    if (jdbcString == null) {
-      if (other.jdbcString != null) return false;
-    } else if (!jdbcString.equals(other.jdbcString)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (sqls == null) {
-      if (other.sqls != null) return false;
-    } else if (!sqls.equals(other.sqls)) return false;
+    if (!Objects.equals(jdbcString, other.jdbcString)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(sqls, other.sqls)) {
+      return false;
+    }
     return true;
   }
 

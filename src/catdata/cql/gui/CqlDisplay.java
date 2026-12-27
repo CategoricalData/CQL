@@ -66,6 +66,7 @@ import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
 import javax.swing.event.ListSelectionEvent;
 
@@ -159,7 +160,7 @@ public final class CqlDisplay implements Disp {
     boolean showAtts = (boolean) exp.getOrDefault(env, CqlOption.gui_show_atts);
     int max_rows = (int) exp.getOrDefault(env, CqlOption.gui_rows_to_display);
     //    JComponent comp = CqlViewer.view(obj, max_rows, exp, env, showAtts);
-	return new LazyPanel((u) -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
+	return new LazyPanel(u -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
   }
 
   public CqlDisplay(String title, Program<Exp<?>> p, CqlEnv env, long start, long middle) {
@@ -220,8 +221,8 @@ public final class CqlDisplay implements Disp {
     var df = new DecimalFormat("#.#");
     var align =
         (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
-	    ? JLabel.CENTER
-	    : JLabel.LEFT;
+	    ? SwingConstants.CENTER
+	    : SwingConstants.LEFT;
     df.setRoundingMode(RoundingMode.CEILING);
     List<String> l = new LinkedList<>();
     var rowData = new Object[env.defs.insts.size()][3];
@@ -711,7 +712,8 @@ public final class CqlDisplay implements Disp {
     for (var p : frames) {
       x.add(p.second, p.first);
       ooo.add(p.first);
-      indices.put(order.get(index++), p.first);
+      indices.put(order.get(index), p.first);
+	  index++;
     }
     x.add(report, "Summary");
     cl.show(x, "Summary");

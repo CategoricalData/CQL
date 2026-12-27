@@ -61,8 +61,7 @@ public class QueryExpSelectStar extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (QueryExpSelectStar) obj;
     return Objects.equals(Q, other.Q);
   }

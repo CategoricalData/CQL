@@ -10,6 +10,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -205,25 +206,20 @@ public class ApgInstance<L, E> implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((Es == null) ? 0 : Es.hashCode());
-    result = prime * result + ((Ls == null) ? 0 : Ls.hashCode());
-    return result;
+    return Objects.hash(Es, Ls);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     ApgInstance<?, ?> other = (ApgInstance<?, ?>) obj;
-    if (Es == null) {
-      if (other.Es != null) return false;
-    } else if (!Es.equals(other.Es)) return false;
-    if (Ls == null) {
-      if (other.Ls != null) return false;
-    } else if (!Ls.equals(other.Ls)) return false;
+    if (!Objects.equals(Es, other.Es)) {
+      return false;
+    }
+    if (!Objects.equals(Ls, other.Ls)) {
+      return false;
+    }
     return true;
   }
 

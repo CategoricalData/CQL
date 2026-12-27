@@ -11,6 +11,7 @@ import catdata.cql.fdm.ToJdbcPragmaInstance;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -106,34 +107,27 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((prefix == null) ? 0 : prefix.hashCode());
-    return result;
+    return Objects.hash(I, jdbcString, options, prefix);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     PragmaExpToJdbcInst<?, ?> other = (PragmaExpToJdbcInst<?, ?>) obj;
 
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (jdbcString == null) {
-      if (other.jdbcString != null) return false;
-    } else if (!jdbcString.equals(other.jdbcString)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (prefix == null) {
-      if (other.prefix != null) return false;
-    } else if (!prefix.equals(other.prefix)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(jdbcString, other.jdbcString)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(prefix, other.prefix)) {
+      return false;
+    }
     return true;
   }
 }

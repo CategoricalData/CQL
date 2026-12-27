@@ -27,8 +27,7 @@ class RowTest {
   private static Row<String, Integer, String> multiRow() {
     var r = emptyRow();
     r = new Row<>(r, "a", 1, "entity", "typeA");
-    r = new Row<>(r, "b", 2, "entity", "typeB");
-    return r;
+    return new Row<>(r, "b", 2, "entity", "typeB");
   }
 
   @Nested

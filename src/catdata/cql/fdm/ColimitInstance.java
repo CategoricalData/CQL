@@ -193,7 +193,7 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     }
 
     Function<Pair<N, Gen>, Object> printGen =
-        (x) -> "(" + x.first + ", " + nodes.get(x.first).algebra().nf(Term.Gen(x.second)) + ")";
+        x -> "(" + x.first + ", " + nodes.get(x.first).algebra().nf(Term.Gen(x.second)) + ")";
 
     BiFunction<Ty, Pair<N, Sk>, Object> printSk =
         (y, x) ->
@@ -245,20 +245,7 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     var I = nodes.get(n);
     var
         t = this;
-    return new Transform<
-        Ty,
-        En,
-        Sym,
-        Fk,
-        Att,
-        Gen,
-        Sk,
-        Pair<N, Gen>,
-        Pair<N, Sk>,
-        X,
-        Y,
-        Integer,
-        Chc<Pair<N, Sk>, Pair<Integer, Att>>>() {
+    return new Transform<>() {
 
       @Override
       public BiFunction<Gen, En, Term<Void, En, Void, Fk, Void, Pair<N, Gen>, Void>> gens() {

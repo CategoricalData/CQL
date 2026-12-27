@@ -257,8 +257,8 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
   private static <Ty, En, Sym, Fk, Att, Gen, Sk> boolean numOccs(
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs, Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs) {
     for (var v : lhs.vars()) {
-      if (!(lhs.vars().stream().filter((x) -> x.equals(v)).count()
-          >= rhs.vars().stream().filter((x) -> x.equals(v)).count())) {
+      if (!(lhs.vars().stream().filter(x -> x.equals(v)).count()
+          >= rhs.vars().stream().filter(x -> x.equals(v)).count())) {
         return false;
       }
     }

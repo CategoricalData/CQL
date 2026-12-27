@@ -12,12 +12,12 @@ import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
@@ -112,61 +112,48 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-      result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-      result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-      result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-      result = prime * result + ((gens == null) ? 0 : gens.hashCode());
-      result = prime * result + ((java_fns == null) ? 0 : java_fns.hashCode());
-      result = prime * result + ((java_parsers == null) ? 0 : java_parsers.hashCode());
-      result = prime * result + ((java_tys == null) ? 0 : java_tys.hashCode());
-      result = prime * result + ((sks == null) ? 0 : sks.hashCode());
-      result = prime * result + ((syms == null) ? 0 : syms.hashCode());
-      result = prime * result + ((tys == null) ? 0 : tys.hashCode());
-      return result;
+      return Objects.hash(atts, ens, eqs, fks, gens, java_fns, java_parsers, java_tys, sks, syms,
+			tys);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (CCollage) obj;
-      if (atts == null) {
-        if (other.atts != null) return false;
-      } else if (!atts.equals(other.atts)) return false;
-      if (ens == null) {
-        if (other.ens != null) return false;
-      } else if (!ens.equals(other.ens)) return false;
-      if (eqs == null) {
-        if (other.eqs != null) return false;
-      } else if (!eqs.equals(other.eqs)) return false;
-      if (fks == null) {
-        if (other.fks != null) return false;
-      } else if (!fks.equals(other.fks)) return false;
-      if (gens == null) {
-        if (other.gens != null) return false;
-      } else if (!gens.equals(other.gens)) return false;
-      if (java_fns == null) {
-        if (other.java_fns != null) return false;
-      } else if (!java_fns.equals(other.java_fns)) return false;
-      if (java_parsers == null) {
-        if (other.java_parsers != null) return false;
-      } else if (!java_parsers.equals(other.java_parsers)) return false;
-      if (java_tys == null) {
-        if (other.java_tys != null) return false;
-      } else if (!java_tys.equals(other.java_tys)) return false;
-      if (sks == null) {
-        if (other.sks != null) return false;
-      } else if (!sks.equals(other.sks)) return false;
-      if (syms == null) {
-        if (other.syms != null) return false;
-      } else if (!syms.equals(other.syms)) return false;
-      if (tys == null) {
-        if (other.tys != null) return false;
-      } else if (!tys.equals(other.tys)) return false;
+      if (!Objects.equals(atts, other.atts)) {
+        return false;
+      }
+      if (!Objects.equals(ens, other.ens)) {
+        return false;
+      }
+      if (!Objects.equals(eqs, other.eqs)) {
+        return false;
+      }
+      if (!Objects.equals(fks, other.fks)) {
+        return false;
+      }
+      if (!Objects.equals(gens, other.gens)) {
+        return false;
+      }
+      if (!Objects.equals(java_fns, other.java_fns)) {
+        return false;
+      }
+      if (!Objects.equals(java_parsers, other.java_parsers)) {
+        return false;
+      }
+      if (!Objects.equals(java_tys, other.java_tys)) {
+        return false;
+      }
+      if (!Objects.equals(sks, other.sks)) {
+        return false;
+      }
+      if (!Objects.equals(syms, other.syms)) {
+        return false;
+      }
+      if (!Objects.equals(tys, other.tys)) {
+        return false;
+      }
       return true;
     }
   }
@@ -533,13 +520,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
     }
     List<String> l = new LinkedList<>(ret);
     l.sort(
-        new Comparator<String>() {
-
-          @Override
-          public int compare(String o1, String o2) {
-            return o1.compareTo(o2);
-          }
-        });
+        String::compareTo);
     return l;
   }
 
@@ -567,10 +548,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       return false;
     }
     List<String> vars = getVarArgsUnique(lhs);
-    if (vars == null) {
-      return false; // f(x,x) kind of thing
-    }
-    if (!new THashSet<>(vars).equals(ctx.keySet())) {
+    if ((vars == null) || !new THashSet<>(vars).equals(ctx.keySet())) {
       return false; // forall x, y. f(y) = ... kind of thing
     }
 

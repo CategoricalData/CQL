@@ -124,8 +124,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (EdsExpLit) obj;
       return c.equals(other.c);
     }
@@ -194,8 +193,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (EdsExpVar) obj;
       return var.equals(other.var);
     }
@@ -262,8 +260,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (EdsExpSch) obj;
       return sch.equals(other.sch);
     }

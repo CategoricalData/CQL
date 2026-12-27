@@ -375,15 +375,13 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             // System.out.println(" " + b);
             return b;
           }
-          //		System.out.println("rew " + rewriteIsNull(lhs) + " = " + rewriteIsNull(rhs));
-		boolean b =
-              schema()
-                  .typeSide
-                  .js
-                  .reduce(algebra().intoY(rewriteIsNull(rhs)))
-                  .equals(schema().typeSide.js.reduce(algebra().intoY(rewriteIsNull(lhs))));
+          
 		//		 System.out.println(" " + b);
-          return b;
+          return schema()
+		        .typeSide
+		        .js
+		        .reduce(algebra().intoY(rewriteIsNull(rhs)))
+		        .equals(schema().typeSide.js.reduce(algebra().intoY(rewriteIsNull(lhs))));
       }
     };
   }
@@ -436,36 +434,33 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
           @Override
           public Collection<Pair<String, X>> en(En en) {
-            Collection<Pair<String, X>> ret =
-                new AbstractCollection<>() {
+            return new AbstractCollection<>() {
 
-                  @Override
-                  public synchronized Iterator<Pair<String, X>> iterator() {
-                    Iterator<Pair<String, X>> ret = Collections.emptyIterator();
-                    for (var x :
-                        insts.entrySet()) {
-                      ret =
-                          Iterators.concat(
-                              Iterators.transform(
-                                  x.getValue().algebra().en(en).iterator(),
-                                  i -> new Pair<>(x.getKey(), i)),
-                              ret);
-                    }
-                    return ret;
-                  }
+			  @Override
+			  public synchronized Iterator<Pair<String, X>> iterator() {
+			    Iterator<Pair<String, X>> ret = Collections.emptyIterator();
+			    for (var x :
+			        insts.entrySet()) {
+			      ret =
+			          Iterators.concat(
+			              Iterators.transform(
+			                  x.getValue().algebra().en(en).iterator(),
+			                  i -> new Pair<>(x.getKey(), i)),
+			              ret);
+			    }
+			    return ret;
+			  }
 
-                  @Override
-                  public int size() {
-                    int ret = 0;
-                    for (var x :
-                        insts.entrySet()) {
-                      ret += x.getValue().algebra().size(en);
-                    }
-                    return ret;
-                  }
-                };
-
-            return ret;
+			  @Override
+			  public int size() {
+			    int ret = 0;
+			    for (var x :
+			        insts.entrySet()) {
+			      ret += x.getValue().algebra().size(en);
+			    }
+			    return ret;
+			  }
+			};
             //        return ens.get(en);
           }
 

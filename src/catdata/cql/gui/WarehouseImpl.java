@@ -85,10 +85,7 @@ public class WarehouseImpl extends Warehouse<String, String> {
     for (var v : getSources().keySet()) {
       // System.out.println("trying " + v + " in " + getSources().keySet() + " and " +
       // univ.mappingsStr.keySet());
-      if (!eds.containsKey(v) || !univ.mappingsStr.containsKey(v)) {
-        continue;
-      }
-      if (null == eds.get(v) || null == univ.mappingsStr.get(v)) {
+      if (!eds.containsKey(v) || !univ.mappingsStr.containsKey(v) || null == eds.get(v) || null == univ.mappingsStr.get(v)) {
         continue;
       }
       var xxx = eds.get(v).sigma(univ.mappingsStr.get(v), options);

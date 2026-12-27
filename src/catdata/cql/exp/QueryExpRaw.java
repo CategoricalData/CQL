@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -134,25 +135,20 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((gens == null) ? 0 : gens.hashCode());
-      result = prime * result + ((options == null) ? 0 : options.hashCode());
-      return result;
+      return Objects.hash(gens, options);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (Trans) obj;
-      if (gens == null) {
-        if (other.gens != null) return false;
-      } else if (!gens.equals(other.gens)) return false;
-      if (options == null) {
-        if (other.options != null) return false;
-      } else if (!options.equals(other.options)) return false;
+      if (!Objects.equals(gens, other.gens)) {
+        return false;
+      }
+      if (!Objects.equals(options, other.options)) {
+        return false;
+      }
       return true;
     }
 
@@ -219,41 +215,32 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((ctx == null) ? 0 : ctx.hashCode());
-      result = prime * result + ((leqs == null) ? 0 : leqs.hashCode());
-      result = prime * result + ((lgens == null) ? 0 : lgens.hashCode());
-      result = prime * result + ((ret == null) ? 0 : ret.hashCode());
-      result = prime * result + ((zero == null) ? 0 : zero.hashCode());
-      result = prime * result + ((op == null) ? 0 : op.hashCode());
-      return result;
+      return Objects.hash(ctx, leqs, lgens, ret, zero, op);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (PreAgg) obj;
-      if (ctx == null) {
-        if (other.ctx != null) return false;
-      } else if (!ctx.equals(other.ctx)) return false;
-      if (leqs == null) {
-        if (other.leqs != null) return false;
-      } else if (!leqs.equals(other.leqs)) return false;
-      if (lgens == null) {
-        if (other.lgens != null) return false;
-      } else if (!lgens.equals(other.lgens)) return false;
-      if (ret == null) {
-        if (other.ret != null) return false;
-      } else if (!ret.equals(other.ret)) return false;
-      if (zero == null) {
-        if (other.zero != null) return false;
-      } else if (!zero.equals(other.zero)) return false;
-      if (op == null) {
-        if (other.op != null) return false;
-      } else if (!op.equals(other.op)) return false;
+      if (!Objects.equals(ctx, other.ctx)) {
+        return false;
+      }
+      if (!Objects.equals(leqs, other.leqs)) {
+        return false;
+      }
+      if (!Objects.equals(lgens, other.lgens)) {
+        return false;
+      }
+      if (!Objects.equals(ret, other.ret)) {
+        return false;
+      }
+      if (!Objects.equals(zero, other.zero)) {
+        return false;
+      }
+      if (!Objects.equals(op, other.op)) {
+        return false;
+      }
       return true;
     }
 
@@ -326,42 +313,32 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-      result = prime * result + ((en == null) ? 0 : en.hashCode());
-      result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-      result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-      result = prime * result + ((gens == null) ? 0 : gens.hashCode());
-      result = prime * result + ((options == null) ? 0 : options.hashCode());
-      result = prime * result + (star ? 1231 : 1237);
-      return result;
+      return Objects.hash(atts, en, eqs, fks, gens, options, star);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (Block) obj;
-      if (atts == null) {
-        if (other.atts != null) return false;
-      } else if (!atts.equals(other.atts)) return false;
-      if (en == null) {
-        if (other.en != null) return false;
-      } else if (!en.equals(other.en)) return false;
-      if (eqs == null) {
-        if (other.eqs != null) return false;
-      } else if (!eqs.equals(other.eqs)) return false;
-      if (fks == null) {
-        if (other.fks != null) return false;
-      } else if (!fks.equals(other.fks)) return false;
-      if (gens == null) {
-        if (other.gens != null) return false;
-      } else if (!gens.equals(other.gens)) return false;
-      if (options == null) {
-        if (other.options != null) return false;
-      } else if (!options.equals(other.options)) return false;
+      if (!Objects.equals(atts, other.atts)) {
+        return false;
+      }
+      if (!Objects.equals(en, other.en)) {
+        return false;
+      }
+      if (!Objects.equals(eqs, other.eqs)) {
+        return false;
+      }
+      if (!Objects.equals(fks, other.fks)) {
+        return false;
+      }
+      if (!Objects.equals(gens, other.gens)) {
+        return false;
+      }
+      if (!Objects.equals(options, other.options)) {
+        return false;
+      }
       return star != other.star ? false : true;
     }
 
@@ -584,37 +561,29 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((blocks == null) ? 0 : blocks.hashCode());
-    result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    return result;
+    return Objects.hash(blocks, dst, imports, options, src);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (QueryExpRaw) obj;
-    if (blocks == null) {
-      if (other.blocks != null) return false;
-    } else if (!blocks.equals(other.blocks)) return false;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
+    if (!Objects.equals(blocks, other.blocks)) {
+      return false;
+    }
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
     return true;
   }
 

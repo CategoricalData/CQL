@@ -232,7 +232,8 @@ public class SqlTypeSide2<Ty> {
             l.add(Term.Sym(typedNull(arg), Collections.emptyList()));
             continue;
           }
-          var v = ("x" + i++);
+          var v = ("x" + i);
+		  i++;
           l.add(Term.Var(v));
           m.put(v, arg);
         }

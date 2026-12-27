@@ -19,6 +19,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -116,7 +117,6 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
       if (checkJava) {
         collage().type(eq.ctx, eq.lhs);
         if (Collage.defn(eq.ctx, eq.lhs, eq.rhs) || Collage.defn(eq.ctx, eq.rhs, eq.lhs)) {
-          continue;
         }  
       }
     }
@@ -285,7 +285,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
               + " : "
               + (Util.sep(
                   x.getValue().first.stream()
-                      .map((y) -> Mapping.coq(y.toString()))
+                      .map(y -> Mapping.coq(y.toString()))
                       .collect(Collectors.toList()),
                   " * "))
               + (x.getValue().first.isEmpty() ? " " : " -> ")
@@ -296,13 +296,13 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     var sb2 = new StringBuffer();
     Set<String> sb3 = new HashSet<>();
 
-    Function<Att, En> fk1 = (k) -> atts.get(k).first;
-    Function<Fk, En> fk2 = (k) -> fks.get(k).first;
+    Function<Att, En> fk1 = k -> atts.get(k).first;
+    Function<Fk, En> fk2 = k -> fks.get(k).first;
 
     for (var x : typeSide.eqs) {
       sb.append(
           "Axiom ax"
-              + (i++)
+              + i
               + " : "
               + Mapping.toCoq(x.first)
               + " "
@@ -310,6 +310,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
               + " = "
               + Mapping.coq(x.third.convert(), sb3, fk1, fk2, "")
               + ".\n");
+	  i++;
     }
     for (var en : ens) {
       sb2.append("Parameter " + Mapping.coq(en.toString()) + " : Set.\n");
@@ -341,13 +342,13 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
                 + ".\n");
       }
     }
-    Function<Att, En> fk1x = (k) -> atts.get(k).first;
-    Function<Fk, En> fk2x = (k) -> fks.get(k).first;
+    Function<Att, En> fk1x = k -> atts.get(k).first;
+    Function<Fk, En> fk2x = k -> fks.get(k).first;
 
     for (var x : eqs) {
       sb2.append(
           "Axiom ax"
-              + (i++)
+              + i
               + " : "
               + Mapping.toCoq(x.first.first, x.first.second)
               + " "
@@ -355,6 +356,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
               + " = "
               + Mapping.coq(x.third, sb3, fk1x, fk2x, "")
               + ".\n");
+	  i++;
     }
 
     return sb.toString() + Util.sep(sb3, "\n") + "\n" + sb2.toString();
@@ -415,51 +417,39 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
 
       @Override
       public Collection<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> eqs() {
-        Collection<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> ret =
-            new AbstractCollection<>() {
+        return new AbstractCollection<>() {
 
-              @Override
-              public Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> iterator() {
-                Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> xxx =
-                    Iterators.transform(
-                        eqs.iterator(),
-                        (t) ->
-                            new Eq<>(
-                                Collections.singletonMap(
-                                    t.first.first, Chc.inRight(t.first.second)),
-                                t.second.convert(),
-                                t.third.convert()));
+		  @Override
+		  public Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> iterator() {
+		    Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> xxx =
+		        Iterators.transform(
+		            eqs.iterator(),
+		            t -> new Eq<>(
+					    Collections.singletonMap(
+					        t.first.first, Chc.inRight(t.first.second)),
+					    t.second.convert(),
+					    t.third.convert()));
 
-                Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> yyy =
-                    Iterators.transform(
-                        typeSide.eqs.iterator(),
-                        (t) ->
-                            new Eq<Ty, En, Sym, Fk, Att, Gen, Sk>(
-                                Util.inLeft(t.first), t.second.convert(), t.third.convert()));
-                return Iterators.concat(xxx, yyy);
-              }
+		    Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> yyy =
+		        Iterators.transform(
+		            typeSide.eqs.iterator(),
+		            t -> new Eq<Ty, En, Sym, Fk, Att, Gen, Sk>(
+					    Util.inLeft(t.first), t.second.convert(), t.third.convert()));
+		    return Iterators.concat(xxx, yyy);
+		  }
 
-              @Override
-              public int size() {
-                return eqs.size();
-              }
-            };
-
-        return ret;
+		  @Override
+		  public int size() {
+		    return eqs.size();
+		  }
+		};
       }
     };
   }
 
   @Override
   public final int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-    result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-    result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-    result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-    result = prime * result + ((typeSide == null) ? 0 : typeSide.hashCode());
-    return result;
+    return Objects.hash(atts, ens, eqs, fks, typeSide);
   }
 
   @Override
@@ -467,18 +457,18 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     if (this == obj) return true;
     if (obj == null) return false;
     Schema<?, ?, ?, ?, ?> other = (Schema<?, ?, ?, ?, ?>) obj;
-    if (ens == null) {
-      if (other.ens != null) return false;
-    } else if (!ens.equals(other.ens)) return false;
-    if (fks == null) {
-      if (other.fks != null) return false;
-    } else if (!fks.equals(other.fks)) return false;
-    if (atts == null) {
-      if (other.atts != null) return false;
-    } else if (!atts.equals(other.atts)) return false;
-    if (typeSide == null) {
-      if (other.typeSide != null) return false;
-    } else if (!typeSide.equals(other.typeSide)) return false;
+    if (!Objects.equals(ens, other.ens)) {
+      return false;
+    }
+    if (!Objects.equals(fks, other.fks)) {
+      return false;
+    }
+    if (!Objects.equals(atts, other.atts)) {
+      return false;
+    }
+    if (!Objects.equals(typeSide, other.typeSide)) {
+      return false;
+    }
     if (eqs == null) {
       if (other.eqs != null) return false;
     } else if (!collectionEq(eqs, other.eqs)) {
@@ -611,7 +601,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
 
   public Set<List<Fk>> elimMax(List<Fk> path, Set<List<Fk>> paths) {
     Set<List<Fk>> ret = new HashSet<>(paths);
-    ret.removeIf((x) -> isProperSublist(x, path));
+    ret.removeIf(x -> isProperSublist(x, path));
     return ret;
   }
 

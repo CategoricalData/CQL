@@ -9,6 +9,7 @@ import catdata.cql.Kind;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -42,23 +43,18 @@ public class CommentExp extends Exp<Comment> {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + (isM ? 1231 : 1237);
-    result = prime * result + ((s == null) ? 0 : s.hashCode());
-    return result;
+    return Objects.hash(isM, s);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (CommentExp) obj;
     if (isM != other.isM) return false;
-    if (s == null) {
-      if (other.s != null) return false;
-    } else if (!s.equals(other.s)) return false;
+    if (!Objects.equals(s, other.s)) {
+      return false;
+    }
     return true;
   }
 

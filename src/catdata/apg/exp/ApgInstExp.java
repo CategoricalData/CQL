@@ -28,6 +28,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -145,8 +146,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpVar) obj;
       return var.equals(other.var);
     }
@@ -371,26 +371,20 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((Es == null) ? 0 : Es.hashCode());
-      // result = prime * result + ((Ls == null) ? 0 : Ls.hashCode());
-      result = prime * result + ((typeside == null) ? 0 : typeside.hashCode());
-      return result;
+      return Objects.hash(Es, typeside);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpRaw) obj;
-      if (Es == null) {
-        if (other.Es != null) return false;
-      } else if (!Es.equals(other.Es)) return false;
-      if (typeside == null) {
-        if (other.typeside != null) return false;
-      } else if (!typeside.equals(other.typeside)) return false;
+      if (!Objects.equals(Es, other.Es)) {
+        return false;
+      }
+      if (!Objects.equals(typeside, other.typeside)) {
+        return false;
+      }
       return true;
     }
 
@@ -426,21 +420,17 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((typeside == null) ? 0 : typeside.hashCode());
-      return result;
+      return Objects.hash(typeside);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpInitial) obj;
-      if (typeside == null) {
-        if (other.typeside != null) return false;
-      } else if (!typeside.equals(other.typeside)) return false;
+      if (!Objects.equals(typeside, other.typeside)) {
+        return false;
+      }
       return true;
     }
 
@@ -498,12 +488,11 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpTerminal) obj;
-      if (typeside == null) {
-        if (other.typeside != null) return false;
-      } else if (!typeside.equals(other.typeside)) return false;
+      if (!Objects.equals(typeside, other.typeside)) {
+        return false;
+      }
       return true;
     }
 
@@ -562,25 +551,20 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpTimes) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 
@@ -642,25 +626,20 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpPlus) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 
@@ -727,25 +706,20 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpEqualize) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 
@@ -807,25 +781,20 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpCoEqualize) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 
@@ -884,25 +853,20 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((F == null) ? 0 : F.hashCode());
-      result = prime * result + ((J == null) ? 0 : J.hashCode());
-      return result;
+      return Objects.hash(F, J);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgInstExpDelta) obj;
-      if (F == null) {
-        if (other.F != null) return false;
-      } else if (!F.equals(other.F)) return false;
-      if (J == null) {
-        if (other.J != null) return false;
-      } else if (!J.equals(other.J)) return false;
+      if (!Objects.equals(F, other.F)) {
+        return false;
+      }
+      if (!Objects.equals(J, other.J)) {
+        return false;
+      }
       return true;
     }
 

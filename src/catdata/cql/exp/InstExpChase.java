@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -57,29 +58,23 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((eds == null) ? 0 : eds.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(I, eds, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpChase<?, ?, ?, ?> other = (InstExpChase<?, ?, ?, ?>) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (eds == null) {
-      if (other.eds != null) return false;
-    } else if (!eds.equals(other.eds)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(eds, other.eds)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 

@@ -50,15 +50,13 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
     int prime = 31;
     int result = 1;
     result = prime * result + inst.hashCode();
-    result = prime * result + inst2.hashCode();
-    return result;
+    return prime * result + inst2.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpId<?, ?, ?, ?> other = (TransExpId<?, ?, ?, ?>) obj;
     return inst.equals(other.inst) && inst2.equals(other.inst2);
   }

@@ -1353,7 +1353,7 @@ class AlgebraTest {
       atts.put(number, new Pair<>(TABLE, "Numeric"));
       atts.put(other, new Pair<>(TABLE, "Other"));
       atts.put(COL_VARCHAR, new Pair<>(TABLE, VARCHAR));
-      return new TableAlgebra<Sym, Fk, Att>(
+      return new TableAlgebra<>(
               typedSqlSchema(List.of(TABLE), atts, Map.of(), List.of()))
           .withRows(TABLE, "r1", "r2", "r3", "r4")
           .withAtt(number, "r1", Term.Obj(Optional.of(new BigDecimal("9.99")), "Numeric"))

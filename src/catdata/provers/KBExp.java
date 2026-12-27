@@ -82,12 +82,10 @@ public interface KBExp<C, V> {
     var i = symbols.get(f());
     if (i == null) {
       symbols.put(f(), getArgs().size());
-    } else {
-      if (getArgs().size() != i) {
+    } else if (getArgs().size() != i) {
         throw new RuntimeException(
             "Symbol " + f() + " used with arity " + i + " and also " + getArgs().size());
       }
-    }
   }
 
   public default Set<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, KBExp<C, V>>>> cp(
@@ -103,7 +101,8 @@ public interface KBExp<C, V> {
     for (var arg : getArgs()) {
       List<Integer> p0 = new ArrayList<>(p.size() + 1);
       p0.addAll(p);
-      p0.add(q++);
+      p0.add(q);
+	  q++;
       ret.addAll(arg.cp(p0, a, b, g, d));
     }
     Map<V, KBExp<C, V>> s;

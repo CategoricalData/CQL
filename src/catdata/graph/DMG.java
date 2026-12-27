@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -99,25 +100,20 @@ public class DMG<N, E> {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((edges == null) ? 0 : edges.hashCode());
-    result = prime * result + ((nodes == null) ? 0 : nodes.hashCode());
-    return result;
+    return Objects.hash(edges, nodes);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     DMG<?, ?> other = (DMG<?, ?>) obj;
-    if (edges == null) {
-      if (other.edges != null) return false;
-    } else if (!edges.equals(other.edges)) return false;
-    if (nodes == null) {
-      if (other.nodes != null) return false;
-    } else if (!nodes.equals(other.nodes)) return false;
+    if (!Objects.equals(edges, other.edges)) {
+      return false;
+    }
+    if (!Objects.equals(nodes, other.nodes)) {
+      return false;
+    }
     return true;
   }
 }

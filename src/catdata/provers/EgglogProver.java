@@ -441,7 +441,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       commands.add("(ruleset " + ruleset + ")");
       int n = 0;
       for (var shape : facts.entrySet()) {
-        var relation = relations.apply(n++);
+        var relation = relations.apply(n);
+		n++;
         var file = files.file(relation, ".tsv");
         try (var out = Files.newBufferedWriter(file, StandardCharsets.US_ASCII)) {
           for (int[] numbers : shape.getValue()) {
@@ -1546,7 +1547,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       int n = 0;
       for (var en : asked.entrySet()) {
         for (var term : en.getValue()) {
-          var answer = printed.get(n++);
+          var answer = printed.get(n);
+		  n++;
           if (answer.size() != 1) {
             throw new RuntimeException("CQL cannot read what egglog printed: " + answer);
           }

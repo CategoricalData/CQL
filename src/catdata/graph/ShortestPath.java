@@ -8,6 +8,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Stack;
 
 /* Dijkstra's algorith a la Sedgewick and Wayne
@@ -50,29 +51,23 @@ class ShortestPath<N, E> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((e == null) ? 0 : e.hashCode());
-      result = prime * result + ((from == null) ? 0 : from.hashCode());
-      result = prime * result + ((to == null) ? 0 : to.hashCode());
-      return result;
+      return Objects.hash(e, from, to);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       DirectedEdge<?, ?> other = (DirectedEdge<?, ?>) obj;
-      if (e == null) {
-        if (other.e != null) return false;
-      } else if (!e.equals(other.e)) return false;
-      if (from == null) {
-        if (other.from != null) return false;
-      } else if (!from.equals(other.from)) return false;
-      if (to == null) {
-        if (other.to != null) return false;
-      } else if (!to.equals(other.to)) return false;
+      if (!Objects.equals(e, other.e)) {
+        return false;
+      }
+      if (!Objects.equals(from, other.from)) {
+        return false;
+      }
+      if (!Objects.equals(to, other.to)) {
+        return false;
+      }
       return true;
     }
   }
@@ -145,9 +140,7 @@ class ShortestPath<N, E> {
       path.push(e.e);
     }
     List<E> ret = new LinkedList<>();
-    for (var aPath : path) {
-      ret.add(aPath);
-    }
+    ret.addAll(path);
     return Util.reverse(ret); // TODO cql apparently this is backwards
   }
 

@@ -8,6 +8,7 @@ import catdata.cql.Schema;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -46,12 +47,11 @@ public class SchExpDom extends SchExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (SchExpDom) obj;
-    if (exp == null) {
-      if (other.exp != null) return false;
-    } else if (!exp.equals(other.exp)) return false;
+    if (!Objects.equals(exp, other.exp)) {
+      return false;
+    }
     return true;
   }
 

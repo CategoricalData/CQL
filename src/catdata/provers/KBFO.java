@@ -5,6 +5,7 @@ import catdata.Util;
 import gnu.trove.map.hash.THashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public abstract class KBFO<S, C, V> {
@@ -46,22 +47,17 @@ public abstract class KBFO<S, C, V> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((es == null) ? 0 : es.hashCode());
-      result = prime * result + (isAnd ? 1231 : 1237);
-      return result;
+      return Objects.hash(es, isAnd);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       AndOr<?, ?, ?> other = (AndOr<?, ?, ?>) obj;
-      if (es == null) {
-        if (other.es != null) return false;
-      } else if (!es.equals(other.es)) return false;
+      if (!Objects.equals(es, other.es)) {
+        return false;
+      }
       return (isAnd == other.isAnd);
     }
 
@@ -105,25 +101,20 @@ public abstract class KBFO<S, C, V> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((a == null) ? 0 : a.hashCode());
-      result = prime * result + ((c == null) ? 0 : c.hashCode());
-      return result;
+      return Objects.hash(a, c);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       Implies<?, ?, ?> other = (Implies<?, ?, ?>) obj;
-      if (a == null) {
-        if (other.a != null) return false;
-      } else if (!a.equals(other.a)) return false;
-      if (c == null) {
-        if (other.c != null) return false;
-      } else if (!c.equals(other.c)) return false;
+      if (!Objects.equals(a, other.a)) {
+        return false;
+      }
+      if (!Objects.equals(c, other.c)) {
+        return false;
+      }
       return true;
     }
 
@@ -159,21 +150,17 @@ public abstract class KBFO<S, C, V> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((e == null) ? 0 : e.hashCode());
-      return result;
+      return Objects.hash(e);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       Not<?, ?, ?> other = (Not<?, ?, ?>) obj;
-      if (e == null) {
-        if (other.e != null) return false;
-      } else if (!e.equals(other.e)) return false;
+      if (!Objects.equals(e, other.e)) {
+        return false;
+      }
       return true;
     }
 
@@ -214,27 +201,21 @@ public abstract class KBFO<S, C, V> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((e == null) ? 0 : e.hashCode());
-      result = prime * result + (isForall ? 1231 : 1237);
-      result = prime * result + ((vars == null) ? 0 : vars.hashCode());
-      return result;
+      return Objects.hash(e, isForall, vars);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       Bind<?, ?, ?> other = (Bind<?, ?, ?>) obj;
-      if (e == null) {
-        if (other.e != null) return false;
-      } else if (!e.equals(other.e)) return false;
+      if (!Objects.equals(e, other.e)) {
+        return false;
+      }
       if (isForall != other.isForall) return false;
-      if (vars == null) {
-        if (other.vars != null) return false;
-      } else if (!vars.equals(other.vars)) return false;
+      if (!Objects.equals(vars, other.vars)) {
+        return false;
+      }
       return true;
     }
 
@@ -315,25 +296,20 @@ public abstract class KBFO<S, C, V> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       Eq<?, ?, ?> other = (Eq<?, ?, ?>) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 

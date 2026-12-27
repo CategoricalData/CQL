@@ -8,6 +8,7 @@ import catdata.cql.fdm.Anonymized;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -61,12 +62,11 @@ public final class InstExpAnonymize<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpAnonymize<?, ?, ?, ?> other = (InstExpAnonymize<?, ?, ?, ?>) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
     return true;
   }
 

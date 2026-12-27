@@ -11,6 +11,7 @@ import catdata.cql.fdm.ToCsvPragmaTransform;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -68,34 +69,27 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((file == null) ? 0 : file.hashCode());
-    result = prime * result + ((options1 == null) ? 0 : options1.hashCode());
-    result = prime * result + ((options2 == null) ? 0 : options2.hashCode());
-    result = prime * result + ((trans == null) ? 0 : trans.hashCode());
-    return result;
+    return Objects.hash(file, options1, options2, trans);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     PragmaExpToCsvTrans<?, ?, ?, ?, ?, ?, ?, ?> other =
         (PragmaExpToCsvTrans<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (file == null) {
-      if (other.file != null) return false;
-    } else if (!file.equals(other.file)) return false;
-    if (options1 == null) {
-      if (other.options1 != null) return false;
-    } else if (!options1.equals(other.options1)) return false;
-    if (options2 == null) {
-      if (other.options2 != null) return false;
-    } else if (!options2.equals(other.options2)) return false;
-    if (trans == null) {
-      if (other.trans != null) return false;
-    } else if (!trans.equals(other.trans)) return false;
+    if (!Objects.equals(file, other.file)) {
+      return false;
+    }
+    if (!Objects.equals(options1, other.options1)) {
+      return false;
+    }
+    if (!Objects.equals(options2, other.options2)) {
+      return false;
+    }
+    if (!Objects.equals(trans, other.trans)) {
+      return false;
+    }
     return true;
   }
 

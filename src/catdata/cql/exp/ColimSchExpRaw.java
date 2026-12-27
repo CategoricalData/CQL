@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import org.apache.commons.collections4.list.TreeList;
@@ -125,37 +126,29 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((edges == null) ? 0 : edges.hashCode());
-    result = prime * result + ((nodes == null) ? 0 : nodes.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((shape == null) ? 0 : shape.hashCode());
-    result = prime * result + ((ty == null) ? 0 : ty.hashCode());
-    return result;
+    return Objects.hash(edges, nodes, options, shape, ty);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ColimSchExpRaw) obj;
-    if (edges == null) {
-      if (other.edges != null) return false;
-    } else if (!edges.equals(other.edges)) return false;
-    if (nodes == null) {
-      if (other.nodes != null) return false;
-    } else if (!nodes.equals(other.nodes)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (shape == null) {
-      if (other.shape != null) return false;
-    } else if (!shape.equals(other.shape)) return false;
-    if (ty == null) {
-      if (other.ty != null) return false;
-    } else if (!ty.equals(other.ty)) return false;
+    if (!Objects.equals(edges, other.edges)) {
+      return false;
+    }
+    if (!Objects.equals(nodes, other.nodes)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(shape, other.shape)) {
+      return false;
+    }
+    if (!Objects.equals(ty, other.ty)) {
+      return false;
+    }
     return true;
   }
 

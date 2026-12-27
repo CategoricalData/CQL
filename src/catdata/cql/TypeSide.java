@@ -21,6 +21,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 
 public class TypeSide<Ty, Sym> implements Semantics {
@@ -29,7 +30,8 @@ public class TypeSide<Ty, Sym> implements Semantics {
     Map<String, Chc<Ty, Void>> ret = Util.mk();
     int i = 0;
     for (var t : ctx) {
-      ret.put((t.toString() + (i++)), Chc.inLeft(t));
+      ret.put((t.toString() + i), Chc.inLeft(t));
+	  i++;
     }
     return makeModel(ret, 64).get(ty);
   }
@@ -502,7 +504,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
               public Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> iterator() {
                 return Iterators.transform(
                     eqs.iterator(),
-                    (t) -> new Eq<>(Util.inLeft(t.first), t.second.convert(), t.third.convert()));
+                    t -> new Eq<>(Util.inLeft(t.first), t.second.convert(), t.third.convert()));
               }
 
               @Override
@@ -531,16 +533,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-    // result = prime * result + ((java_fns == null) ? 0 : java_fns.hashCode());
-    // result = prime * result + ((java_parsers == null) ? 0 :
-    // java_parsers.hashCode());
-    result = prime * result + ((js == null) ? 0 : js.hashCode());
-    result = prime * result + ((syms == null) ? 0 : syms.hashCode());
-    result = prime * result + ((tys == null) ? 0 : tys.hashCode());
-    return result;
+    return Objects.hash(eqs, js, syms, tys);
   }
 
   @Override
@@ -548,24 +541,24 @@ public class TypeSide<Ty, Sym> implements Semantics {
     if (this == obj) return true;
     if (obj == null) return false;
     TypeSide<?, ?> other = (TypeSide<?, ?>) obj;
-    if (eqs == null) {
-      if (other.eqs != null) return false;
-    } else if (!eqs.equals(other.eqs)) return false;
+    if (!Objects.equals(eqs, other.eqs)) {
+      return false;
+    }
     /*
      * if (java_fns == null) { if (other.java_fns != null) return false; } else if
      * (!java_fns.equals(other.java_fns)) return false; if (java_parsers == null) {
      * if (other.java_parsers != null) return false; } else if
      * (!java_parsers.equals(other.java_parsers)) return false;
      */
-    if (js == null) {
-      if (other.js != null) return false;
-    } else if (!js.equals(other.js)) return false;
-    if (syms == null) {
-      if (other.syms != null) return false;
-    } else if (!syms.equals(other.syms)) return false;
-    if (tys == null) {
-      if (other.tys != null) return false;
-    } else if (!tys.equals(other.tys)) return false;
+    if (!Objects.equals(js, other.js)) {
+      return false;
+    }
+    if (!Objects.equals(syms, other.syms)) {
+      return false;
+    }
+    if (!Objects.equals(tys, other.tys)) {
+      return false;
+    }
     return true;
   }
 
@@ -675,12 +668,13 @@ public class TypeSide<Ty, Sym> implements Semantics {
       }
       sb.append(
           "tff(ts"
-              + (i++)
+              + i
               + ", axiom, ("
               + eq.second.toTpTpForChecker()
               + " = "
               + eq.third.toTpTpForChecker()
               + ")).\n");
+	  i++;
     }
     return sb.toString();
   }

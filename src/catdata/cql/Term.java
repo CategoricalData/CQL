@@ -162,9 +162,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   public final Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg;
 
   public Term<Void, En, Void, Fk, Void, Gen, Void> asArgForAtt() {
-    if (gen() != null) {
-      return convert();
-    } else if (var != null) {
+    if ((gen() != null) || (var != null)) {
       return convert();
     } else if (fk() != null) {
       return asArgForFk();
@@ -173,11 +171,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public Term<Void, En, Void, Fk, Void, Gen, Void> asArgForFk() {
-    if (fk() != null) {
-      return convert();
-    } else if (gen() != null) {
-      return convert();
-    } else if (var != null) {
+    if ((fk() != null) || (gen() != null) || (var != null)) {
       return convert();
     }
     throw new RuntimeException("Anomaly: please report " + this);
@@ -237,9 +231,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (var != null) {
       return map.get(var).left;
     }
-    if (obj() != null) {
-      return true;
-    } else if (sk() != null) {
+    if ((obj() != null) || (sk() != null)) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -254,9 +246,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public boolean hasTypeType() {
-    if (obj() != null) {
-      return true;
-    } else if (sk() != null) {
+    if ((obj() != null) || (sk() != null)) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -271,9 +261,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public boolean monoidal(boolean varIsTy) {
-    if (obj() != null) {
-      return true;
-    } else if (sk() != null) {
+    if ((obj() != null) || (sk() != null)) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -290,9 +278,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   public <Ty, En> boolean monoidal(Map<String, Chc<Ty, En>> ctx) {
-    if (obj() != null) {
-      return true;
-    } else if (sk() != null) {
+    if ((obj() != null) || (sk() != null)) {
       return true;
     } else if (gen() != null) {
       return false;
@@ -593,25 +579,20 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       return var;
     } else if (sym() != null) {
       if (args.isEmpty()) {
-        var ret = sym().toString();
-        return ret;
+        return sym().toString();
       }
       if (sym().toString().toLowerCase().startsWith("null_") & args().size() == 2) {
         return "null";
       }
       if (sym().toString().toLowerCase().startsWith("eq_") & args().size() == 2) {
-        var ret =
-            args.get(0).toStringSql(sch, tick, convert)
-                + " = "
-                + args.get(1).toStringSql(sch, tick, convert);
-        return ret;
+        return args.get(0).toStringSql(sch, tick, convert)
+		    + " = "
+		    + args.get(1).toStringSql(sch, tick, convert);
       }
       if (sym().toString().toLowerCase().startsWith("and") & args().size() == 2) {
-        var ret =
-            args.get(0).toStringSql(sch, tick, convert)
-                + " and "
-                + args.get(1).toStringSql(sch, tick, convert);
-        return ret;
+        return args.get(0).toStringSql(sch, tick, convert)
+		    + " and "
+		    + args.get(1).toStringSql(sch, tick, convert);
       }
 
       return sym().toString()
@@ -946,7 +927,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = (new ArrayList<>(argSize()));
     forEachArg(
-        (arg) -> {
+        arg -> {
           var x = arg.replaceHead(replacee, vars);
           args.add(x);
           return null;
@@ -961,7 +942,8 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 	Map<String, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> map = new THashMap<>(vars.size());
 	int i = 0;
 	for (var var : vars) {
-        map.put(var, args.get(i++));
+        map.put(var, args.get(i));
+		i++;
       }
 	return ret.subst(map);
   }
@@ -985,7 +967,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = new ArrayList<>(argSize());
     forEachArg(
-        (arg) -> {
+        arg -> {
           var x = arg.replaceHead(replacee, vars, replacer);
           args.add(x);
           return null;
@@ -998,7 +980,8 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     Map<String, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> map = new THashMap<>(vars.size());
     int i = 0;
     for (var var : vars) {
-      map.put(var, args.get(i++));
+      map.put(var, args.get(i));
+	  i++;
     }
     return replacer.subst(map);
   }
@@ -1113,7 +1096,6 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   public void objs(Set<Pair<Object, Ty>> objs) {
     if (var != null) {
-      return;
     } else if (obj() != null) {
       objs.add(new Pair<>(obj(), ty()));
     } else {
@@ -1327,8 +1309,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     // result = prime * result; // + ((args == null) ? 0 : args.hashCode());
     // }
     result = prime * result + ((var == null) ? 0 : var.hashCode());
-    result = prime * result + ((_head == null) ? 0 : _head.hashCode());
-    return result;
+    return prime * result + ((_head == null) ? 0 : _head.hashCode());
   }
 
   public boolean equals2(Object x) {

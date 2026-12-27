@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -42,11 +43,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((block == null) ? 0 : block.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    return result;
+    return Objects.hash(block, src);
   }
 
   public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
@@ -56,14 +53,13 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof QueryExpRawSimple other)) return false;
-    if (block == null) {
-      if (other.block != null) return false;
-    } else if (!block.equals(other.block)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
+    if ((obj == null) || !(obj instanceof QueryExpRawSimple other)) return false;
+    if (!Objects.equals(block, other.block)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
     return true;
   }
 
@@ -151,7 +147,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
             RawTerm.infer1x(s, p.second.l, p.second.l, null, srcCol.convert(), "", src0.typeSide.js)
                 .second;
         var ty =
-            srcCol.type(Util.map(s, (k, v) -> new Pair<>((k), v)), term.convert());
+            srcCol.type(Util.map(s, Pair::new), term.convert());
         if (!ty.left) {
           throw new LocException(
               find("attributes", p),

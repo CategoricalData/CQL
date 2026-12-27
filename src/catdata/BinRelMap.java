@@ -4,6 +4,7 @@ import gnu.trove.map.hash.THashMap;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -17,12 +18,11 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof BinRelMap)) return false;
+    if ((obj == null) || !(obj instanceof BinRelMap)) return false;
     BinRelMap<?, ?> other = (BinRelMap<?, ?>) obj;
-    if (R == null) {
-      if (other.R != null) return false;
-    } else if (!R.equals(other.R)) return false;
+    if (!Objects.equals(R, other.R)) {
+      return false;
+    }
     return true;
   }
 

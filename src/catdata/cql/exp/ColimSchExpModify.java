@@ -20,6 +20,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import org.apache.commons.collections4.list.TreeList;
@@ -157,45 +158,35 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-    result = prime * result + ((atts0 == null) ? 0 : atts0.hashCode());
-    result = prime * result + ((colim == null) ? 0 : colim.hashCode());
-    result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-    result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-    result = prime * result + ((fks0 == null) ? 0 : fks0.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(atts, atts0, colim, ens, fks, fks0, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ColimSchExpModify) obj;
-    if (atts == null) {
-      if (other.atts != null) return false;
-    } else if (!atts.equals(other.atts)) return false;
-    if (atts0 == null) {
-      if (other.atts0 != null) return false;
-    } else if (!atts0.equals(other.atts0)) return false;
-    if (colim == null) {
-      if (other.colim != null) return false;
-    } else if (!colim.equals(other.colim)) return false;
-    if (ens == null) {
-      if (other.ens != null) return false;
-    } else if (!ens.equals(other.ens)) return false;
-    if (fks == null) {
-      if (other.fks != null) return false;
-    } else if (!fks.equals(other.fks)) return false;
-    if (fks0 == null) {
-      if (other.fks0 != null) return false;
-    } else if (!fks0.equals(other.fks0)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(atts, other.atts)) {
+      return false;
+    }
+    if (!Objects.equals(atts0, other.atts0)) {
+      return false;
+    }
+    if (!Objects.equals(colim, other.colim)) {
+      return false;
+    }
+    if (!Objects.equals(ens, other.ens)) {
+      return false;
+    }
+    if (!Objects.equals(fks, other.fks)) {
+      return false;
+    }
+    if (!Objects.equals(fks0, other.fks0)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 

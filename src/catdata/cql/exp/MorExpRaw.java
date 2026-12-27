@@ -16,6 +16,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -123,41 +124,32 @@ public class MorExpRaw extends MorExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    result = prime * result + ((syms == null) ? 0 : syms.hashCode());
-    result = prime * result + ((tys == null) ? 0 : tys.hashCode());
-    return result;
+    return Objects.hash(dst, imports, options, src, syms, tys);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (MorExpRaw) obj;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
-    if (syms == null) {
-      if (other.syms != null) return false;
-    } else if (!syms.equals(other.syms)) return false;
-    if (tys == null) {
-      if (other.tys != null) return false;
-    } else if (!tys.equals(other.tys)) return false;
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
+    if (!Objects.equals(syms, other.syms)) {
+      return false;
+    }
+    if (!Objects.equals(tys, other.tys)) {
+      return false;
+    }
     return true;
   }
 
@@ -240,9 +232,9 @@ public class MorExpRaw extends MorExp implements Raw {
     }
     //  CqlOptions ops = new CqlOptions(options, env.defaults);
 
-    Mor<String, Sym, String, Sym> ret = null; // new Mor<>(ens0, syms0, src0, dst0,
+    
     // (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
-    return ret;
+    return null;
   }
 
   @Override

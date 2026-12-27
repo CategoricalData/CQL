@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -96,7 +97,7 @@ public final class SchExpPrefix extends SchExp {
     }
 
     DP<String, String, Sym, Fk, Att, Void, Void> dp =
-        new DP<String, String, Sym, Fk, Att, Void, Void>() {
+        new DP<>() {
 
           @Override
           public String toStringProver() {
@@ -146,22 +147,17 @@ public final class SchExpPrefix extends SchExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((dom == null) ? 0 : dom.hashCode());
-    result = prime * result + ((sch == null) ? 0 : sch.hashCode());
-    return result;
+    return Objects.hash(dom, sch);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (SchExpPrefix) obj;
-    if (dom == null) {
-      if (other.dom != null) return false;
-    } else if (!dom.equals(other.dom)) return false;
+    if (!Objects.equals(dom, other.dom)) {
+      return false;
+    }
     if (sch == null) {
       if (other.sch != null) return false;
     } else if (!dom.equals(other.dom)) return false;

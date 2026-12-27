@@ -6,6 +6,7 @@ import gnu.trove.map.hash.THashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class CqlJs<Ty, Sym> {
@@ -194,7 +195,7 @@ public CqlJs(
       if (!java_fns.containsKey(term.sym())) {
         return Term.Sym(term.sym(), args);
       }
-      var unwrapped_args = (new ArrayList<Object>(args.size()));
+      var unwrapped_args = (new ArrayList<>(args.size()));
       for (var t : args) {
         if (t.obj() != null) {
           unwrapped_args.add(t.obj());
@@ -212,12 +213,7 @@ public CqlJs(
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((java_fns == null) ? 0 : java_fns.hashCode());
-    result = prime * result + ((java_parsers == null) ? 0 : java_parsers.hashCode());
-    result = prime * result + ((java_tys == null) ? 0 : java_tys.hashCode());
-    return result;
+    return Objects.hash(java_fns, java_parsers, java_tys);
   }
 
   @Override
@@ -225,15 +221,15 @@ public CqlJs(
     if (this == obj) return true;
     if (obj == null) return false;
     CqlJs<?, ?> other = (CqlJs<?, ?>) obj;
-    if (java_fns == null) {
-      if (other.java_fns != null) return false;
-    } else if (!java_fns.equals(other.java_fns)) return false;
-    if (java_parsers == null) {
-      if (other.java_parsers != null) return false;
-    } else if (!java_parsers.equals(other.java_parsers)) return false;
-    if (java_tys == null) {
-      if (other.java_tys != null) return false;
-    } else if (!java_tys.equals(other.java_tys)) return false;
+    if (!Objects.equals(java_fns, other.java_fns)) {
+      return false;
+    }
+    if (!Objects.equals(java_parsers, other.java_parsers)) {
+      return false;
+    }
+    if (!Objects.equals(java_tys, other.java_tys)) {
+      return false;
+    }
     return true;
   }
 

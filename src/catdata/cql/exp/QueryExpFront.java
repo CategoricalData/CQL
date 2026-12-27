@@ -18,6 +18,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -26,27 +27,20 @@ public final class QueryExpFront extends QueryExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((eds == null) ? 0 : eds.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + i;
-    result = prime * result + (isBack ? 1231 : 1237);
-    return result;
+    return Objects.hash(eds, options, i, isBack);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (QueryExpFront) obj;
-    if (eds == null) {
-      if (other.eds != null) return false;
-    } else if (!eds.equals(other.eds)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(eds, other.eds)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     if (i != other.i) return false;
     return isBack != other.isBack ? false : true;
   }
@@ -151,9 +145,7 @@ public final class QueryExpFront extends QueryExp {
   public static RawTerm conv(Term<String, String, Sym, Fk, Att, Void, Void> t) {
     if (t.var != null) {
       return new RawTerm(t.var);
-    } else if (t.gen() != null) {
-      return Util.abort(t.gen());
-    } else if (t.sk() != null) {
+    } else if ((t.gen() != null) || (t.sk() != null)) {
       return Util.abort(t.gen());
     } else if (t.fk() != null) {
       return Util.anomaly();

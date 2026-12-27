@@ -60,7 +60,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
               Pair<
                   Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>,
                   Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>>>
-          it = new Util.FilterTransfomIterator<>(in.eqsNoDefns().iterator(), (x) -> fn(x, errs));
+          it = new Util.FilterTransfomIterator<>(in.eqsNoDefns().iterator(), x -> fn(x, errs));
       while (it.hasNext()) {
         out.eqsNoDefns().add(it.next());
       }

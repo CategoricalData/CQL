@@ -52,8 +52,8 @@ class SlowInitialAlgebraTest {
         sks,
         Collections.emptyList(),
         freshIterator(),
-        g -> g.toString(),
-        s -> s.toString(),
+        Object::toString,
+        Object::toString,
         CqlOptions.initialOptions);
   }
 

@@ -11,6 +11,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.collections4.iterators.IteratorIterable;
@@ -140,21 +141,17 @@ public class PreOrder<X> {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((g == null) ? 0 : g.hashCode());
-    return result;
+    return Objects.hash(g);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     PreOrder<?> other = (PreOrder<?>) obj;
-    if (g == null) {
-      if (other.g != null) return false;
-    } else if (!g.equals(other.g)) return false;
+    if (!Objects.equals(g, other.g)) {
+      return false;
+    }
     return true;
   }
 

@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -150,33 +151,26 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((rowNumStr == null) ? 0 : rowNumStr.hashCode());
-    result = prime * result + ((schema == null) ? 0 : schema.hashCode());
-    return result;
+    return Objects.hash(jdbcString, options, rowNumStr, schema);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (InstExpJdbcDirect) obj;
-    if (jdbcString == null) {
-      if (other.jdbcString != null) return false;
-    } else if (!jdbcString.equals(other.jdbcString)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (rowNumStr == null) {
-      if (other.rowNumStr != null) return false;
-    } else if (!rowNumStr.equals(other.rowNumStr)) return false;
-    if (schema == null) {
-      if (other.schema != null) return false;
-    } else if (!schema.equals(other.schema)) return false;
+    if (!Objects.equals(jdbcString, other.jdbcString)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(rowNumStr, other.rowNumStr)) {
+      return false;
+    }
+    if (!Objects.equals(schema, other.schema)) {
+      return false;
+    }
     return true;
   }
 }

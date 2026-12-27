@@ -94,15 +94,14 @@ public class IDE {
                 });
 
             var inputFilePath = cmdLine.getOptionValues("input");
-            if (inputFilePath == null) {
-              GUI.newAction(null, "", Language.getDefault());
-            } else if (inputFilePath.length == 0) {
+            if ((inputFilePath == null) || (inputFilePath.length == 0)) {
               GUI.newAction(null, "", Language.getDefault());
             } else {
               var fs = new File[inputFilePath.length];
               int i = 0;
               for (var s : inputFilePath) {
-                fs[i++] = new File(s);
+                fs[i] = new File(s);
+				i++;
               }
               GUI.openAction(fs);
             }

@@ -131,9 +131,7 @@ class LazySetTest {
     void iteratorReturnsAllElements() {
       var set = lazyOf("x", "y", "z");
       List<String> result = new ArrayList<>();
-      for (var aSet : set) {
-        result.add(aSet);
-      }
+      result.addAll(set);
       assertEquals(List.of("x", "y", "z"), result);
     }
   }

@@ -121,8 +121,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (TyExpLit) obj;
       return typeSide.equals(other.typeSide);
     }
@@ -161,11 +160,10 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
         throw new RuntimeException("Unbound typeside variable: " + var);
       }
       Exp<?> x = prog.exps.get(var);
-      if (!(x instanceof TyExp)) {
+      if (!(x instanceof TyExp texp)) {
         throw new RuntimeException(
             "Variable " + var + " is bound to something that is not a typeside, namely\n\n" + x);
       }
-      var texp = (TyExp) x;
       return texp.resolve(prog);
     }
 
@@ -203,8 +201,7 @@ public abstract class TyExp extends Exp<TypeSide<String, Sym>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (TyExpVar) obj;
       return var.equals(other.var);
     }

@@ -2151,7 +2151,7 @@ public class CombinatorParser implements ICqlParser {
 
     Parser<Chc<RawTerm, PreAgg>> agg =
         Parsers.or(agg(), term())
-            .map(x -> x instanceof RawTerm ? Chc.inLeft((RawTerm) x) : Chc.inRight((PreAgg) x));
+            .map(x -> x instanceof RawTerm r ? Chc.inLeft(r) : Chc.inRight((PreAgg) x));
     Parser<Pair<Boolean, List<catdata.Pair<LocStr, Chc<RawTerm, PreAgg>>>>> atts =
         Parsers.tuple(
                 token("attributes"),
@@ -2439,14 +2439,9 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("colimit"), graph_ref.lazy(), sch_ref.lazy(), token("{")); // .map(x ->
     // x.c);
 
-    // schema graph nodes edges options imports
-	@SuppressWarnings({"rawtypes", "unchecked"})
-    Parser<InstExpColim<String, String, String, String>> ret =
-        Parsers.tuple(l, pa, token("}"))
-            .map(
-                x -> new InstExpColim(x.a.b, x.a.c, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}"))
+	    .map(
+	        x -> new InstExpColim(x.a.b, x.a.c, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d));
   }
 
   private static Parser<QueryExpRawSimple> queryExpRawSimple() {
@@ -2465,13 +2460,7 @@ public class CombinatorParser implements ICqlParser {
     Parser<Tuple3<Token, InstExp<?, ?, ?, ?>, Token>> l =
         Parsers.tuple(token("quotient_query"), inst_ref.lazy(), token("{"));
 
-    @SuppressWarnings({
-      "unchecked",
-    })
-    Parser<InstExpQueryQuotient> ret =
-        Parsers.tuple(l, pa, token("}")).map(x -> new InstExpQueryQuotient(x.a.b, x.b.a, x.b.b));
-
-    return ret;
+    return Parsers.tuple(l, pa, token("}")).map(x -> new InstExpQueryQuotient(x.a.b, x.b.a, x.b.b));
   }
 
   private static Parser<QueryExpRaw> queryExpRaw() {

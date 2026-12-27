@@ -20,6 +20,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -196,21 +197,17 @@ public class SchExpSpan extends SchExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((rel == null) ? 0 : rel.hashCode());
-    return result;
+    return Objects.hash(rel);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (SchExpSpan) obj;
-    if (rel == null) {
-      if (other.rel != null) return false;
-    } else if (!rel.equals(other.rel)) return false;
+    if (!Objects.equals(rel, other.rel)) {
+      return false;
+    }
     return true;
   }
 }

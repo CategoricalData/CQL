@@ -1,5 +1,7 @@
 package catdata;
 
+import java.util.Objects;
+
 public class Null<X> {
 
   public final X x;
@@ -16,21 +18,17 @@ public class Null<X> {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((x == null) ? 0 : x.hashCode());
-    return result;
+    return Objects.hash(x);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     Null<?> other = (Null<?>) obj;
-    if (x == null) {
-      if (other.x != null) return false;
-    } else if (!x.equals(other.x)) return false;
+    if (!Objects.equals(x, other.x)) {
+      return false;
+    }
     return true;
   }
 }

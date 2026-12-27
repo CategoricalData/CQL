@@ -364,7 +364,8 @@ public class IdeOptions {
         var items = new String[UIManager.getInstalledLookAndFeels().length + 1];
         int i = 0;
         for (var k : UIManager.getInstalledLookAndFeels()) {
-          items[i++] = k.getClassName();
+          items[i] = k.getClassName();
+		  i++;
         }
         items[i] = "com.formdev.flatlaf.FlatLightLaf";
         JComboBox<String> lfb = new JComboBox<>(items);

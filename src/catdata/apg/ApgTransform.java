@@ -6,6 +6,7 @@ import catdata.cql.Kind;
 import catdata.cql.Semantics;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 
 public class ApgTransform<L1, E1, L2, E2> implements Semantics {
 
@@ -83,33 +84,26 @@ public class ApgTransform<L1, E1, L2, E2> implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-    result = prime * result + ((eMap == null) ? 0 : eMap.hashCode());
-    result = prime * result + ((lMap == null) ? 0 : lMap.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    return result;
+    return Objects.hash(dst, eMap, lMap, src);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     ApgTransform<?, ?, ?, ?> other = (ApgTransform<?, ?, ?, ?>) obj;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
-    if (eMap == null) {
-      if (other.eMap != null) return false;
-    } else if (!eMap.equals(other.eMap)) return false;
-    if (lMap == null) {
-      if (other.lMap != null) return false;
-    } else if (!lMap.equals(other.lMap)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
+    if (!Objects.equals(eMap, other.eMap)) {
+      return false;
+    }
+    if (!Objects.equals(lMap, other.lMap)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
     return true;
   }
 

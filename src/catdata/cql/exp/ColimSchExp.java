@@ -113,8 +113,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ColimSchExpVar) obj;
       return var.equals(other.var);
     }

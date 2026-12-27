@@ -7,6 +7,7 @@ import catdata.cql.Mapping;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -43,25 +44,20 @@ public class MapExpColim extends MapExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((exp == null) ? 0 : exp.hashCode());
-    result = prime * result + ((node == null) ? 0 : node.hashCode());
-    return result;
+    return Objects.hash(exp, node);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (MapExpColim) obj;
-    if (exp == null) {
-      if (other.exp != null) return false;
-    } else if (!exp.equals(other.exp)) return false;
-    if (node == null) {
-      if (other.node != null) return false;
-    } else if (!node.equals(other.node)) return false;
+    if (!Objects.equals(exp, other.exp)) {
+      return false;
+    }
+    if (!Objects.equals(node, other.node)) {
+      return false;
+    }
     return true;
   }
 

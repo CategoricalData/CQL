@@ -305,10 +305,7 @@ public class Util {
   }
 
   public static <X, Y> boolean isBijection(Map<X, Y> m, Set<X> X, Set<Y> Y) {
-    if (!m.keySet().equals(X)) {
-      return false;
-    }
-    if (!new THashSet<>(m.values()).equals(Y)) {
+    if (!m.keySet().equals(X) || !new THashSet<>(m.values()).equals(Y)) {
       return false;
     }
     Map<Y, X> n = rev(m, Y);
@@ -420,8 +417,7 @@ public class Util {
     if (xs == null) {
       Util.anomaly();
     }
-    List<X> ret = new LinkedList<>(Arrays.asList(xs));
-    return ret;
+    return new LinkedList<>(Arrays.asList(xs));
   }
 
   public static <K, V> Map<K, V> listToMap(List<Pair<K, V>> list) {
@@ -557,10 +553,7 @@ public class Util {
         return "\"" + z + "\"";
       }
 
-    if (StringUtils.isAlphanumeric(s)) {
-      return s;
-    }
-    if (StringUtils.isAlphanumeric(s.replace("_", ""))) {
+    if (StringUtils.isAlphanumeric(s) || StringUtils.isAlphanumeric(s.replace("_", ""))) {
       return s;
     }
 
@@ -1157,7 +1150,7 @@ public class Util {
     x.remove("a");
     x.remove("the");
     x.remove("it");
-    x.removeIf((z) -> StringUtils.isNumeric((CharSequence) z));
+    x.removeIf(z -> StringUtils.isNumeric((CharSequence) z));
 
     return Util.sep(x, ",");
   }
@@ -1184,15 +1177,13 @@ public class Util {
       int lastValue = i;
       for (int j = 0; j <= s2.length(); j++) {
         if (i == 0) costs[j] = j;
-        else {
-          if (j > 0) {
+		else if (j > 0) {
             int newValue = costs[j - 1];
             if (s1.charAt(i - 1) != s2.charAt(j - 1))
               newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
             costs[j - 1] = lastValue;
             lastValue = newValue;
           }
-        }
       }
       if (i > 0) costs[s2.length()] = lastValue;
     }
@@ -1299,7 +1290,8 @@ public class Util {
       j = indices.length - 1;
 
       while (i < j) {
-        swap(indices, i++, j--);
+        swap(indices, i, j--);
+		i++;
       }
 
       loadPermutation();
@@ -1463,9 +1455,9 @@ public class Util {
     @Override
     public Y get(Object key) {
       assertNotNull(key);
-      var y = m.get(key);
+      
       // assertNotNull(y);
-      return y;
+      return m.get(key);
     }
 
     @Override

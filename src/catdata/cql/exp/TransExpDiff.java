@@ -12,6 +12,7 @@ import catdata.cql.fdm.LiteralTransform;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -36,26 +37,21 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((h == null) ? 0 : h.hashCode());
-    return result;
+    return Objects.hash(I, h);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpDiff<?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (h == null) {
-      if (other.h != null) return false;
-    } else if (!h.equals(other.h)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(h, other.h)) {
+      return false;
+    }
     return true;
   }
 

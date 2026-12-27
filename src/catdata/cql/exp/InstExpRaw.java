@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -195,37 +196,29 @@ public final class InstExpRaw
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-    result = prime * result + ((gens == null) ? 0 : gens.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((schema == null) ? 0 : schema.hashCode());
-    return result;
+    return Objects.hash(eqs, gens, imports, options, schema);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (InstExpRaw) obj;
-    if (eqs == null) {
-      if (other.eqs != null) return false;
-    } else if (!eqs.equals(other.eqs)) return false;
-    if (gens == null) {
-      if (other.gens != null) return false;
-    } else if (!gens.equals(other.gens)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (schema == null) {
-      if (other.schema != null) return false;
-    } else if (!schema.equals(other.schema)) return false;
+    if (!Objects.equals(eqs, other.eqs)) {
+      return false;
+    }
+    if (!Objects.equals(gens, other.gens)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(schema, other.schema)) {
+      return false;
+    }
     return true;
   }
 
@@ -313,7 +306,7 @@ public final class InstExpRaw
     // col.validate();
 
     InitialAlgebra<String, String, Sym, Fk, Att, String, String> initial =
-        new InitialAlgebra<>(strat, sch, col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(strat, sch, col, y -> y, (x, y) -> y);
 
     return new LiteralInstance<>(
         sch,

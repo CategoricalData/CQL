@@ -142,8 +142,7 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
     final int prime = 31;
     int result = 1;
     result = prime * result + ((object == null) ? 0 : object.hashCode());
-    result = prime * result + ((which == null) ? 0 : which.hashCode());
-    return result;
+    return prime * result + ((which == null) ? 0 : which.hashCode());
   }
 
   @Override

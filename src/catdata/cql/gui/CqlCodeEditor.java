@@ -558,10 +558,9 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   }
 
   private void asTree(DefaultMutableTreeNode root, Exp<?> e) {
-    if (!(e instanceof Raw)) {
+    if (!(e instanceof Raw T)) {
 		return;
 	}
-	var T = (Raw) e;
 	for (var k : T.raw().keySet()) {
         var v = T.raw().get(k);
         add(root, v, k, t -> t);

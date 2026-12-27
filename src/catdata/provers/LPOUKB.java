@@ -266,7 +266,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     var yz = (new LinkedList<KBExp<C, V>>());
     yz.add(y);
     yz.add(z);
-    xy = (new LinkedList<KBExp<C, V>>());
+    xy = (new LinkedList<>());
     xy.add(x);
     xy.add(y);
     var xfyz = (new LinkedList<KBExp<C, V>>());
@@ -451,15 +451,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
         if (cand.equals(e)) {
           continue;
         }
-        if (subsumes(cand, e)) {
-          it.remove();
-          break;
-        }
-        if (subsumes(cand.reverse12(), e)) {
-          it.remove();
-          break;
-        }
-        if (subsumes(cand, e.reverse12())) {
+        if (subsumes(cand, e) || subsumes(cand.reverse12(), e) || subsumes(cand, e.reverse12())) {
           it.remove();
           break;
         }
@@ -581,9 +573,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
       e = rhs.substitute(s);
     }
-    e = step1Es(gt, E, e, inhab);
-
-    return e;
+    return step1Es(gt, E, e, inhab);
   }
 
   private boolean applies(Map<V, T> ruleCtx, Map<V, KBExp<C, V>> subst, Collection<T> inhab) {
@@ -897,10 +887,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       BiFunction<Chc<V, C>, Chc<V, C>, Boolean> gt, KBExp<C, V> s, KBExp<C, V> t, Map<V, T> ctx) {
     List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> R0 = new TreeList<>();
 
-    if (!s.equals(red(gt, null, G, R0, s, ctx.values()))) {
-      return false;
-    }
-    if (!t.equals(red(gt, null, G, R0, t, ctx.values()))) {
+    if (!s.equals(red(gt, null, G, R0, s, ctx.values())) || !t.equals(red(gt, null, G, R0, t, ctx.values()))) {
       return false;
     }
     for (var e : E) { // TODO cql was E0 = empty
@@ -989,8 +976,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     } else if (s0.equals(t0)) {
       remove(E, st);
       return false; // in case x = x coming in
-    } else {
-      if (options.unfailing) {
+    } else if (options.unfailing) {
         remove(E, st);
         add(E, st); // for sorting, will add to end of list
         a = s0;
@@ -998,7 +984,6 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       } else {
         throw new RuntimeException("Unorientable: " + st.first + " = " + st.second);
       }
-    }
     Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>> ab = new Triple<>(a, b, st.third);
     if (oriented) {
       R.add(ab);
@@ -1097,10 +1082,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
       isCompleteGround = true;
       return true;
     }
-    if (!allUnorientable()) {
-      return false;
-    }
-    if (!((options.semantic_ac && allCpsConfluent(false, true)) || allCpsConfluent(false, false))) {
+    if (!allUnorientable() || !((options.semantic_ac && allCpsConfluent(false, true)) || allCpsConfluent(false, false))) {
 		return false;
 	}
 	// Ordered rewriting applies an equation only in a direction that leaves no variable unbound.
@@ -1227,10 +1209,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
             continue outer;
           }
         }
-        if (options.semantic_ac && eqUpToSorting(e.first, e.second, e.third.values())) {
-          continue;
-        }
-        if (options.syntactic_ac && strongGroundJoinableSyntactic(e.first, e.second, e.third)) {
+        if ((options.semantic_ac && eqUpToSorting(e.first, e.second, e.third.values())) || (options.syntactic_ac && strongGroundJoinableSyntactic(e.first, e.second, e.third))) {
           continue;
         }
         return false;
@@ -1511,11 +1490,9 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     }
 
     Set<DAG<X>> zz;
-    zz =
-        S.f().equals(T.f())
-            ? and(ret, gt_lpo_lexInfer(S.getArgs(), T.getArgs()))
-            : and(ret, gtInfer(S.f(), T.f()));
-    return zz;
+    return S.f().equals(T.f())
+	    ? and(ret, gt_lpo_lexInfer(S.getArgs(), T.getArgs()))
+	    : and(ret, gtInfer(S.f(), T.f()));
   }
 
   private static <X, V> Set<DAG<X>> gt_lpo_lexInfer(List<KBExp<X, V>> ss, List<KBExp<X, V>> tt) {

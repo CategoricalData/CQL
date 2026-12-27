@@ -87,16 +87,12 @@ public enum Language {
 
   @SuppressWarnings({"rawtypes"})
   public CodeEditor createEditor(String title, int id, String content) {
-    switch (this) {
-      case CQL:
-        return new CqlCodeEditor(title, id, content);
-      case CQL_ALT:
-        return new CqlCodeEditor(title, id, content);
-      case EASIK:
-      case SKETCH:
-      default:
-        throw new RuntimeException("Anomaly - please report");
-    }
+    return switch (this) {
+	case CQL -> new CqlCodeEditor(title, id, content);
+	case CQL_ALT -> new CqlCodeEditor(title, id, content);
+	case EASIK, SKETCH -> throw new RuntimeException("Anomaly - please report");
+	default -> throw new RuntimeException("Anomaly - please report");
+	};
   }
 
   public List<Example> getExamples() {

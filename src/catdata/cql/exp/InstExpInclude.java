@@ -64,7 +64,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
     var s = S.eval(env, isC);
 
     DP<String, String, Sym, Fk, Att, Gen, Sk> dp =
-        new DP<String, String, Sym, Fk, Att, Gen, Sk>() {
+        new DP<>() {
 
           @Override
           public String toStringProver() {
@@ -86,7 +86,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
         };
 
     Algebra<String, String, Sym, Fk, Att, Gen, Sk, X, Y> alg =
-        new Algebra<String, String, Sym, Fk, Att, Gen, Sk, X, Y>() {
+        new Algebra<>() {
 
           @Override
           public Schema<String, String, Sym, Fk, Att> schema() {
@@ -194,8 +194,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (InstExpInclude) obj;
     return Objects.equals(I, other.I) && Objects.equals(S, other.S);
   }

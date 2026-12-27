@@ -3,6 +3,7 @@ package catdata.cql;
 import catdata.cql.It.ID;
 import java.io.Serializable;
 import java.util.Iterator;
+import java.util.Objects;
 
 @SuppressWarnings("serial")
 public class It implements Iterator<ID>, Serializable {
@@ -31,15 +32,14 @@ public class It implements Iterator<ID>, Serializable {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) {
+      if ((obj == null) || (getClass() != obj.getClass())) {
         return false;
       }
       var other = (ID) obj;
 
-      if (str == null) {
-        if (other.str != null) return false;
-      } else if (!str.equals(other.str)) return false;
+      if (!Objects.equals(str, other.str)) {
+        return false;
+      }
       return true;
     }
 

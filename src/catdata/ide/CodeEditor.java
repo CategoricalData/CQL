@@ -118,9 +118,9 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
           && !temp.equals("\n")) {
         i++;
       }
-      content = content.substring(0, i);
+      
       // int selectionEnd = content.length() + selectionStart;
-      return content;
+      return content.substring(0, i);
     } catch (StringIndexOutOfBoundsException e) {
       return "";
     }
@@ -468,11 +468,10 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
     if (System.getProperty("os.name").contains("Windows")) {
       key = KeyStroke.getKeyStroke(KeyEvent.VK_Z, Event.SHIFT_MASK | Event.CTRL_MASK);
-      inputMap.put(key, alx);
     } else {
       key = KeyStroke.getKeyStroke(KeyEvent.VK_Z, Event.SHIFT_MASK | Event.META_MASK);
-      inputMap.put(key, alx);
     }
+	inputMap.put(key, alx);
 
     key = KeyStroke.getKeyStroke(KeyEvent.VK_K, Event.META_MASK);
     key2 = KeyStroke.getKeyStroke(KeyEvent.VK_K, Event.CTRL_MASK);
@@ -1156,10 +1155,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   }
 
   private boolean nodeEq(DefaultMutableTreeNode m, DefaultMutableTreeNode n) {
-    if (!n.getUserObject().equals(m.getUserObject())) {
-      return false;
-    }
-    if (m.getChildCount() != n.getChildCount()) {
+    if (!n.getUserObject().equals(m.getUserObject()) || (m.getChildCount() != n.getChildCount())) {
       return false;
     }
     var e1 = m.children();
@@ -1295,15 +1291,13 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     public int hashCode() {
       final int prime = 31;
       int result = 1;
-      result = prime * result + (s.hashCode());
-      return result;
+      return prime * result + (s.hashCode());
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (TreeLabel) obj;
       return !s.equals(other.s) ? false : true;
     }

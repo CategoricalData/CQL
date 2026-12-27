@@ -183,15 +183,13 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
     result = prime * result + ((dst() == null) ? 0 : dst().hashCode());
     result = prime * result + ((gens() == null) ? 0 : gens().hashCode());
     result = prime * result + ((sks() == null) ? 0 : sks().hashCode());
-    result = prime * result + ((src() == null) ? 0 : src().hashCode());
-    return result;
+    return prime * result + ((src() == null) ? 0 : src().hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     Transform<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (Transform<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
     if (dst() == null) {
@@ -253,9 +251,7 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
 
   public final Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> trans(
       Term<Ty, En, Sym, Fk, Att, Gen1, Sk1> term) {
-    if (term.var != null) {
-      return term.convert();
-    } else if (term.obj() != null) {
+    if ((term.var != null) || (term.obj() != null)) {
       return term.convert();
     } else if (term.fk() != null) {
       return Term.Fk(term.fk(), trans(term.arg));

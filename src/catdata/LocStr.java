@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -18,24 +19,19 @@ public class LocStr {
   // does so this is here until mapexpraw (and whoever else) is fixed
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((loc == null) ? 0 : loc.hashCode());
-    result = prime * result + ((str == null) ? 0 : str.hashCode());
-    return result;
+    return Objects.hash(loc, str);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof LocStr other)) return false;
-    if (loc == null) {
-      if (other.loc != null) return false;
-    } else if (!loc.equals(other.loc)) return false;
-    if (str == null) {
-      if (other.str != null) return false;
-    } else if (!str.equals(other.str)) return false;
+    if ((obj == null) || !(obj instanceof LocStr other)) return false;
+    if (!Objects.equals(loc, other.loc)) {
+      return false;
+    }
+    if (!Objects.equals(str, other.str)) {
+      return false;
+    }
     return true;
   }
 
@@ -115,7 +111,7 @@ public class LocStr {
   public static List<InteriorLabel<Object>> imports(String section, List<LocStr> imports) {
     List<InteriorLabel<Object>> ret = new LinkedList<>();
     for (var str : imports) {
-      ret.add(new InteriorLabel<>(section, str.str, str.loc, x -> x.toString()));
+      ret.add(new InteriorLabel<>(section, str.str, str.loc, Object::toString));
     }
     return ret;
   }

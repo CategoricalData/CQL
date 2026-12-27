@@ -46,18 +46,18 @@ public enum SqlDialect {
   public static SqlDialect of(String databaseProductName) {
     var name = databaseProductName.toLowerCase();
     if (name.equals("h2")) {
-      return H2;
-    } else if (name.equals("postgresql")) {
-      return POSTGRESQL;
-    } else if (name.equals("mysql") || name.equals("mariadb")) {
-      return MYSQL;
-    } else if (name.equals("sqlite")) {
-      return SQLITE;
-    } else if (name.equals("microsoft sql server")) {
-      return SQL_SERVER;
-    } else if (name.startsWith("oracle")) {
-      return ORACLE;
-    }
+        return H2;
+      } else if (name.equals("postgresql")) {
+        return POSTGRESQL;
+      } else if (name.equals("mysql") || name.equals("mariadb")) {
+        return MYSQL;
+      } else if (name.equals("sqlite")) {
+        return SQLITE;
+      } else if (name.equals("microsoft sql server")) {
+        return SQL_SERVER;
+      } else if (name.startsWith("oracle")) {
+    	  return ORACLE;
+      }
     return STANDARD;
   }
 
@@ -146,7 +146,7 @@ public enum SqlDialect {
     int scale = 0;
     for (var value : values) {
       var d =
-          value instanceof BigDecimal ? (BigDecimal) value : new BigDecimal(value.toString());
+          value instanceof BigDecimal b ? b : new BigDecimal(value.toString());
       if (d.scale() < 0) {
         d = d.setScale(0); // 1E+3 has scale -3, but needs four digits before the point
       }

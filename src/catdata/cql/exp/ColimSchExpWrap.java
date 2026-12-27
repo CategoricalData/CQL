@@ -9,6 +9,7 @@ import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -45,29 +46,23 @@ public class ColimSchExpWrap extends ColimSchExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((colim == null) ? 0 : colim.hashCode());
-    result = prime * result + ((fromUser == null) ? 0 : fromUser.hashCode());
-    result = prime * result + ((toUser == null) ? 0 : toUser.hashCode());
-    return result;
+    return Objects.hash(colim, fromUser, toUser);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ColimSchExpWrap) obj;
-    if (colim == null) {
-      if (other.colim != null) return false;
-    } else if (!colim.equals(other.colim)) return false;
-    if (fromUser == null) {
-      if (other.fromUser != null) return false;
-    } else if (!fromUser.equals(other.fromUser)) return false;
-    if (toUser == null) {
-      if (other.toUser != null) return false;
-    } else if (!toUser.equals(other.toUser)) return false;
+    if (!Objects.equals(colim, other.colim)) {
+      return false;
+    }
+    if (!Objects.equals(fromUser, other.fromUser)) {
+      return false;
+    }
+    if (!Objects.equals(toUser, other.toUser)) {
+      return false;
+    }
     return true;
   }
 

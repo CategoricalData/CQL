@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -85,29 +86,23 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((sch == null) ? 0 : sch.hashCode());
-    return result;
+    return Objects.hash(ens, options, sch);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (InstExpRandom) obj;
-    if (ens == null) {
-      if (other.ens != null) return false;
-    } else if (!ens.equals(other.ens)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (sch == null) {
-      if (other.sch != null) return false;
-    } else if (!sch.equals(other.sch)) return false;
+    if (!Objects.equals(ens, other.ens)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(sch, other.sch)) {
+      return false;
+    }
     return true;
   }
 
@@ -209,7 +204,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
 
     SkeletonExtensionalInstance<String, String, Sym, Fk, Att> J =
         new SkeletonExtensionalInstance<>(
-            schema, en, ty, m, n, fks, atts, talg_eqs, talg_dp, x -> Chc.inLeft(x), ops);
+            schema, en, ty, m, n, fks, atts, talg_eqs, talg_dp, Chc::inLeft, ops);
     return new SkeletonInstanceWrapperInv<>(J);
   }
 }

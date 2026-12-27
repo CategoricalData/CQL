@@ -166,11 +166,8 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
       var lhs = r.first;
       var rhs = r.second;
       Map<V, KBExp<C, V>> s = KBUnifier.findSubst(lhs, e);
-      if (s == null) {
-        continue;
-      }
       // System.out.println("s " + s + " applies " + applies(r0.first, s, g) + " g " + g);
-      if (!applies(s, ruleCtx, ctx)) {
+      if ((s == null) || !applies(s, ruleCtx, ctx)) {
         continue;
       }
       e = rhs.substitute(s);

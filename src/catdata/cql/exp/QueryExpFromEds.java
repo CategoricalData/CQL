@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -26,23 +27,18 @@ public class QueryExpFromEds extends QueryExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((eds == null) ? 0 : eds.hashCode());
-    result = prime * result + n;
-    return result;
+    return Objects.hash(eds, n);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (QueryExpFromEds) obj;
     if (n != other.n) return false;
-    if (eds == null) {
-      if (other.eds != null) return false;
-    } else if (!eds.equals(other.eds)) return false;
+    if (!Objects.equals(eds, other.eds)) {
+      return false;
+    }
     return true;
   }
 

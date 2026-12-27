@@ -8,6 +8,7 @@ import catdata.cql.SqlTypeSide;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -65,21 +66,17 @@ public class EdsExpSql extends EdsExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((S == null) ? 0 : S.hashCode());
-    return result;
+    return Objects.hash(S);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (EdsExpSql) obj;
-    if (S == null) {
-      if (other.S != null) return false;
-    } else if (!S.equals(other.S)) return false;
+    if (!Objects.equals(S, other.S)) {
+      return false;
+    }
     return true;
   }
 }

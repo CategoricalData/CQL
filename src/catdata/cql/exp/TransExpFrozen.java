@@ -16,6 +16,7 @@ import gnu.trove.map.hash.THashMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -32,14 +33,7 @@ public class TransExpFrozen
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    result = prime * result + ((term == null) ? 0 : term.hashCode());
-    result = prime * result + ((var == null) ? 0 : var.hashCode());
-    return result;
+    return Objects.hash(Q, dst, src, term, var);
   }
 
   @Override
@@ -50,24 +44,23 @@ public class TransExpFrozen
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (TransExpFrozen) obj;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
-    if (term == null) {
-      if (other.term != null) return false;
-    } else if (!term.equals(other.term)) return false;
-    if (var == null) {
-      if (other.var != null) return false;
-    } else if (!var.equals(other.var)) return false;
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
+    if (!Objects.equals(term, other.term)) {
+      return false;
+    }
+    if (!Objects.equals(var, other.var)) {
+      return false;
+    }
     return true;
   }
 

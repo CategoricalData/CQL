@@ -216,24 +216,25 @@ public class KBTheory<T, C, V> {
 
     if (ctx.keySet().isEmpty()) {
 
-    } else if (ctx.keySet().size() == 1) {
-      sb.append("(");
-      for (var v : ctx.keySet()) {
-        sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
-      }
-      sb.append(") => ");
     } else {
-      boolean first = true;
-      sb.append("(");
-      for (var v : ctx.keySet()) {
-        if (!first) {
-          sb.append(" & ");
-        }
-        sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
-        first = false;
-      }
-      sb.append(") => ");
-    }
+		if (ctx.keySet().size() == 1) {
+		  sb.append("(");
+		  for (var v : ctx.keySet()) {
+		    sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
+		  }
+		} else {
+		  boolean first = true;
+		  sb.append("(");
+		  for (var v : ctx.keySet()) {
+		    if (!first) {
+		      sb.append(" & ");
+		    }
+		    sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
+		    first = false;
+		  }
+		}
+		sb.append(") => ");
+	}
 
     sb.append(convert(lhs) + " = " + convert(rhs) + "))");
     if (!ctx.isEmpty()) {
@@ -257,7 +258,7 @@ public class KBTheory<T, C, V> {
 
         boolean first = true;
         for (var v : ctx.keySet()) {
-          if (first == false) {
+          if (!first) {
             sb.append(" & ");
           }
           sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
@@ -274,8 +275,7 @@ public class KBTheory<T, C, V> {
       j++;
     }
 
-    var tptp = sb.toString();
-    return tptp;
+    return sb.toString();
   }
 
   public static int j = 0;
@@ -298,7 +298,7 @@ public class KBTheory<T, C, V> {
 
         boolean first = true;
         for (var v : ctx.keySet()) {
-          if (first == false) {
+          if (!first) {
             sb.append(" & ");
           }
           sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
@@ -315,8 +315,7 @@ public class KBTheory<T, C, V> {
       j++;
     }
 
-    var tptp = sb.toString();
-    return tptp;
+    return sb.toString();
   }
 
   public synchronized String tptp_preamble() {
@@ -347,7 +346,8 @@ public class KBTheory<T, C, V> {
       List<String> l = new LinkedList<>();
       int i = 0;
       for (@SuppressWarnings("unused") var t : syms.get(c).first) {
-        var x = "X" + (i++);
+        var x = "X" + i;
+		i++;
         l.add(x);
       }
 
@@ -365,7 +365,8 @@ public class KBTheory<T, C, V> {
           if (!first) {
             sb.append(" & ");
           }
-          var x = "X" + (i++);
+          var x = "X" + i;
+		  i++;
           sb.append(convertT(t) + "(" + x + ")");
           first = false;
         }
@@ -382,8 +383,7 @@ public class KBTheory<T, C, V> {
       j++;
     }
 
-    var preamble = sb.toString();
-    return preamble;
+    return sb.toString();
   }
 
   ////////////////////////////////////////////////////////////////////////////////////

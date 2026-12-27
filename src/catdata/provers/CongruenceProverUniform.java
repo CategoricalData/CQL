@@ -167,9 +167,9 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
       // cache.get(t).put(lhs, ret);
       return ret;
     }
-    ret = kb.factory.KBApp(c, l);
+    
     // cache.get(t).put(lhs, ret);
-    return ret;
+    return kb.factory.KBApp(c, l);
   }
 
   @Override

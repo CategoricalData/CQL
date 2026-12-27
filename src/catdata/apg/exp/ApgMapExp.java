@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -144,8 +145,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgMapExpVar) obj;
       return var.equals(other.var);
     }
@@ -446,12 +446,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((Ls == null) ? 0 : Ls.hashCode());
-      result = prime * result + ((src == null) ? 0 : src.hashCode());
-      result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-      return result;
+      return Objects.hash(Ls, src, dst);
     }
 
     @Override
@@ -467,18 +462,17 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgMapExpRaw) obj;
-      if (src == null) {
-        if (other.src != null) return false;
-      } else if (!src.equals(other.src)) return false;
-      if (dst == null) {
-        if (other.dst != null) return false;
-      } else if (!dst.equals(other.dst)) return false;
-      if (Ls == null) {
-        if (other.Ls != null) return false;
-      } else if (!Ls.equals(other.Ls)) return false;
+      if (!Objects.equals(src, other.src)) {
+        return false;
+      }
+      if (!Objects.equals(dst, other.dst)) {
+        return false;
+      }
+      if (!Objects.equals(Ls, other.Ls)) {
+        return false;
+      }
       return true;
     }
   }
@@ -494,25 +488,20 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((h1 == null) ? 0 : h1.hashCode());
-      result = prime * result + ((h2 == null) ? 0 : h2.hashCode());
-      return result;
+      return Objects.hash(h1, h2);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgMapExpCompose) obj;
-      if (h1 == null) {
-        if (other.h1 != null) return false;
-      } else if (!h1.equals(other.h1)) return false;
-      if (h2 == null) {
-        if (other.h2 != null) return false;
-      } else if (!h2.equals(other.h2)) return false;
+      if (!Objects.equals(h1, other.h1)) {
+        return false;
+      }
+      if (!Objects.equals(h2, other.h2)) {
+        return false;
+      }
       return true;
     }
 

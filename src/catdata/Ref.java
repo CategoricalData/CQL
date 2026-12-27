@@ -1,5 +1,7 @@
 package catdata;
 
+import java.util.Objects;
+
 public class Ref<X> {
 
   public volatile X x;
@@ -58,23 +60,18 @@ public class Ref<X> {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + var;
-    result = prime * result + ((x == null) ? 0 : x.hashCode());
-    return result;
+    return Objects.hash(var, x);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     Ref<?> other = (Ref<?>) obj;
     if (var != other.var) return false;
-    if (x == null) {
-      if (other.x != null) return false;
-    } else if (!x.equals(other.x)) return false;
+    if (!Objects.equals(x, other.x)) {
+      return false;
+    }
     return true;
   }
 }

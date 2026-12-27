@@ -7,6 +7,7 @@ import catdata.cql.Kind;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -40,12 +41,11 @@ public class InstExpCod<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpCod<?, ?, ?, ?, ?, ?, ?, ?> other = (InstExpCod<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (t == null) {
-      if (other.t != null) return false;
-    } else if (!t.equals(other.t)) return false;
+    if (!Objects.equals(t, other.t)) {
+      return false;
+    }
     return true;
   }
 

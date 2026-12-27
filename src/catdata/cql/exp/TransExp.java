@@ -8,6 +8,7 @@ import catdata.cql.exp.InstExp.InstExpLit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -86,12 +87,11 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (TransExpVar) obj;
-      if (var == null) {
-        if (other.var != null) return false;
-      } else if (!var.equals(other.var)) return false;
+      if (!Objects.equals(var, other.var)) {
+        return false;
+      }
       return true;
     }
 
@@ -161,8 +161,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       TransExpLit<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpLit<?, ?, ?, ?, ?, ?, ?, ?>) obj;
       return trans.equals(other.trans);
     }

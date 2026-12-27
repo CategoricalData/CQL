@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -68,24 +69,19 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((F == null) ? 0 : F.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(F, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof QueryExpDeltaCoEval other)) return false;
-    if (F == null) {
-      if (other.F != null) return false;
-    } else if (!F.equals(other.F)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if ((obj == null) || !(obj instanceof QueryExpDeltaCoEval other)) return false;
+    if (!Objects.equals(F, other.F)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 
@@ -108,7 +104,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
     J.gens()
         .keySet(
-            (gen) -> ret.add(Term.Gen(gen)));
+            gen -> ret.add(Term.Gen(gen)));
 
     for (var fk : J.schema().fks.keySet()) {
       for (var arg : set) {
@@ -235,7 +231,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
       col.gens().put(v, en2);
 
       InitialAlgebra<String, String, Sym, Fk, Att, String, Void> initial =
-          new InitialAlgebra<>(ops, F0.dst, col, (y) -> y, (x, y) -> y);
+          new InitialAlgebra<>(ops, F0.dst, col, y -> y, (x, y) -> y);
       LiteralInstance<
               String, String, Sym, Fk, Att, String, Void, Integer, Chc<Void, Pair<Integer, Att>>>
           y =

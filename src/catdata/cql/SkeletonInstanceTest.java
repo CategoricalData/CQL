@@ -49,7 +49,7 @@ class SkeletonInstanceTest {
         Map.of(),
         Map.of(SKELETON_A, arr(y(1))),
         arr(),
-        (l, r) -> l.equals(r),
+        Term::equals,
         sks,
         ops());
   }
@@ -82,7 +82,7 @@ class SkeletonInstanceTest {
       Map<String, Integer> start = new HashMap<>(zero);
       start.replaceAll((ty, k) -> 1);
       var s =
-          new SkeletonExtensionalInstance<String, String, Sym, Fk, Att>(
+          new SkeletonExtensionalInstance<>(
               sqlSchema(List.of("E"), Map.of(n, "E"), Map.of()),
               Map.of("E", 1),
               zero,
@@ -91,7 +91,7 @@ class SkeletonInstanceTest {
               Map.of(),
               Map.of(n, arr(y(1))),
               arr(),
-              (l, r) -> l.equals(r),
+              Term::equals,
               Chc::inLeft,
               ops());
       var isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));

@@ -2,6 +2,7 @@ package catdata;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class InteriorLabel<X> {
@@ -33,32 +34,27 @@ public class InteriorLabel<X> {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((s == null) ? 0 : s.hashCode());
-    result = prime * result + ((section == null) ? 0 : section.hashCode());
-    return result;
+    return Objects.hash(s, section);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InteriorLabel<?> other = (InteriorLabel<?>) obj;
-    if (s == null) {
-      if (other.s != null) return false;
-    } else if (!s.equals(other.s)) return false;
-    if (section == null) {
-      if (other.section != null) return false;
-    } else if (!section.equals(other.section)) return false;
+    if (!Objects.equals(s, other.s)) {
+      return false;
+    }
+    if (!Objects.equals(section, other.section)) {
+      return false;
+    }
     return true;
   }
 
   public static List<InteriorLabel<Object>> imports(String section, List<LocStr> imports) {
     List<InteriorLabel<Object>> ret = new LinkedList<>();
     for (var str : imports) {
-      ret.add(new InteriorLabel<>(section, str.str, str.loc, x -> x.toString()));
+      ret.add(new InteriorLabel<>(section, str.str, str.loc, Object::toString));
     }
     return ret;
   }

@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -95,29 +96,23 @@ public final class InstExpCoEval<Gen, Sk, X, Y>
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((J == null) ? 0 : J.hashCode());
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(J, Q, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpCoEval<?, ?, ?, ?> other = (InstExpCoEval<?, ?, ?, ?>) obj;
-    if (J == null) {
-      if (other.J != null) return false;
-    } else if (!J.equals(other.J)) return false;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(J, other.J)) {
+      return false;
+    }
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 

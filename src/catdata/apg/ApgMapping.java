@@ -292,11 +292,7 @@ public class ApgMapping<L1, L2> implements Semantics {
       return ApgTy.ApgTyP(true, Util.map(term.fields, (k, v) -> new Pair<>(k, type(v, ctx))));
     } else if (term.proj != null) {
       var x = type(term.a, ctx);
-      if (x.m == null || x.all == false) {
-        throw new RuntimeException(
-            "In " + term + " cannot project " + term.proj + " from " + term.prim + " of type " + x);
-      }
-      if (!x.m.containsKey(term.proj)) {
+      if (x.m == null || !x.all || !x.m.containsKey(term.proj)) {
         throw new RuntimeException(
             "In " + term + " cannot project " + term.proj + " from " + term.prim + " of type " + x);
       }

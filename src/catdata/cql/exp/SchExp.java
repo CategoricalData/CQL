@@ -147,11 +147,10 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
         throw new RuntimeException("Unbound typeside variable: " + var);
       }
       Exp<?> x = prog.exps.get(var);
-      if (!(x instanceof SchExp)) {
+      if (!(x instanceof SchExp texp)) {
         throw new RuntimeException(
             "Variable " + var + " is bound to something that is not a schema, namely\n\n" + x);
       }
-      var texp = (SchExp) x;
       return texp.resolve(G, prog);
     }
 
@@ -187,8 +186,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (SchExpVar) obj;
       return var.equals(other.var);
     }
@@ -251,8 +249,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (SchExpLit) obj;
       return schema.equals(other.schema);
     }

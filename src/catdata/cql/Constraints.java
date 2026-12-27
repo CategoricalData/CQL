@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -85,8 +86,7 @@ public class Constraints implements Semantics {
     for (var ed : eds) {
       sb.append("tff(ed" + i++ + "," + x + ",(" + ed.tptpXSorted(kb) + ")).\n");
     }
-    var tptp = sb.toString();
-    return tptp;
+    return sb.toString();
   }
 
   public synchronized <X, Y> String tptp(
@@ -102,8 +102,7 @@ public class Constraints implements Semantics {
       sb.append(ed.tptp(x, KBTheory.j++, kb));
       sb.append("\n");
     }
-    var tptp = sb.toString();
-    return tptp;
+    return sb.toString();
   }
 
   @Override
@@ -337,11 +336,7 @@ public class Constraints implements Semantics {
     edges.put(TWO.A, j);
     edges.put(TWO.B, k);
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    ColimitInstance<THREE, TWO, Ty, En, Sym, Fk, Att, ?, ?, ?, ?> ret =
-        new ColimitInstance(j.src().schema(), shape, nodes, edges, options);
-
-    return ret;
+    return new ColimitInstance(j.src().schema(), shape, nodes, edges, options);
   }
 
   public synchronized <Gen, Sk, X, Y>
@@ -761,25 +756,20 @@ public class Constraints implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((eds == null) ? 0 : eds.hashCode());
-    result = prime * result + ((schema == null) ? 0 : schema.hashCode());
-    return result;
+    return Objects.hash(eds, schema);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (Constraints) obj;
-    if (eds == null) {
-      if (other.eds != null) return false;
-    } else if (!eds.equals(other.eds)) return false;
-    if (schema == null) {
-      if (other.schema != null) return false;
-    } else if (!schema.equals(other.schema)) return false;
+    if (!Objects.equals(eds, other.eds)) {
+      return false;
+    }
+    if (!Objects.equals(schema, other.schema)) {
+      return false;
+    }
     return true;
   }
 

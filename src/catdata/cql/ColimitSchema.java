@@ -28,6 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.BiFunction;
@@ -78,26 +79,18 @@ public class ColimitSchema<N> implements Semantics {
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> isoFromUser = Mapping.id(schemaStr);
 
     Function<Fk, Fk> updateFk =
-        x -> {
-          return x.en.equals(src) ? Fk.Fk(dst, x.str) : x;
-        };
+        x -> (x.en.equals(src) ? Fk.Fk(dst, x.str) : x);
 
     Function<Fk, Fk> deUpdateFk =
-        x -> {
-          return x.en.equals(dst) ? Fk.Fk(src, x.str) : x;
-        };
+        x -> (x.en.equals(dst) ? Fk.Fk(src, x.str) : x);
 
     Function<Att, Att> updateAtt =
-        x -> {
-          return x.en.equals(src) ? Att.Att(dst, x.str) : x;
-        };
+        x -> (x.en.equals(src) ? Att.Att(dst, x.str) : x);
 
     Function<Att, Att> deUpdateAtt =
-        x -> {
-          return x.en.equals(dst) ? Att.Att(src, x.str) : x;
-        };
+        x -> (x.en.equals(dst) ? Att.Att(src, x.str) : x);
 
-    var ens = (new LinkedHashSet<String>(schemaStr.ens));
+    var ens = (new LinkedHashSet<>(schemaStr.ens));
     ens.remove(src);
     ens.add(dst);
     var atts = (new LinkedHashMap<Att, Pair<String, String>>());
@@ -150,13 +143,13 @@ public class ColimitSchema<N> implements Semantics {
           }
         };
     Schema<String, String, Sym, Fk, Att> schemaStr2 =
-        new Schema<String, String, Sym, Fk, Att>(ty, ens, atts, fks, eqs, dp, checkJava); 
-    Map<String, String> ensM = (new LinkedHashMap<String, String>(schemaStr.ens.size()));
+        new Schema<>(ty, ens, atts, fks, eqs, dp, checkJava); 
+    Map<String, String> ensM = (new LinkedHashMap<>(schemaStr.ens.size()));
     for (var k : schemaStr.ens) {
       ensM.put(k, k.equals(src) ? dst : k);
     }
     Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> attsM =
-        (new LinkedHashMap<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>>(schemaStr.atts.size()));
+        (new LinkedHashMap<>(schemaStr.atts.size()));
     for (var k : schemaStr.atts.keySet()) {
       attsM.put(
           k,
@@ -249,7 +242,7 @@ public class ColimitSchema<N> implements Semantics {
           }
         };
     Schema<String, String, Sym, Fk, Att> schemaStr2 =
-        new Schema<String, String, Sym, Fk, Att>(ty, schemaStr.ens, schemaStr.atts, fks, eqs, dp, true); // TODO cql java
+        new Schema<>(ty, schemaStr.ens, schemaStr.atts, fks, eqs, dp, true); // TODO cql java
     Map<Fk, Pair<String, List<Fk>>> fksM = new LinkedHashMap<>(schemaStr.fks.size());
     for (var k : schemaStr.fks.keySet()) {
       fksM.put(
@@ -703,10 +696,7 @@ public class ColimitSchema<N> implements Semantics {
       List<Pair<N, Fk>> x = new ArrayList<>(col.fks().keySet());
       x.sort(
           (l, r) -> {
-            if (l.first.equals(s1) && l.first.equals(s1)) {
-              return Util.ToStringComparator.compare(l, r);
-            }
-            if (l.first.equals(s2) && l.first.equals(s2)) {
+            if ((l.first.equals(s1) && l.first.equals(s1)) || (l.first.equals(s2) && l.first.equals(s2))) {
               return Util.ToStringComparator.compare(l, r);
             }
             if (l.first.equals(s1) && l.first.equals(s2)) {
@@ -732,10 +722,7 @@ public class ColimitSchema<N> implements Semantics {
       List<Pair<N, Att>> y = new ArrayList<>(col.atts().keySet());
       x.sort(
           (l, r) -> {
-            if (l.first.equals(s1) && l.first.equals(s1)) {
-              return Util.ToStringComparator.compare(l, r);
-            }
-            if (l.first.equals(s2) && l.first.equals(s2)) {
+            if ((l.first.equals(s1) && l.first.equals(s1)) || (l.first.equals(s2) && l.first.equals(s2))) {
               return Util.ToStringComparator.compare(l, r);
             }
             if (l.first.equals(s1) && l.first.equals(s2)) {
@@ -1188,11 +1175,7 @@ public class ColimitSchema<N> implements Semantics {
     }
     for (var s0 : eqEn.entrySet()) {
       var s = s0.getValue();
-      if (!nodes.containsKey(s.first)) {
-        throw new RuntimeException(
-            "Not a schema: " + s.first + " available: " + Util.sep(nodes.keySet(), ","));
-      }
-      if (!nodes.containsKey(s.third)) {
+      if (!nodes.containsKey(s.first) || !nodes.containsKey(s.third)) {
         throw new RuntimeException(
             "Not a schema: " + s.first + " available: " + Util.sep(nodes.keySet(), ","));
       }
@@ -1314,9 +1297,7 @@ public class ColimitSchema<N> implements Semantics {
 
     Set<Quad<N, String, N, String>> ensX = new HashSet<>();
 
-    for (var n : eqEn.values()) {
-      ensX.add(n);
-    }
+    ensX.addAll(eqEn.values());
     ColimitSchema<N> other =
         new ColimitSchema<>(
             nodes.keySet(),
@@ -1367,7 +1348,7 @@ public class ColimitSchema<N> implements Semantics {
     var fromPsuedoNoEqs = new Mapping<>(ens0, atts0, fks0, schemaStr, other.schemaStr, true);
 
     Set<Quad<String, String, RawTerm, RawTerm>> eqsX = new HashSet<>();
-    var eqEnTemp = new HashSet<String>(eqEn.keySet());
+    var eqEnTemp = new HashSet<>(eqEn.keySet());
     for (var x : eqEn.keySet()) {
       eqEnTemp.add(x + "_inv");
     }
@@ -1449,10 +1430,7 @@ public class ColimitSchema<N> implements Semantics {
     }
     UnionFind<Pair<N, String>> uf = new UnionFind<>(ens.size(), ens);
     for (var s : eqEn) {
-      if (!nodes.containsKey(s.first)) {
-        throw new RuntimeException("Not a schema: " + s.first);
-      }
-      if (!nodes.containsKey(s.third)) {
+      if (!nodes.containsKey(s.first) || !nodes.containsKey(s.third)) {
         throw new RuntimeException("Not a schema: " + s.first);
       }
       if (!nodes.get(s.first).ens.contains(s.second)) {
@@ -1639,7 +1617,7 @@ public class ColimitSchema<N> implements Semantics {
         ens.add(new Pair<>(n, en));
       }
     }
-    var uf = new UnionFind<Pair<N, String>>(ens.size(), ens);
+    var uf = new UnionFind<>(ens.size(), ens);
     for (var e : shape.edges.keySet()) {
       var s = edges.get(e);
       for (var en : s.src.ens) {
@@ -1884,25 +1862,20 @@ public class ColimitSchema<N> implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((nodes == null) ? 0 : nodes.hashCode());
-    result = prime * result + ((ty == null) ? 0 : ty.hashCode());
-    return result;
+    return Objects.hash(nodes, ty);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     ColimitSchema<?> other = (ColimitSchema<?>) obj;
-    if (nodes == null) {
-      if (other.nodes != null) return false;
-    } else if (!nodes.equals(other.nodes)) return false;
-    if (ty == null) {
-      if (other.ty != null) return false;
-    } else if (!ty.equals(other.ty)) return false;
+    if (!Objects.equals(nodes, other.nodes)) {
+      return false;
+    }
+    if (!Objects.equals(ty, other.ty)) {
+      return false;
+    }
     return true;
   }
 

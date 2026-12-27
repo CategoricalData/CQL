@@ -10,6 +10,7 @@ import catdata.cql.fdm.DistinctInstance;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -44,12 +45,11 @@ public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Ge
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpDistinct2<?, ?, ?, ?> other = (TransExpDistinct2<?, ?, ?, ?>) obj;
-    if (t == null) {
-      if (other.t != null) return false;
-    } else if (!t.equals(other.t)) return false;
+    if (!Objects.equals(t, other.t)) {
+      return false;
+    }
     return true;
   }
 

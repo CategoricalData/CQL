@@ -39,9 +39,7 @@ public class DeltaAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
 
   public Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk> translate(
       Term<Ty, En1, Sym, Fk1, Att1, Pair<En1, X>, Y> e) {
-    if (e.var != null) {
-      return e.convert();
-    } else if (e.obj() != null) {
+    if ((e.var != null) || (e.obj() != null)) {
       return e.convert();
     } else if (e.gen() != null) {
       return J.algebra().repr(F.ens.get(e.gen().first), e.gen().second).convert();

@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -61,29 +62,23 @@ public class PragmaExpCheck2 extends PragmaExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((C == null) ? 0 : C.hashCode());
-    result = prime * result + ((D == null) ? 0 : D.hashCode());
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    return result;
+    return Objects.hash(C, D, Q);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (PragmaExpCheck2) obj;
-    if (C == null) {
-      if (other.C != null) return false;
-    } else if (!C.equals(other.C)) return false;
-    if (D == null) {
-      if (other.D != null) return false;
-    } else if (!D.equals(other.D)) return false;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
+    if (!Objects.equals(C, other.C)) {
+      return false;
+    }
+    if (!Objects.equals(D, other.D)) {
+      return false;
+    }
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
     return true;
   }
 

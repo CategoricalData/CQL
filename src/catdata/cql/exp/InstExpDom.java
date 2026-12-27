@@ -53,8 +53,7 @@ public class InstExpDom<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> extends InstExp<Ge
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpDom<?, ?, ?, ?, ?, ?, ?, ?> other = (InstExpDom<?, ?, ?, ?, ?, ?, ?, ?>) obj;
     return t.equals(other.t);
   }

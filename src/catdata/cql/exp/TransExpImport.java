@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handle>
@@ -142,36 +143,28 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((map == null) ? 0 : map.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-
-    return result;
+    return Objects.hash(map, options, src, dst);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof TransExpImport)) // TODO cql note!!!!
+    if ((obj == null) || !(obj instanceof TransExpImport)) // TODO cql note!!!!
     return false;
     TransExpImport<?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpImport<?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (map == null) {
-      if (other.map != null) return false;
-    } else if (!map.equals(other.map)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
+    if (!Objects.equals(map, other.map)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
     return true;
   }
 

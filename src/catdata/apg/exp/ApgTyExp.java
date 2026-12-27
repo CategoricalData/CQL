@@ -22,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -191,29 +192,23 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-      result = prime * result + ((types == null) ? 0 : types.hashCode());
-      result = prime * result + ((udfs == null) ? 0 : udfs.hashCode());
-      return result;
+      return Objects.hash(imports, types, udfs);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTyExpRaw) obj;
-      if (imports == null) {
-        if (other.imports != null) return false;
-      } else if (!imports.equals(other.imports)) return false;
-      if (types == null) {
-        if (other.types != null) return false;
-      } else if (!types.equals(other.types)) return false;
-      if (udfs == null) {
-        if (other.udfs != null) return false;
-      } else if (!udfs.equals(other.udfs)) return false;
+      if (!Objects.equals(imports, other.imports)) {
+        return false;
+      }
+      if (!Objects.equals(types, other.types)) {
+        return false;
+      }
+      if (!Objects.equals(udfs, other.udfs)) {
+        return false;
+      }
       return true;
     }
   }
@@ -261,8 +256,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgTyExpVar) obj;
       return var.equals(other.var);
     }

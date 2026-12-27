@@ -74,7 +74,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
         var json2rdf = new JSON2RDF(inputStream, outs);
 
         var parseResult =
-            new CommandLine(json2rdf).parseArgs(new String[] {"cql://json"});
+            new CommandLine(json2rdf).parseArgs("cql://json");
         if (!CommandLine.printHelpIfRequested(parseResult)) {
           json2rdf.convert();
         }
@@ -122,8 +122,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (InstExpJsonAll) obj;
     return Objects.equals(jdbcString, other.jdbcString)
         && Objects.equals(options, other.options)

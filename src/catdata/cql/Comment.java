@@ -1,5 +1,7 @@
 package catdata.cql;
 
+import java.util.Objects;
+
 public class Comment implements Semantics {
 
   @Override
@@ -17,22 +19,17 @@ public class Comment implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((comment == null) ? 0 : comment.hashCode());
-    result = prime * result + (isMarkdown ? 1231 : 1237);
-    return result;
+    return Objects.hash(comment, isMarkdown);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (Comment) obj;
-    if (comment == null) {
-      if (other.comment != null) return false;
-    } else if (!comment.equals(other.comment)) return false;
+    if (!Objects.equals(comment, other.comment)) {
+      return false;
+    }
     if (isMarkdown != other.isMarkdown) return false;
     return true;
   }

@@ -390,7 +390,7 @@ public class JFontChooser extends JComponent {
 
     @Override
     public void valueChanged(ListSelectionEvent e) {
-      if (e.getValueIsAdjusting() != false) {
+      if (e.getValueIsAdjusting()) {
 		return;
 	  }
 	  var list = (JList) e.getSource();
@@ -554,8 +554,8 @@ public class JFontChooser extends JComponent {
 
   protected JDialog createDialog(Component parent) {
     var frame =
-        parent instanceof Frame
-            ? (Frame) parent
+        parent instanceof Frame f
+            ? f
             : (Frame) SwingUtilities.getAncestorOfClass(Frame.class, parent);
     var dialog = new JDialog(frame, ("Select Font"), true);
 
@@ -719,7 +719,8 @@ public class JFontChooser extends JComponent {
     if (fontStyleNames == null) {
       int i = 0;
       fontStyleNames = new String[4];
-      fontStyleNames[i++] = ("Plain");
+      fontStyleNames[i] = ("Plain");
+	  i++;
       fontStyleNames[i++] = ("Bold");
       fontStyleNames[i++] = ("Italic");
       fontStyleNames[i++] = ("BoldItalic");

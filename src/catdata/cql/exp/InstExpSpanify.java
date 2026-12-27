@@ -20,6 +20,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -118,7 +119,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
 
           @Override
           public IMap<X, String> gens() {
-            return new IMap<X, String>() {
+            return new IMap<>() {
 
               @Override
               public String get(X x) {
@@ -171,7 +172,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
 
           @Override
           public DP<String, String, Sym, Fk, Att, X, Y> dp() {
-            return new DP<String, String, Sym, Fk, Att, X, Y>() {
+            return new DP<>() {
 
               @Override
               public String toStringProver() {
@@ -213,7 +214,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
 
           @Override
           public Algebra<String, String, Sym, Fk, Att, X, Y, X, Y> algebra() {
-            return new Algebra<String, String, Sym, Fk, Att, X, Y, X, Y>() {
+            return new Algebra<>() {
 
               @Override
               public Schema<String, String, Sym, Fk, Att> schema() {
@@ -317,25 +318,20 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(I, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (InstExpSpanify) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 }

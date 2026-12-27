@@ -19,7 +19,6 @@ import catdata.cql.Transform;
 import catdata.cql.fdm.LiteralTransform;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -116,11 +115,7 @@ public class QueryExpReformulate extends QueryExp {
         return t;
       }
       for (var x : gens.entrySet()) {
-        if (x.getValue().left) {
-          continue;
-        }
-
-        if (!x.getValue().r.equals(i.sks.get(t.sk()))) {
+        if (x.getValue().left || !x.getValue().r.equals(i.sks.get(t.sk()))) {
           continue;
         }
         Term<String, String, Sym, Fk, Att, String, String> test = Term.Sk(x.getKey());
@@ -223,15 +218,7 @@ public class QueryExpReformulate extends QueryExp {
 
     List<Set<Chc<Pair<String, String>, Pair<String, String>>>> cands0 = new LinkedList<>(cands);
     cands0.sort(
-        new Comparator<>() {
-
-          @Override
-          public int compare(
-              Set<Chc<Pair<String, String>, Pair<String, String>>> o1,
-              Set<Chc<Pair<String, String>, Pair<String, String>>> o2) {
-            return Integer.compare(o1.size(), o2.size());
-          }
-        });
+        (o1, o2) -> Integer.compare(o1.size(), o2.size()));
     for (var can : cands0) {
       // System.out.println("Consider " + Util.sep(can, " , "));
       for (var x : ignoreList) {
@@ -410,7 +397,7 @@ public class QueryExpReformulate extends QueryExp {
       try {
 
         var xxx =
-            new LiteralTransform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>(
+            new LiteralTransform<>(
                 f, g, i1, i2, false);
         xxx.validate(false);
 
@@ -546,19 +533,13 @@ public class QueryExpReformulate extends QueryExp {
       int idx) {
     //		System.out.println("size " + qs.size());
     qs.sort(
-        new Comparator<>() {
-
-          @Override
-          public int compare(
-              Query<String, String, Sym, Fk, Att, String, Fk, Att> o1,
-              Query<String, String, Sym, Fk, Att, String, Fk, Att> o2) {
-            int i = Integer.compare(score(o1, T), score(o2, T));
-            if (i != 0) {
-              return i;
-            }
-            return Integer.compare(
-                Util.get0(o1.ens.values()).size(), Util.get0(o2.ens.values()).size());
-          }
+        (o1, o2) -> {
+		int i = Integer.compare(score(o1, T), score(o2, T));
+		if (i != 0) {
+		  return i;
+		}
+		return Integer.compare(
+		    Util.get0(o1.ens.values()).size(), Util.get0(o2.ens.values()).size());
         });
 
     // System.out.println( Util.sep(qs, "\n") );
@@ -588,8 +569,7 @@ public class QueryExpReformulate extends QueryExp {
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (QueryExpReformulate) obj;
     return Objects.equals(C, other.C)
         && Objects.equals(Q, other.Q)

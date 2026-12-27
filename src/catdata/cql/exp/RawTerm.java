@@ -18,6 +18,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -251,11 +252,9 @@ public final class RawTerm {
           Chc<String, String> ret3 = Chc.inLeft(col.syms().get(ss).second);
           if (expected != null && !expected.equals(ret3)) {
 
-          } else {
-            if (Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
-              ret.add(new Triple<>(ret1, ret2, ret3));
-            }
-          }
+          } else if (Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
+		    ret.add(new Triple<>(ret1, ret2, ret3));
+		  }
         }
       }
     }
@@ -287,18 +286,10 @@ public final class RawTerm {
           Chc<String, String> ret3 = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).second);
           Chc<String, String> argt = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).first);
 
-          if (expected != null && !expected.equals(ret3)) {
+          if ((expected != null && !expected.equals(ret3)) || !argt.equals(outcome.third) || !Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
           } else {
-            if (argt.equals(outcome.third)) {
-              if (Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
-                ret.add(new Triple<>(ret1, ret2, ret3));
-              } else {
-
-              }
-            } else {
-
-            }
-          }
+		    ret.add(new Triple<>(ret1, ret2, ret3));
+		  }
         }
       }
 
@@ -331,11 +322,9 @@ public final class RawTerm {
           Chc<String, String> argt = Chc.inRight(col.atts().get(Att.Att(en, e.head)).first);
 
           if (expected != null && !expected.equals(ret3)) {
-          } else {
-            if (argt.equals(outcome.third) && Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
-                ret.add(new Triple<>(ret1, ret2, ret3));
-              }
-          }
+          } else if (argt.equals(outcome.third) && Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
+		      ret.add(new Triple<>(ret1, ret2, ret3));
+		    }
         }
       }
     }
@@ -511,13 +500,7 @@ public final class RawTerm {
         p : lhs) {
       for (var
           q : rhs) {
-        if (!Util.agreeOnOverlap(p.second, (q.second))) {
-          continue;
-        }
-        if (!Util.agreeOnOverlap(p.second, (initial))) {
-          continue;
-        }
-        if (!Util.agreeOnOverlap(q.second, (initial))) {
+        if (!Util.agreeOnOverlap(p.second, (q.second)) || !Util.agreeOnOverlap(p.second, (initial)) || !Util.agreeOnOverlap(q.second, (initial))) {
           continue;
         }
         if (!p.third.equals(q.third)) {
@@ -651,29 +634,23 @@ public final class RawTerm {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((annotation == null) ? 0 : annotation.hashCode());
-    result = prime * result + ((args == null) ? 0 : args.hashCode());
-    result = prime * result + ((head == null) ? 0 : head.hashCode());
-    return result;
+    return Objects.hash(annotation, args, head);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (RawTerm) obj;
-    if (annotation == null) {
-      if (other.annotation != null) return false;
-    } else if (!annotation.equals(other.annotation)) return false;
-    if (args == null) {
-      if (other.args != null) return false;
-    } else if (!args.equals(other.args)) return false;
-    if (head == null) {
-      if (other.head != null) return false;
-    } else if (!head.equals(other.head)) return false;
+    if (!Objects.equals(annotation, other.annotation)) {
+      return false;
+    }
+    if (!Objects.equals(args, other.args)) {
+      return false;
+    }
+    if (!Objects.equals(head, other.head)) {
+      return false;
+    }
     return true;
   }
 

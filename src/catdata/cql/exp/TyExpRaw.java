@@ -25,6 +25,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -140,7 +141,7 @@ public final class TyExpRaw extends TyExp implements Raw {
   }
 
   private static Map<String, String> conv3(Map<String, String> m) {
-    return Util.map(m, (x, y) -> new Pair<>((x), y));
+    return Util.map(m, Pair::new);
   }
 
   // private static Pair<List<String>, String> conv2(List<String> k, String v) {
@@ -227,49 +228,38 @@ public final class TyExpRaw extends TyExp implements Raw {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-    result = prime * result + ((functions == null) ? 0 : functions.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((java_fns == null) ? 0 : java_fns.hashCode());
-    result = prime * result + ((java_parser == null) ? 0 : java_parser.hashCode());
-    result = prime * result + ((java_tys == null) ? 0 : java_tys.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((types == null) ? 0 : types.hashCode());
-    return result;
+    return Objects.hash(eqs, functions, imports, java_fns, java_parser, java_tys, options, types);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (TyExpRaw) obj;
-    if (eqs == null) {
-      if (other.eqs != null) return false;
-    } else if (!eqs.equals(other.eqs)) return false;
-    if (functions == null) {
-      if (other.functions != null) return false;
-    } else if (!functions.equals(other.functions)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (java_fns == null) {
-      if (other.java_fns != null) return false;
-    } else if (!java_fns.equals(other.java_fns)) return false;
-    if (java_parser == null) {
-      if (other.java_parser != null) return false;
-    } else if (!java_parser.equals(other.java_parser)) return false;
-    if (java_tys == null) {
-      if (other.java_tys != null) return false;
-    } else if (!java_tys.equals(other.java_tys)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (types == null) {
-      if (other.types != null) return false;
-    } else if (!types.equals(other.types)) return false;
+    if (!Objects.equals(eqs, other.eqs)) {
+      return false;
+    }
+    if (!Objects.equals(functions, other.functions)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(java_fns, other.java_fns)) {
+      return false;
+    }
+    if (!Objects.equals(java_parser, other.java_parser)) {
+      return false;
+    }
+    if (!Objects.equals(java_tys, other.java_tys)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(types, other.types)) {
+      return false;
+    }
     return true;
   }
 

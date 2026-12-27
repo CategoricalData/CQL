@@ -22,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -134,8 +135,7 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgSchExpVar) obj;
       return var.equals(other.var);
     }
@@ -332,25 +332,20 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((Ls == null) ? 0 : Ls.hashCode());
-      result = prime * result + ((typeside == null) ? 0 : typeside.hashCode());
-      return result;
+      return Objects.hash(Ls, typeside);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgSchExpRaw) obj;
-      if (typeside == null) {
-        if (other.typeside != null) return false;
-      } else if (!typeside.equals(other.typeside)) return false;
-      if (Ls == null) {
-        if (other.Ls != null) return false;
-      } else if (!Ls.equals(other.Ls)) return false;
+      if (!Objects.equals(typeside, other.typeside)) {
+        return false;
+      }
+      if (!Objects.equals(Ls, other.Ls)) {
+        return false;
+      }
       return true;
     }
 
@@ -388,21 +383,17 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((typeside == null) ? 0 : typeside.hashCode());
-      return result;
+      return Objects.hash(typeside);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgSchExpInitial) obj;
-      if (typeside == null) {
-        if (other.typeside != null) return false;
-      } else if (!typeside.equals(other.typeside)) return false;
+      if (!Objects.equals(typeside, other.typeside)) {
+        return false;
+      }
       return true;
     }
 
@@ -459,12 +450,11 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgSchExpTerminal) obj;
-      if (typeside == null) {
-        if (other.typeside != null) return false;
-      } else if (!typeside.equals(other.typeside)) return false;
+      if (!Objects.equals(typeside, other.typeside)) {
+        return false;
+      }
       return true;
     }
 
@@ -522,25 +512,20 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgSchExpTimes) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 
@@ -599,25 +584,20 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((l == null) ? 0 : l.hashCode());
-      result = prime * result + ((r == null) ? 0 : r.hashCode());
-      return result;
+      return Objects.hash(l, r);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (ApgSchExpPlus) obj;
-      if (l == null) {
-        if (other.l != null) return false;
-      } else if (!l.equals(other.l)) return false;
-      if (r == null) {
-        if (other.r != null) return false;
-      } else if (!r.equals(other.r)) return false;
+      if (!Objects.equals(l, other.l)) {
+        return false;
+      }
+      if (!Objects.equals(r, other.r)) {
+        return false;
+      }
       return true;
     }
 

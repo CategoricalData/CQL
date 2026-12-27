@@ -112,26 +112,23 @@ public class DistinctInstanceParallel<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           var en2 = path.isEmpty() ? en : schema().fks.get(path.get(0)).first;
 
           Callable<Unit> c =
-              new Callable<>() {
-                @Override
-                public Unit call() {
-                  boolean[][] d = distinguished.get(en2);
-                  for (int x = 0; x < d.length; x++) {
-                    for (int y = 0; y < d.length; y++) {
-                      if (undistinguished(en2, x, y, path)) {
-                        // System.out.println("unmerge " + x + " " + y);
-                        synchronized (d) {
-                          if (d[x][y]) {
-                            d[x][y] = false;
-                            changed.set(0, true);
-                          }
-                        }
-                      }
-                    }
-                  }
-                  return Unit.unit;
-                }
-              };
+              () -> {
+		  boolean[][] d = distinguished.get(en2);
+		  for (int x = 0; x < d.length; x++) {
+		    for (int y = 0; y < d.length; y++) {
+		      if (undistinguished(en2, x, y, path)) {
+		        // System.out.println("unmerge " + x + " " + y);
+		        synchronized (d) {
+		          if (d[x][y]) {
+		            d[x][y] = false;
+		            changed.set(0, true);
+		          }
+		        }
+		      }
+		    }
+		  }
+		  return Unit.unit;
+		};
           results.add(exec.submit(c));
         }
       }
@@ -238,7 +235,7 @@ public class DistinctInstanceParallel<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   @Override
   public DP<Ty, En, Sym, Fk, Att, Gen, Sk> dp() {
-    return new DP<Ty, En, Sym, Fk, Att, Gen, Sk>() {
+    return new DP<>() {
 
       @Override
       public String toStringProver() {

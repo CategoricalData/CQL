@@ -4,6 +4,7 @@ import catdata.Util;
 import gnu.trove.map.hash.THashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 
@@ -100,33 +101,26 @@ public class Row<En2, X, T> {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((en2 == null) ? 0 : en2.hashCode());
-    result = prime * result + ((tail == null) ? 0 : tail.hashCode());
-    result = prime * result + ((v == null) ? 0 : v.hashCode());
-    result = prime * result + ((x == null) ? 0 : x.hashCode());
-    return result;
+    return Objects.hash(en2, tail, v, x);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     Row<?, ?, ?> other = (Row<?, ?, ?>) obj;
-    if (en2 == null) {
-      if (other.en2 != null) return false;
-    } else if (!en2.equals(other.en2)) return false;
-    if (v == null) {
-      if (other.v != null) return false;
-    } else if (!v.equals(other.v)) return false;
-    if (x == null) {
-      if (other.x != null) return false;
-    } else if (!x.equals(other.x)) return false;
-    if (tail == null) {
-      if (other.tail != null) return false;
-    } else if (!tail.equals(other.tail)) return false;
+    if (!Objects.equals(en2, other.en2)) {
+      return false;
+    }
+    if (!Objects.equals(v, other.v)) {
+      return false;
+    }
+    if (!Objects.equals(x, other.x)) {
+      return false;
+    }
+    if (!Objects.equals(tail, other.tail)) {
+      return false;
+    }
     return true;
   }
 

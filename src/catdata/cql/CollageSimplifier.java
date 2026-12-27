@@ -68,10 +68,7 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
       return false;
     }
     List<String> vars = Collage.getVarArgsUnique(lhs);
-    if (vars == null) {
-      return false; // f(x,x) kind of thing
-    }
-    if (!new THashSet<>(vars).equals(ctx.keySet())) {
+    if ((vars == null) || !new THashSet<>(vars).equals(ctx.keySet())) {
       return false; // forall x, y. f(y) = ... kind of thing
     }
 

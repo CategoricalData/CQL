@@ -20,6 +20,7 @@ import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -79,29 +80,23 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((Is == null) ? 0 : Is.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((sch == null) ? 0 : sch.hashCode());
-    return result;
+    return Objects.hash(Is, options, sch);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     InstExpCoProdFull<?, ?, ?, ?> other = (InstExpCoProdFull<?, ?, ?, ?>) obj;
-    if (Is == null) {
-      if (other.Is != null) return false;
-    } else if (!Is.equals(other.Is)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (sch == null) {
-      if (other.sch != null) return false;
-    } else if (!sch.equals(other.sch)) return false;
+    if (!Objects.equals(Is, other.Is)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(sch, other.sch)) {
+      return false;
+    }
     return true;
   }
 
@@ -182,10 +177,10 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
       var I = m.get(x);
       I.gens()
           .keySet(
-              (g) -> col.gens().put(new Pair<>(x, g), I.gens().get(g)));
+              g -> col.gens().put(new Pair<>(x, g), I.gens().get(g)));
       I.sks()
           .keySet(
-              (g) -> col.sks().put(new Pair<>(x, g), I.sks().get(g)));
+              g -> col.sks().put(new Pair<>(x, g), I.sks().get(g)));
       Function<Gen, Pair<String, Gen>> f1 = z -> new Pair<>(x, z);
       Function<Sk, Pair<String, Sk>> f2 = z -> new Pair<>(x, z);
       I.eqs(
@@ -195,7 +190,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
           });
     }
     InitialAlgebra<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>> initial0 =
-        new InitialAlgebra<>(strat, sch0, col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(strat, sch0, col, y -> y, (x, y) -> y);
 
     return new LiteralInstance<>(
         sch0,

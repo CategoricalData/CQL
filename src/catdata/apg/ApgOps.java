@@ -376,10 +376,7 @@ public class ApgOps {
     }
     for (var e1 : h.src.Es.entrySet()) {
       var l1 = e1.getValue().first;
-      if (!h.lMap.get(l1).equals(k.lMap.get(l1))) {
-        continue;
-      }
-      if (!h.eMap.get(e1.getKey()).equals(k.eMap.get(e1.getKey()))) {
+      if (!h.lMap.get(l1).equals(k.lMap.get(l1)) || !h.eMap.get(e1.getKey()).equals(k.eMap.get(e1.getKey()))) {
         continue;
       }
       Es.put(e1.getKey(), new Pair<>(e1.getValue().first, filterX(e1.getValue().second, h, k)));

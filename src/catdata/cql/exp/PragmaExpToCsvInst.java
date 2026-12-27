@@ -11,6 +11,7 @@ import catdata.cql.fdm.ToCsvPragmaInstance;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -91,29 +92,23 @@ public final class PragmaExpToCsvInst<X, Y> extends PragmaExp {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((file == null) ? 0 : file.hashCode());
-    result = prime * result + ((inst == null) ? 0 : inst.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(file, inst, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     PragmaExpToCsvInst<?, ?> other = (PragmaExpToCsvInst<?, ?>) obj;
-    if (file == null) {
-      if (other.file != null) return false;
-    } else if (!file.equals(other.file)) return false;
-    if (inst == null) {
-      if (other.inst != null) return false;
-    } else if (!inst.equals(other.inst)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(file, other.file)) {
+      return false;
+    }
+    if (!Objects.equals(inst, other.inst)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 

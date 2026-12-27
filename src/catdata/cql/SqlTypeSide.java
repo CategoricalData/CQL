@@ -571,20 +571,12 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   }
 
   public static String mediate(boolean isOracle, int len, String t) {
-    switch (t.toLowerCase()) {
-	case "varchar" -> {
-		return "varchar(" + len + ")";
-	}
-	case "string" -> {
-		return "varchar(" + len + ")";
-	}
-	case "numeric" -> {
-		return isOracle ? "Number" : t;
-	}
-	default -> {
-		return t;
-	}
-	}
+    return switch (t.toLowerCase()) {
+	case "varchar" -> "varchar(" + len + ")";
+	case "string" -> "varchar(" + len + ")";
+	case "numeric" -> isOracle ? "Number" : t;
+	default -> t;
+	};
   }
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {

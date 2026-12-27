@@ -48,7 +48,8 @@ final class CqlImports {
       for (int boundary = 0; boundary <= originalOrder.size(); boundary++) {
         while (nextImport < imports.size()
             && imports.get(nextImport).declarationIndex <= boundary) {
-          var spec = imports.get(nextImport++);
+          var spec = imports.get(nextImport);
+		  nextImport++;
           var imported = load(spec.file);
           merge(program, imported, spec);
           resolvedOrder.addAll(imported.order);

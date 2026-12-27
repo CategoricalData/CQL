@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -124,33 +125,26 @@ public class TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    result = prime * result + ((o1 == null) ? 0 : o1.hashCode());
-    result = prime * result + ((o2 == null) ? 0 : o2.hashCode());
-    result = prime * result + ((t == null) ? 0 : t.hashCode());
-    return result;
+    return Objects.hash(Q, o1, o2, t);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpCoEval<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpCoEval<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
-    if (o1 == null) {
-      if (other.o1 != null) return false;
-    } else if (!o1.equals(other.o1)) return false;
-    if (o2 == null) {
-      if (other.o2 != null) return false;
-    } else if (!o2.equals(other.o2)) return false;
-    if (t == null) {
-      if (other.t != null) return false;
-    } else if (!t.equals(other.t)) return false;
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
+    if (!Objects.equals(o1, other.o1)) {
+      return false;
+    }
+    if (!Objects.equals(o2, other.o2)) {
+      return false;
+    }
+    if (!Objects.equals(t, other.t)) {
+      return false;
+    }
     return true;
   }
 

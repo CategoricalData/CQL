@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import org.jparsec.error.Location;
 import org.jparsec.error.ParseErrorDetails;
@@ -253,33 +254,26 @@ public class Program<X> implements Prog {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((exps == null) ? 0 : exps.hashCode());
-    result = prime * result + ((lines == null) ? 0 : lines.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((order == null) ? 0 : order.hashCode());
-    return result;
+    return Objects.hash(exps, lines, options, order);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (Program) obj;
-    if (exps == null) {
-      if (other.exps != null) return false;
-    } else if (!exps.equals(other.exps)) return false;
-    if (lines == null) {
-      if (other.lines != null) return false;
-    } else if (!lines.equals(other.lines)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (order == null) {
-      if (other.order != null) return false;
-    } else if (!order.equals(other.order)) return false;
+    if (!Objects.equals(exps, other.exps)) {
+      return false;
+    }
+    if (!Objects.equals(lines, other.lines)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(order, other.order)) {
+      return false;
+    }
     return true;
   }
 

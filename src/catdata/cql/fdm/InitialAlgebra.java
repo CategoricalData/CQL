@@ -361,8 +361,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @Override
   public Integer fk(Fk fk, Integer x) {
-    Integer r = fks.get(x).get(fk);
-    return r;
+    return fks.get(x).get(fk);
   }
 
   @Override
@@ -388,8 +387,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @Override
   public Integer gen(Gen gen) {
-    Integer x = nf0(col.gens().get(gen), Term.Gen(gen));
-    return x;
+    return nf0(col.gens().get(gen), Term.Gen(gen));
   }
 
   @Override

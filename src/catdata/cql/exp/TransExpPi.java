@@ -12,6 +12,7 @@ import catdata.cql.fdm.Row;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -56,33 +57,26 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((F == null) ? 0 : F.hashCode());
-    result = prime * result + ((options1 == null) ? 0 : options1.hashCode());
-    result = prime * result + ((options2 == null) ? 0 : options2.hashCode());
-    result = prime * result + ((t == null) ? 0 : t.hashCode());
-    return result;
+    return Objects.hash(F, options1, options2, t);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpPi<?, ?, ?, ?, ?, ?, ?, ?> other = (TransExpPi<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (F == null) {
-      if (other.F != null) return false;
-    } else if (!F.equals(other.F)) return false;
-    if (options1 == null) {
-      if (other.options1 != null) return false;
-    } else if (!options1.equals(other.options1)) return false;
-    if (options2 == null) {
-      if (other.options2 != null) return false;
-    } else if (!options2.equals(other.options2)) return false;
-    if (t == null) {
-      if (other.t != null) return false;
-    } else if (!t.equals(other.t)) return false;
+    if (!Objects.equals(F, other.F)) {
+      return false;
+    }
+    if (!Objects.equals(options1, other.options1)) {
+      return false;
+    }
+    if (!Objects.equals(options2, other.options2)) {
+      return false;
+    }
+    if (!Objects.equals(t, other.t)) {
+      return false;
+    }
     return true;
   }
 

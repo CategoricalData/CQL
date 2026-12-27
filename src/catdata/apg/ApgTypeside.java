@@ -7,6 +7,7 @@ import catdata.cql.Kind;
 import catdata.cql.Semantics;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class ApgTypeside implements Semantics {
@@ -35,25 +36,20 @@ public class ApgTypeside implements Semantics {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((Bs == null) ? 0 : Bs.hashCode());
-    result = prime * result + ((udfs == null) ? 0 : udfs.hashCode());
-    return result;
+    return Objects.hash(Bs, udfs);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ApgTypeside) obj;
-    if (Bs == null) {
-      if (other.Bs != null) return false;
-    } else if (!Bs.equals(other.Bs)) return false;
-    if (udfs == null) {
-      if (other.udfs != null) return false;
-    } else if (!udfs.equals(other.udfs)) return false;
+    if (!Objects.equals(Bs, other.Bs)) {
+      return false;
+    }
+    if (!Objects.equals(udfs, other.udfs)) {
+      return false;
+    }
     return true;
   }
 

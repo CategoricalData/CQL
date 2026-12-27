@@ -200,7 +200,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     Map<Pair<String, String>, Float> ret = new THashMap<>();
     gens()
         .keySet(
-            (v1) -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
+            v1 -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
     for (var
         eq : eqs) {
       Set<String> l = new THashSet<>();

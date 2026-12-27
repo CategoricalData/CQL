@@ -120,8 +120,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (QueryExpVar) obj;
       return var.equals(other.var);
     }
@@ -183,8 +182,7 @@ public abstract class QueryExp extends Exp<Query<String, String, Sym, Fk, Att, S
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (QueryExpLit) obj;
       return q.equals(other.q);
     }

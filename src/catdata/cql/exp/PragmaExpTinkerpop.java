@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -57,26 +58,21 @@ public final class PragmaExpTinkerpop extends PragmaExp {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((jss == null) ? 0 : jss.hashCode());
-    return result;
+    return Objects.hash(options, jss);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (PragmaExpTinkerpop) obj;
 
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (jss == null) {
-      if (other.jss != null) return false;
-    } else if (!jss.equals(other.jss)) return false;
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(jss, other.jss)) {
+      return false;
+    }
     return true;
   }
 
@@ -206,9 +202,8 @@ public final class PragmaExpTinkerpop extends PragmaExp {
         str += "Java class: Array\n";
         var oo = (Object[]) o;
         str += Arrays.deepToString(oo);
-      } else if (o instanceof GraphTraversal<?, ?>) {
+      } else if (o instanceof GraphTraversal<?, ?> t) {
         str += "Java class: GraphTraversal\n";
-        GraphTraversal<?, ?> t = (GraphTraversal<?, ?>) o;
         for (var x : t.toList()) {
           str += (x + "  [ " + x.getClass() + "]\n");
         }

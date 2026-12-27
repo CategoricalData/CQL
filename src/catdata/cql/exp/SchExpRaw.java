@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -284,49 +285,38 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-    result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-    result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((p_eqs == null) ? 0 : p_eqs.hashCode());
-    result = prime * result + ((t_eqs == null) ? 0 : t_eqs.hashCode());
-    result = prime * result + ((typeSide == null) ? 0 : typeSide.hashCode());
-    return result;
+    return Objects.hash(atts, ens, fks, imports, options, p_eqs, t_eqs, typeSide);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (SchExpRaw) obj;
-    if (atts == null) {
-      if (other.atts != null) return false;
-    } else if (!atts.equals(other.atts)) return false;
-    if (ens == null) {
-      if (other.ens != null) return false;
-    } else if (!ens.equals(other.ens)) return false;
-    if (fks == null) {
-      if (other.fks != null) return false;
-    } else if (!fks.equals(other.fks)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (p_eqs == null) {
-      if (other.p_eqs != null) return false;
-    } else if (!p_eqs.equals(other.p_eqs)) return false;
-    if (t_eqs == null) {
-      if (other.t_eqs != null) return false;
-    } else if (!t_eqs.equals(other.t_eqs)) return false;
-    if (typeSide == null) {
-      if (other.typeSide != null) return false;
-    } else if (!typeSide.equals(other.typeSide)) return false;
+    if (!Objects.equals(atts, other.atts)) {
+      return false;
+    }
+    if (!Objects.equals(ens, other.ens)) {
+      return false;
+    }
+    if (!Objects.equals(fks, other.fks)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(p_eqs, other.p_eqs)) {
+      return false;
+    }
+    if (!Objects.equals(t_eqs, other.t_eqs)) {
+      return false;
+    }
+    if (!Objects.equals(typeSide, other.typeSide)) {
+      return false;
+    }
     return true;
   }
 

@@ -11,6 +11,7 @@ import catdata.cql.fdm.ToJdbcPragmaQuery;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -114,38 +115,29 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    // result = prime * result + ((clazz == null) ? 0 : clazz.hashCode());
-    result = prime * result + ((jdbcString == null) ? 0 : jdbcString.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((prefixDst == null) ? 0 : prefixDst.hashCode());
-    result = prime * result + ((prefixSrc == null) ? 0 : prefixSrc.hashCode());
-    return result;
+    return Objects.hash(Q, jdbcString, options, prefixDst, prefixSrc);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (PragmaExpToJdbcQuery) obj;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
-    if (jdbcString == null) {
-      if (other.jdbcString != null) return false;
-    } else if (!jdbcString.equals(other.jdbcString)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (prefixDst == null) {
-      if (other.prefixDst != null) return false;
-    } else if (!prefixDst.equals(other.prefixDst)) return false;
-    if (prefixSrc == null) {
-      if (other.prefixSrc != null) return false;
-    } else if (!prefixSrc.equals(other.prefixSrc)) return false;
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
+    if (!Objects.equals(jdbcString, other.jdbcString)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(prefixDst, other.prefixDst)) {
+      return false;
+    }
+    if (!Objects.equals(prefixSrc, other.prefixSrc)) {
+      return false;
+    }
     return true;
   }
 }

@@ -26,6 +26,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -46,8 +47,7 @@ public class ED {
     }
     sb.append(this.tptp(x, KBTheory.j++, kb));
     sb.append("\n");
-    var tptp = sb.toString();
-    return tptp;
+    return sb.toString();
   }
 
   public <Gen, Sk> String tptpXSorted(Schema<String, String, Sym, Fk, Att> sch) {
@@ -243,7 +243,7 @@ public class ED {
     col.validate();
 
     InitialAlgebra<String, String, Sym, Fk, Att, String, String> initial =
-        new InitialAlgebra<>(options, sch, col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(options, sch, col, y -> y, (x, y) -> y);
     LiteralInstance<
             String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
         x =
@@ -290,7 +290,7 @@ public class ED {
     col.validate();
 
     InitialAlgebra<String, String, Sym, Fk, Att, String, String> initial =
-        new InitialAlgebra<>(options, sch, col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(options, sch, col, y -> y, (x, y) -> y);
     LiteralInstance<
             String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
         x =
@@ -349,15 +349,14 @@ public class ED {
       col.eqs().add(new Eq<>(null, freeze(eq0.first), freeze(eq0.second)));
     }
     InitialAlgebra<String, String, Sym, Fk, Att, String, String> initial =
-        new InitialAlgebra<>(options, sch, col, (y) -> y, (x, y) -> y);
+        new InitialAlgebra<>(options, sch, col, y -> y, (x, y) -> y);
 
     // System.out.println("===== " + sch + " \n **** " + col + "&&&&&");
     // col.validate();
     LiteralInstance<
             String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
         x =
-            new LiteralInstance<
-            String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>(
+            new LiteralInstance<>(
                 sch,
                 col.gens(),
                 col.sks(),
@@ -384,8 +383,7 @@ public class ED {
     col.getEns().add(FRONT);
     col.getEns().add(BACK);
     col.fks().put(UNIT, new Pair<>(BACK, FRONT));
-    Schema<Ty, String, Sym, Fk, Att> ret = new Schema<>(ty, col, ops);
-    return ret;
+    return new Schema<>(ty, col, ops);
   }
 
   private Map<
@@ -932,35 +930,26 @@ public class ED {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((As == null) ? 0 : As.hashCode());
-    result = prime * result + ((Awh == null) ? 0 : Awh.hashCode());
-    result = prime * result + ((Es == null) ? 0 : Es.hashCode());
-    result = prime * result + ((Ewh == null) ? 0 : Ewh.hashCode());
-    result = prime * result + (isUnique ? 1231 : 1237);
-    // result = prime * result + ((schema == null) ? 0 : schema.hashCode());
-    return result;
+    return Objects.hash(As, Awh, Es, Ewh, isUnique);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ED) obj;
-    if (As == null) {
-      if (other.As != null) return false;
-    } else if (!As.equals(other.As)) return false;
-    if (Awh == null) {
-      if (other.Awh != null) return false;
-    } else if (!Awh.equals(other.Awh)) return false;
-    if (Es == null) {
-      if (other.Es != null) return false;
-    } else if (!Es.equals(other.Es)) return false;
-    if (Ewh == null) {
-      if (other.Ewh != null) return false;
-    } else if (!Ewh.equals(other.Ewh)) return false;
+    if (!Objects.equals(As, other.As)) {
+      return false;
+    }
+    if (!Objects.equals(Awh, other.Awh)) {
+      return false;
+    }
+    if (!Objects.equals(Es, other.Es)) {
+      return false;
+    }
+    if (!Objects.equals(Ewh, other.Ewh)) {
+      return false;
+    }
     if (isUnique != other.isUnique) return false;
 
     return true;
@@ -1001,17 +990,15 @@ public class ED {
       Ewh0.add(new Pair<>(F.trans(eq.first.convert()), F.trans(eq.second.convert())));
     }
 
-    var ret = new ED(As0, Es0, Awh0, Ewh0, isUnique, options);
+    
     // System.out.println("f " + F);
     // System.out.println("in: " + this);
     // System.out.println("out: " + ret);
-    return ret;
+    return new ED(As0, Es0, Awh0, Ewh0, isUnique, options);
   }
 
   private String toSql(Term t) {
-    if (t.gen() != null) {
-      return "[" + t + "]";
-    } else if (t.att() != null) {
+    if ((t.gen() != null) || (t.att() != null)) {
       return "[" + t + "]";
     }
     return t.toString();

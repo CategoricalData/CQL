@@ -17,12 +17,12 @@ import catdata.graph.UnionFind;
 import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -73,25 +73,20 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((colim == null) ? 0 : colim.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(colim, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ColimSchExpSimplify) obj;
-    if (colim == null) {
-      if (other.colim != null) return false;
-    } else if (!colim.equals(other.colim)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(colim, other.colim)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 
@@ -202,7 +197,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       for (var en : Util.alphabetical(sch.ens)) {
         var en2 = colim0.first.mappingsStr.get(n).ens.get(en);
         nodeMapPreIm.putIfAbsent(en2, new LinkedList<>());
-        nodeMapPreIm.get(en2).add(new Pair<N, String>(n, en));
+        nodeMapPreIm.get(en2).add(new Pair<>(n, en));
         for (var fk : Util.reverseAlphabetical(sch.attsFrom(en))) {
           var fkCand = Att.Att(en2, n + "_" + en + "_" + fk.str);
           if (colim0.first.schemaStr.atts.containsKey(fkCand)) {
@@ -238,15 +233,12 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
     for (var kv : nodeMapPreIm.entrySet()) {
       var l = kv.getValue();
       l.sort(
-          new Comparator<Pair<N, String>>() {
-            @Override
-            public int compare(Pair<N, String> o1, Pair<N, String> o2) {
-              if (o1.first.equals(o2.first)) {
-                return o1.second.compareTo(o2.second);
-              }
-              return o1.first.toString().compareTo(o2.first.toString());
-            }
-          });
+          (o1, o2) -> {
+		  if (o1.first.equals(o2.first)) {
+		    return o1.second.compareTo(o2.second);
+		  }
+		  return o1.first.toString().compareTo(o2.first.toString());
+		});
       for (var v : l) {
         if (!colim0.first.schemaStr.ens.contains(v.second)) {
           var w = colim0.first.renameEntity(kv.getKey(), v.second, false);

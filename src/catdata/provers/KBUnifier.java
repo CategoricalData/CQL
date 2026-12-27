@@ -50,10 +50,7 @@ public class KBUnifier<C, V> {
       }
       return findSubst0(l.subList(1, l.size()), m);
     }
-    if (t.isVar()) {
-      throw new OkExn();
-    }
-    if (!s.f().equals(t.f())) {
+    if (t.isVar() || !s.f().equals(t.f())) {
       throw new OkExn();
     }
     List<Pair<KBExp<C, V>, KBExp<C, V>>> ret = new ArrayList<>(s.getArgs().size() + l.size() - 1);
@@ -87,10 +84,7 @@ public class KBUnifier<C, V> {
     var it2 = t.getArgs().iterator();
     while (it1.hasNext()) {
       Map<V, KBExp<C, V>> m = unify0(it1.next().substitute(ret), it2.next().substitute(ret));
-      if (m == null) {
-        return null;
-      }
-      if (andThen(ret, m) == null) {
+      if ((m == null) || (andThen(ret, m) == null)) {
         return null;
       }
     }

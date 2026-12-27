@@ -29,6 +29,7 @@ import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.JTree;
+import javax.swing.WindowConstants;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
@@ -103,7 +104,7 @@ public class WarehouseUI<N, T> {
     f.add(new WarehouseUI<>().makeUI());
     f.setSize(1360, 768);
     f.setLocationRelativeTo(null);
-    f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    f.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     f.setVisible(true);
   }
 
@@ -120,15 +121,13 @@ public class WarehouseUI<N, T> {
     public int hashCode() {
       final int prime = 31;
       int result = 1;
-      result = prime * result + Objects.hash(name, name2, w);
-      return result;
+      return prime * result + Objects.hash(name, name2, w);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if ((obj == null) || (getClass() != obj.getClass())) return false;
       var other = (WarehouseTreeNode) obj;
       return Objects.equals(name, other.name) && Objects.equals(name2, other.name2) && w == other.w;
     }
@@ -882,7 +881,7 @@ public class WarehouseUI<N, T> {
     f.add(new CodeTextPanel(null, content));
     f.setSize(600, 400);
     f.setLocationRelativeTo(null);
-    f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    f.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     f.setVisible(true);
   }
 
@@ -1197,7 +1196,7 @@ public class WarehouseUI<N, T> {
     f2.add(p);
     f2.setSize(200, 40);
     f2.setLocationRelativeTo(null);
-    f2.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    f2.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     f2.setVisible(true);
 
     Runnable r =
@@ -1229,7 +1228,7 @@ public class WarehouseUI<N, T> {
 	      f.add(viewGraph());
 	      f.setSize(900, 900);
 	      f.setLocationRelativeTo(null);
-	      f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+	      f.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 	      f.setVisible(true);
 
 	      f = new JFrame("Example Definition");
@@ -1245,7 +1244,7 @@ public class WarehouseUI<N, T> {
 	                  + ex.getTargets()));
 	      f.setSize(600, 600);
 	      f.setLocationRelativeTo(null);
-	      f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+	      f.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 	      f.setVisible(true);
 
 	      f2.dispose();

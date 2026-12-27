@@ -77,9 +77,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
   protected synchronized Connection start(
       CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws SQLException {
-    for (var s : map.keySet()) {
-      sch.getEns().add(s);
-    }
+    sch.getEns().addAll(map.keySet());
     if (target != null) {
       sch.getEns().addAll(target.ens);
       sch.atts().putAll(target.atts);
@@ -206,11 +204,9 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
    */
   static Object read(ResultSet rs, int i) throws SQLException {
     var o = rs.getObject(i);
-    if (o instanceof Clob) { // an NClob too
-      var c = (Clob) o;
+    if (o instanceof Clob c) { // an NClob too
       return c.getSubString(1, (int) c.length());
-    } else if (o instanceof Blob) {
-      var b = (Blob) o;
+    } else if (o instanceof Blob b) {
       return b.getBytes(1, (int) b.length());
     } else if (o instanceof SQLXML) {
       return ((SQLXML) o).getString();

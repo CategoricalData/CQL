@@ -113,10 +113,10 @@ public class CqlInACan {
   public static String strip(String s) {
     s = s.replace("&", "&amp;");
     s = s.replace("<", "&lt;");
-    s = s.replace(">", "&gt;");
+    
     // s = s.replace("[", "");
     // s = s.replace("]", "");
     // s = s.replace("|", "");
-    return s;
+    return s.replace(">", "&gt;");
   }
 }

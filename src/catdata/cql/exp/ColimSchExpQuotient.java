@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -212,41 +213,32 @@ public class ColimSchExpQuotient extends ColimSchExp implements Raw {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((eqEn == null) ? 0 : eqEn.hashCode());
-    result = prime * result + ((eqTerms == null) ? 0 : eqTerms.hashCode());
-    result = prime * result + ((eqTerms2 == null) ? 0 : eqTerms2.hashCode());
-    result = prime * result + ((nodes == null) ? 0 : nodes.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((ty == null) ? 0 : ty.hashCode());
-    return result;
+    return Objects.hash(eqEn, eqTerms, eqTerms2, nodes, options, ty);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     var other = (ColimSchExpQuotient) obj;
-    if (eqEn == null) {
-      if (other.eqEn != null) return false;
-    } else if (!eqEn.equals(other.eqEn)) return false;
-    if (eqTerms == null) {
-      if (other.eqTerms != null) return false;
-    } else if (!eqTerms.equals(other.eqTerms)) return false;
-    if (eqTerms2 == null) {
-      if (other.eqTerms2 != null) return false;
-    } else if (!eqTerms2.equals(other.eqTerms2)) return false;
-    if (nodes == null) {
-      if (other.nodes != null) return false;
-    } else if (!nodes.equals(other.nodes)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (ty == null) {
-      if (other.ty != null) return false;
-    } else if (!ty.equals(other.ty)) return false;
+    if (!Objects.equals(eqEn, other.eqEn)) {
+      return false;
+    }
+    if (!Objects.equals(eqTerms, other.eqTerms)) {
+      return false;
+    }
+    if (!Objects.equals(eqTerms2, other.eqTerms2)) {
+      return false;
+    }
+    if (!Objects.equals(nodes, other.nodes)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(ty, other.ty)) {
+      return false;
+    }
     return true;
   }
 

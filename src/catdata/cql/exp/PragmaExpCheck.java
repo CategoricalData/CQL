@@ -22,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.swing.JOptionPane;
@@ -64,25 +65,23 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
     int result = 1;
     result = prime * result + ((C == null) ? 0 : C.hashCode());
     result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((I == null) ? 0 : ops.hashCode());
-    return result;
+    return prime * result + ((I == null) ? 0 : ops.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     PragmaExpCheck<?, ?> other = (PragmaExpCheck<?, ?>) obj;
-    if (C == null) {
-      if (other.C != null) return false;
-    } else if (!C.equals(other.C)) return false;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (ops == null) {
-      if (other.ops != null) return false;
-    } else if (!ops.equals(other.ops)) return false;
+    if (!Objects.equals(C, other.C)) {
+      return false;
+    }
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(ops, other.ops)) {
+      return false;
+    }
     return true;
   }
 

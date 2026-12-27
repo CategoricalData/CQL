@@ -7,6 +7,7 @@ import org.fife.ui.rsyntaxtextarea.AbstractTokenMaker;
 import org.fife.ui.rsyntaxtextarea.RSyntaxUtilities;
 import org.fife.ui.rsyntaxtextarea.Token;
 import org.fife.ui.rsyntaxtextarea.TokenMap;
+import org.fife.ui.rsyntaxtextarea.TokenTypes;
 
 public class CqlTokenMaker extends AbstractTokenMaker {
 
@@ -41,13 +42,13 @@ public class CqlTokenMaker extends AbstractTokenMaker {
     outer:
     for (int i = offset; i < end; i++) {
       char c = array[i];
-      if (currentTokenType == Token.WHITESPACE
-          || currentTokenType == Token.IDENTIFIER
-          || currentTokenType == Token.OPERATOR
-          || currentTokenType == Token.NULL) {
+      if (currentTokenType == TokenTypes.WHITESPACE
+          || currentTokenType == TokenTypes.IDENTIFIER
+          || currentTokenType == TokenTypes.OPERATOR
+          || currentTokenType == TokenTypes.NULL) {
         for (char z : ICqlParser.opsC) {
           if (z == c) {
-            if (currentTokenType != Token.OPERATOR && currentTokenType != Token.NULL) {
+            if (currentTokenType != TokenTypes.OPERATOR && currentTokenType != TokenTypes.NULL) {
               addToken(
                   text,
                   currentTokenStart,
@@ -56,20 +57,20 @@ public class CqlTokenMaker extends AbstractTokenMaker {
                   newStartOffset + currentTokenStart);
             }
             currentTokenStart = i;
-            currentTokenType = Token.NULL;
+            currentTokenType = TokenTypes.NULL;
             addToken(
-                text, currentTokenStart, i, Token.OPERATOR, newStartOffset + currentTokenStart);
+                text, currentTokenStart, i, TokenTypes.OPERATOR, newStartOffset + currentTokenStart);
 
             continue outer;
           }
         }
       }
-      boolean condition = (currentTokenType == Token.WHITESPACE
-          || currentTokenType == Token.IDENTIFIER
-          || currentTokenType == Token.OPERATOR
-          || currentTokenType == Token.NULL) && (c == '{' || c == '}');
+      boolean condition = (currentTokenType == TokenTypes.WHITESPACE
+          || currentTokenType == TokenTypes.IDENTIFIER
+          || currentTokenType == TokenTypes.OPERATOR
+          || currentTokenType == TokenTypes.NULL) && (c == '{' || c == '}');
 	  if (condition) {
-	    if (currentTokenType != Token.OPERATOR && currentTokenType != Token.NULL) {
+	    if (currentTokenType != TokenTypes.OPERATOR && currentTokenType != TokenTypes.NULL) {
 	      addToken(
 	          text,
 	          currentTokenStart,
@@ -78,8 +79,8 @@ public class CqlTokenMaker extends AbstractTokenMaker {
 	          newStartOffset + currentTokenStart);
 	    }
 	    currentTokenStart = i;
-	    currentTokenType = Token.NULL;
-	    addToken(text, currentTokenStart, i, Token.SEPARATOR, newStartOffset + currentTokenStart);
+	    currentTokenType = TokenTypes.NULL;
+	    addToken(text, currentTokenStart, i, TokenTypes.SEPARATOR, newStartOffset + currentTokenStart);
 
 	    continue outer;
 	  }
@@ -96,50 +97,50 @@ public class CqlTokenMaker extends AbstractTokenMaker {
         // Token.OPERATOR,
         // newStartOffset + currentTokenStart);
 
-        case Token.NULL:
+        case TokenTypes.NULL:
           currentTokenStart = i; // Starting a new token here.
           start(c);
           break;
-        case Token.WHITESPACE:
+        case TokenTypes.WHITESPACE:
           whitespace(text, newStartOffset, i, c);
           break;
-        case Token.LITERAL_NUMBER_DECIMAL_INT:
+        case TokenTypes.LITERAL_NUMBER_DECIMAL_INT:
           i = literalNumber(text, newStartOffset, i, c);
           break;
-        case Token.COMMENT_EOL:
+        case TokenTypes.COMMENT_EOL:
           i = end - 1;
           addToken(
               text, currentTokenStart, i, currentTokenType, newStartOffset + currentTokenStart);
-          currentTokenType = Token.NULL;
+          currentTokenType = TokenTypes.NULL;
           break;
-        case Token.LITERAL_BACKQUOTE:
-          currentTokenType = Token.LITERAL_STRING_DOUBLE_QUOTE;
+        case TokenTypes.LITERAL_BACKQUOTE:
+          currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
           break;
-        case Token.LITERAL_STRING_DOUBLE_QUOTE:
+        case TokenTypes.LITERAL_STRING_DOUBLE_QUOTE:
           if (c == '\\') {
-            currentTokenType = Token.LITERAL_BACKQUOTE;
+            currentTokenType = TokenTypes.LITERAL_BACKQUOTE;
           } else if (c == '"') {
             addToken(
                 text,
                 currentTokenStart,
                 i,
-                Token.LITERAL_STRING_DOUBLE_QUOTE,
+                TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
                 newStartOffset + currentTokenStart);
-            currentTokenType = Token.NULL;
+            currentTokenType = TokenTypes.NULL;
           }
           break;
         default:
-        case Token.IDENTIFIER:
+        case TokenTypes.IDENTIFIER:
           identifier(text, newStartOffset, i, c);
           break;
       } // End of switch (currentTokenType).
     } // End of for (int i=offset; i<end; i++).
 
     switch (currentTokenType) {
-	case Token.LITERAL_STRING_DOUBLE_QUOTE -> addToken(
+	case TokenTypes.LITERAL_STRING_DOUBLE_QUOTE -> addToken(
 	    text, currentTokenStart, end - 1, currentTokenType, newStartOffset + currentTokenStart);
-	case Token.NULL -> addNullToken();
-	case Token.SEPARATOR -> addNullToken();
+	case TokenTypes.NULL -> addNullToken();
+	case TokenTypes.SEPARATOR -> addNullToken();
 	default -> {
 		addToken(
             text, currentTokenStart, end - 1, currentTokenType, newStartOffset + currentTokenStart);
@@ -156,20 +157,20 @@ public class CqlTokenMaker extends AbstractTokenMaker {
             text,
             currentTokenStart,
             i - 1,
-            Token.LITERAL_NUMBER_DECIMAL_INT,
+            TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
             newStartOffset + currentTokenStart);
 		currentTokenStart = i;
-		yield Token.WHITESPACE;
+		yield TokenTypes.WHITESPACE;
 	}
 	case '"' -> {
 		addToken(
             text,
             currentTokenStart,
             i - 1,
-            Token.LITERAL_NUMBER_DECIMAL_INT,
+            TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
             newStartOffset + currentTokenStart);
 		currentTokenStart = i;
-		yield Token.LITERAL_STRING_DOUBLE_QUOTE;
+		yield TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
 	}
 	default -> {
 		if (RSyntaxUtilities.isDigit(c)) {
@@ -180,10 +181,10 @@ public class CqlTokenMaker extends AbstractTokenMaker {
             text,
             currentTokenStart,
             i - 1,
-            Token.LITERAL_NUMBER_DECIMAL_INT,
+            TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
             newStartOffset + currentTokenStart);
 		i--;
-		yield Token.NULL;
+		yield TokenTypes.NULL;
 	}
 	};
     return i;
@@ -193,21 +194,21 @@ public class CqlTokenMaker extends AbstractTokenMaker {
     switch (c) {
 	case '"' -> {
 		addToken(
-            text, currentTokenStart, i - 1, Token.IDENTIFIER, newStartOffset + currentTokenStart);
+            text, currentTokenStart, i - 1, TokenTypes.IDENTIFIER, newStartOffset + currentTokenStart);
 		currentTokenStart = i;
-		currentTokenType = Token.LITERAL_STRING_DOUBLE_QUOTE;
+		currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
 	}
 	default -> {
 		if (Character.isWhitespace(c)) {
           addToken(
-              text, currentTokenStart, i - 1, Token.IDENTIFIER, newStartOffset + currentTokenStart);
+              text, currentTokenStart, i - 1, TokenTypes.IDENTIFIER, newStartOffset + currentTokenStart);
           currentTokenStart = i;
-          currentTokenType = Token.WHITESPACE;
+          currentTokenType = TokenTypes.WHITESPACE;
         } else if (RSyntaxUtilities.isLetterOrDigit(c) || c == '/' || c == '_') {
           break; // Still an identifier of some type.
         }
 		addToken(
-            text, currentTokenStart, i - 1, Token.IDENTIFIER, newStartOffset + currentTokenStart);
+            text, currentTokenStart, i - 1, TokenTypes.IDENTIFIER, newStartOffset + currentTokenStart);
 		currentTokenStart = i;
         // start(c);
 	}
@@ -218,29 +219,29 @@ public class CqlTokenMaker extends AbstractTokenMaker {
     switch (c) {
 	case '"' -> {
 		addToken(
-            text, currentTokenStart, i - 1, Token.WHITESPACE, newStartOffset + currentTokenStart);
+            text, currentTokenStart, i - 1, TokenTypes.WHITESPACE, newStartOffset + currentTokenStart);
 		currentTokenStart = i;
-		currentTokenType = Token.LITERAL_STRING_DOUBLE_QUOTE;
+		currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
 	}
 	case '#' -> {
 		addToken(
-            text, currentTokenStart, i - 1, Token.WHITESPACE, newStartOffset + currentTokenStart);
+            text, currentTokenStart, i - 1, TokenTypes.WHITESPACE, newStartOffset + currentTokenStart);
 		currentTokenStart = i;
-		currentTokenType = Token.COMMENT_EOL;
+		currentTokenType = TokenTypes.COMMENT_EOL;
 	}
 	default -> {
 		addToken(
-            text, currentTokenStart, i - 1, Token.WHITESPACE, newStartOffset + currentTokenStart);
+            text, currentTokenStart, i - 1, TokenTypes.WHITESPACE, newStartOffset + currentTokenStart);
 		currentTokenStart = i;
 		if (RSyntaxUtilities.isDigit(c)) {
-          currentTokenType = Token.LITERAL_NUMBER_DECIMAL_INT;
+          currentTokenType = TokenTypes.LITERAL_NUMBER_DECIMAL_INT;
           break;
         } else if (Character.isWhitespace(c)) {
-          currentTokenType = Token.WHITESPACE;
+          currentTokenType = TokenTypes.WHITESPACE;
           break;
         }
 		// Anything not currently handled - mark as identifier
-        currentTokenType = Token.IDENTIFIER;
+        currentTokenType = TokenTypes.IDENTIFIER;
 	}
 	}
   }
@@ -248,18 +249,18 @@ public class CqlTokenMaker extends AbstractTokenMaker {
   private void start(char c) {
 
     switch (c) {
-	case '"' -> currentTokenType = Token.LITERAL_STRING_DOUBLE_QUOTE;
-	case '#' -> currentTokenType = Token.COMMENT_EOL;
+	case '"' -> currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+	case '#' -> currentTokenType = TokenTypes.COMMENT_EOL;
 	default -> {
 		if (RSyntaxUtilities.isDigit(c)) {
-          currentTokenType = Token.LITERAL_NUMBER_DECIMAL_INT;
+          currentTokenType = TokenTypes.LITERAL_NUMBER_DECIMAL_INT;
           break;
         } else if (Character.isWhitespace(c)) {
-          currentTokenType = Token.WHITESPACE;
+          currentTokenType = TokenTypes.WHITESPACE;
           break;
         }
 		// Anything not currently handled - mark as an identifier
-        currentTokenType = Token.IDENTIFIER;
+        currentTokenType = TokenTypes.IDENTIFIER;
 	}
 	}
   }
@@ -269,16 +270,16 @@ public class CqlTokenMaker extends AbstractTokenMaker {
     var tokenMap = new TokenMap();
 
     for (var x : Kind.values()) {
-      tokenMap.put(x.toString(), Token.RESERVED_WORD);
+      tokenMap.put(x.toString(), TokenTypes.RESERVED_WORD);
     }
     for (var x : ICqlParser.res) {
-      tokenMap.put(x, Token.RESERVED_WORD_2);
+      tokenMap.put(x, TokenTypes.RESERVED_WORD_2);
     }
     for (var x : ICqlParser.opts) {
-      tokenMap.put(x, Token.FUNCTION);
+      tokenMap.put(x, TokenTypes.FUNCTION);
     }
     for (var x : ICqlParser.ops) {
-      tokenMap.put(x, Token.OPERATOR);
+      tokenMap.put(x, TokenTypes.OPERATOR);
     }
 
     return tokenMap;

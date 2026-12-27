@@ -9,6 +9,7 @@ import catdata.cql.fdm.ComposeTransform;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -45,26 +46,21 @@ public class TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((t1 == null) ? 0 : t1.hashCode());
-    result = prime * result + ((t2 == null) ? 0 : t2.hashCode());
-    return result;
+    return Objects.hash(t1, t2);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if ((obj == null) || (getClass() != obj.getClass())) return false;
     TransExpCompose<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> other =
         (TransExpCompose<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (t1 == null) {
-      if (other.t1 != null) return false;
-    } else if (!t1.equals(other.t1)) return false;
-    if (t2 == null) {
-      if (other.t2 != null) return false;
-    } else if (!t2.equals(other.t2)) return false;
+    if (!Objects.equals(t1, other.t1)) {
+      return false;
+    }
+    if (!Objects.equals(t2, other.t2)) {
+      return false;
+    }
     return true;
   }
 
