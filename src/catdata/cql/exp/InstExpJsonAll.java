@@ -68,12 +68,12 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
     // Open a valid json(-ld) input file, and write it as Turtle to a temporary file, which is
     // deleted once it has been read
     Path out = null;
-    try (InputStream inputStream = new FileInputStream(jdbcString)) {
+    try (var inputStream = new FileInputStream(jdbcString)) {
       out = TemporaryFiles.file("jsonload", ".ttl");
-      try (OutputStream outs = Files.newOutputStream(out)) {
-        JSON2RDF json2rdf = new JSON2RDF(inputStream, outs);
+      try (var outs = Files.newOutputStream(out)) {
+        var json2rdf = new JSON2RDF(inputStream, outs);
 
-        CommandLine.ParseResult parseResult =
+        var parseResult =
             new CommandLine(json2rdf).parseArgs(new String[] {"cql://json"});
         if (!CommandLine.printHelpIfRequested(parseResult)) {
           json2rdf.convert();
@@ -90,7 +90,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("import_json_ld_all : " + ty + " ")
             .append(Util.quote(jdbcString));
@@ -124,7 +124,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpJsonAll other = (InstExpJsonAll) obj;
+    var other = (InstExpJsonAll) obj;
     return Objects.equals(jdbcString, other.jdbcString)
         && Objects.equals(options, other.options)
         && Objects.equals(ty, other.ty);

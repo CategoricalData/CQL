@@ -113,12 +113,12 @@ public final class InstExpChase<Gen, Sk, X, Y> extends InstExp<Object, Object, O
       // I.eval(env, true);
       throw new IgnoreException();
     }
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
     ops = new CqlOptions(ops, CqlOption.fast_consistency_check, true);
     ops = new CqlOptions(ops, CqlOption.dont_validate_unsafe, true);
 
     boolean o = (Boolean) ops.getOrDefault(CqlOption.use_egglog_for_chase);
-    String path = (String) ops.getOrDefault(CqlOption.egglog_path);
+    var path = (String) ops.getOrDefault(CqlOption.egglog_path);
     if (o) {
       return (Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>)
           (Object) EgglogProver.egglogChase(path, eds.eval(env, false), I.eval(env, isC), ops);

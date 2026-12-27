@@ -89,7 +89,7 @@ class EgglogProverTest {
 
   private String script(String name, String body) throws Exception {
     assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in for egglog is a POSIX shell script");
-    Path p = dir.resolve(name);
+    var p = dir.resolve(name);
     Files.writeString(p, "#!/bin/sh\n" + body);
     assertTrue(p.toFile().setExecutable(true));
     return p.toString();
@@ -102,7 +102,7 @@ class EgglogProverTest {
 
   /** The process id of {@link #silent()}, once it has started. */
   private long silentProcess() throws Exception {
-    Path pid = dir.resolve("silent.pid");
+    var pid = dir.resolve("silent.pid");
     for (int n = 0; n < 500 && !(Files.exists(pid) && Files.size(pid) > 1); n++) {
       Thread.sleep(10);
     }
@@ -137,7 +137,7 @@ class EgglogProverTest {
   /** The files that a stand-in was told to read or write. */
   private List<Path> files(String name) throws Exception {
     List<Path> files = new ArrayList<>();
-    Matcher m =
+    var m =
         Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
     while (m.find()) {
       files.add(Path.of(m.group(1)));
@@ -153,11 +153,11 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({"rawtypes", "unchecked"})
   void appliesWhatAPremiseApplies() throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
     d.start();
     assertNull(d.env.exn);
-    String text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
+    var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     assertTrue(text.contains("(constructor F0_initial (S0_Name) S0_Name)\n"), text);
     assertTrue(
         text.matches(
@@ -204,10 +204,10 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({"rawtypes", "unchecked"})
   void appliesAnEquationOfTheSchemaToEveryRow() throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(LAW), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(LAW), null);
     d.start();
     assertNull(d.env.exn);
-    String text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
+    var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
     assertTrue(
         text.contains("(rule ((U1_P V0_x)) ((union (F2_f (F0_a V0_x)) (F3_g (F1_b V0_x)))))\n"),
         text);
@@ -238,12 +238,12 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({"rawtypes", "unchecked"})
   void sendsEachRuleOnce() throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
     d.start();
     assertNull(d.env.exn);
-    String text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
-    List<String> rules = text.lines().filter(line -> line.startsWith("(rule ")).toList();
+    var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
+    var rules = text.lines().filter(line -> line.startsWith("(rule ")).toList();
     assertEquals(rules.stream().distinct().count(), rules.size(), text);
     assertEquals(
         1,
@@ -280,7 +280,7 @@ class EgglogProverTest {
 
   @SuppressWarnings("unchecked")
   private static TypeSide<String, Sym> typeside(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d.env.defs.tys.get("Ty");
   }
@@ -322,7 +322,7 @@ class EgglogProverTest {
     assertFalse(no.eq(Map.of(), c("a"), c("b")));
     assertTrue(yes.toString().startsWith("Egglog prover\n\n(sort S0_T)\n"), yes.toString());
     assertFalse(yes.supportsTrivialityCheck());
-    String asked =
+    var asked =
         """
         (C0_T 0)
         (C0_T 1)
@@ -338,11 +338,11 @@ class EgglogProverTest {
     var kb = kb();
     Map<String, Chc<String, Void>> ctx = Map.of("v", Chc.inLeft("T"));
     @SuppressWarnings("unchecked")
-    KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String> v =
+    var v =
         (KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String>) (Object) Term.Var("v");
     assertTrue(new EgglogProver<>(stub("yes", "(done)"), kb, 3).eq(ctx, v, c("a")));
     assertFalse(new EgglogProver<>(stub("no", "(error)"), kb, 3).eq(ctx, v, c("a")));
-    String asked =
+    var asked =
         """
         (push)
         (U0_T (C0_T 2))
@@ -364,7 +364,7 @@ class EgglogProverTest {
   @Test
   void refusesAMissingExecutable() throws Exception {
     var kb = kb();
-    String missing = dir.resolve("none").toString();
+    var missing = dir.resolve("none").toString();
     RuntimeException e =
         assertThrows(RuntimeException.class, () -> new EgglogProver<>(missing, kb, 3));
     assertEquals("File does not exist: " + missing, e.getMessage());
@@ -380,7 +380,7 @@ class EgglogProverTest {
     p.add(e, Chc.inLeft("T"));
     p.add(e, Chc.inLeft("T"));
     assertTrue(input("yes").endsWith("(run R1 1)\n(U0_T (C0_T 2))\n"), input("yes"));
-    String added = "(union (C0_T 0) (C0_T 1))\n(U0_T (C0_T 2))\n";
+    var added = "(union (C0_T 0) (C0_T 1))\n(U0_T (C0_T 2))\n";
     assertTrue(p.toString().endsWith(added), p.toString());
     assertTrue(p.kb.syms.containsKey(e));
     assertTrue(p.eq(Map.of(), c("e"), c("a")));
@@ -437,10 +437,10 @@ class EgglogProverTest {
         """,
         sent("yes"));
     assertEquals("L0\n0\n1\nL1\n0\t1\n", Files.readString(dir.resolve("yes.rows")));
-    List<Path> files = files("yes");
+    var files = files("yes");
     assertEquals(2, files.size());
-    Path tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
-    for (Path file : files) {
+    var tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
+    for (var file : files) {
       assertEquals(tmp, file.getParent(), file.toString());
       assertTrue(file.getFileName().toString().startsWith("cql-egglog-L"), file.toString());
       assertFalse(Files.exists(file), file.toString());
@@ -455,15 +455,15 @@ class EgglogProverTest {
   @Test
   void forgetsAFileOnceItIsDeleted() throws Exception {
     List<Path> made = new ArrayList<>();
-    try (EgglogProver.TempFiles files = new EgglogProver.TempFiles()) {
+    try (var files = new EgglogProver.TempFiles()) {
       made.add(files.file("L0", ".tsv"));
       made.add(files.file("L1", ".tsv"));
-      for (Path file : made) {
+      for (var file : made) {
         assertTrue(Files.exists(file), file.toString());
         assertTrue(EgglogProver.TempFiles.inUse(file), file.toString());
       }
     }
-    for (Path file : made) {
+    for (var file : made) {
       assertFalse(Files.exists(file), file.toString());
       assertFalse(EgglogProver.TempFiles.inUse(file), file.toString());
     }
@@ -473,7 +473,7 @@ class EgglogProverTest {
   @Test
   void keepsInUseAFileItCannotDelete() throws Exception {
     Path file;
-    try (EgglogProver.TempFiles files = new EgglogProver.TempFiles()) {
+    try (var files = new EgglogProver.TempFiles()) {
       file = files.file("L0", ".tsv");
       Files.delete(file);
       Files.createDirectory(file);
@@ -494,10 +494,10 @@ class EgglogProverTest {
    */
   @Test
   void loadsOneProgramASession() throws Exception {
-    EgglogProver.Program program = new EgglogProver.Program();
+    var program = new EgglogProver.Program();
     program.lines.add("(relation R (i64))");
     program.add(new EgglogProver.Fact(List.of("(R ", ")"), new int[] {7}));
-    try (EgglogProver.Session s = EgglogProver.Session.start(stub("once", "(done)"))) {
+    try (var s = EgglogProver.Session.start(stub("once", "(done)"))) {
       s.load(program);
       IllegalStateException e = assertThrows(IllegalStateException.class, () -> s.load(program));
       assertEquals(
@@ -535,7 +535,7 @@ class EgglogProverTest {
    */
   @Test
   void givesEveryNameAnEgglogName() throws Exception {
-    String longName = "a_name_that_goes_on_".repeat(40);
+    var longName = "a_name_that_goes_on_".repeat(40);
     String s =
         EgglogProver.toEgglog(
             kb(
@@ -548,8 +548,8 @@ class EgglogProverTest {
                     + longName
                     + "\" : \"i64\", \"a b\" -> \"a b\" }\n"));
     List<String> names = new ArrayList<>();
-    for (String line : s.split("\n")) {
-      for (String word : line.split("[ ()]+")) {
+    for (var line : s.split("\n")) {
+      for (var word : line.split("[ ()]+")) {
         if (!List.of("", "sort", "constructor", "relation", "rule", "i64", "=").contains(word)
             && !word.matches("[0-9]+")) {
           assertTrue(word.matches("[SCUFV][0-9]+(_[A-Za-z0-9_]{1,24})?"), line);
@@ -587,7 +587,7 @@ class EgglogProverTest {
   @Test
   void quotesEgglogWhenItRefusesACommand() throws Exception {
     var kb = kb();
-    String refusing =
+    var refusing =
         script(
             "refusing",
             "while IFS= read -r line; do echo 'Unbound function' >&2; echo '(error)'; done\n");
@@ -603,7 +603,7 @@ class EgglogProverTest {
   @Test
   void saysWhichEgglogItNeedsWhenEgglogEnds() throws Exception {
     var kb = kb();
-    String old = script("old", "echo \"error: unexpected argument '--mode' found\" >&2\nexit 2\n");
+    var old = script("old", "echo \"error: unexpected argument '--mode' found\" >&2\nexit 2\n");
     RuntimeException e = assertThrows(RuntimeException.class, () -> new EgglogProver<>(old, kb, 3));
     assertTrue(e.getMessage().contains("ended before it answered"), e.getMessage());
     assertTrue(e.getMessage().contains("CQL needs egglog 3.0.0 or later"), e.getMessage());
@@ -614,9 +614,9 @@ class EgglogProverTest {
   @Test
   void endsEgglogWhenTheThreadThatWaitsIsInterrupted() throws Exception {
     var kb = kb();
-    String silent = silent();
+    var silent = silent();
     AtomicReference<Throwable> thrown = new AtomicReference<>();
-    Thread asking =
+    var asking =
         new Thread(
             () -> {
               try {
@@ -702,7 +702,7 @@ class EgglogProverTest {
     }
 
     private CqlMultiDriver run(String path, String options) throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal { types String constants Alice Bob : String }
           schema S = literal : Ty { entities Person attributes name : Person -> String }
@@ -716,7 +716,7 @@ class EgglogProverTest {
               egglog_allow_exists_without_unique = true %s }
           """
               .formatted(inCqlString(path), options);
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
@@ -727,7 +727,7 @@ class EgglogProverTest {
     private <X, Y> List<String> shown(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> j = d.env.defs.insts.get("J");
       List<String> ret = new ArrayList<>();
-      for (X x : j.algebra().en("Person")) {
+      for (var x : j.algebra().en("Person")) {
         ret.add(j.algebra().printX("Person", x).toString());
       }
       Collections.sort(ret);
@@ -742,13 +742,13 @@ class EgglogProverTest {
      */
     @Test
     void readsTheRowsAndTheirAttributesFromEgglog() throws Exception {
-      CqlMultiDriver d = run(tables(PERSONS, NAMES));
+      var d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
-      String j = d.env.defs.insts.get("J").toString();
+      var j = d.env.defs.insts.get("J").toString();
       assertTrue(j.contains(".name = Alice"), j);
       assertTrue(j.contains(".name = Bob"), j);
       assertEquals(List.of("a", "b"), shown(d));
-      String input = sent("chase1");
+      var input = sent("chase1");
       assertTrue(
           input.startsWith(
               """
@@ -770,10 +770,10 @@ class EgglogProverTest {
                   + " \\(= \\(F0_name V[01]_p\\) \\(F0_name V[01]_q\\)\\)\\)"
                   + " \\(\\(union V[01]_p V[01]_q\\)\\)\\)\n.*"),
           input);
-      String witness =
+      var witness =
           "(rule ((U1_Person V0_p))"
               + " ((U1_Person (K0_q V0_p)) (union (F0_name (K0_q V0_p)) (F0_name V0_p))))\n";
-      String table =
+      var table =
           "(rule ((= V1 (F0_name V0)) (= V2 (I1_Person V0)) (= V3 (I0_String V1)))"
               + " ((T0_name V2 V3)) :ruleset R0)\n";
       assertTrue(
@@ -820,10 +820,10 @@ class EgglogProverTest {
       assertEquals(
           "L0\n0\n1\nL1\n0\n1\nL2\n0\t0\n1\t1\nM0\n0\t0\n1\t1\nM1\n0\t0\n1\t1\n",
           Files.readString(dir.resolve("chase1.rows")));
-      List<Path> files = files("chase1");
+      var files = files("chase1");
       assertEquals(9, files.size(), files.toString());
-      Path tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
-      for (Path file : files) {
+      var tmp = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
+      for (var file : files) {
         assertEquals(tmp, file.getParent(), file.toString());
         assertTrue(file.getFileName().toString().startsWith("cql-egglog-"), file.toString());
         assertFalse(Files.exists(file), file.toString());
@@ -833,12 +833,12 @@ class EgglogProverTest {
     /** A row that is the witness of a constraint is named as CQL named it before: R2q(a). */
     @Test
     void namesARowByItsTerm() throws Exception {
-      String persons =
+      var persons =
           """
           U1_Person,(K0_q (C1_Person 0)),(U1_Person (K0_q (C1_Person 0)))
           U1_Person,(C1_Person 0),(U1_Person (C1_Person 0))
           """;
-      CqlMultiDriver d = run(tables(persons, NAMES));
+      var d = run(tables(persons, NAMES));
       assertNull(d.env.exn);
       assertEquals(List.of("R2q(a)", "a"), shown(d));
     }
@@ -850,9 +850,9 @@ class EgglogProverTest {
      */
     @Test
     void asksEgglogNothingOnceTheRowsAreRead() throws Exception {
-      CqlMultiDriver d = run(tables(PERSONS, NAMES));
+      var d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
-      String sent = input("chase1");
+      var sent = input("chase1");
       assertEquals(2, sent.split("\\(sort S0_String\\)", -1).length, sent);
       askAboutItsTwoRows(d);
       assertEquals(sent, input("chase1"));
@@ -865,7 +865,7 @@ class EgglogProverTest {
     @Test
     @SuppressWarnings("unchecked")
     void makesTheResultFromTheNumbersOfTheRows() throws Exception {
-      CqlMultiDriver d = run(tables(PERSONS, NAMES));
+      var d = run(tables(PERSONS, NAMES));
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
           d.env.defs.insts.get("J");
@@ -874,7 +874,7 @@ class EgglogProverTest {
       assertEquals(List.of(0, 1), rows);
       assertEquals("a", j.algebra().printX("Person", 0));
       assertEquals("b", j.algebra().printX("Person", 1));
-      Att name = Att.Att("Person", "name");
+      var name = Att.Att("Person", "name");
       assertEquals("Alice", j.algebra().att(name, 0).toString());
       assertEquals("Bob", j.algebra().att(name, 1).toString());
       assertTrue(j.algebra().talg().sks.isEmpty());
@@ -889,21 +889,21 @@ class EgglogProverTest {
     @Test
     @SuppressWarnings("unchecked")
     void keepsAnEquationThatTheValuesDoNotShow() throws Exception {
-      String names =
+      var names =
           """
           T0_name,1,0,(T0_name 1 0)
           T0_name,0,0,(T0_name 0 0)
           """;
-      String constants =
+      var constants =
           """
           C0_String,0,(C0_String 0)
           C0_String,1,(C0_String 0)
           """;
-      CqlMultiDriver d = run(tables(PERSONS, names, constants), "require_consistency = false");
+      var d = run(tables(PERSONS, names, constants), "require_consistency = false");
       assertNull(d.env.exn);
       Instance<String, String, Sym, Fk, Att, Integer, Object, Integer, Object> j =
           d.env.defs.insts.get("J");
-      Att name = Att.Att("Person", "name");
+      var name = Att.Att("Person", "name");
       assertEquals("Alice", j.algebra().att(name, 1).toString());
       assertEquals(
           "[(Bob, Alice)]", String.valueOf(new ArrayList<>(j.algebra().talg().eqsNoDefns())));
@@ -918,11 +918,11 @@ class EgglogProverTest {
     private <X, Y> void askAboutItsTwoRows(CqlMultiDriver d) {
       Instance<String, String, Sym, Fk, Att, X, Y, X, Y> j = d.env.defs.insts.get("J");
       List<X> rows = new ArrayList<>();
-      for (X x : j.algebra().en("Person")) {
+      for (var x : j.algebra().en("Person")) {
         rows.add(x);
       }
       assertEquals(2, rows.size());
-      Att name = Att.Att("Person", "name");
+      var name = Att.Att("Person", "name");
       Term<String, String, Sym, Fk, Att, X, Y> a = Term.Gen(rows.get(0));
       Term<String, String, Sym, Fk, Att, X, Y> b = Term.Gen(rows.get(1));
       assertTrue(j.dp().eq(null, a, a));
@@ -942,8 +942,8 @@ class EgglogProverTest {
 
     @Test
     void refusesWhatItCannotRead() throws Exception {
-      String one = "T0_name,0,0,(T0_name 0 0)";
-      String msg = refusal(PERSONS, one);
+      var one = "T0_name,0,0,(T0_name 0 0)";
+      var msg = refusal(PERSONS, one);
       assertTrue(msg.contains("egglog gave no value for name on a row."), msg);
       msg = refusal(PERSONS, "T0_name,0,7,(T0_name 0 7)");
       assertTrue(msg.contains("CQL cannot read what egglog printed: (T0_name 0 7)"), msg);
@@ -969,8 +969,8 @@ class EgglogProverTest {
 
     @Test
     void refusesAMissingExecutable() throws Exception {
-      String missing = dir.resolve("none").toString();
-      String msg = run(missing).env.exn.getMessage();
+      var missing = dir.resolve("none").toString();
+      var msg = run(missing).env.exn.getMessage();
       assertTrue(msg.contains("File does not exist: " + missing), msg);
     }
 
@@ -981,7 +981,7 @@ class EgglogProverTest {
      */
     @Test
     void refusesAConstraintThatUsesAFunctionComputedInJava() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal {
             external_types Int -> "java.lang.Integer"
@@ -994,17 +994,17 @@ class EgglogProverTest {
           instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
           """
               .formatted(inCqlString(stub("computed", "(done)")));
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("A constraint uses plus, which the type side computes in Java"), msg);
       assertFalse(Files.exists(dir.resolve("computed.input")));
     }
 
     /** What a chase says that is refused before egglog starts: the stand-in reads nothing. */
     private String refusedBeforeEgglogStarts(String name, String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser()
                   .parseProgram(program.formatted(inCqlString(stub(name, "(done)")))),
@@ -1021,14 +1021,14 @@ class EgglogProverTest {
      */
     @Test
     void refusesAnInstanceOrASchemaThatAppliesAFunctionComputedInJava() throws Exception {
-      String typeside =
+      var typeside =
           """
           typeside Ty = literal {
             external_types Int -> "java.lang.Integer"
             external_parsers Int -> "x => java.lang.Integer.parseInt(x)"
             external_functions plus : Int, Int -> Int = "(x, y) => x + y" }
           """;
-      String msg =
+      var msg =
           refusedBeforeEgglogStarts(
               "applied",
               typeside
@@ -1067,7 +1067,7 @@ class EgglogProverTest {
      */
     @Test
     void refusesAConstraintWrittenWithExistsAndWithoutUnique() throws Exception {
-      String msg =
+      var msg =
           refusedBeforeEgglogStarts(
               "alone",
               """
@@ -1088,7 +1088,7 @@ class EgglogProverTest {
      */
     @Test
     void endsEgglogAtTheTimeoutOfTheDefinition() throws Exception {
-      String msg = run(silent(), "timeout = 2").env.exn.getMessage();
+      var msg = run(silent(), "timeout = 2").env.exn.getMessage();
       assertTrue(msg.startsWith("Timeout after 2 seconds."), msg);
       assertEnds(silentProcess());
     }
@@ -1097,20 +1097,20 @@ class EgglogProverTest {
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})
     void neverEntails() throws Exception {
-      Path quiet = dir.resolve("quiet");
+      var quiet = dir.resolve("quiet");
       Files.writeString(quiet, "#!/bin/sh\nexit 0\n");
       assertTrue(quiet.toFile().setExecutable(true));
-      CqlMultiDriver d = run(tables(PERSONS, NAMES));
-      Constraints c = d.env.defs.eds.get("C");
+      var d = run(tables(PERSONS, NAMES));
+      var c = d.env.defs.eds.get("C");
       assertFalse(EgglogProver.entails(c, c, quiet.toString()));
-      String missing = dir.resolve("none").toString();
+      var missing = dir.resolve("none").toString();
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> EgglogProver.entails(c, c, missing));
       assertEquals("File does not exist: " + missing, e.getMessage());
-      String theory = EgglogProver.toEgglog(c, d.env.defs.insts.get("I"));
+      var theory = EgglogProver.toEgglog(c, d.env.defs.insts.get("I"));
       assertTrue(theory.startsWith("(sort S0_String)\n"), theory);
       assertTrue(theory.contains("(U1_Person (C1_Person 1))\n"), theory);
-      String schema = EgglogProver.toEgglog(c, c);
+      var schema = EgglogProver.toEgglog(c, c);
       assertTrue(schema.contains("(constructor K0_q (S1_Person) S1_Person)\n"), schema);
       assertFalse(schema.contains("(U1_Person (C1_Person "), schema);
     }
@@ -1278,7 +1278,7 @@ class EgglogProverTest {
     }
 
     private CqlMultiDriver run(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser().parseProgram(program.formatted(inCqlString(egglog))),
               null);
@@ -1300,7 +1300,7 @@ class EgglogProverTest {
     private <X, Y> List<String> rows(CqlMultiDriver d, String instance, String en) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> i = instance(d, instance);
       List<String> rows = new ArrayList<>();
-      for (X x : i.algebra().en(en)) {
+      for (var x : i.algebra().en(en)) {
         rows.add(row(i, en, x, 3));
       }
       Collections.sort(rows);
@@ -1310,12 +1310,12 @@ class EgglogProverTest {
     private <X, Y> String row(
         Instance<String, String, Sym, Fk, Att, String, String, X, Y> i, String en, X x, int deep) {
       List<String> parts = new ArrayList<>();
-      for (Att att : i.schema().attsFrom(en)) {
-        Term<String, Void, Sym, Void, Void, Void, Y> v = i.algebra().att(att, x);
+      for (var att : i.schema().attsFrom(en)) {
+        var v = i.algebra().att(att, x);
         parts.add(att + " = " + (v.sk() != null ? "null" : v));
       }
-      for (Fk fk : i.schema().fksFrom(en)) {
-        String target = i.schema().fks.get(fk).second;
+      for (var fk : i.schema().fksFrom(en)) {
+        var target = i.schema().fks.get(fk).second;
         String reached = deep == 0 ? "" : row(i, target, i.algebra().fk(fk, x), deep - 1);
         parts.add(fk + " -> (" + reached + ")");
       }
@@ -1326,7 +1326,7 @@ class EgglogProverTest {
     /** Asserts that egglog's chase and CQL's own give the same rows in every entity. */
     private void assertSameRows(CqlMultiDriver d) {
       assertNull(d.env.exn);
-      for (String en : instance(d, "Native").schema().ens) {
+      for (var en : instance(d, "Native").schema().ens) {
         assertFalse(rows(d, "Native", en).isEmpty(), en);
         assertEquals(rows(d, "Native", en), rows(d, "Egg", en), en);
       }
@@ -1335,7 +1335,7 @@ class EgglogProverTest {
     /** Whether an instance satisfies constraints, found as CQL's check command finds it. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private boolean satisfies(CqlMultiDriver d, String instance, String constraints) {
-      Constraints c = d.env.defs.eds.get(constraints);
+      var c = d.env.defs.eds.get(constraints);
       return c.triggers(d.env.defs.insts.get(instance), d.env.defaults).isEmpty();
     }
 
@@ -1407,10 +1407,10 @@ class EgglogProverTest {
      */
     @Test
     void readsAFileWhosePathItIsToldInQuotes() throws Exception {
-      String name = OS.WINDOWS.isCurrentOs() ? "a b (c);d" : "a b (c);d\te \"f\" \\g";
-      Path file = Files.createDirectory(dir.resolve(name)).resolve("rows.tsv");
+      var name = OS.WINDOWS.isCurrentOs() ? "a b (c);d" : "a b (c);d\te \"f\" \\g";
+      var file = Files.createDirectory(dir.resolve(name)).resolve("rows.tsv");
       Files.writeString(file, "7\t8\n");
-      try (EgglogProver.Session s = EgglogProver.Session.start(egglog)) {
+      try (var s = EgglogProver.Session.start(egglog)) {
         s.run(
             List.of(
                 "(relation R (i64 i64))",
@@ -1434,7 +1434,7 @@ class EgglogProverTest {
 
     @Test
     void mergesRowsAsTheNativeChaseDoes() throws Exception {
-      CqlMultiDriver d = run(MERGE);
+      var d = run(MERGE);
       assertSameRows(d);
       assertEquals(List.of("name = Alice", "name = Bob"), rows(d, "Egg", "Person"));
     }
@@ -1447,7 +1447,7 @@ class EgglogProverTest {
      */
     @Test
     void addsAWitnessThatTheNativeChaseDoesNotNeed() throws Exception {
-      CqlMultiDriver d = run(WITNESS);
+      var d = run(WITNESS);
       assertNull(d.env.exn);
       assertEquals(
           List.of(
@@ -1471,7 +1471,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesExistsUniqueAsTheNativeChaseDoes() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               NAMES
                   + """
@@ -1500,7 +1500,7 @@ class EgglogProverTest {
      */
     @Test
     void addsAWitnessOnlyWhereThePremiseHolds() throws Exception {
-      CqlMultiDriver d = run(PREMISE);
+      var d = run(PREMISE);
       assertSameRows(d);
       assertEquals(
           List.of(
@@ -1513,7 +1513,7 @@ class EgglogProverTest {
 
     @Test
     void chasesNamesThatEgglogCannotRead() throws Exception {
-      CqlMultiDriver d = run(NAMED);
+      var d = run(NAMED);
       assertSameRows(d);
       assertEquals(4, rows(d, "Egg", "datatype").size());
       assertEquals(2, rows(d, "Egg", "Vec").size());
@@ -1522,7 +1522,7 @@ class EgglogProverTest {
     /** The functions of SQL's type side stay where a term applies them, so the chase ends. */
     @Test
     void chasesValuesOfTheSqlTypeSide() throws Exception {
-      CqlMultiDriver d = run(SQL);
+      var d = run(SQL);
       assertSameRows(d);
       assertEquals(
           List.of(
@@ -1539,11 +1539,11 @@ class EgglogProverTest {
     private <X, Y> List<String> nicknames(CqlMultiDriver d, String instance) {
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> i = instance(d, instance);
       List<String> ret = new ArrayList<>();
-      for (X x : i.algebra().en("Person")) {
-        X dept = i.algebra().fk(Fk.Fk("Person", "works"), x);
+      for (var x : i.algebra().en("Person")) {
+        var dept = i.algebra().fk(Fk.Fk("Person", "works"), x);
         var nick = i.algebra().att(Att.Att("Person", "nick"), x);
         var dname = i.algebra().att(Att.Att("Dept", "dname"), dept);
-        String n = String.valueOf(nick.sk()).matches(".*\\bn\\b.*") ? " n" : "";
+        var n = String.valueOf(nick.sk()).matches(".*\\bn\\b.*") ? " n" : "";
         ret.add(i.algebra().att(Att.Att("Person", "name"), x) + " " + nick.equals(dname) + n);
       }
       Collections.sort(ret);
@@ -1552,7 +1552,7 @@ class EgglogProverTest {
 
     @Test
     void keepsLabelledNullsAndTheValuesThatRowsShare() throws Exception {
-      CqlMultiDriver d = run(NULLS);
+      var d = run(NULLS);
       assertSameRows(d);
       assertEquals(2, rows(d, "Egg", "Person").size());
       assertEquals(List.of("Alice false n", "Carol true"), nicknames(d, "Native"));
@@ -1561,7 +1561,7 @@ class EgglogProverTest {
 
     @Test
     void chasesWhenATypeIsNamedLikeAnEgglogSort() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal { types String constants Alice Bob : String }
           schema S = literal : Ty { entities Person attributes name : Person -> String }
@@ -1571,7 +1571,7 @@ class EgglogProverTest {
             forall p q : Person where p.name = q.name -> where p = q }
           """
               + CHASES;
-      CqlMultiDriver d = run(program);
+      var d = run(program);
       assertSameRows(d);
       assertEquals(List.of("name = Alice", "name = Bob"), rows(d, "Egg", "Person"));
     }
@@ -1582,7 +1582,7 @@ class EgglogProverTest {
      */
     @Test
     void appliesAnEquationOfTheSchemaThatNothingElseApplies() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               LAW
                   + """
@@ -1592,7 +1592,7 @@ class EgglogProverTest {
                       require_consistency = false }
                   """);
       assertSameRows(d);
-      for (String chase : List.of("Native", "Egg")) {
+      for (var chase : List.of("Native", "Egg")) {
         assertEquals(2, rows(d, chase, "P").size(), chase);
         assertTrue(satisfies(d, chase, "E"), chase);
         assertEquals(2, instance(d, chase).algebra().talg().eqsNoDefns().size(), chase);
@@ -1602,7 +1602,7 @@ class EgglogProverTest {
     /** Two premises that apply one function to one attribute, and a constraint given twice. */
     @Test
     void chasesPremisesThatApplyOneFunctionToOneAttribute() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               SUCCESSORS
                   + """
@@ -1623,7 +1623,7 @@ class EgglogProverTest {
      */
     @Test
     void keepsALabelledNullThatNoAttributeHas() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal { types Name constants Alice : Name }
@@ -1633,7 +1633,7 @@ class EgglogProverTest {
               """
                   + CHASES);
       assertSameRows(d);
-      for (String chase : List.of("Native", "Egg")) {
+      for (var chase : List.of("Native", "Egg")) {
         assertEquals(3, instance(d, chase).algebra().talg().sks.size(), chase);
       }
       assertTrue(
@@ -1644,7 +1644,7 @@ class EgglogProverTest {
     /** A premise that applies a function of the type side holds of the rows it should. */
     @Test
     void chasesAPremiseThatAppliesAFunctionOfTheTypeSide() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               INITIALS
                   + """
@@ -1664,7 +1664,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesOnATypeSideThatOnlyEgglogDecides() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal {
             types T constants a b : T functions plus : T, T -> T
@@ -1679,12 +1679,12 @@ class EgglogProverTest {
           instance Egg = chase C I {
             options use_egglog_for_chase = true egglog_path = "%1$s" SECOND }
           """;
-      CqlMultiDriver d = run(program.replace("SECOND", "second_prover = egglog"));
+      var d = run(program.replace("SECOND", "second_prover = egglog"));
       assertNull(d.env.exn);
       assertEquals(3, rows(d, "I", "E").size());
       assertEquals(2, rows(d, "Egg", "E").size());
       d = run(program.replace("SECOND", ""));
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Cannot automatically"), msg);
     }
 
@@ -1697,7 +1697,7 @@ class EgglogProverTest {
      */
     @Test
     void refusesAResultThatAOneSidedEquationLeftShortOfTheChase() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal {
@@ -1710,7 +1710,7 @@ class EgglogProverTest {
                 options use_egglog_for_chase = true egglog_path = "%s"
                   require_consistency = false }
               """);
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(
           msg.contains("egglog ended, and its result does not satisfy the constraints"), msg);
       assertTrue(msg.contains("whose variables are not all on both of its sides"), msg);
@@ -1722,7 +1722,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesWithAOneSidedEquationWhereTheResultSatisfiesTheConstraints() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal {
@@ -1752,7 +1752,7 @@ class EgglogProverTest {
      */
     @Test
     void chasesArithmeticGivenByEquations() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               options prover = completion second_prover = completion
@@ -1780,8 +1780,8 @@ class EgglogProverTest {
     /** The row of an instance that its generator names. */
     private <X, Y> X row(
         Instance<String, String, Sym, Fk, Att, String, String, X, Y> i, String gen) {
-      for (String en : i.schema().ens) {
-        for (X x : i.algebra().en(en)) {
+      for (var en : i.schema().ens) {
+        for (var x : i.algebra().en(en)) {
           if (i.algebra().printX(en, x).toString().equals(gen)) {
             return x;
           }
@@ -1791,7 +1791,7 @@ class EgglogProverTest {
     }
 
     private static Sym symbol(Instance<?, ?, Sym, ?, ?, ?, ?, ?, ?> i, String name) {
-      for (Sym s : i.schema().typeSide.syms.keySet()) {
+      for (var s : i.schema().typeSide.syms.keySet()) {
         if (s.toString().equals(name)) {
           return s;
         }
@@ -1806,7 +1806,7 @@ class EgglogProverTest {
      */
     @Test
     void keepsAValueThatAppliesAFunctionToAnotherAttribute() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal { types Int constants one : Int functions succ : Int -> Int }
@@ -1817,7 +1817,7 @@ class EgglogProverTest {
               """
                   + CHASES);
       assertNull(d.env.exn);
-      for (String chase : List.of("Native", "Egg")) {
+      for (var chase : List.of("Native", "Egg")) {
         var i = instance(d, chase);
         var a = row(i, "a");
         var age = i.algebra().att(Att.Att("P", "age"), a);
@@ -1852,9 +1852,9 @@ class EgglogProverTest {
      */
     @Test
     void refusesTwoConstantsMadeOneValueAsTheNativeChaseDoes() throws Exception {
-      String own = run(EQUATED + "instance J = chase C I\n").env.exn.getMessage();
+      var own = run(EQUATED + "instance J = chase C I\n").env.exn.getMessage();
       assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
-      String egg = run(EQUATED + BY_EGGLOG).env.exn.getMessage();
+      var egg = run(EQUATED + BY_EGGLOG).env.exn.getMessage();
       assertTrue(
           egg.contains("The chase makes Alice = Bob: two terms without labelled nulls")
               || egg.contains("The chase makes Bob = Alice: two terms without labelled nulls"),
@@ -1869,15 +1869,15 @@ class EgglogProverTest {
      */
     @Test
     void refusesTwoConstantsMadeOneValueAtAnySize() throws Exception {
-      StringBuilder attributes = new StringBuilder();
+      var attributes = new StringBuilder();
       for (int i = 0; i < 128; i++) {
         attributes.append(" a").append(i);
       }
-      StringBuilder rows = new StringBuilder();
+      var rows = new StringBuilder();
       for (int i = 0; i < 130; i++) {
         rows.append(" p").append(i);
       }
-      String program =
+      var program =
           """
           typeside Ty = literal { types Nat constants 1 2 : Nat }
           schema S = literal : Ty { entities P attributes%s : P -> Nat }
@@ -1885,7 +1885,7 @@ class EgglogProverTest {
           constraints C = literal : S { forall p : P -> where p.a0 = p.a1 }
           """
               .formatted(attributes, rows);
-      String msg = run(program + BY_EGGLOG).env.exn.getMessage();
+      var msg = run(program + BY_EGGLOG).env.exn.getMessage();
       assertTrue(
           msg.contains("The chase makes 2 = 1: two terms without labelled nulls")
               || msg.contains("The chase makes 1 = 2: two terms without labelled nulls"),
@@ -1898,7 +1898,7 @@ class EgglogProverTest {
      */
     @Test
     void solvesALabelledNullThatTheChaseMakesAConstant() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal { types Nat constants 1 2 : Nat }
@@ -1908,7 +1908,7 @@ class EgglogProverTest {
               """
                   + CHASES);
       assertNull(d.env.exn);
-      for (String chase : List.of("Native", "Egg")) {
+      for (var chase : List.of("Native", "Egg")) {
         assertEquals(List.of("v = 2", "v = 2"), rows(d, chase, "P"), chase);
         assertTrue(instance(d, chase).algebra().hasFreeTypeAlgebra(), chase);
       }
@@ -1921,16 +1921,16 @@ class EgglogProverTest {
      */
     @Test
     void refusesAnEquationLeftBetweenLabelledNullsAsTheNativeChaseDoes() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal { types Int functions succ : Int -> Int }
           schema S = literal : Ty { entities P attributes age next : P -> Int }
           instance I = literal : S { generators a b : P equations a.next = b.next }
           constraints C = literal : S { forall x : P -> where x.next = succ(x.age) }
           """;
-      String own = run(program + "instance J = chase C I\n").env.exn.getMessage();
+      var own = run(program + "instance J = chase C I\n").env.exn.getMessage();
       assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
-      String egg = run(program + BY_EGGLOG).env.exn.getMessage();
+      var egg = run(program + BY_EGGLOG).env.exn.getMessage();
       assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
       assertTrue(egg.contains("none between two terms without labelled nulls"), egg);
       assertFalse(egg.contains("The chase makes"), egg);
@@ -1944,7 +1944,7 @@ class EgglogProverTest {
      */
     @Test
     void stopsAChaseWithoutEndThatMakesTwoConstantsOneValue() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal { types Name constants Sales Ops : Name }
           schema S = literal : Ty {
@@ -1957,9 +1957,9 @@ class EgglogProverTest {
             forall x : Dept -> exists unique y : Office where y.site = x
             forall x y : Dept -> where x.name = y.name }
           """;
-      String own = run(program + "instance J = chase C I\n").env.exn.getMessage();
+      var own = run(program + "instance J = chase C I\n").env.exn.getMessage();
       assertTrue(own.contains("Not necessarily conservative over the typeside"), own);
-      String egg =
+      var egg =
           run(program
                   + """
                   instance J = chase C I {
@@ -1982,13 +1982,13 @@ class EgglogProverTest {
      */
     @Test
     void stopsAtTwoTermsWithoutLabelledNullsThatAFunctionMakesEqual() throws Exception {
-      String typeSide =
+      var typeSide =
           """
           typeside Ty = literal { types Nat constants 1 2 : Nat functions succ : Nat -> Nat }
           schema S = literal : Ty { entities P attributes v w : P -> Nat }
           constraints C = literal : S { forall p : P -> where p.v = p.w }
           """;
-      String egg =
+      var egg =
           run(typeSide
                   + """
                   instance I = literal : S {
@@ -2004,7 +2004,7 @@ class EgglogProverTest {
               || egg.contains("The chase makes succ(1) = 2: two terms without labelled nulls"),
           egg);
       assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
-      CqlMultiDriver d =
+      var d =
           run(
               typeSide
                   + """
@@ -2023,7 +2023,7 @@ class EgglogProverTest {
      */
     @Test
     void leavesATypeSideWithEquationsToTheCheckOnTheResult() throws Exception {
-      String egg =
+      var egg =
           run("""
                   typeside Ty = literal {
                     types Nat constants 1 2 : Nat functions succ : Nat -> Nat
@@ -2051,7 +2051,7 @@ class EgglogProverTest {
      */
     @Test
     void stopsAtTwoValuesOfAJavaType() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal {
             external_types Dec -> "java.math.BigDecimal"
@@ -2061,8 +2061,8 @@ class EgglogProverTest {
           constraints C = literal : S { forall p q : P -> where p.v = q.v }
           """
               + BY_EGGLOG;
-      for (String other : List.of("2.0", "1.00")) {
-        String egg = run(program.replace("OTHER", other)).env.exn.getMessage();
+      for (var other : List.of("2.0", "1.00")) {
+        var egg = run(program.replace("OTHER", other)).env.exn.getMessage();
         assertTrue(
             egg.contains("The chase makes 1.0 = " + other + ": two terms without labelled nulls")
                 || egg.contains(
@@ -2070,7 +2070,7 @@ class EgglogProverTest {
             egg);
         assertTrue(egg.contains("egglog stopped the chase when it found them"), egg);
       }
-      CqlMultiDriver d = run(program.replace("OTHER", "1.0"));
+      var d = run(program.replace("OTHER", "1.0"));
       assertNull(d.env.exn);
       assertEquals(2, instance(d, "J").algebra().size("P"));
       assertTrue(instance(d, "J").algebra().hasFreeTypeAlgebra());
@@ -2084,8 +2084,8 @@ class EgglogProverTest {
      */
     @Test
     void refusesWhatTheNativeChaseRefuses() throws Exception {
-      String decimals = "java.math.BigDecimal|x => new java.math.BigDecimal(x)";
-      String dates = "java.util.Date|x => new java.util.Date(java.lang.Long.parseLong(x))";
+      var decimals = "java.math.BigDecimal|x => new java.math.BigDecimal(x)";
+      var dates = "java.util.Date|x => new java.util.Date(java.lang.Long.parseLong(x))";
       List<String> cases =
           List.of(
               decimals + "|1.0|1.00",
@@ -2093,9 +2093,9 @@ class EgglogProverTest {
               decimals + "|1.0|1.0",
               dates + "|0|1",
               dates + "|0|0");
-      for (String c : cases) {
-        String[] t = c.split("\\|");
-        String program =
+      for (var c : cases) {
+        var t = c.split("\\|");
+        var program =
             """
             typeside Ty = literal { external_types V -> "TYPE" external_parsers V -> "PARSER" }
             schema S = literal : Ty { entities P attributes v : P -> V }
@@ -2106,9 +2106,9 @@ class EgglogProverTest {
                 .replace("PARSER", t[1])
                 .replace("\"A\"", "\"" + t[2] + "\"")
                 .replace("\"B\"", "\"" + t[3] + "\"");
-        CqlMultiDriver own = run(program + "instance J = chase C I\n");
-        CqlMultiDriver egg = run(program + BY_EGGLOG);
-        String name = t[0] + " " + t[2] + " = " + t[3];
+        var own = run(program + "instance J = chase C I\n");
+        var egg = run(program + BY_EGGLOG);
+        var name = t[0] + " " + t[2] + " = " + t[3];
         boolean twoValues = !t[2].equals(t[3]);
         assertEquals(twoValues, own.env.exn != null, name + ": " + own.env.exn);
         assertEquals(twoValues, egg.env.exn != null, name + ": " + egg.env.exn);
@@ -2127,7 +2127,7 @@ class EgglogProverTest {
      */
     @Test
     void keepsTwoConstantsThatTheChaseEquates() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               EQUATED
                   + """
@@ -2137,7 +2137,7 @@ class EgglogProverTest {
                       require_consistency = false }
                   """);
       assertNull(d.env.exn);
-      for (String chase : List.of("Native", "Egg")) {
+      for (var chase : List.of("Native", "Egg")) {
         var i = instance(d, chase);
         Term<String, String, Sym, Fk, Att, String, String> alice =
             Term.Sym(symbol(i, "Alice"), List.of());

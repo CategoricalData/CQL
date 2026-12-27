@@ -49,7 +49,7 @@ public class SchExpColim extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpColim other = (SchExpColim) obj;
+    var other = (SchExpColim) obj;
     if (exp == null) {
       if (other.exp != null) return false;
     } else if (!exp.equals(other.exp)) return false;

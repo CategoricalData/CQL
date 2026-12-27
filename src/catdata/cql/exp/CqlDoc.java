@@ -36,9 +36,9 @@ public final class CqlDoc implements SemanticsVisitor<String, Unit, RuntimeExcep
     if (prog == null || env == null) {
       throw new RuntimeException("Must compile before using HTML output");
     }
-    StringBuffer sb = new StringBuffer();
-    CqlDoc doc = new CqlDoc(env);
-    for (String k : prog.order) {
+    var sb = new StringBuffer();
+    var doc = new CqlDoc(env);
+    for (var k : prog.order) {
       Exp<?> e = prog.exps.get(k);
       if (e.kind() != Kind.COMMENT) {
         sb.append("<pre>\n");
@@ -94,7 +94,7 @@ public final class CqlDoc implements SemanticsVisitor<String, Unit, RuntimeExcep
   @Override
   public String visit(String k, Unit arg, Comment C) {
     if (C.isMarkdown) {
-      String result = Processor.process(C.comment);
+      var result = Processor.process(C.comment);
       return result;
     }
     return C.toString();
@@ -114,15 +114,15 @@ public final class CqlDoc implements SemanticsVisitor<String, Unit, RuntimeExcep
 
   @Override
   public <N, e> String visit(String k, Unit arg, Graph<N, e> G0) {
-    DMG<N, e> G = G0.dmg;
-    String ret = "";
+    var G = G0.dmg;
+    var ret = "";
     ret += "\n<script>";
     ret += "\nvar graph" + fresh + " = new Springy.Graph();";
 
-    for (N en : G.nodes) {
+    for (var en : G.nodes) {
       ret += "\ngraph" + fresh + ".addNodes('" + en + "');";
     }
-    for (e fk : G.edges.keySet()) {
+    for (var fk : G.edges.keySet()) {
       ret +=
           "\ngraph"
               + fresh

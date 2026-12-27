@@ -136,7 +136,7 @@ class SubInstanceTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     assertNull(d.env.exn);
     return d;
@@ -173,7 +173,7 @@ class SubInstanceTest {
 
     @Test
     void answersQueriesThroughTheRowsOfTheInstance() throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       var k = instance(d, "K").algebra();
       assertEquals(List.of(1, 1), List.of(k.size("A"), k.size("B")));
       var qk = instance(d, "QK").algebra();
@@ -182,7 +182,7 @@ class SubInstanceTest {
 
     @Test
     void comparesAValueOfTheSqlTypeside() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = sql
@@ -200,12 +200,12 @@ class SubInstanceTest {
 
     @Test
     void wrapsTheAlgebraOfTheInstance() throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       var i = instance(d, "I");
       var k = instance(d, "K");
       var alg = k.algebra();
-      Object a = alg.en("A").iterator().next();
-      Object b = alg.fk(Fk.Fk("A", "f"), a);
+      var a = alg.en("A").iterator().next();
+      var b = alg.fk(Fk.Fk("A", "f"), a);
       assertEquals(alg.en("B").iterator().next(), b);
       assertEquals(Term.Gen(b), alg.repr("B", b));
       assertEquals(i.algebra().printX("B", i.algebra().gen("b")), alg.printX("B", b));
@@ -217,7 +217,7 @@ class SubInstanceTest {
       assertEquals(i.algebra().hasFreeTypeAlgebra(), alg.hasFreeTypeAlgebra());
       assertEquals(i.requireConsistency(), k.requireConsistency());
       assertEquals(i.allowUnsafeJava(), k.allowUnsafeJava());
-      Object s = alg.talg().sks.keySet().iterator().next();
+      var s = alg.talg().sks.keySet().iterator().next();
       assertEquals(i.algebra().printY("String", s), alg.printY("String", s));
       assertEquals(Chc.inLeft("s"), alg.reprT_prot(Chc.inLeft("s")));
     }
@@ -226,9 +226,9 @@ class SubInstanceTest {
     void namesTheNullOfARowByTheRowOfTheSubInstance() throws Exception {
       var k = instance(run(PROGRAM.replace(" b.m = x }", " }").replace(" s : String", "")), "K");
       var alg = k.algebra();
-      Object b = alg.en("B").iterator().next();
-      Att m = Att.Att("B", "m");
-      Object y = alg.talg().sks.keySet().iterator().next();
+      var b = alg.en("B").iterator().next();
+      var m = Att.Att("B", "m");
+      var y = alg.talg().sks.keySet().iterator().next();
       assertEquals(Chc.inRight(new Pair<>(b, m)), alg.reprT_prot(y));
     }
 
@@ -245,7 +245,7 @@ class SubInstanceTest {
     /** I folds onto one of its rows of A, so it is not a core; K is. */
     @Test
     void tellsWhetherAnInstanceIsACore() throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       assertFalse(SubInstance.core0(instance(d, "I"), CqlOptions.initialOptions));
       assertTrue(SubInstance.core0(instance(d, "K"), CqlOptions.initialOptions));
     }

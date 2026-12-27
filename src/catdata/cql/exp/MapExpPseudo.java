@@ -52,7 +52,7 @@ public class MapExpPseudo extends MapExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpPseudo other = (MapExpPseudo) obj;
+    var other = (MapExpPseudo) obj;
     if (exp == null) {
       if (other.exp != null) return false;
     } else if (!exp.equals(other.exp)) return false;
@@ -62,8 +62,8 @@ public class MapExpPseudo extends MapExp {
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
     try {
-      SchExp dst = new SchExpColim(exp);
-      SchExp src = new SchExpPseudo(exp);
+      var dst = new SchExpColim(exp);
+      var src = new SchExpPseudo(exp);
       return new Pair<>(dst, src);
     } catch (Exception ex) {
       ex.printStackTrace();
@@ -76,7 +76,7 @@ public class MapExpPseudo extends MapExp {
     //Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z =
       //  exp.eval(env, isC).mappingsStr;
 
-    ColimitSchema<String> x = exp.eval(env, isC);
+    var x = exp.eval(env, isC);
     if (x.fromPsuedo == null) {
       throw new RuntimeException("Not a pseudo colimit: " + x);
     }

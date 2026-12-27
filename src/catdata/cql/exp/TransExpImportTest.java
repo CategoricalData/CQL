@@ -53,7 +53,7 @@ class TransExpImportTest {
 
     @Test
     void jdbcImportIsRemoved() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               INSTANCES + "transform t = import_jdbc \"jdbc:h2:mem:x\" : I -> J { A -> \"q\" }\n");
       assertTrue(msg.contains("JDBC import for transforms deprecated and removed."), msg);
@@ -61,14 +61,14 @@ class TransExpImportTest {
 
     @Test
     void csvImportIsRemoved() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(INSTANCES + "transform t = import_csv : I -> J { A -> \"f\" }\n");
       assertTrue(msg.contains("Transform import deprecated."), msg);
     }
 
     @Test
     void rejectsAnImportForAnEntityTheSchemaLacks() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(INSTANCES + "transform t = import_csv : I -> J { Z -> \"f\" }\n");
       assertTrue(
           msg.contains("there is an import for Z, which is not an entity in the schema "), msg);
@@ -76,7 +76,7 @@ class TransExpImportTest {
 
     @Test
     void rejectsASourceWithLabelledNulls() throws Exception {
-      String program =
+      var program =
           INSTANCES.replace("generators a : A", "generators a : A s : String")
               + "transform t = import_csv : I -> J { A -> \"f\" }\n";
       assertTrue(ExpTestHelpers.error(program).contains("Import of nulls not supported."));
@@ -84,7 +84,7 @@ class TransExpImportTest {
 
     @Test
     void rejectsInstancesOnDifferentSchemas() {
-      String program =
+      var program =
           INSTANCES
               + "schema S2 = literal : Ty { entities A }\ninstance K = literal : S2 { }\n"
               + "transform t = import_csv : I -> K { A -> \"f\" }\n";
@@ -95,7 +95,7 @@ class TransExpImportTest {
 
     @Test
     void isSkippedAtCompileTime() throws Exception {
-      CqlMultiDriver d = ExpTestHelpers.run(INSTANCES);
+      var d = ExpTestHelpers.run(INSTANCES);
       TransExpCsv<?, ?, ?, ?> e = csv("I", "J");
       assertThrows(IgnoreException.class, () -> e.eval0(d.env, true));
     }
@@ -115,7 +115,7 @@ class TransExpImportTest {
       assertEquals(
           Set.of(new Pair<>("I", Kind.INSTANCE), new Pair<>("J", Kind.INSTANCE)),
           Set.copyOf(csv("I", "J").deps()));
-      CqlTyping g = ExpTestHelpers.typing(INSTANCES);
+      var g = ExpTestHelpers.typing(INSTANCES);
       assertEquals(new Pair<>(new InstExpVar("I"), new InstExpVar("J")), csv("I", "J").type(g));
       List<Exp<?>> seen = new ArrayList<>();
       TransExpCsv<?, ?, ?, ?> e = csv("I", "J");

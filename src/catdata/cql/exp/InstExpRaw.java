@@ -102,7 +102,7 @@ public final class InstExpRaw
     // raw.put("imports", i);
 
     List<InteriorLabel<Object>> e = new LinkedList<>();
-    for (Pair<LocStr, String> p : gens) {
+    for (var p : gens) {
       e.add(
           new InteriorLabel<>(
                   "generators",
@@ -114,7 +114,7 @@ public final class InstExpRaw
     raw.put("generators", e);
 
     List<InteriorLabel<Object>> xx = new LinkedList<>();
-    for (Pair<Integer, Pair<RawTerm, RawTerm>> p : eqs) {
+    for (var p : eqs) {
       xx.add(
           new InteriorLabel<>("equations", p.second, p.first, x -> x.first + " = " + x.second)
               .conv());
@@ -123,7 +123,7 @@ public final class InstExpRaw
   }
 
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     sb.append("literal : " + schema + " {");
 
     if (!imports.isEmpty()) {
@@ -139,7 +139,7 @@ public final class InstExpRaw
       Map<String, Set<String>> n = Util.revS(Util.toMapSafely(gens));
 
       temp = new LinkedList<>();
-      for (Object x : Util.alphabetical(n.keySet())) {
+      for (var x : Util.alphabetical(n.keySet())) {
         temp.add(Util.sep(Util.alphabetical(n.get(x)), " ") + " : " + x);
       }
 
@@ -149,7 +149,7 @@ public final class InstExpRaw
     if (!eqs.isEmpty()) {
       sb.append("\n\tequations");
       temp = new LinkedList<>();
-      for (Pair<RawTerm, RawTerm> sym : Util.alphabetical(eqs)) {
+      for (var sym : Util.alphabetical(eqs)) {
         temp.add(sym.first + " = " + sym.second);
       }
       if (eqs.size() < 9) {
@@ -157,22 +157,22 @@ public final class InstExpRaw
       } else {
         int step = 3;
         int longest = 32;
-        for (String s : temp) {
+        for (var s : temp) {
           if (s.length() > longest) {
             longest = s.length() + 4;
           }
         }
         for (int i = 0; i < temp.size(); i += step) {
-          Formatter formatter = new Formatter(new StringBuilder(), Locale.US);
+          var formatter = new Formatter(new StringBuilder(), Locale.US);
           List<String> args = new LinkedList<>();
           List<String> format = new LinkedList<>();
           for (int j = i; j < Integer.min(temp.size(), i + step); j++) {
             args.add(temp.get(j));
             format.add("%-" + longest + "s");
           }
-          final String formatStr = Util.sep(format, "");
+          final var formatStr = Util.sep(format, "");
           final Object[] formatTgt = args.toArray(new String[0]);
-          final String x = formatter.format(formatStr, formatTgt).toString();
+          final var x = formatter.format(formatStr, formatTgt).toString();
           formatter.close();
           sb.append("\n\t\t" + x);
         }
@@ -183,7 +183,7 @@ public final class InstExpRaw
     if (!options.isEmpty()) {
       sb.append("\n\toptions");
       temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + Util.maybeQuote(sym.getValue()));
       }
 
@@ -210,7 +210,7 @@ public final class InstExpRaw
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpRaw other = (InstExpRaw) obj;
+    var other = (InstExpRaw) obj;
     if (eqs == null) {
       if (other.eqs != null) return false;
     } else if (!eqs.equals(other.eqs)) return false;
@@ -234,7 +234,7 @@ public final class InstExpRaw
   public synchronized Instance<
           String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
       eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> sch = schema.eval(env, isC);
+    var sch = schema.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(sch.collage());
 
     Set<
@@ -244,7 +244,7 @@ public final class InstExpRaw
         eqs0 = new THashSet<>();
 
     for (InstExp<?, ?, ?, ?> k : imports) {
-      Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>> v =
+      var v =
           (Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>>)
               k.eval(env, isC);
       col.addAll(v.collage());
@@ -252,9 +252,9 @@ public final class InstExpRaw
           (a, b) -> eqs0.add(new Pair<>(a, b)));
     }
 
-    for (Pair<String, String> p : gens) {
-      String gen = p.first;
-      String ty = p.second;
+    for (var p : gens) {
+      var gen = p.first;
+      var ty = p.second;
       if (sch.ens.contains((ty))) {
         col.gens().put(gen, (ty));
       } else if (sch.typeSide.tys.contains((ty))) {
@@ -266,12 +266,9 @@ public final class InstExpRaw
       }
     }
 
-    for (Pair<RawTerm, RawTerm> eq : eqs) {
+    for (var eq : eqs) {
       try {
-        Triple<
-                Map<String, Chc<String, String>>,
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>
+        var
             eq0 =
                 RawTerm.infer1x(
                         Collections.emptyMap(), eq.first, eq.second, null, col, "", sch.typeSide.js)
@@ -288,7 +285,7 @@ public final class InstExpRaw
       }
     }
 
-    CqlOptions strat = new CqlOptions(options, env.defaults);
+    var strat = new CqlOptions(options, env.defaults);
 
     boolean interpret_as_algebra = (boolean) strat.getOrDefault(CqlOption.interpret_as_algebra);
     boolean dont_check_closure =
@@ -342,21 +339,21 @@ public final class InstExpRaw
           CqlOptions strat,
           boolean dont_check_closure) {
     @SuppressWarnings({"unchecked"})
-    Map<String, Collection<String>> ens0 =
+    var ens0 =
         (Map<String, Collection<String>>) (Object) Util.newSetsFor(col.getEns());
 
     if (!col.sks().isEmpty()) {
       throw new RuntimeException("Cannot have generating labelled nulls with import_as_theory");
     }
     Map<String, Collection<Null<?>>> tys0 = Util.mk();
-    for (String ty : sch.typeSide.tys) {
+    for (var ty : sch.typeSide.tys) {
       tys0.put(ty, (new THashSet<>()));
     }
     Map<String, Map<String, Map<Fk, String>>> fks0x = new THashMap<>(col.getEns().size(), 2);
     Map<String, Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>>> atts0x =
         new THashMap<>(col.getEns().size(), 2);
 
-    for (String en : sch.ens) {
+    for (var en : sch.ens) {
       Map<String, Map<Fk, String>> fks0 = new THashMap<>(1024, 1);
       Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>> atts0 =
           new THashMap<>(1024, 1);
@@ -364,7 +361,7 @@ public final class InstExpRaw
       atts0x.put(en, atts0);
     }
 
-    for (Entry<String, String> gen : col.gens().entrySet()) {
+    for (var gen : col.gens().entrySet()) {
       ens0.get(gen.getValue()).add(gen.getKey());
       fks0x
           .get(gen.getValue())
@@ -374,29 +371,27 @@ public final class InstExpRaw
           .put(gen.getKey(), new THashMap<>(sch.attsFrom(gen.getValue()).size(), 2));
     }
 
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Term<String, String, Sym, Fk, Att, String, String>>
+    for (var
         e : eqs0) {
-      Term<String, String, Sym, Fk, Att, String, String> lhs = e.first;
-      Term<String, String, Sym, Fk, Att, String, String> rhs = e.second;
+      var lhs = e.first;
+      var rhs = e.second;
       if (rhs.gen() != null && lhs.fk() != null && lhs.arg.gen() != null) {
-        String en = col.gens().get(lhs.arg.gen());
+        var en = col.gens().get(lhs.arg.gen());
         fks0x.get(en).get(lhs.arg.gen()).put(lhs.fk(), rhs.gen());
       } else if (lhs.gen() != null && rhs.fk() != null && rhs.arg.gen() != null) {
-        String en = col.gens().get(rhs.arg.gen());
+        var en = col.gens().get(rhs.arg.gen());
         fks0x.get(en).get(rhs.arg.gen()).put(rhs.fk(), lhs.gen());
       } else if (rhs.obj() != null && lhs.att() != null && lhs.arg.gen() != null) {
-        String en = col.gens().get(lhs.arg.gen());
+        var en = col.gens().get(lhs.arg.gen());
         atts0x.get(en).get(lhs.arg.gen()).put(lhs.att(), Term.Obj(rhs.obj(), rhs.ty()));
       } else if (lhs.obj() != null && rhs.att() != null && rhs.arg.gen() != null) {
-        String en = col.gens().get(rhs.arg.gen());
+        var en = col.gens().get(rhs.arg.gen());
         atts0x.get(en).get(rhs.arg.gen()).put(rhs.att(), Term.Obj(lhs.obj(), lhs.ty()));
       } else if (rhs.sym() != null
           && rhs.args.isEmpty()
           && lhs.att() != null
           && lhs.arg.gen() != null) {
-        String en = col.gens().get(lhs.arg.gen());
+        var en = col.gens().get(lhs.arg.gen());
         atts0x
             .get(en)
             .get(lhs.arg.gen())
@@ -405,7 +400,7 @@ public final class InstExpRaw
           && lhs.args.isEmpty()
           && rhs.att() != null
           && rhs.arg.gen() != null) {
-        String en = col.gens().get(rhs.arg.gen());
+        var en = col.gens().get(rhs.arg.gen());
         atts0x
             .get(en)
             .get(rhs.arg.gen())
@@ -420,9 +415,9 @@ public final class InstExpRaw
       }
     }
 
-    for (Entry<String, String> gen : col.gens().entrySet()) {
-      for (Att att : sch.attsFrom(gen.getValue())) {
-        Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>> zz =
+    for (var gen : col.gens().entrySet()) {
+      for (var att : sch.attsFrom(gen.getValue())) {
+        var zz =
             atts0x.get(gen.getValue()).get(gen.getKey());
         zz.putIfAbsent(att, objectToSk(sch, null, gen.getKey(), att, tys0, null, false, false));
       }
@@ -462,7 +457,7 @@ public final class InstExpRaw
       Map<Null<?>, Term<String, String, Sym, Fk, Att, String, Null<?>>> extraRepr,
       boolean shouldJS,
       boolean errMeansNull) {
-    String ty = sch.atts.get(att).second;
+    var ty = sch.atts.get(att).second;
     if (rhs == null) {
       Null<?> n = new Null<>(Term.Att(att, Term.Gen(x)));
       // extraRepr.put(n, Term.Att(att, Term.Gen(x)));

@@ -27,7 +27,7 @@ final class TinkerpopTestHelpers implements AutoCloseable {
 
   /** A free local port. */
   static int freePort() throws IOException {
-    try (ServerSocket s = new ServerSocket(0)) {
+    try (var s = new ServerSocket(0)) {
       return s.getLocalPort();
     }
   }
@@ -35,13 +35,13 @@ final class TinkerpopTestHelpers implements AutoCloseable {
   /** Starts a server on a free port, with its files in the given folder. */
   static TinkerpopTestHelpers start(Path dir) throws Exception {
     int port = freePort();
-    Path graph = dir.resolve("graph.properties");
+    var graph = dir.resolve("graph.properties");
     Files.writeString(
         graph, "gremlin.graph=org.apache.tinkerpop.gremlin.tinkergraph.structure.TinkerGraph\n");
-    Path init = dir.resolve("init.groovy");
+    var init = dir.resolve("init.groovy");
     Files.writeString(
         init, "def globals = [:]\nglobals << [g : traversal().withEmbedded(graph)]\n");
-    String yaml =
+    var yaml =
         """
         host: localhost
         port: %d
@@ -59,7 +59,7 @@ final class TinkerpopTestHelpers implements AutoCloseable {
             .formatted(port, graph, init);
     // read from memory: Settings.read(String) never closes the file it reads, and on Windows an
     // open file would keep JUnit from deleting the folder
-    GremlinServer server =
+    var server =
         new GremlinServer(
             Settings.read(new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8))));
     server.start().join();

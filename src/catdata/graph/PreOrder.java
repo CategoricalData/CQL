@@ -49,8 +49,8 @@ public class PreOrder<X> {
   private static <X> Set<PreOrder<X>> allTotal2(Collection<X> xs) {
     List<Pair<X, X>> dom = new LinkedList<>();
 
-    for (X x : xs) {
-      for (X y : xs) {
+    for (var x : xs) {
+      for (var y : xs) {
         if (x.equals(y)) {
           continue;
         }
@@ -60,11 +60,11 @@ public class PreOrder<X> {
 
     Set<PreOrder<X>> ret = new THashSet<>();
     Set<Set<Pair<X, X>>> cands = Util.powerSet(dom);
-    for (Set<Pair<X, X>> cand : cands) {
+    for (var cand : cands) {
       PreOrder<X> p = new PreOrder<>();
 
-      for (X x : xs) {
-        for (X y : xs) {
+      for (var x : xs) {
+        for (var y : xs) {
           if (cand.contains(new Pair<>(x, y))) {
             p.add(x, y);
           } else {
@@ -126,9 +126,9 @@ public class PreOrder<X> {
   private boolean trans() {
     Iterable<X> Xs = new IteratorIterable<>(dom());
     boolean changed = false;
-    for (X a : Xs) {
-      for (X b : Xs) {
-        for (X c : Xs) {
+    for (var a : Xs) {
+      for (var b : Xs) {
+        for (var c : Xs) {
           if (gte(a, b) && gte(b, c)) {
             changed = changed | g.add(new Pair<>(a, c));
           }

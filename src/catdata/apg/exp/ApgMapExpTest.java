@@ -51,17 +51,17 @@ class ApgMapExpTest {
 
     @Test
     void depsReturnsSingleton() {
-      Collection<Pair<String, Kind>> deps = new ApgMapExpVar("m1").deps();
+      var deps = new ApgMapExpVar("m1").deps();
       assertEquals(1, deps.size());
-      Pair<String, Kind> dep = deps.iterator().next();
+      var dep = deps.iterator().next();
       assertEquals("m1", dep.first);
       assertEquals(Kind.APG_instance, dep.second);
     }
 
     @Test
     void equalsSameVar() {
-      ApgMapExpVar v1 = new ApgMapExpVar("m");
-      ApgMapExpVar v2 = new ApgMapExpVar("m");
+      var v1 = new ApgMapExpVar("m");
+      var v2 = new ApgMapExpVar("m");
       assertEquals(v1, v2);
       assertEquals(v1.hashCode(), v2.hashCode());
     }
@@ -73,7 +73,7 @@ class ApgMapExpTest {
 
     @Test
     void equalsReflexive() {
-      ApgMapExpVar v = new ApgMapExpVar("m");
+      var v = new ApgMapExpVar("m");
       assertEquals(v, v);
     }
 
@@ -89,13 +89,13 @@ class ApgMapExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       assertThrows(RuntimeException.class, () -> new ApgMapExpVar("missing").type(typing));
     }
 
     @Test
     void typeReturnsPairWhenDefined() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       Pair<ApgSchExp, ApgSchExp> pair = new Pair<>(new ApgSchExpVar("s1"), new ApgSchExpVar("s2"));
       typing.defs.apgmappings.put("m1", pair);
       assertEquals(pair, new ApgMapExpVar("m1").type(typing));
@@ -103,7 +103,7 @@ class ApgMapExpTest {
 
     @Test
     void acceptDelegatesToVisitor() {
-      ApgMapExpVar v = new ApgMapExpVar("m");
+      var v = new ApgMapExpVar("m");
       @SuppressWarnings("unchecked")
       ApgMapExp.ApgMapExpVisitor<String, Void> visitor = mock(ApgMapExp.ApgMapExpVisitor.class);
       v.accept(null, visitor);
@@ -112,7 +112,7 @@ class ApgMapExpTest {
 
     @Test
     void coAcceptDelegatesToCoVisitor() {
-      ApgMapExpVar v = new ApgMapExpVar("m");
+      var v = new ApgMapExpVar("m");
       @SuppressWarnings("unchecked")
       ApgMapExp.ApgMapExpCoVisitor<String, Void> coVisitor =
           mock(ApgMapExp.ApgMapExpCoVisitor.class);
@@ -133,17 +133,17 @@ class ApgMapExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgMapExpVar h1 = new ApgMapExpVar("m1");
-      ApgMapExpVar h2 = new ApgMapExpVar("m2");
-      ApgMapExpCompose compose = new ApgMapExpCompose(h1, h2);
+      var h1 = new ApgMapExpVar("m1");
+      var h2 = new ApgMapExpVar("m2");
+      var compose = new ApgMapExpCompose(h1, h2);
       assertEquals(h1, compose.h1);
       assertEquals(h2, compose.h2);
     }
 
     @Test
     void equalsSame() {
-      ApgMapExpCompose c1 = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
-      ApgMapExpCompose c2 = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
+      var c1 = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
+      var c2 = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
       assertEquals(c1, c2);
       assertEquals(c1.hashCode(), c2.hashCode());
     }
@@ -157,20 +157,20 @@ class ApgMapExpTest {
 
     @Test
     void toStringContainsSemicolon() {
-      String s = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b")).toString();
+      var s = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b")).toString();
       assertTrue(s.contains(";"));
     }
 
     @Test
     void depsUnionsBoth() {
-      ApgMapExpCompose compose = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
+      var compose = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
       assertEquals(2, compose.deps().size());
     }
 
     @Test
     void acceptReturnsNull() {
       // ApgMapExpCompose.accept returns null (commented-out delegation)
-      ApgMapExpCompose compose = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
+      var compose = new ApgMapExpCompose(new ApgMapExpVar("a"), new ApgMapExpVar("b"));
       @SuppressWarnings("unchecked")
       ApgMapExp.ApgMapExpVisitor<String, Void> visitor = mock(ApgMapExp.ApgMapExpVisitor.class);
       assertNull(compose.accept(null, visitor));
@@ -178,30 +178,30 @@ class ApgMapExpTest {
 
     @Test
     void typeThrowsOnIntermediateMismatch() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("s2", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("s3", new ApgTyExpVar("ts"));
       typing.defs.apgmappings.put("m1", new Pair<>(new ApgSchExpVar("s1"), new ApgSchExpVar("s2")));
       typing.defs.apgmappings.put("m2", new Pair<>(new ApgSchExpVar("s3"), new ApgSchExpVar("s1")));
-      ApgMapExpCompose compose =
+      var compose =
           new ApgMapExpCompose(new ApgMapExpVar("m1"), new ApgMapExpVar("m2"));
       assertThrows(RuntimeException.class, () -> compose.type(typing));
     }
 
     @Test
     void typeSucceedsOnMatchingIntermediate() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("s2", new ApgTyExpVar("ts"));
       typing.defs.apgschemas.put("s3", new ApgTyExpVar("ts"));
       typing.defs.apgmappings.put("m1", new Pair<>(new ApgSchExpVar("s1"), new ApgSchExpVar("s2")));
       typing.defs.apgmappings.put("m2", new Pair<>(new ApgSchExpVar("s2"), new ApgSchExpVar("s3")));
-      ApgMapExpCompose compose =
+      var compose =
           new ApgMapExpCompose(new ApgMapExpVar("m1"), new ApgMapExpVar("m2"));
-      Pair<ApgSchExp, ApgSchExp> result = compose.type(typing);
+      var result = compose.type(typing);
       assertEquals(new ApgSchExpVar("s1"), result.first);
       assertEquals(new ApgSchExpVar("s3"), result.second);
     }
@@ -229,12 +229,12 @@ class ApgMapExpTest {
         """;
 
     private String error(String body) throws Exception {
-      String program =
+      var program =
           SCHEMAS
               + "apg_mapping F = literal : S -> T { labels sLbl -> lambda v: label tLbl. "
               + body
               + " }\n";
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.exn == null ? "" : d.env.exn.getMessage();
@@ -261,7 +261,7 @@ class ApgMapExpTest {
           "(ssn: 0@Nat, name: .age(!tLbl(v)), age: foo(.name(!tLbl(v))))|Not a UDF: foo"
         })
     void reportsTheRuleThatTheLambdaBreaks(String body, String message) throws Exception {
-      String msg = error(body);
+      var msg = error(body);
       assertTrue(msg.contains(message), msg);
     }
 
@@ -283,7 +283,7 @@ class ApgMapExpTest {
   class TermsSharedAcrossPrograms {
 
     private String program(String other) {
-      String sum = "<hcA: base Str + " + other + ">";
+      var sum = "<hcA: base Str + " + other + ">";
       return """
           apg_typeside Ty = literal { types Str -> "java.lang.String" "x => x"
             Nat -> "java.lang.Integer" "parseInt" }
@@ -295,7 +295,7 @@ class ApgMapExpTest {
     }
 
     private String error(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.exn == null ? "" : d.env.exn.getMessage();
@@ -304,7 +304,7 @@ class ApgMapExpTest {
     @Test
     void checksAnInjectionAgainstTheSumOfAnEarlierProgram() throws Exception {
       assertEquals("", error(program("hcB: base Nat")));
-      String msg = error(program("hcC: base Str"));
+      var msg = error(program("hcC: base Str"));
       assertTrue(msg.contains("Term <hcA:!hcLbl(v)> has type <"), msg);
       assertTrue(msg.contains("hcB:Nat"), msg);
     }
@@ -349,7 +349,7 @@ class ApgMapExpTest {
           ".a((a: 0@Nat, a: 1@Nat))|Duplicate field: a"
         })
     void reportsTheRuleThatTheLambdaBreaks(String body, String message) throws Exception {
-      String msg = error(body);
+      var msg = error(body);
       assertTrue(msg.contains(message), msg);
     }
 
@@ -365,8 +365,8 @@ class ApgMapExpTest {
     /** The message for an injection of the wrong type has no space after the injected term. */
     @Test
     void checksTheAnnotationOfAnInjection() throws Exception {
-      String cases = " where age -> lambda x. x name -> lambda y. 0@Nat : base Nat";
-      String msg = error("case <age: x@Str> : " + SUM + cases);
+      var cases = " where age -> lambda x. x name -> lambda y. 0@Nat : base Nat";
+      var msg = error("case <age: x@Str> : " + SUM + cases);
       assertTrue(msg.contains("xhas type Str and not Nat as expected."), msg);
       ApgExpTestHelpers.assertContainsOneOf(
           error("case <zz: 0@Nat> : " + SUM + cases),

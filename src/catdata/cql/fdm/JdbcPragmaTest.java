@@ -41,9 +41,9 @@ class JdbcPragmaTest {
 
     /** Runs the statements on an H2 memory database kept open until the test drops it. */
     private String run(String db, List<String> sqls) throws SQLException {
-      String url = "jdbc:h2:mem:" + db + ";DB_CLOSE_DELAY=-1";
-      try (Connection c = DriverManager.getConnection(url);
-          Statement s = c.createStatement()) {
+      var url = "jdbc:h2:mem:" + db + ";DB_CLOSE_DELAY=-1";
+      try (var c = DriverManager.getConnection(url);
+          var s = c.createStatement()) {
         try {
           var pragma = new JdbcPragma(url, sqls);
           pragma.execute();
@@ -56,7 +56,7 @@ class JdbcPragmaTest {
 
     @Test
     void reportsUpdatesAndResults() throws SQLException {
-      String out =
+      var out =
           run(
               "jdbcpragma_ok",
               List.of("create table t (x int)", "insert into t values (1)", "select * from t"));

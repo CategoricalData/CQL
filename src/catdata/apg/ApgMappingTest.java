@@ -168,7 +168,7 @@ class ApgMappingTest {
       assertEquals(1, map(str("a")).size());
       assertEquals(
           "Encountered primitive value a at non-type Foo", error(ApgTerm.ApgTermV("a", "Foo")));
-      String msg = error(ApgTerm.ApgTermV(5, "Str"));
+      var msg = error(ApgTerm.ApgTermV(5, "Str"));
       assertTrue(msg.startsWith("Primitive value 5 is not of type "), msg);
       assertTrue(msg.endsWith(", is Integer"), msg);
       assertEquals("Unbound variable: w", error(v("w")));
@@ -192,7 +192,7 @@ class ApgMappingTest {
       assertEquals("In !nope(v), nope is not a target label.", error(deref("nope", v("v"))));
       assertEquals("In !User(v), User given argument of type name", error(deref("User", v("v"))));
       assertEquals("In .x(v) cannot project x from null of type name", error(field("x", v("v"))));
-      String msg = error(field("zz", deref("name", v("v"))));
+      var msg = error(field("zz", deref("name", v("v"))));
       assertTrue(msg.startsWith("In .zz(!name(v)) cannot project zz from null of type ("), msg);
     }
 
@@ -201,7 +201,7 @@ class ApgMappingTest {
       assertEquals(
           "In <z:inj-z> label z not found in [a]",
           error(ApgTerm.ApgTermInj("z", str("inj-z"), onlyStr)));
-      String msg = error(ApgTerm.ApgTermInj("b", str("inj-b"), strOrNat));
+      var msg = error(ApgTerm.ApgTermInj("b", str("inj-b"), strOrNat));
       assertEquals(
           "In <b:inj-b> type of label for b, namely, Nat is not equal to Str, as expected.", msg);
     }
@@ -214,7 +214,7 @@ class ApgMappingTest {
       assertThrows(
           NullPointerException.class, () -> map(ApgTerm.ApgTermInj("a", str("no-sum-2"), STR)));
       ApgTy<String> product = ApgTy.ApgTyP(true, Map.of("a", STR));
-      String msg = error(ApgTerm.ApgTermInj("a", str("no-sum-3"), product));
+      var msg = error(ApgTerm.ApgTermInj("a", str("no-sum-3"), product));
       assertEquals("In <a:no-sum-3> label a not found in [a]", msg);
     }
 
@@ -229,7 +229,7 @@ class ApgMappingTest {
       assertEquals(
           "Set of cases [b] not the same as variants in type: [a]",
           error(ApgTerm.ApgTermCase(a, Map.of("b", new Pair<>("x", v("x"))), STR)));
-      String msg = error(ApgTerm.ApgTermCase(a, Map.of("a", new Pair<>("v", str("t"))), STR));
+      var msg = error(ApgTerm.ApgTermCase(a, Map.of("a", new Pair<>("v", str("t"))), STR));
       assertTrue(msg.startsWith("Duplicate bound variable: v in case "), msg);
       assertEquals(
           "Type for branch a is Str and not Nat as expected.",
@@ -266,7 +266,7 @@ class ApgMappingTest {
                               "up", field("boss", deref("P", v("v"))),
                               "nm", field("name", deref("P", v("v"))))))));
       Map<String, Pair<String, ApgTerm<String, String>>> es = new HashMap<>();
-      for (String[] p : new String[][] {{"p1", "A"}, {"p2", "B"}}) {
+      for (var p : new String[][] {{"p1", "A"}, {"p2", "B"}}) {
         es.put(
             p[0],
             new Pair<>(

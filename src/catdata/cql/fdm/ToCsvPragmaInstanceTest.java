@@ -37,7 +37,7 @@ class ToCsvPragmaInstanceTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance()
       throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
     d.start();
     return d.env.defs.insts.get("I");
   }
@@ -69,7 +69,7 @@ class ToCsvPragmaInstanceTest {
     void writesAFileWithAHeaderForEachEntityWithRows() throws Exception {
       var p = export(dir, Map.of());
       p.execute();
-      String a = read(dir.resolve("A.csv"));
+      var a = read(dir.resolve("A.csv"));
       assertTrue(a.startsWith("id,n"), a);
       assertTrue(a.contains(",hello"), a);
       assertEquals(3, a.lines().count());
@@ -103,10 +103,10 @@ class ToCsvPragmaInstanceTest {
 
     @Test
     void createsAMissingDirectoryAndReplacesAFile() throws Exception {
-      Path missing = dir.resolve("new");
+      var missing = dir.resolve("new");
       export(missing, Map.of()).execute();
       assertTrue(Files.exists(missing.resolve("A.csv")));
-      Path file = Files.writeString(dir.resolve("plain"), "x");
+      var file = Files.writeString(dir.resolve("plain"), "x");
       export(file, Map.of()).execute();
       assertTrue(Files.isDirectory(file));
       assertTrue(Files.exists(file.resolve("A.csv")));
@@ -121,7 +121,7 @@ class ToCsvPragmaInstanceTest {
       options.put("emit_nulls", "true");
       options.put("csv_row_sort_order", "A.n");
       export(dir, options).execute();
-      String a = read(dir.resolve("A.txt"));
+      var a = read(dir.resolve("A.txt"));
       assertTrue(a.startsWith("﻿n"), a);
       assertTrue(a.contains("?0"), a);
       assertTrue(a.contains("hello"), a);

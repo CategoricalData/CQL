@@ -91,7 +91,7 @@ class QueryExpForeignKeysTest {
   /** Whether every row agrees, on two columns, with the row its foreign key reaches. */
   private static <X, Y> boolean agree(
       Algebra<String, String, Sym, Fk, Att, ?, ?, X, Y> alg, Fk fk, String to, String a, String b) {
-    for (X x : alg.en(fk.en)) {
+    for (var x : alg.en(fk.en)) {
       if (!alg.att(Att.Att(fk.en, a), x).equals(alg.att(Att.Att(to, b), alg.fk(fk, x)))) {
         return false;
       }
@@ -103,9 +103,9 @@ class QueryExpForeignKeysTest {
   private static <X, Y> Set<List<String>> rows(
       Algebra<String, String, Sym, Fk, Att, ?, ?, X, Y> alg, String en, String... atts) {
     Set<List<String>> rows = new HashSet<>();
-    for (X x : alg.en(en)) {
+    for (var x : alg.en(en)) {
       List<String> row = new ArrayList<>(atts.length);
-      for (String att : atts) {
+      for (var att : atts) {
         row.add(alg.att(Att.Att(en, att), x).toString());
       }
       rows.add(row);
@@ -116,7 +116,7 @@ class QueryExpForeignKeysTest {
   /** The one variable of a block that ranges over the entity. */
   private static String onlyOf(Map<String, String> gens, String en) {
     List<String> vs = new ArrayList<>();
-    for (Map.Entry<String, String> e : gens.entrySet()) {
+    for (var e : gens.entrySet()) {
       if (e.getValue().equals(en)) {
         vs.add(e.getKey());
       }
@@ -167,9 +167,9 @@ class QueryExpForeignKeysTest {
   /** Whether each row of A reaches one row of D by both of its paths. */
   private static <X, Y> boolean bothPathsMeet(
       Algebra<String, String, Sym, Fk, Att, ?, ?, X, Y> alg) {
-    for (X x : alg.en("A")) {
-      X viaB = alg.fk(Fk.Fk("B", "bd"), alg.fk(Fk.Fk("A", "ab"), x));
-      X viaC = alg.fk(Fk.Fk("C", "cd"), alg.fk(Fk.Fk("A", "ac"), x));
+    for (var x : alg.en("A")) {
+      var viaB = alg.fk(Fk.Fk("B", "bd"), alg.fk(Fk.Fk("A", "ab"), x));
+      var viaC = alg.fk(Fk.Fk("C", "cd"), alg.fk(Fk.Fk("A", "ac"), x));
       if (!viaB.equals(viaC)) {
         return false;
       }
@@ -208,7 +208,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void givesTwoRowsWhenTheColumnsOnTheRightAreNotAKey() throws Exception {
-      String program =
+      var program =
           PROGRAM
               .replace("u1 u2 : Unit", "u1 u2 u3 : Unit")
               .replace(
@@ -223,15 +223,15 @@ class QueryExpForeignKeysTest {
     void joinsEveryRowAForeignKeyReachesInTurn() throws Exception {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
           ExpTestHelpers.eval(PROGRAM, "Q", Kind.QUERY);
-      Map<String, String> observed = q.ens.get("Observed").gens;
+      var observed = q.ens.get("Observed").gens;
       assertEquals(5, observed.size());
       assertEquals(
           Set.of("Observed", "Record", "Unit", "Habitat", "Label"), Set.copyOf(observed.values()));
-      Map<String, String> record = q.ens.get("Record").gens;
+      var record = q.ens.get("Record").gens;
       assertEquals(3, record.size());
       assertEquals(1, q.ens.get("Unit").gens.size());
-      for (String v : record.keySet()) {
-        String w =
+      for (var v : record.keySet()) {
+        var w =
             q.fks.get(Fk.Fk("Observed", "seen_rec")).gens().apply(v, record.get(v)).toString();
         assertEquals(record.get(v), observed.get(w), v + " -> " + w);
       }
@@ -254,7 +254,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void followsAPathOfForeignKeysAfterADelta() throws Exception {
-      String program =
+      var program =
           PROGRAM
               + """
               schema Small = literal : sql {
@@ -278,7 +278,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void rejectsACycle() throws Exception {
-      String program =
+      var program =
           SOURCES
               + """
               query Q = foreign_keys S {
@@ -286,21 +286,21 @@ class QueryExpForeignKeysTest {
                 unit_rec : Unit -> Record where u_code = c_unit
               }
               """;
-      String e = ExpTestHelpers.error(program);
+      var e = ExpTestHelpers.error(program);
       assertTrue(e.contains("form a cycle, Record -> Unit -> Record."), e);
     }
 
     @Test
     void rejectsAForeignKeyToItsOwnEntity() throws Exception {
-      String program =
+      var program =
           SOURCES + "query Q = foreign_keys S { prev : Record -> Record where c_unit = c_class }\n";
-      String e = ExpTestHelpers.error(program);
+      var e = ExpTestHelpers.error(program);
       assertTrue(e.contains("form a cycle, Record -> Record."), e);
     }
 
     @Test
     void rejectsWhatIsNotInTheSchema() throws Exception {
-      String e =
+      var e =
           ExpTestHelpers.error(
               SOURCES + "query Q = foreign_keys S { f : Record -> Place where c_unit = u_code }\n");
       assertTrue(e.contains("in f, Place is not an entity of S."), e);
@@ -316,7 +316,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void rejectsColumnsOfDifferentTypes() throws Exception {
-      String program =
+      var program =
           """
           schema S = literal : sql {
             entities A B
@@ -324,13 +324,13 @@ class QueryExpForeignKeysTest {
           }
           query Q = foreign_keys S { f : A -> B where a = b }
           """;
-      String e = ExpTestHelpers.error(program);
+      var e = ExpTestHelpers.error(program);
       assertTrue(e.contains("in f, A.a is of type String and B.b of type Integer."), e);
     }
 
     @Test
     void rejectsASchemaThatIsNotOfAttributesOnly() throws Exception {
-      String e =
+      var e =
           ExpTestHelpers.error(
               """
               schema S = literal : sql {
@@ -356,7 +356,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void rejectsAForeignKeyDeclaredTwiceForOneEntityWhenTyped() {
-      String program =
+      var program =
           SOURCES
               + """
               query Q = foreign_keys S {
@@ -372,7 +372,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void rejectsADeclarationWithNoColumns() {
-      QueryExpForeignKeys q =
+      var q =
           new QueryExpForeignKeys(
               new SchExpVar("S"),
               List.of(new QueryExpForeignKeys.Key("f", "A", "B", List.of())),
@@ -384,7 +384,7 @@ class QueryExpForeignKeysTest {
     /** A -> B -> D and A -> C -> D: two paths from A to D, so two variables of D in A's block. */
     @Test
     void givesABlockAVariableForEachPathOfADiamond() throws Exception {
-      String program =
+      var program =
           """
           schema S = literal : sql {
             entities A B C D
@@ -412,16 +412,16 @@ class QueryExpForeignKeysTest {
           """;
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
           ExpTestHelpers.eval(program, "Q", Kind.QUERY);
-      Map<String, String> a = q.ens.get("A").gens;
+      var a = q.ens.get("A").gens;
       assertEquals(5, a.size());
       assertEquals(2, a.values().stream().filter("D"::equals).count());
-      String viaB =
+      var viaB =
           q.fks
               .get(Fk.Fk("A", "ab"))
               .gens()
               .apply(onlyOf(q.ens.get("B").gens, "D"), "D")
               .toString();
-      String viaC =
+      var viaC =
           q.fks
               .get(Fk.Fk("A", "ac"))
               .gens()
@@ -437,7 +437,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void letsTwoEntitiesNameAForeignKeyAlike() throws Exception {
-      String program =
+      var program =
           SOURCES
               + """
               query Q = foreign_keys S {
@@ -459,7 +459,7 @@ class QueryExpForeignKeysTest {
 
     @Test
     void rejectsAForeignKeyNamedLikeAnAttributeOfItsEntity() throws Exception {
-      String e =
+      var e =
           ExpTestHelpers.error(
               SOURCES
                   + "query Q = foreign_keys S { c_unit : Record -> Unit where c_unit = u_code }\n");
@@ -472,7 +472,7 @@ class QueryExpForeignKeysTest {
      */
     @Test
     void unfoldsALoopThatAnEquationMakesFinite() throws Exception {
-      String program =
+      var program =
           STEPS
               + """
               query Q = foreign_keys S {
@@ -495,7 +495,7 @@ class QueryExpForeignKeysTest {
     /** With the two ways declared equal, the block of A has one variable of D, not two. */
     @Test
     void givesACommutingDiamondOneVariableOfD() throws Exception {
-      String program =
+      var program =
           DIAMOND
               + """
               query Q = foreign_keys S {
@@ -509,7 +509,7 @@ class QueryExpForeignKeysTest {
               """;
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
           ExpTestHelpers.eval(program, "Q", Kind.QUERY);
-      Map<String, String> a = q.ens.get("A").gens;
+      var a = q.ens.get("A").gens;
       assertEquals(4, a.size());
       assertEquals(1, a.values().stream().filter("D"::equals).count());
       // a2 reaches d1 through B and d2 through C, so it breaks the equation and is left out
@@ -522,7 +522,7 @@ class QueryExpForeignKeysTest {
     /** Each block has one variable for each path the target schema counts up to its equations. */
     @Test
     void hasAVariableForEachPathTheSchemaCounts() throws Exception {
-      for (String program :
+      for (var program :
           List.of(
               STEPS
                   + """
@@ -544,7 +544,7 @@ class QueryExpForeignKeysTest {
               PROGRAM)) {
         Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
             ExpTestHelpers.eval(program, "Q", Kind.QUERY);
-        for (String en : q.dst.ens) {
+        for (var en : q.dst.ens) {
           assertEquals(q.dst.pathsFrom(en).size(), q.ens.get(en).gens.size(), en);
         }
       }
@@ -553,7 +553,7 @@ class QueryExpForeignKeysTest {
     /** Two loops that commute have infinitely many paths: it runs until the timeout. */
     @Test
     void runsUntilTheTimeoutWhenItsEquationsLeaveTheLoopsInfinite() throws Exception {
-      String program =
+      var program =
           STEPS
               + """
               query Q = foreign_keys S {
@@ -563,20 +563,20 @@ class QueryExpForeignKeysTest {
                 options timeout = 2
               }
               """;
-      String e = ExpTestHelpers.error(program);
+      var e = ExpTestHelpers.error(program);
       assertTrue(e.contains("Timeout after 2 seconds."), e);
     }
 
     @Test
     void rejectsAPathEquationItCannotRead() throws Exception {
-      String keys =
+      var keys =
           """
             ab : A -> B where a_b = b_key
             ac : A -> C where a_c = c_key
             bd : B -> D where b_d = d_key
             cd : C -> D where c_d = d_key
           """;
-      String e =
+      var e =
           ExpTestHelpers.error(
               DIAMOND + "query Q = foreign_keys S {" + keys + "path_equations E.ab = E.ac }\n");
       assertTrue(e.contains("in the path equation E.ab = E.ac, E is not an entity of S."), e);
@@ -609,8 +609,8 @@ class QueryExpForeignKeysTest {
     void writesANeo4jScriptThatKeepsItsResult() throws Exception {
       Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
           ExpTestHelpers.eval(PROGRAM, "Q", Kind.QUERY);
-      String c = q.toCypher();
-      for (String en : List.of("Unit", "Habitat", "Record", "Observed", "Label")) {
+      var c = q.toCypher();
+      for (var en : List.of("Unit", "Habitat", "Record", "Observed", "Label")) {
         assertTrue(c.contains("MERGE (n:src_" + en + " {"), c);
         assertTrue(c.contains("MATCH (n: src_" + en + ") DETACH DELETE n;"), c);
         assertFalse(c.contains("MATCH (n: " + en + ") DETACH DELETE n;"), c);
@@ -621,7 +621,7 @@ class QueryExpForeignKeysTest {
     @Test
     void isTypedFromTheSchemaToTheSchemaWithTheForeignKeys() throws Exception {
       QueryExpForeignKeys q = ExpTestHelpers.exp(PROGRAM, "Q");
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new SchExpVar("S"), q.cod()), q.type(g));
       assertTrue(g.eq(q.cod(), new SchExpInst<>(new InstExpVar("J"))));
     }
@@ -635,12 +635,12 @@ class QueryExpForeignKeysTest {
       assertEquals(
           "foreign_keys S {\n\tf : A -> B where a = b\n\tg : B -> C where b1 = c1 b2 = c2\n}",
           exp.toString());
-      QueryExpForeignKeys withOptions =
+      var withOptions =
           exp("S", List.of(new Pair<>("timeout", "5")), key("f", "A", "B", "a", "b"));
       assertEquals(
           "foreign_keys S {\n\tf : A -> B where a = b\n\toptions\n\t\ttimeout = 5\n}",
           withOptions.toString());
-      QueryExpForeignKeys withEquations =
+      var withEquations =
           new QueryExpForeignKeys(
               new SchExpVar("S"),
               List.of(key("f", "A", "A", "a", "b")),
@@ -650,7 +650,7 @@ class QueryExpForeignKeysTest {
           "foreign_keys S {\n\tf : A -> A where a = b\n\tpath_equations\n\t\tA.f.f = A.f"
               + "\n\toptions\n\t\ttimeout = 5\n}",
           withEquations.toString());
-      for (QueryExpForeignKeys e : List.of(exp, withOptions, withEquations)) {
+      for (var e : List.of(exp, withOptions, withEquations)) {
         assertEquals(e, ExpTestHelpers.exp("query Q = " + e, "Q"));
       }
     }
@@ -669,8 +669,8 @@ class QueryExpForeignKeysTest {
 
     @Test
     void equalityComparesTheSchemaTheForeignKeysTheEquationsAndTheOptions() {
-      QueryExpForeignKeys.Key f = key("f", "A", "B", "a", "b");
-      QueryExpForeignKeys.Key g = key("g", "B", "C", "b1", "c1", "b2", "c2");
+      var f = key("f", "A", "B", "a", "b");
+      var g = key("g", "B", "C", "b1", "c1", "b2", "c2");
       assertEquals(exp, exp);
       assertEquals(exp, exp("S", List.of(), f, g));
       assertEquals(exp.hashCode(), exp("S", List.of(), f, g).hashCode());

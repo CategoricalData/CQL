@@ -96,7 +96,7 @@ public class CoEvalEvalCoUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
 
     gens =
         (gen, t) -> {
-          Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> x = gen.second.get(gen.first);
+          var x = gen.second.get(gen.first);
           if (x.left) {
             return I.algebra().repr(t, x.l);
           }
@@ -107,7 +107,7 @@ public class CoEvalEvalCoUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk
           if (!y.left) {
             return I.reprT(Term.Sk(y.r));
           }
-          Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> z = y.l.second.get(y.l.first);
+          var z = y.l.second.get(y.l.first);
           if (!z.left) {
             return z.r;
           }

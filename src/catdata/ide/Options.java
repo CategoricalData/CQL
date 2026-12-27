@@ -21,11 +21,11 @@ public abstract class Options implements Serializable {
   public abstract int size();
 
   protected static JPanel wrap(JTextField f) {
-    GridBagConstraints c1 = new GridBagConstraints();
+    var c1 = new GridBagConstraints();
     c1.weightx = 1.0;
     c1.fill = GridBagConstraints.HORIZONTAL;
 
-    JPanel p1 = new JPanel(new GridBagLayout());
+    var p1 = new JPanel(new GridBagLayout());
     p1.add(f, c1);
     return p1;
   }

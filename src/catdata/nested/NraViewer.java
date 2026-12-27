@@ -156,9 +156,9 @@ public class NraViewer {
 
     @Override
     public String toString() {
-      String ret = "";
+      var ret = "";
       boolean first = true;
-      for (Entry<String, Optional<NRel>> e : t.entrySet()) {
+      for (var e : t.entrySet()) {
         if (!first) {
           ret += ", ";
         }
@@ -173,7 +173,7 @@ public class NraViewer {
   }
 
   private Triple<String, Component, Component> translate(String in) {
-    Pair<NRel, Object> p = program(in);
+    var p = program(in);
 
     return new Triple<>("OK", conv(p.first, p.second), disp(shred(p.first, (Set<Map>) p.second)));
   }
@@ -181,23 +181,23 @@ public class NraViewer {
   private Component disp(Map<NRel, Set<Map>> O) {
     int n = (int) Math.ceil(Math.sqrt(O.size()));
 
-    JPanel ret = new JPanel(new GridLayout(n, n));
+    var ret = new JPanel(new GridLayout(n, n));
 
-    for (Entry<NRel, Set<Map>> e : O.entrySet()) {
-      Set<Map> s = e.getValue();
-      NRel t = e.getKey();
-      Object[] colNames = new Object[t.t.size()];
-      Object[][] rowData = new Object[s.size()][t.t.size()];
+    for (var e : O.entrySet()) {
+      var s = e.getValue();
+      var t = e.getKey();
+      var colNames = new Object[t.t.size()];
+      var rowData = new Object[s.size()][t.t.size()];
 
       int col = 0;
-      for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
+      for (var k : t.t.entrySet()) {
         colNames[col++] = k.getKey();
       }
 
       int r = 0;
       for (Map<String, Object> o : s) {
         col = 0;
-        for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
+        for (var k : t.t.entrySet()) {
           if (k.getValue().isPresent()) {
             throw new RuntimeException("Not totally shredded");
           }
@@ -205,7 +205,7 @@ public class NraViewer {
         }
         r++;
       }
-      JPanel tbl =
+      var tbl =
           GuiUtil.makeTable(
               BorderFactory.createEtchedBorder(),
               e.getKey().toString(),
@@ -225,7 +225,7 @@ public class NraViewer {
     int[] ref = new int[] {0};
     while (true) {
       Map<NRel, Set<Map>> ret2 = new HashMap<>();
-      for (Entry<NRel, Set<Map>> e : ret.entrySet()) {
+      for (var e : ret.entrySet()) {
         ret2.putAll(unnest(e.getKey(), e.getValue(), ref));
       }
       if (ret2.size() == ret.size()) {
@@ -238,8 +238,8 @@ public class NraViewer {
   private static <X, Y> Set<Pair<X, Y>> unnest1(Map<X, Set<Y>> s) {
     Set<Pair<X, Y>> ret = new HashSet<>();
 
-    for (Entry<X, Set<Y>> x : s.entrySet()) {
-      for (Y y : x.getValue()) {
+    for (var x : s.entrySet()) {
+      for (var y : x.getValue()) {
         ret.add(new Pair<>(x.getKey(), y));
       }
     }
@@ -251,11 +251,11 @@ public class NraViewer {
     Set<Map> ret = new HashSet<>();
     Map<NRel, Map<Integer, Set<Map>>> temp = new HashMap<>();
     Map<String, Optional<NRel>> nw = new HashMap<>();
-    for (Map m : s) {
+    for (var m : s) {
       Map n = new HashMap<>();
-      for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
+      for (var k : t.t.entrySet()) {
         if (k.getValue().isPresent()) {
-          Map<Integer, Set<Map>> u =
+          var u =
               temp.computeIfAbsent(k.getValue().get(), k1 -> new HashMap<>());
           int z = ref[0]++;
           // tempX.put(m, z);
@@ -271,14 +271,14 @@ public class NraViewer {
     }
 
     Map<NRel, Set<Pair<Integer, Map>>> temp2 = new HashMap<>();
-    for (Entry<NRel, Map<Integer, Set<Map>>> k : temp.entrySet()) {
+    for (var k : temp.entrySet()) {
       Set<Pair<Integer, Map>> w = unnest1(k.getValue());
       temp2.put(k.getKey(), w);
     }
 
     Map<NRel, Set<Map>> retX = new HashMap<>();
     retX.put(new NRel(nw), ret);
-    for (Entry<NRel, Set<Pair<Integer, Map>>> e : temp2.entrySet()) {
+    for (var e : temp2.entrySet()) {
       Map vvv = new HashMap<>(e.getKey().t);
       vvv.put("ID", Optional.empty());
       retX.put(new NRel(vvv), conv1(e.getValue()));
@@ -289,7 +289,7 @@ public class NraViewer {
 
   private static Set<Map> conv1(Set<Pair<Integer, Map>> set) {
     Set<Map> ret = new HashSet<>();
-    for (Pair<Integer, Map> e : set) {
+    for (var e : set) {
       Map n = new HashMap<>();
       n.put("ID", e.first.toString());
       n.putAll(e.second);
@@ -299,20 +299,20 @@ public class NraViewer {
   }
 
   private Component conv(NRel t, Object i) {
-    Set<Map<String, Object>> s = (Set<Map<String, Object>>) i;
+    var s = (Set<Map<String, Object>>) i;
 
-    Object[] colNames = new Object[t.t.size()];
-    Object[][] rowData = new Object[s.size()][t.t.size()];
+    var colNames = new Object[t.t.size()];
+    var rowData = new Object[s.size()][t.t.size()];
 
     int col = 0;
-    for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
+    for (var k : t.t.entrySet()) {
       colNames[col++] = k.getKey();
     }
 
     int r = 0;
-    for (Map<String, Object> o : s) {
+    for (var o : s) {
       col = 0;
-      for (Entry<String, Optional<NRel>> k : t.t.entrySet()) {
+      for (var k : t.t.entrySet()) {
         rowData[r][col++] =
             !k.getValue().isPresent()
                 ? new JLabel((String) o.get(k.getKey()))
@@ -331,7 +331,7 @@ public class NraViewer {
 
           @Override
           public Dimension getPreferredScrollableViewportSize() {
-            Dimension d = getPreferredSize();
+            var d = getPreferredSize();
             return new Dimension(d.width, d.height);
           }
         };
@@ -341,7 +341,7 @@ public class NraViewer {
     // tbl.setDefaultRenderer(JLabel.class, jTableCellRenderer);
     // tbl.setDefaultRenderer(JTable.class, jTableCellRenderer);
 
-    TableColumnModel tcm = tbl.getColumnModel();
+    var tcm = tbl.getColumnModel();
     for (int it = 0; it < tcm.getColumnCount(); it++) {
       tcm.getColumn(it).setCellRenderer(jTableCellRenderer);
     }
@@ -353,14 +353,14 @@ public class NraViewer {
   }
 
   public NraViewer() {
-    CodeTextPanel input =
+    var input =
         new CodeTextPanel(BorderFactory.createEtchedBorder(), "Input schema and instance", "");
-    CodeTextPanel output = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Response", "");
+    var output = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Response", "");
 
     // JButton jdbcButton = new JButton("Load using JDBC");
     // JButton runButton = new JButton("Run " + kind());
-    JButton transButton = new JButton("Shred");
-    JButton helpButton = new JButton("Help");
+    var transButton = new JButton("Shred");
+    var helpButton = new JButton("Help");
     // JButton runButton2 = new JButton("Run FQL");
     // JCheckBox jdbcBox = new JCheckBox("Run using JDBC");
     // JLabel lbl = new JLabel("Suffix (optional):", JLabel.RIGHT);
@@ -377,12 +377,12 @@ public class NraViewer {
     transButton.addActionListener(
         (ActionEvent e) -> {
           try {
-            Triple<String, Component, Component> p = translate(input.getText());
+            var p = translate(input.getText());
             output.setText(p.first);
 
-            JPanel pan = new JPanel(new GridLayout(1, 1));
+            var pan = new JPanel(new GridLayout(1, 1));
             pan.add(p.second);
-            JFrame f = new JFrame("NR Shredder Input");
+            var f = new JFrame("NR Shredder Input");
             f.setContentPane(pan);
             f.pack();
             f.setSize(new Dimension(600, 500));
@@ -406,28 +406,28 @@ public class NraViewer {
 
     helpButton.addActionListener(
         (ActionEvent e) -> {
-          JTextArea jta = new JTextArea(help);
+          var jta = new JTextArea(help);
           jta.setWrapStyleWord(true);
           // jta.setEditable(false);
           jta.setLineWrap(true);
-          JScrollPane p =
+          var p =
               new JScrollPane(
                   jta,
                   ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                   ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
           p.setPreferredSize(new Dimension(300, 200));
 
-          JOptionPane pane = new JOptionPane(p);
+          var pane = new JOptionPane(p);
           // Configure via set methods
-          JDialog dialog = pane.createDialog(null, "Help on NR shredder");
+          var dialog = pane.createDialog(null, "Help on NR shredder");
           dialog.setModal(false);
           dialog.setVisible(true);
           dialog.setResizable(true);
         });
 
-    JPanel p = new JPanel(new BorderLayout());
+    var p = new JPanel(new BorderLayout());
 
-    JSplitPane jsp = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+    var jsp = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
     jsp.setBorder(BorderFactory.createEmptyBorder());
     jsp.setDividerSize(4);
     jsp.setResizeWeight(0.5d);
@@ -435,7 +435,7 @@ public class NraViewer {
     jsp.add(output);
 
     // JPanel bp = new JPanel(new GridLayout(1, 5));
-    JPanel tp = new JPanel(new GridLayout(1, 5));
+    var tp = new JPanel(new GridLayout(1, 5));
 
     // bp.add(field);
 
@@ -456,7 +456,7 @@ public class NraViewer {
     // p.add(bp, BorderLayout.SOUTH);
     p.add(jsp, BorderLayout.CENTER);
     p.add(tp, BorderLayout.NORTH);
-    JFrame f = new JFrame("NR Shredder");
+    var f = new JFrame("NR Shredder");
     f.setContentPane(p);
     f.pack();
     f.setSize(new Dimension(700, 600));
@@ -504,7 +504,7 @@ public class NraViewer {
   }
 
   private static Pair<NRel, Object> program(String s) {
-    Object o = program.parse(s);
+    var o = program.parse(s);
     return toProg(o);
     // return to(o);
   }
@@ -512,19 +512,19 @@ public class NraViewer {
   private static final Parser<?> program = Parsers.tuple(ty(), inst()).from(TOKENIZER, IGNORED);
 
   private static Pair<NRel, Object> toProg(Object o) {
-    org.jparsec.functors.Pair p = (org.jparsec.functors.Pair) o;
+    var p = (org.jparsec.functors.Pair) o;
     return new Pair<>(toTy(p.a), toInst(p.b));
   }
 
   private static NRel toTy(Object o) {
-    Tuple4 e = (Tuple4) o;
+    var e = (Tuple4) o;
 
-    List l = (List) e.c;
+    var l = (List) e.c;
 
     Map<String, Optional<NRel>> m = new HashMap();
 
     for (Object x : l) {
-      Tuple3 u = (Tuple3) x;
+      var u = (Tuple3) x;
       if (u.c.toString().equals("string")) {
         m.put(u.a.toString(), Optional.empty());
       } else {
@@ -539,12 +539,12 @@ public class NraViewer {
     if (o instanceof String) {
       return o;
     }
-    Tuple3 t = (Tuple3) o;
-    List l = (List) t.b;
+    var t = (Tuple3) o;
+    var l = (List) t.b;
     if (t.a.toString().equals("(")) {
       Map<String, Object> m = new HashMap();
       for (Object lx : l) {
-        Tuple3 u = (Tuple3) lx;
+        var u = (Tuple3) lx;
         m.put(u.a.toString(), toInst(u.c));
       }
       return m;

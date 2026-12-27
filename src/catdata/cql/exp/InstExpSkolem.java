@@ -47,7 +47,7 @@ public final class InstExpSkolem<Gen, Sk, X, Y>
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>>
       eval0(CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isC);
+    var ii = I.eval(env, isC);
 
     return new SkolemInstance<>(ii);
   }

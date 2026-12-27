@@ -63,7 +63,7 @@ public class MapExpToPrefix extends MapExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpToPrefix other = (MapExpToPrefix) obj;
+    var other = (MapExpToPrefix) obj;
     return sch.equals(other.sch) && prefix.equals(other.prefix);
   }
 
@@ -77,11 +77,11 @@ public class MapExpToPrefix extends MapExp {
       Schema<String, String, Sym, Fk, Att> t,
       String prefix) {
     Map<String, String> ens = new THashMap<>(s.size() * 2);
-    for (String en : s.ens) {
+    for (var en : s.ens) {
       ens.put(en, prefix + en);
     }
     Map<Fk, Pair<String, List<Fk>>> fks = Util.mk();
-    for (Fk fk : s.fks.keySet()) {
+    for (var fk : s.fks.keySet()) {
       fks.put(
           fk,
           new Pair<>(
@@ -90,8 +90,8 @@ public class MapExpToPrefix extends MapExp {
     }
     Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts =
         Util.mk();
-    String v = ("v");
-    for (Att att : s.atts.keySet()) {
+    var v = ("v");
+    for (var att : s.atts.keySet()) {
       atts.put(
           att,
           new Triple<>(

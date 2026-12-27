@@ -58,9 +58,9 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
   @Override
   public void execute() {
     try {
-      Connection conn = DriverManager.getConnection(jdbcString);
-      Statement stmt = conn.createStatement();
-      for (String s : toSQLViews(prefixSrc, prefixDst, idCol, ty, tick, Q.unnest(), vlen).first) {
+      var conn = DriverManager.getConnection(jdbcString);
+      var stmt = conn.createStatement();
+      for (var s : toSQLViews(prefixSrc, prefixDst, idCol, ty, tick, Q.unnest(), vlen).first) {
         // System.err.println("Exec: " + s);
         stmt.execute(s);
       }
@@ -114,13 +114,10 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
     List<String> ret1 = new LinkedList<>();
     Map<En2, String> ret2 = new THashMap<>();
     idCol = tick + idCol + tick;
-    for (En2 en2 : Q.ens.keySet()) {
-      Frozen<Ty, En1, Sym, Fk1, Att1> b = Q.ens.get(en2);
-      Map<String, En1> gens = b.gens;
-      Collection<
-              Pair<
-                  Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-                  Term<Ty, En1, Sym, Fk1, Att1, String, String>>>
+    for (var en2 : Q.ens.keySet()) {
+      var b = Q.ens.get(en2);
+      var gens = b.gens;
+      var
           eqs = b.eqs;
 
       if (Q.ens.get(en2).gens.isEmpty()) {
@@ -131,22 +128,22 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       List<String> select = new LinkedList<>();
 
       select.add(sk(gens.keySet(), idCol, ty, vlen) + " as " + idCol); // add id column
-      for (String v : gens.keySet()) {
+      for (var v : gens.keySet()) {
         from.add(tick + pre + gens.get(v) + tick + " as " + v);
       }
-      for (Att2 att2 : Q.dst.attsFrom(en2)) {
+      for (var att2 : Q.dst.attsFrom(en2)) {
         if (!Q.atts.get(att2).left) {
           throw new RuntimeException("SQL translation for aggregation not yet supported.");
         }
         select.add(
             Q.atts.get(att2).l.toStringSql(Q.src, tick, false) + " as " + tick + att2 + tick);
       }
-      for (Fk2 fk2 : Q.dst.fksFrom(en2)) {
+      for (var fk2 : Q.dst.fksFrom(en2)) {
         select.add(sk(Q.fks.get(fk2), idCol, ty, tick, vlen) + " as " + tick + fk2 + tick);
       }
       // TODO ADD FOREIGN KEYS cql
 
-      String xxx =
+      var xxx =
           "  select "
               + Util.sep(select, ", ")
               + "\nfrom "
@@ -199,14 +196,14 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
     if (vs.isEmpty()) {
       Util.anomaly();
     }
-    List<String> l =
+    var l =
         (vs.stream()
             .map(
                 x ->
                     "concat('(" + x.first + "=', concat(" + convert(x.second, ty, vlen) + ", ')'))")
             .collect(Collectors.toList()));
 
-    String s = l.get(0);
+    var s = l.get(0);
     for (int i = 1; i < l.size(); i++) {
       s = "concat(" + s + ", " + l.get(i) + ")";
     }
@@ -247,11 +244,9 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       return "";
     }
     List<String> temp;
-    String toString2 = " where ";
+    var toString2 = " where ";
     temp = new LinkedList<>();
-    for (Pair<
-            Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-            Term<Ty, En1, Sym, Fk1, Att1, String, String>>
+    for (var
         eq : eqs) {
       String newLhs;
       if (eq.first.gen() != null) {
@@ -294,11 +289,9 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       return "";
     }
     List<String> temp;
-    String toString2 = " where ";
+    var toString2 = " where ";
     temp = new LinkedList<>();
-    for (Pair<
-            Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-            Term<Ty, En1, Sym, Fk1, Att1, String, String>>
+    for (var
         eq : eqs) {
       String newLhs;
       if (eq.first.gen() != null) {
@@ -325,7 +318,7 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
       } else if (newRhs.equals("Optional[false]")
           && eq.first.sym() != null
           && eq.first.sym().toString().equals("eq")) { // TODO
-        String[] xxx = newLhs.substring(3, newLhs.length() - 1).split(",");
+        var xxx = newLhs.substring(3, newLhs.length() - 1).split(",");
         temp.add(xxx[0] + " <> " + xxx[1]);
       } else if (!newLhs.equals(newRhs)) {
         temp.add(newLhs + " = " + newRhs);

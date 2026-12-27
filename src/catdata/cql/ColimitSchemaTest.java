@@ -202,7 +202,7 @@ class ColimitSchemaTest {
 
     @Test
     void keepsTheForeignKeyAndAttributeNames() {
-      Schema<String, String, Sym, Fk, Att> s = coproduct().schemaStr;
+      var s = coproduct().schemaStr;
       assertEquals(new Pair<>("hr_Person", "hr_Office"), s.fks.get(Fk.Fk("hr_Person", "worksAt")));
       assertEquals(new Pair<>("hr_Person", VARCHAR), s.atts.get(Att.Att("hr_Person", "name")));
       assertEquals(2, s.fks.size());
@@ -212,7 +212,7 @@ class ColimitSchemaTest {
 
     @Test
     void injectsEachSchema() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> hr = coproduct().mappingsStr.get(HR);
+      var hr = coproduct().mappingsStr.get(HR);
       assertEquals(Map.of(PERSON, "hr_Person", OFFICE, "hr_Office"), hr.ens);
       assertEquals(
           new Pair<>("hr_Person", List.of(Fk.Fk("hr_Person", "worksAt"))), hr.fks.get(WORKS_AT));
@@ -223,7 +223,7 @@ class ColimitSchemaTest {
 
     @Test
     void keepsTheNodesInTheGivenOrder() {
-      ColimitSchema<String> c =
+      var c =
           quotient(List.of(CRM, HR), hrAndCrm(), Set.of(), new HashSet<>(), Set.of(), ops());
       assertEquals(List.of(CRM, HR), List.copyOf(c.nodes.keySet()));
       assertSame(sqlTypeSide(), c.ty);
@@ -234,7 +234,7 @@ class ColimitSchemaTest {
       // Node A_B with entity C and node A with entity B_C are both named A_B_C, so the two
       // entities, which nothing equates, become one. The names of simplify_names = false are the
       // same, so the warning does not suggest it.
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of("A_B", "A"),
               Map.of("A_B", entities("C"), "A", entities("B_C")),
@@ -250,7 +250,7 @@ class ColimitSchemaTest {
 
     @Test
     void warnsOfTheSameClashWithoutSimplifyNames() {
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of("A_B", "A"),
               Map.of("A_B", entities("C"), "A", entities("B_C")),
@@ -266,7 +266,7 @@ class ColimitSchemaTest {
     void listsEveryClashOnALineOfItsOwn() {
       // Three classes are named X_Y_Z, the merged one after its first member W.X_Y_Z, and two are
       // named P_Q_R. The lines are in alphabetical order.
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of("X_Y", "X", "W", "V", "P", "P_Q"),
               Map.of(
@@ -312,7 +312,7 @@ class ColimitSchemaTest {
 
     @Test
     void keepsTheForeignKeysAndAttributesOfBothSchemas() {
-      Schema<String, String, Sym, Fk, Att> s = merged(ops()).schemaStr;
+      var s = merged(ops()).schemaStr;
       assertEquals(new Pair<>(PERSON, OFFICE), s.fks.get(WORKS_AT));
       assertEquals(new Pair<>(PERSON, OFFICE), s.fks.get(LOCATED_IN_P));
       assertEquals(
@@ -322,7 +322,7 @@ class ColimitSchemaTest {
 
     @Test
     void sendsEquatedEntitiesToTheSamePlace() {
-      ColimitSchema<String> c = merged(ops());
+      var c = merged(ops());
       assertEquals(c.mappingsStr.get(HR).ens.get(PERSON), c.mappingsStr.get(CRM).ens.get(CLIENT));
       assertEquals(c.mappingsStr.get(HR).ens.get(OFFICE), c.mappingsStr.get(CRM).ens.get(SITE));
       assertEquals(
@@ -331,7 +331,7 @@ class ColimitSchemaTest {
 
     @Test
     void namesEverythingAfterItsSchemaWithoutSimplifyNames() {
-      ColimitSchema<String> c = merged(with(CqlOption.simplify_names, false));
+      var c = merged(with(CqlOption.simplify_names, false));
       assertEquals(Set.of("hr_Person", "hr_Office"), new HashSet<>(c.schemaStr.ens));
       assertTrue(c.schemaStr.fks.containsKey(Fk.Fk("hr_Person", "hr_Person_worksAt")));
       assertTrue(c.schemaStr.fks.containsKey(Fk.Fk("hr_Person", "crm_Client_locatedIn")));
@@ -339,7 +339,7 @@ class ColimitSchemaTest {
 
     @Test
     void addsPathEquations() {
-      Schema<String, String, Sym, Fk, Att> s = mergedWithPath().schemaStr;
+      var s = mergedWithPath().schemaStr;
       assertTrue(
           s.eqs.contains(
               new Triple<>(
@@ -365,7 +365,7 @@ class ColimitSchemaTest {
 
     @Test
     void addsObservationEquations() {
-      Schema<String, String, Sym, Fk, Att> s = mergedWithName().schemaStr;
+      var s = mergedWithName().schemaStr;
       assertTrue(proves(s, "p", PERSON, att(NAME, v("p")), att(FULL_NAME_P, v("p"))));
       assertFalse(
           proves(
@@ -376,7 +376,7 @@ class ColimitSchemaTest {
     void twoMergedClassesCanReceiveTheSameName() {
       // {A.E, B.F} and {B.E, C.H} are different classes, but each is named after its first member,
       // and both first members are called E.
-      ColimitSchema<String> c =
+      var c =
           quotient(List.of("A", "B", "C"), TWO_ES, TWO_CLASSES, new HashSet<>(), Set.of(), ops());
       assertEquals(Set.of("E"), new HashSet<>(c.schemaStr.ens));
       assertEquals("E", c.mappingsStr.get("C").ens.get("H"));
@@ -388,7 +388,7 @@ class ColimitSchemaTest {
 
     @Test
     void namesTheSameClassesApartWithoutSimplifyNames() {
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of("A", "B", "C"),
               TWO_ES,
@@ -405,7 +405,7 @@ class ColimitSchemaTest {
     void warnsOfAMergedClassNamedLikeAnUnmergedEntity() {
       // {Other.Sales_Item, Third.P} keeps the name Sales_Item, which is also the name of the
       // unmerged entity Item of Sales.
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of("Sales", "Other", "Third"),
               Map.of(
@@ -430,10 +430,10 @@ class ColimitSchemaTest {
     void warnsOfTwoForeignKeysOfAMergedEntityThatShareAName() {
       // A.E has f and F_f, B.F has f. The two f are named E_f and F_f, after their entities, and
       // F_f, which is unique, keeps its name, so E gets 2 foreign keys instead of 3.
-      Fk aF = Fk.Fk("E", "f");
-      Fk aFf = Fk.Fk("E", "F_f");
-      Fk bF = Fk.Fk("F", "f");
-      ColimitSchema<String> c =
+      var aF = Fk.Fk("E", "f");
+      var aFf = Fk.Fk("E", "F_f");
+      var bF = Fk.Fk("F", "f");
+      var c =
           quotient(
               List.of("A", "B"),
               Map.of(
@@ -456,7 +456,7 @@ class ColimitSchemaTest {
 
     @Test
     void warnsOfTwoAttributesOfAMergedEntityThatShareAName() {
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of("A", "B"),
               Map.of(
@@ -512,7 +512,7 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAPathThatDoesNotStartAtAnEntity() {
-      String msg = failure(merge(), Set.of(new Pair<>(List.of("Ghost"), List.of(PERSON))));
+      var msg = failure(merge(), Set.of(new Pair<>(List.of("Ghost"), List.of(PERSON))));
       assertTrue(msg.startsWith("Not an entity: Ghost. Paths must start with entities."), msg);
       msg = failure(merge(), Set.of(new Pair<>(List.of(PERSON), List.of("Ghost"))));
       assertTrue(msg.startsWith("Not an entity: Ghost. Paths must start with entities."), msg);
@@ -555,7 +555,7 @@ class ColimitSchemaTest {
 
     @Test
     void namesAMergedEntityAfterTheFirstSchema() {
-      ColimitSchema<String> c = merged(leftBias());
+      var c = merged(leftBias());
       assertEquals(Set.of(PERSON, OFFICE), new HashSet<>(c.schemaStr.ens));
       assertEquals(PERSON, c.mappingsStr.get(CRM).ens.get(CLIENT));
       assertTrue(c.schemaStr.fks.containsKey(LOCATED_IN_P));
@@ -564,7 +564,7 @@ class ColimitSchemaTest {
 
     @Test
     void prefixesAnUnmergedEntityOfTheSecondSchemaThatClashes() {
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of(HR, CRM),
               Map.of(HR, entities(PERSON), CRM, entities(PERSON)),
@@ -578,7 +578,7 @@ class ColimitSchemaTest {
 
     @Test
     void keepsTheNameOfAnUnmergedEntityOfTheSecondSchemaThatDoesNotClash() {
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of(HR, CRM),
               Map.of(HR, entities(PERSON), CRM, entities(CLIENT)),
@@ -591,7 +591,7 @@ class ColimitSchemaTest {
 
     @Test
     void carriesTheEquationsOfTheSchemas() {
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of(HR, CRM),
               Map.of(HR, Fixtures.HR_EQ_SCH, CRM, Fixtures.CRM_SCH),
@@ -640,7 +640,7 @@ class ColimitSchemaTest {
       // hr's x keeps its name, crm's x becomes crm_x, which is also the name of another hr
       // attribute of the merged entity. left_bias always qualifies by the schema, so the warning
       // does not suggest simplify_names = false.
-      ColimitSchema<String> c =
+      var c =
           quotient(
               List.of(HR, CRM),
               Map.of(
@@ -683,10 +683,10 @@ class ColimitSchemaTest {
 
     /** zeta: Person -link-> Office, ab: Client -link-> Site, with zeta first. */
     private ColimitSchema<String> clashingForeignKeys() {
-      Fk zetaLink = Fk.Fk(PERSON, "link");
-      Fk abLink = Fk.Fk(CLIENT, "link");
-      Att zetaName = Att.Att(PERSON, "nm");
-      Att abName = Att.Att(CLIENT, "nm");
+      var zetaLink = Fk.Fk(PERSON, "link");
+      var abLink = Fk.Fk(CLIENT, "link");
+      var zetaName = Att.Att(PERSON, "nm");
+      var abName = Att.Att(CLIENT, "nm");
       return quotient(
           List.of("zeta", "ab"),
           Map.of(
@@ -712,7 +712,7 @@ class ColimitSchemaTest {
       // schema's foreign keys first are never taken, and Util.ToStringComparator decides: shorter
       // strings first, so "(ab, link)" before "(zeta, link)". ab's link is named first and keeps
       // the name, and zeta's link, from the first schema, is renamed with ab's prefix.
-      ColimitSchema<String> c = clashingForeignKeys();
+      var c = clashingForeignKeys();
       assertEquals(
           new Pair<>(PERSON, List.of(Fk.Fk(PERSON, "link"))),
           c.mappingsStr.get("ab").fks.get(Fk.Fk(CLIENT, "link")));
@@ -726,7 +726,7 @@ class ColimitSchemaTest {
       // The attributes are never sorted (the second sort is applied to the foreign keys again), so
       // they are named in the collage's insertion order, which makeCoprodSchema makes node order.
       // The first schema therefore wins for attributes, by insertion order rather than by the sort.
-      ColimitSchema<String> c = clashingForeignKeys();
+      var c = clashingForeignKeys();
       assertEquals(
           Att.Att(PERSON, "nm"),
           c.mappingsStr.get("zeta").atts.get(Att.Att(PERSON, "nm")).third.att());
@@ -770,7 +770,7 @@ class ColimitSchemaTest {
 
     @Test
     void mergesEachEntityWithItsImage() {
-      ColimitSchema<String> c = colimit();
+      var c = colimit();
       assertEquals(Set.of("Emp", "Dept"), new HashSet<>(c.schemaStr.ens));
       assertEquals("Emp", c.mappingsStr.get("T").ens.get(PERSON));
       assertEquals("Dept", c.mappingsStr.get("T").ens.get("Team"));
@@ -778,9 +778,9 @@ class ColimitSchemaTest {
 
     @Test
     void equatesEachForeignKeyAndAttributeWithItsImage() {
-      Schema<String, String, Sym, Fk, Att> col = colimit().schemaStr;
-      Fk cwi = Fk.Fk("Emp", "wi");
-      Fk cmemberOf = Fk.Fk("Emp", "memberOf");
+      var col = colimit().schemaStr;
+      var cwi = Fk.Fk("Emp", "wi");
+      var cmemberOf = Fk.Fk("Emp", "memberOf");
       assertTrue(proves(col, "v", "Emp", fk(cwi, v("v")), fk(cmemberOf, v("v"))));
       assertTrue(
           proves(
@@ -815,7 +815,7 @@ class ColimitSchemaTest {
     @Test
     void renamesAnEntityEverywhere() {
       var r = merged(ops()).renameEntity(PERSON, "Human", false);
-      Schema<String, String, Sym, Fk, Att> s = r.first.schemaStr;
+      var s = r.first.schemaStr;
       assertEquals(Set.of("Human", OFFICE), new HashSet<>(s.ens));
       assertEquals(new Pair<>("Human", OFFICE), s.fks.get(Fk.Fk("Human", "worksAt")));
       assertEquals(new Pair<>("Human", VARCHAR), s.atts.get(Att.Att("Human", "name")));
@@ -827,7 +827,7 @@ class ColimitSchemaTest {
     @Test
     void decidesEquationsThroughTheOriginalSchema() {
       var r = mergedWithPath().renameEntity(PERSON, "Human", false);
-      Schema<String, String, Sym, Fk, Att> s = r.first.schemaStr;
+      var s = r.first.schemaStr;
       assertTrue(s.dp.toStringProver().startsWith("rename entity of "), s.dp.toStringProver());
       assertTrue(
           proves(
@@ -840,8 +840,8 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAnEntityRenameThatDoesNotApply() {
-      ColimitSchema<String> c = merged(ops());
-      String msg =
+      var c = merged(ops());
+      var msg =
           assertThrows(RuntimeException.class, () -> c.renameEntity("Ghost", "X", false))
               .getMessage();
       assertTrue(msg.startsWith("Ghost is not an entity in \n"), msg);
@@ -853,9 +853,9 @@ class ColimitSchemaTest {
 
     @Test
     void renamesAForeignKey() {
-      Fk employedAt = Fk.Fk(PERSON, "employedAt");
+      var employedAt = Fk.Fk(PERSON, "employedAt");
       var r = mergedWithPath().renameFk(WORKS_AT, employedAt, false);
-      Schema<String, String, Sym, Fk, Att> s = r.first.schemaStr;
+      var s = r.first.schemaStr;
       assertFalse(s.fks.containsKey(WORKS_AT));
       assertEquals(new Pair<>(PERSON, OFFICE), s.fks.get(employedAt));
       assertEquals(
@@ -866,8 +866,8 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAForeignKeyRenameThatDoesNotApply() {
-      ColimitSchema<String> c = merged(ops());
-      String msg =
+      var c = merged(ops());
+      var msg =
           assertThrows(
                   RuntimeException.class, () -> c.renameFk(Fk.Fk(PERSON, "ghost"), WORKS_AT, false))
               .getMessage();
@@ -880,9 +880,9 @@ class ColimitSchemaTest {
 
     @Test
     void renamesAnAttribute() {
-      Att label = Att.Att(PERSON, "label");
+      var label = Att.Att(PERSON, "label");
       var r = mergedWithName().renameAtt(NAME, label, false);
-      Schema<String, String, Sym, Fk, Att> s = r.first.schemaStr;
+      var s = r.first.schemaStr;
       assertFalse(s.atts.containsKey(NAME));
       assertEquals(att(label, v("v")), r.first.mappingsStr.get(HR).atts.get(NAME).third);
       assertTrue(s.dp.toStringProver().startsWith("rename attribute of "), s.dp.toStringProver());
@@ -891,8 +891,8 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAnAttributeRenameThatDoesNotApply() {
-      ColimitSchema<String> c = merged(ops());
-      String msg =
+      var c = merged(ops());
+      var msg =
           assertThrows(
                   RuntimeException.class, () -> c.renameAtt(Att.Att(PERSON, "ghost"), NAME, false))
               .getMessage();
@@ -910,7 +910,7 @@ class ColimitSchemaTest {
     @Test
     void replacesAForeignKeyByAProvablyEqualPath() {
       var r = mergedWithPath().removeFk(LOCATED_IN_P, List.of(WORKS_AT), false);
-      Schema<String, String, Sym, Fk, Att> s = r.first.schemaStr;
+      var s = r.first.schemaStr;
       assertFalse(s.fks.containsKey(LOCATED_IN_P));
       assertTrue(s.eqs.isEmpty(), "worksAt = locatedIn becomes worksAt = worksAt and is dropped");
       assertEquals(
@@ -920,7 +920,7 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAForeignKeyRemovalThatDoesNotApply() {
-      ColimitSchema<String> c = mergedWithPath();
+      var c = mergedWithPath();
       assertTrue(
           assertThrows(
                   RuntimeException.class,
@@ -935,7 +935,7 @@ class ColimitSchemaTest {
           "The term v has type Person and not Office as expected.",
           assertThrows(RuntimeException.class, () -> c.removeFk(WORKS_AT, List.of(), false))
               .getMessage());
-      ColimitSchema<String> unrelated = merged(ops());
+      var unrelated = merged(ops());
       assertEquals(
           "The term v.worksAt is not provably equal to v.locatedIn",
           assertThrows(
@@ -947,7 +947,7 @@ class ColimitSchemaTest {
     @Test
     void replacesAnAttributeByAProvablyEqualTerm() {
       var r = mergedWithName().removeAtt(FULL_NAME_P, "v", att(NAME, v("v")), false);
-      Schema<String, String, Sym, Fk, Att> s = r.first.schemaStr;
+      var s = r.first.schemaStr;
       assertFalse(s.atts.containsKey(FULL_NAME_P));
       assertEquals(
           new Triple<>("v", PERSON, att(NAME, v("v"))),
@@ -957,7 +957,7 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAnAttributeRemovalThatDoesNotApply() {
-      ColimitSchema<String> c = mergedWithName();
+      var c = mergedWithName();
       assertTrue(
           assertThrows(
                   RuntimeException.class,
@@ -976,7 +976,7 @@ class ColimitSchemaTest {
                   RuntimeException.class,
                   () -> c.removeAtt(FULL_NAME_P, "v", att(FULL_NAME_P, v("v")), false))
               .getMessage());
-      ColimitSchema<String> unrelated = merged(ops());
+      var unrelated = merged(ops());
       assertEquals(
           "The term v.name is not provably equal to v.fullName",
           assertThrows(
@@ -991,9 +991,9 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAMappingFromAnotherSchema() {
-      ColimitSchema<String> c = merged(ops());
+      var c = merged(ops());
       var id = Mapping.id(Fixtures.HR_SCH);
-      String msg = assertThrows(RuntimeException.class, () -> c.wrap(id, id)).getMessage();
+      var msg = assertThrows(RuntimeException.class, () -> c.wrap(id, id)).getMessage();
       assertTrue(msg.startsWith("Source of "), msg);
     }
 
@@ -1001,14 +1001,14 @@ class ColimitSchemaTest {
     void rejectsMappingsThatAreNotInverse() {
       // Swapping worksAt and locatedIn is a mapping from the colimit to itself, but without an
       // equation between them it is not the identity up to provable equality.
-      ColimitSchema<String> c = merged(ops());
-      Schema<String, String, Sym, Fk, Att> s = c.schemaStr;
+      var c = merged(ops());
+      var s = c.schemaStr;
       var id = Mapping.id(s);
       Map<Fk, Pair<String, List<Fk>>> swapped = new LinkedHashMap<>();
       swapped.put(WORKS_AT, new Pair<>(PERSON, List.of(LOCATED_IN_P)));
       swapped.put(LOCATED_IN_P, new Pair<>(PERSON, List.of(WORKS_AT)));
       var swap = new Mapping<>(id.ens, id.atts, swapped, s, s, true);
-      String msg = assertThrows(RuntimeException.class, () -> c.wrap(id, swap)).getMessage();
+      var msg = assertThrows(RuntimeException.class, () -> c.wrap(id, swap)).getMessage();
       assertTrue(
           msg.endsWith(
               ", which is not provably equal to itself,  when composing (toUser ; fromUser)"),
@@ -1017,15 +1017,15 @@ class ColimitSchemaTest {
 
     @Test
     void rejectsAttributeMappingsThatAreNotInverse() {
-      ColimitSchema<String> c = merged(ops());
-      Schema<String, String, Sym, Fk, Att> s = c.schemaStr;
+      var c = merged(ops());
+      var s = c.schemaStr;
       var id = Mapping.id(s);
       Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> swapped =
           new LinkedHashMap<>(id.atts);
       swapped.put(NAME, new Triple<>("v", PERSON, att(FULL_NAME_P, v("v"))));
       swapped.put(FULL_NAME_P, new Triple<>("v", PERSON, att(NAME, v("v"))));
       var swap = new Mapping<>(id.ens, swapped, id.fks, s, s, true);
-      String msg = assertThrows(RuntimeException.class, () -> c.wrap(id, swap)).getMessage();
+      var msg = assertThrows(RuntimeException.class, () -> c.wrap(id, swap)).getMessage();
       assertTrue(msg.contains(", which is not provably equal to itself, "), msg);
     }
   }
@@ -1056,7 +1056,7 @@ class ColimitSchemaTest {
 
     @Test
     void keepsEveryEntityApart() {
-      ColimitSchema<String> c = pseudo(Map.of("same", same(HR, PERSON, CRM, CLIENT)));
+      var c = pseudo(Map.of("same", same(HR, PERSON, CRM, CLIENT)));
       assertEquals(
           Set.of("hr_Person", "hr_Office", "crm_Client", "crm_Site"),
           new HashSet<>(c.schemaStr.ens));
@@ -1065,10 +1065,10 @@ class ColimitSchemaTest {
 
     @Test
     void joinsAnEquatedPairByAnIsomorphism() {
-      Schema<String, String, Sym, Fk, Att> s =
+      var s =
           pseudo(Map.of("same", same(HR, PERSON, CRM, CLIENT))).schemaStr;
-      Fk there = Fk.Fk("hr_Person", "same");
-      Fk back = Fk.Fk("crm_Client", "same_inv");
+      var there = Fk.Fk("hr_Person", "same");
+      var back = Fk.Fk("crm_Client", "same_inv");
       assertEquals(new Pair<>("hr_Person", "crm_Client"), s.fks.get(there));
       assertEquals(new Pair<>("crm_Client", "hr_Person"), s.fks.get(back));
       assertTrue(proves(s, "v", "hr_Person", fk(back, fk(there, v("v"))), v("v")));
@@ -1080,7 +1080,7 @@ class ColimitSchemaTest {
       Map<String, Schema<String, String, Sym, Fk, Att>> nodes = new LinkedHashMap<>();
       nodes.put(HR, Fixtures.HR_EQ_SCH);
       nodes.put(CRM, Fixtures.CRM_SCH);
-      Schema<String, String, Sym, Fk, Att> s =
+      var s =
           new ColimitSchema<>(
                   sqlTypeSide(),
                   nodes,
@@ -1099,7 +1099,7 @@ class ColimitSchemaTest {
 
     @Test
     void mapsOntoTheRealColimit() {
-      ColimitSchema<String> c = pseudo(Map.of("same", same(HR, PERSON, CRM, CLIENT)));
+      var c = pseudo(Map.of("same", same(HR, PERSON, CRM, CLIENT)));
       assertSame(c.schemaStr, c.fromPsuedo.src);
       assertEquals(c.fromPsuedo.ens.get("hr_Person"), c.fromPsuedo.ens.get("crm_Client"));
       assertTrue(c.fromPsuedo.fks.get(Fk.Fk("hr_Person", "same")).second.isEmpty());
@@ -1187,8 +1187,8 @@ class ColimitSchemaTest {
 
     @Test
     void writesFunctionSymbols() {
-      Sym isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));
-      RawTerm r = c.toRaw(Term.Sym(isNull, List.of(att(NAME, v("v")))), Set.of());
+      var isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));
+      var r = c.toRaw(Term.Sym(isNull, List.of(att(NAME, v("v")))), Set.of());
       assertEquals("isNull", r.head);
       assertEquals("v.name", r.args.get(0).toString());
     }
@@ -1196,7 +1196,7 @@ class ColimitSchemaTest {
     @Test
     void writesAConstantByItsJavaToString() {
       // SqlTypeSide constants are Optionals, so the raw term is the string "Optional[k]", not "k".
-      RawTerm r = c.toRaw(Term.Obj(Optional.of("k"), VARCHAR), Set.of());
+      var r = c.toRaw(Term.Obj(Optional.of("k"), VARCHAR), Set.of());
       assertEquals("Optional[k]", r.head);
       assertEquals(VARCHAR, r.annotation);
     }
@@ -1209,8 +1209,8 @@ class ColimitSchemaTest {
     void comparesOnlyTheNodesAndTheTypeside() {
       // The colimit schema, the mappings and the equations are not compared, so the coproduct and
       // the quotient of the same two schemas are equal.
-      ColimitSchema<String> a = coproduct();
-      ColimitSchema<String> b = merged(ops());
+      var a = coproduct();
+      var b = merged(ops());
       assertNotEquals(new HashSet<>(a.schemaStr.ens), new HashSet<>(b.schemaStr.ens));
       assertEquals(a, b);
       assertEquals(a.hashCode(), b.hashCode());
@@ -1218,14 +1218,14 @@ class ColimitSchemaTest {
 
     @Test
     void aRenamedColimitEqualsTheOriginal() {
-      ColimitSchema<String> c = merged(ops());
+      var c = merged(ops());
       assertEquals(c, c.renameEntity(PERSON, "Human", false).first);
     }
 
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void isReflexiveAndRejectsNullAndForeignTypes() {
-      ColimitSchema<String> c = coproduct();
+      var c = coproduct();
       assertTrue(c.equals(c));
       assertFalse(c.equals(null));
       assertFalse(c.equals("not a colimit"));
@@ -1233,7 +1233,7 @@ class ColimitSchemaTest {
 
     @Test
     void distinguishesOnTheNodes() {
-      ColimitSchema<String> hrOnly =
+      var hrOnly =
           quotient(
               List.of(HR), Map.of(HR, Fixtures.HR_SCH), Set.of(), new HashSet<>(), Set.of(), ops());
       assertNotEquals(coproduct(), hrOnly);
@@ -1245,7 +1245,7 @@ class ColimitSchemaTest {
 
     @Test
     void delegatesToTheColimitSchema() {
-      ColimitSchema<String> c = merged(ops());
+      var c = merged(ops());
       assertEquals(c.schemaStr.size(), c.size());
       assertEquals(c.schemaStr.toString(), c.toString());
       assertEquals(Kind.SCHEMA_COLIMIT, c.kind());

@@ -41,7 +41,7 @@ import org.junit.jupiter.api.Test;
 class QueryExpReformulateTest {
 
   private static String example() throws Exception {
-    try (InputStream in =
+    try (var in =
         QueryExpReformulateTest.class.getResourceAsStream("/examples/cql/Reformulate.cql")) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
@@ -50,11 +50,11 @@ class QueryExpReformulateTest {
   /** The rows of an instance, each printed as its attribute values in name order. */
   private static Set<String> rows(Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i) {
     Set<String> ret = new TreeSet<>();
-    for (String en : i.schema().ens) {
-      for (Object x : i.algebra().en(en)) {
-        StringBuilder sb = new StringBuilder(en);
+    for (var en : i.schema().ens) {
+      for (var x : i.algebra().en(en)) {
+        var sb = new StringBuilder(en);
         Map<String, String> values = new TreeMap<>();
-        for (Att a : i.schema().attsFrom(en)) {
+        for (var a : i.schema().attsFrom(en)) {
           values.put(a.str, rowValue(i, a, x));
         }
         values.forEach((k, v) -> sb.append(' ').append(k).append('=').append(v));
@@ -76,7 +76,7 @@ class QueryExpReformulateTest {
 
     @Test
     void reformulatesToAQueryWithTheSameAnswer() throws Exception {
-      CqlMultiDriver d = ExpTestHelpers.run(example());
+      var d = ExpTestHelpers.run(example());
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> before =
           ExpTestHelpers.value(d, "QoldResult", Kind.INSTANCE);
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> after =
@@ -93,21 +93,21 @@ class QueryExpReformulateTest {
 
     @Test
     void rejectsAnIndexPastTheLastCandidate() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(example().replace("(chase C Qold) T 0", "(chase C Qold) T 99"));
       assertTrue(msg.contains("Index: 99, Size: 36"), msg);
     }
 
     @Test
     void rejectsAnIndexThatIsNotANumber() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(example().replace("(chase C Qold) T 0", "(chase C Qold) T x"));
       assertTrue(msg.contains("For input string: \"x\""), msg);
     }
 
     @Test
     void rejectsConstraintsOnAnotherSchema() throws Exception {
-      String program =
+      var program =
           example()
               .replace(
                   "query Qnew = reformulate C",
@@ -263,20 +263,7 @@ class QueryExpReformulateTest {
 
     @Test
     void mapsEachGeneratorToOneOfTheSameEntity() throws Exception {
-      Transform<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              String,
-              String,
-              String,
-              Object,
-              Object,
-              Object,
-              Object>
+      var
           h = homI("One", "Two");
       assertTrue(Set.of("b", "c").contains(h.gens().apply("a", "A").toString()));
       assertNotNull(homI("X", "X"));
@@ -284,20 +271,7 @@ class QueryExpReformulateTest {
 
     @Test
     void mapsEachLabelledNullToOneOfTheSameType() throws Exception {
-      Transform<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              String,
-              String,
-              String,
-              Object,
-              Object,
-              Object,
-              Object>
+      var
           h = homI("Sk1", "Sk2");
       assertEquals("b", h.gens().apply("a", "A").toString());
       assertEquals("t", h.sks().apply("s", "String").toString());
@@ -316,20 +290,7 @@ class QueryExpReformulateTest {
 
     @Test
     void mapsTheBlockOfOneQueryIntoAnother() throws Exception {
-      Transform<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              String,
-              String,
-              String,
-              Object,
-              Object,
-              Object,
-              Object>
+      var
           h = hom("Q1", "Q2");
       assertEquals("b", h.gens().apply("a", "A").toString());
       assertNull(hom("Q1", "QOne"));

@@ -59,8 +59,8 @@ class QueryExpFromInstTest {
 
   @Test
   void isTypedFromTheSchemaOfTheInstanceToTheUnitSchema() throws Exception {
-    CqlTyping g = ExpTestHelpers.typing(PROGRAM);
-    Pair<SchExp, SchExp> t = exp.type(g);
+    var g = ExpTestHelpers.typing(PROGRAM);
+    var t = exp.type(g);
     assertEquals(new SchExp.SchExpVar("S"), t.first);
     assertTrue(t.second.toString().contains("unit"), t.second.toString());
   }

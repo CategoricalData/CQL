@@ -68,15 +68,15 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
 
     @Override
     public Pair<X, Y> next() {
-      Y y = yIt.next();
+      var y = yIt.next();
       return new Pair<>(x, y);
     }
   }
 
   public Map<X, Set<Y>> toRel(Set<Pair<X, Y>> m) {
     Map<X, Set<Y>> ret = new THashMap<>();
-    for (Pair<X, Y> p : m) {
-      Set<Y> ys = ret.get(p.first);
+    for (var p : m) {
+      var ys = ret.get(p.first);
       ys.add(p.second);
     }
     return ret;
@@ -90,7 +90,7 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
 
   public BinRelMap(BinRelMap<X, Y> r) {
     R = new THashMap<>();
-    for (X x : r.R.keySet()) {
+    for (var x : r.R.keySet()) {
       R.put(x, new TreeSet<>(r.R.get(x)));
     }
   }
@@ -100,7 +100,7 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
   }
 
   public synchronized boolean add(X x, Y y) {
-    Set<Y> ys = R.get(x);
+    var ys = R.get(x);
     if (ys == null) {
       ys = new TreeSet<>();
       R.put(x, ys);
@@ -109,14 +109,14 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
   }
 
   public synchronized void add(X x) {
-    Set<Y> set = R.putIfAbsent(x, new TreeSet<>());
+    var set = R.putIfAbsent(x, new TreeSet<>());
     if (set != null) {
       Util.anomaly();
     }
   }
 
   public synchronized void remove(X x, Y y) {
-    Set<Y> ys = R.get(x);
+    var ys = R.get(x);
     if (ys == null) {
       return;
     }
@@ -127,16 +127,16 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
   }
 
   public synchronized void remove(X x) {
-    Set<Y> ys = R.get(x);
+    var ys = R.get(x);
     ys.clear();
   }
 
   public synchronized <Z> BinRelMap<X, Z> compose(BinRelMap<Y, Z> rhs) {
     Map<X, Set<Z>> ret = new THashMap<>();
-    for (X x : R.keySet()) {
+    for (var x : R.keySet()) {
       Set<Z> set = new TreeSet<>();
-      for (Y y : R.get(x)) {
-        Set<Z> w = rhs.R.get(y);
+      for (var y : R.get(x)) {
+        var w = rhs.R.get(y);
         if (w != null) {
           set.addAll(w);
         }
@@ -151,8 +151,8 @@ public class BinRelMap<X, Y> implements Iterable<Pair<X, Y>> {
   }
 
   public synchronized void addAll(BinRelMap<X, Y> a) {
-    for (X x : a.R.keySet()) {
-      Set<Y> ys = R.get(x);
+    for (var x : a.R.keySet()) {
+      var ys = R.get(x);
       if (ys == null) {
         ys = new TreeSet<>();
         R.put(x, ys);

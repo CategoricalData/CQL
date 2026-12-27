@@ -13,7 +13,7 @@ class CommentTest {
 
   @Test
   void isACommentOfNoSize() {
-    Comment c = new Comment("  # Title\n", true);
+    var c = new Comment("  # Title\n", true);
     assertEquals(Kind.COMMENT, c.kind());
     assertEquals(0, c.size());
     assertEquals("# Title", c.toString());
@@ -23,7 +23,7 @@ class CommentTest {
   @SuppressWarnings("unlikely-arg-type")
 @Test
   void comparesTheTextAndTheFormat() {
-    Comment c = new Comment("a", true);
+    var c = new Comment("a", true);
     assertEquals(c, new Comment("a", true));
     assertEquals(c.hashCode(), new Comment("a", true).hashCode());
     assertNotEquals(c, new Comment("b", true));
@@ -36,7 +36,7 @@ class CommentTest {
 
   @Test
   void acceptsANullTextThatCannotBePrinted() {
-    Comment n = new Comment(null, false);
+    var n = new Comment(null, false);
     assertEquals(n, new Comment(null, false));
     assertEquals(n.hashCode(), new Comment(null, false).hashCode());
     assertNotEquals(n, new Comment("a", false));

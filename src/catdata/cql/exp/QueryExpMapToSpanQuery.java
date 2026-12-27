@@ -34,7 +34,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    Pair<SchExp, SchExp> u = map.type(G);
+    var u = map.type(G);
     return new Pair<>(new SchExpSpan(u.second), new SchExpSpan(u.first));
   }
 
@@ -62,14 +62,14 @@ public class QueryExpMapToSpanQuery extends QueryExp {
     if (isCompileTime) {
       throw new IgnoreException();
     }
-    CqlOptions ops = env.defaults;
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> relMap = map.eval(env, isCompileTime);
-    Schema<String, String, Sym, Fk, Att> srcR = relMap.src;
-    Schema<String, String, Sym, Fk, Att> dstR = relMap.dst;
+    var ops = env.defaults;
+    var relMap = map.eval(env, isCompileTime);
+    var srcR = relMap.src;
+    var dstR = relMap.dst;
 
-    Schema<String, String, Sym, Fk, Att> src =
+    var src =
         new SchExpSpan(new SchExpSrc(map)).eval(env, isCompileTime);
-    Schema<String, String, Sym, Fk, Att> dst =
+    var dst =
         new SchExpSpan(new SchExpDst(map)).eval(env, isCompileTime);
 
     Map<
@@ -90,8 +90,8 @@ public class QueryExpMapToSpanQuery extends QueryExp {
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 =
         new THashMap<>();
 
-    for (String en : srcR.ens) {
-      Att subatt = Att.Att(en, "subject");
+    for (var en : srcR.ens) {
+      var subatt = Att.Att(en, "subject");
 
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       LinkedHashMap<String, Chc<String, String>> xxx =
@@ -101,28 +101,28 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       atts.put(
           subatt, Chc.inLeft(Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen(("c")))));
     }
-    for (Entry<Fk, Pair<String, String>> fk : srcR.fks.entrySet()) {
-      String enX = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
+    for (var fk : srcR.fks.entrySet()) {
+      var enX = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
       LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
 
       ctx.put(("rs"), Chc.inLeft(relMap.ens.get(fk.getValue().first)));
       ctx.put(("rt"), Chc.inLeft(relMap.ens.get(fk.getValue().second)));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
-      Pair<String, List<Fk>> p = relMap.fks.get(fk.getKey());
+      var p = relMap.fks.get(fk.getKey());
 
       int i = 0;
       Term<String, String, Sym, Fk, Att, String, String> term = null;
       Term<String, String, Sym, Fk, Att, String, String> term2 = null;
       String first = null;
-      for (Fk fk2 : p.second) {
-        String en2 = (fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second);
+      for (var fk2 : p.second) {
+        var en2 = (fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second);
         if (first == null) {
           first = en2;
         }
         ctx.put(("r" + i), Chc.inLeft(en2));
-        Fk subfk1 = Fk.Fk(en2, "subject");
-        Fk subfk2 = Fk.Fk(en2, "object");
+        var subfk1 = Fk.Fk(en2, "subject");
+        var subfk2 = Fk.Fk(en2, "object");
 
         Term<String, String, Sym, Fk, Att, String, String> newterm =
             Term.Fk(subfk1, Term.Gen(("r" + i)));
@@ -157,14 +157,14 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
       fks2.put(Fk.Fk(enX, "object"), Collections.emptyMap());
     }
-    for (Entry<Att, Pair<String, String>> att : srcR.atts.entrySet()) {
-      String enX = (att.getKey().str + "_" + att.getValue().first);
+    for (var att : srcR.atts.entrySet()) {
+      var enX = (att.getKey().str + "_" + att.getValue().first);
       LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
 
       ctx.put(("rs"), Chc.inLeft(relMap.ens.get(att.getValue().first)));
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
-      Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>> p =
+      var p =
           relMap.atts.get(att.getKey());
 
       int i = 0;
@@ -172,19 +172,19 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       if (p.third.att() == null) {
         throw new RuntimeException("Require attribute in rel olog mapping");
       }
-      List<Fk> xxx = p.third.arg.toFkList();
+      var xxx = p.third.arg.toFkList();
 
       Term<String, String, Sym, Fk, Att, String, String> term = null;
       Term<String, String, Sym, Fk, Att, String, String> term2 = null;
       String first = null;
-      for (Fk fk2 : xxx) {
-        String en2 = (fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second);
+      for (var fk2 : xxx) {
+        var en2 = (fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second);
         if (first == null) {
           first = en2;
         }
         ctx.put(("r" + i), Chc.inLeft(en2));
-        Fk subfk1 = Fk.Fk(en2, "subject");
-        Fk subfk2 = Fk.Fk(en2, "object");
+        var subfk1 = Fk.Fk(en2, "subject");
+        var subfk2 = Fk.Fk(en2, "object");
 
         Term<String, String, Sym, Fk, Att, String, String> newterm =
             Term.Fk(subfk1, Term.Gen(("r" + i)));
@@ -208,10 +208,10 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       }
 
       Att a = Util.get0(p.third.atts());
-      String en2 = (a.str + "_" + dstR.atts.get(a).first);
+      var en2 = (a.str + "_" + dstR.atts.get(a).first);
       ctx.put(("rt"), Chc.inLeft(en2));
 
-      Att att2 = Att.Att(en2, "object");
+      var att2 = Att.Att(en2, "object");
 
       ens.put(enX, new Triple<>(ctx, eqs, ops));
 
@@ -240,7 +240,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpMapToSpanQuery other = (QueryExpMapToSpanQuery) obj;
+    var other = (QueryExpMapToSpanQuery) obj;
     if (map == null) {
       if (other.map != null) return false;
     } else if (!map.equals(other.map)) return false;

@@ -50,7 +50,7 @@ public final class InstExpFrozen extends InstExp<String, String, ID, Chc<String,
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpFrozen other = (InstExpFrozen) obj;
+    var other = (InstExpFrozen) obj;
     if (I == null) {
       if (other.I != null) return false;
     } else if (!I.equals(other.I)) return false;

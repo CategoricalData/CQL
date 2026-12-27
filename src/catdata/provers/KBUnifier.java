@@ -35,12 +35,12 @@ public class KBUnifier<C, V> {
     if (l.isEmpty()) {
       return m;
     }
-    Pair<KBExp<C, V>, KBExp<C, V>> p = l.get(0);
-    KBExp<C, V> s = p.first;
-    KBExp<C, V> t = p.second;
+    var p = l.get(0);
+    var s = p.first;
+    var t = p.second;
 
     if (s.isVar()) {
-      V v = s.getVar();
+      var v = s.getVar();
       if (!m.containsKey(v)) {
         m.put(v, t);
         return findSubst0(l.subList(1, l.size()), m);
@@ -57,8 +57,8 @@ public class KBUnifier<C, V> {
       throw new OkExn();
     }
     List<Pair<KBExp<C, V>, KBExp<C, V>>> ret = new ArrayList<>(s.getArgs().size() + l.size() - 1);
-    Iterator<KBExp<C, V>> it = s.getArgs().iterator();
-    Iterator<KBExp<C, V>> jt = t.getArgs().iterator();
+    var it = s.getArgs().iterator();
+    var jt = t.getArgs().iterator();
     while (it.hasNext()) {
       ret.add(new Pair<>(it.next(), jt.next()));
     }
@@ -69,14 +69,14 @@ public class KBUnifier<C, V> {
   public static <C, V> Map<V, KBExp<C, V>> unify0(
       KBExp<C, V> s, KBExp<C, V> t) { // throws InterruptedException {
     if (s.isVar()) {
-      V v = s.getVar();
+      var v = s.getVar();
       if (!t.isVar() && t.getVars().contains(v)) {
         return null; // occurs check failed
       }
       return singleton(v, t);
     }
     if (t.isVar()) {
-      V v = t.getVar();
+      var v = t.getVar();
       if (s.getVars().contains(v)) {
         return null; // occurs check failed
       }
@@ -86,8 +86,8 @@ public class KBUnifier<C, V> {
       return null;
     }
     Map<V, KBExp<C, V>> ret = new THashMap<>();
-    Iterator<KBExp<C, V>> it1 = s.getArgs().iterator();
-    Iterator<KBExp<C, V>> it2 = t.getArgs().iterator();
+    var it1 = s.getArgs().iterator();
+    var it2 = t.getArgs().iterator();
     while (it1.hasNext()) {
       Map<V, KBExp<C, V>> m = unify0(it1.next().substitute(ret), it2.next().substitute(ret));
       if (m == null) {
@@ -107,7 +107,7 @@ public class KBUnifier<C, V> {
 
   public static <C, V> Map<V, KBExp<C, V>> andThen(Map<V, KBExp<C, V>> ret, Map<V, KBExp<C, V>> t) {
     ret.replaceAll((k, v) -> v.substitute(t));
-    for (V k : t.keySet()) {
+    for (var k : t.keySet()) {
       ret.putIfAbsent(k, t.get(k));
     }
     return ret;

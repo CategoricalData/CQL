@@ -13,12 +13,12 @@ public class Fk {
   }
 
   public static synchronized Fk Fk(String en, String str) {
-    Map<String, Fk> m = SchExpRaw.fkCache.get(en);
+    var m = SchExpRaw.fkCache.get(en);
     if (m == null) {
       m = new THashMap<>(16, 1);
       SchExpRaw.fkCache.put(en, m);
     }
-    Fk fk = m.get(str);
+    var fk = m.get(str);
     if (fk != null) {
       return fk;
     }

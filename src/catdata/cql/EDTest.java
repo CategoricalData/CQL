@@ -47,7 +47,7 @@ class EDTest {
     private static final Schema<String, String, Sym, Fk, Att> INSTANCE = build();
 
     private static Schema<String, String, Sym, Fk, Att> build() {
-      TypeSide<String, Sym> ts = SqlTypeSide.SqlTypeSide(ops());
+      var ts = SqlTypeSide.SqlTypeSide(ops());
       Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>();
       col.tys().addAll(ts.tys);
       col.syms().putAll(ts.syms);
@@ -125,20 +125,14 @@ class EDTest {
 
     @Test
     void copiesItsInputsDefensively() {
-      Map<String, Chc<String, String>> as = ctx("a", en());
-      Map<String, Chc<String, String>> es = ctx("e", en());
-      Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, Void, Void>,
-                  Term<String, String, Sym, Fk, Att, Void, Void>>>
+      var as = ctx("a", en());
+      var es = ctx("e", en());
+      var
           awh = eqs(new Pair<>(v("a"), v("a")));
-      Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, Void, Void>,
-                  Term<String, String, Sym, Fk, Att, Void, Void>>>
+      var
           ewh = eqs(new Pair<>(v("e"), v("e")));
 
-      ED ed = new ED(as, es, awh, ewh, false, ops());
+      var ed = new ED(as, es, awh, ewh, false, ops());
 
       as.put("intruder", en());
       es.put("intruder", en());
@@ -153,7 +147,7 @@ class EDTest {
 
     @Test
     void retainsTheDeclaredContexts() {
-      ED ed = forallExists();
+      var ed = forallExists();
       assertEquals(en(), ed.As.get("a"));
       assertEquals(en(), ed.Es.get("e"));
       assertTrue(!ed.isUnique);
@@ -178,13 +172,13 @@ class EDTest {
 
     @Test
     void uniqueWithExistentialsIsAccepted() {
-      ED ed = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), true, ops());
+      var ed = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), true, ops());
       assertTrue(ed.isUnique);
     }
 
     @Test
     void acceptsTypeSortedVariables() {
-      ED ed = new ED(ctx("x", ty()), ctx("y", ty()), eqs(), eqs(), false, ops());
+      var ed = new ED(ctx("x", ty()), ctx("y", ty()), eqs(), eqs(), false, ops());
       assertTrue(ed.As.get("x").left, "type-sorted variables land on the left of the Chc");
       assertTrue(ed.Es.get("y").left);
     }
@@ -200,8 +194,8 @@ class EDTest {
 
     @Test
     void rendersTheForallClause() {
-      ED ed = new ED(ctx("a", en()), Collections.emptyMap(), eqs(), eqs(), false, ops());
-      String s = ed.toString();
+      var ed = new ED(ctx("a", en()), Collections.emptyMap(), eqs(), eqs(), false, ops());
+      var s = ed.toString();
       assertTrue(s.startsWith("\tforall"), s);
       assertTrue(s.contains("a:" + EN), s);
       assertTrue(s.contains("->"), s);
@@ -209,22 +203,22 @@ class EDTest {
 
     @Test
     void rendersTheExistsClause() {
-      String s = forallExists().toString();
+      var s = forallExists().toString();
       assertTrue(s.contains("\texists"), s);
       assertTrue(s.contains("e:" + EN), s);
     }
 
     @Test
     void marksUniqueExistentials() {
-      ED plain = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
-      ED uniq = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), true, ops());
+      var plain = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var uniq = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), true, ops());
       assertTrue(!plain.toString().contains("exists unique"), plain.toString());
       assertTrue(uniq.toString().contains("exists unique"), uniq.toString());
     }
 
     @Test
     void rendersBothWhereClauses() {
-      ED ed =
+      var ed =
           new ED(
               ctx("a", en()),
               ctx("e", en()),
@@ -232,7 +226,7 @@ class EDTest {
               eqs(new Pair<>(v("e"), v("e"))),
               false,
               ops());
-      String s = ed.toString();
+      var s = ed.toString();
       assertEquals(2, s.split("\twhere", -1).length - 1, "one where per clause: " + s);
       assertTrue(s.contains("a = a"), s);
       assertTrue(s.contains("e = e"), s);
@@ -240,7 +234,7 @@ class EDTest {
 
     @Test
     void putsTheForallClauseBeforeTheArrowAndTheExistsClauseAfter() {
-      ED ed =
+      var ed =
           new ED(
               ctx("a", en()),
               ctx("e", en()),
@@ -248,7 +242,7 @@ class EDTest {
               eqs(new Pair<>(v("e"), v("e"))),
               false,
               ops());
-      String s = ed.toString();
+      var s = ed.toString();
       int arrow = s.indexOf("->");
       assertTrue(s.indexOf("\tforall") < arrow, s);
       assertTrue(s.indexOf("\texists") > arrow, s);
@@ -258,7 +252,7 @@ class EDTest {
 
     @Test
     void omitsEmptyClauses() {
-      String s = forallExists().toString();
+      var s = forallExists().toString();
       assertTrue(!s.contains("\twhere"), "no where clause when both are empty: " + s);
     }
   }
@@ -268,14 +262,14 @@ class EDTest {
 
     @Test
     void isReflexive() {
-      ED ed = forallExists();
+      var ed = forallExists();
       assertEquals(ed, ed);
     }
 
     @Test
     void isSymmetricOnEqualValues() {
-      ED a = forallExists();
-      ED b = forallExists();
+      var a = forallExists();
+      var b = forallExists();
       assertEquals(a, b);
       assertEquals(b, a);
       assertEquals(a.hashCode(), b.hashCode(), "equal EDs must agree on hashCode");
@@ -283,7 +277,7 @@ class EDTest {
 
     @Test
     void rejectsNullAndForeignTypes() {
-      ED ed = forallExists();
+      var ed = forallExists();
       assertNotEquals(null, ed);
       assertNotEquals(ed, new Object());
       assertNotEquals("not an ED", ed);
@@ -291,40 +285,40 @@ class EDTest {
 
     @Test
     void distinguishesOnTheForallContext() {
-      ED a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
-      ED b = new ED(ctx("b", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var b = new ED(ctx("b", en()), ctx("e", en()), eqs(), eqs(), false, ops());
       assertNotEquals(a, b);
     }
 
     @Test
     void distinguishesOnTheExistsContext() {
-      ED a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
-      ED b = new ED(ctx("a", en()), ctx("f", en()), eqs(), eqs(), false, ops());
+      var a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var b = new ED(ctx("a", en()), ctx("f", en()), eqs(), eqs(), false, ops());
       assertNotEquals(a, b);
     }
 
     @Test
     void distinguishesOnTheForallWhereClause() {
-      ED a =
+      var a =
           new ED(
               ctx("a", en()), ctx("e", en()), eqs(new Pair<>(v("a"), v("a"))), eqs(), false, ops());
-      ED b = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var b = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
       assertNotEquals(a, b);
     }
 
     @Test
     void distinguishesOnTheExistsWhereClause() {
-      ED a =
+      var a =
           new ED(
               ctx("a", en()), ctx("e", en()), eqs(), eqs(new Pair<>(v("e"), v("e"))), false, ops());
-      ED b = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var b = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
       assertNotEquals(a, b);
     }
 
     @Test
     void distinguishesOnUniqueness() {
-      ED a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
-      ED b = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), true, ops());
+      var a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, ops());
+      var b = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), true, ops());
       assertNotEquals(a, b);
       assertNotEquals(a.hashCode(), b.hashCode(), "isUnique participates in hashCode");
     }
@@ -333,8 +327,8 @@ class EDTest {
     void ignoresOptions() {
       // options is deliberately absent from both equals and hashCode: two EDs asserting the same
       // sentence are the same constraint regardless of the prover settings used to check it.
-      ED a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, CqlOptions.initialOptions);
-      ED b =
+      var a = new ED(ctx("a", en()), ctx("e", en()), eqs(), eqs(), false, CqlOptions.initialOptions);
+      var b =
           new ED(
               ctx("a", en()),
               ctx("e", en()),
@@ -370,21 +364,21 @@ class EDTest {
 
     @Test
     void recursesThroughForeignKeys() {
-      Fk fk = Fk.Fk(EN, "manager");
+      var fk = Fk.Fk(EN, "manager");
       Term<String, String, Sym, Fk, Att, String, String> t = Term.Fk(fk, Term.Gen("g"));
       assertEquals(Term.Fk(fk, v("Ag")), ed.unfreeze("A", t));
     }
 
     @Test
     void recursesThroughAttributes() {
-      Att att = Att.Att(EN, "name");
+      var att = Att.Att(EN, "name");
       Term<String, String, Sym, Fk, Att, String, String> t = Term.Att(att, Term.Gen("g"));
       assertEquals(Term.Att(att, v("Ag")), ed.unfreeze("A", t));
     }
 
     @Test
     void recursesThroughNestedForeignKeys() {
-      Fk fk = Fk.Fk(EN, "manager");
+      var fk = Fk.Fk(EN, "manager");
       Term<String, String, Sym, Fk, Att, String, String> t =
           Term.Fk(fk, Term.Fk(fk, Term.Gen("g")));
       assertEquals(Term.Fk(fk, Term.Fk(fk, v("Ag"))), ed.unfreeze("A", t));
@@ -441,7 +435,7 @@ class EDTest {
 
     @Test
     void validateRejectsAVariableMissingFromTheForallContext() {
-      ED ed =
+      var ed =
           new ED(
               ctx("a", en()),
               ctx("e", dept()),
@@ -456,7 +450,7 @@ class EDTest {
     @Test
     void validateIgnoresTheExistsWhereClause() {
       // validate only types Awh; an unbound variable in Ewh is not caught here.
-      ED ed =
+      var ed =
           new ED(
               ctx("a", en()),
               ctx("e", dept()),
@@ -474,27 +468,27 @@ class EDTest {
 
     @Test
     void backExtendsFrontWithTheExistentialVariables() {
-      ED ed = simple();
+      var ed = simple();
       assertEquals(1, ed.front(sch).gens().size());
       assertEquals(2, ed.back(sch).gens().size(), "back carries both the forall and exists gens");
     }
 
     @Test
     void frontQAgreesWithFrontOnGenerators() {
-      ED ed = simple();
+      var ed = simple();
       assertEquals(ed.front(sch).gens().size(), ed.frontQ(sch).gens().size());
     }
 
     @Test
     void typeSortedVariablesBecomeSkolemsNotGenerators() {
-      ED ed = new ED(ctx("x", ty()), ctx("e", dept()), eqs(), eqs(), false, ops());
+      var ed = new ED(ctx("x", ty()), ctx("e", dept()), eqs(), eqs(), false, ops());
       assertEquals(0, ed.front(sch).gens().size(), "a type-sorted forall variable is not a gen");
       assertEquals(1, ed.front(sch).sks().size(), "it is a skolem instead");
     }
 
     @Test
     void asTransformGoesFromFrontToBack() {
-      ED ed = simple();
+      var ed = simple();
       var t = ed.asTransform(sch);
       assertEquals(ed.front(sch).gens().size(), t.src().gens().size());
       assertEquals(ed.back(sch).gens().size(), t.dst().gens().size());
@@ -502,13 +496,13 @@ class EDTest {
 
     @Test
     void getQIsCachedPerSchema() {
-      ED ed = simple();
+      var ed = simple();
       assertSame(ed.getQ(sch), ed.getQ(sch), "getQ memoizes on the schema");
     }
 
     @Test
     void toSqlEmitsAnInsertPerExistentialEntity() {
-      ED ed =
+      var ed =
           new ED(
               ctx("a", en()),
               ctx("e", dept()),
@@ -516,7 +510,7 @@ class EDTest {
               eqs(new Pair<>(Term.Att(label, v("e")), Term.Att(name, v("a")))),
               false,
               ops());
-      String sql = ed.toSql(sch);
+      var sql = ed.toSql(sch);
       assertTrue(sql.contains("INSERT INTO " + DEPT), sql);
       assertTrue(sql.contains("SELECT a.name AS [label]"), sql);
       assertTrue(sql.contains("FROM Employee AS [a]"), sql);
@@ -525,20 +519,20 @@ class EDTest {
     @Test
     void toSqlSkipsTypeSortedExistentials() {
       // Only entity-sorted existentials become tables to insert into.
-      ED ed = new ED(ctx("a", en()), ctx("x", ty()), eqs(), eqs(), false, ops());
+      var ed = new ED(ctx("a", en()), ctx("x", ty()), eqs(), eqs(), false, ops());
       assertEquals("", ed.toSql(sch));
     }
 
     @Test
     void toSqlFillsUnconstrainedAttributesWithNull() {
-      String sql = simple().toSql(sch);
+      var sql = simple().toSql(sch);
       assertTrue(
           sql.contains("NULL AS [label]"), "label is unconstrained, so it inserts NULL: " + sql);
     }
 
     @Test
     void toSqlEmitsAWhereClauseForTheForallEquations() {
-      ED ed =
+      var ed =
           new ED(
               ctx("a", en()),
               ctx("e", dept()),
@@ -559,14 +553,14 @@ class EDTest {
 
     @Test
     void tptpXSortedUsesTrueForAnEmptyConclusion() {
-      ED ed = new ED(ctx("a", en()), Collections.emptyMap(), eqs(), eqs(), false, ops());
+      var ed = new ED(ctx("a", en()), Collections.emptyMap(), eqs(), eqs(), false, ops());
       assertTrue(ed.tptpXSorted(sch).contains("$true"), ed.tptpXSorted(sch));
     }
 
     @Test
     void tptpXSortedRejectsUniqueEds() {
       // tptpXSorted has no encoding for "exists unique" and bails out.
-      ED ed = new ED(ctx("a", en()), ctx("e", dept()), eqs(), eqs(), true, ops());
+      var ed = new ED(ctx("a", en()), ctx("e", dept()), eqs(), eqs(), true, ops());
       RuntimeException e = assertThrows(RuntimeException.class, () -> ed.tptpXSorted(sch));
       assertTrue(e.getMessage().contains("Anomaly"), e.getMessage());
     }
@@ -575,7 +569,7 @@ class EDTest {
     void sigmaRenamesEntitiesAlongTheMapping() {
       // sigma with no mapping applied is exercised by the examples; here we check that an ED
       // over entity-sorted variables keeps its type-sorted ones untouched.
-      ED ed = new ED(ctx("x", ty()), ctx("e", dept()), eqs(), eqs(), false, ops());
+      var ed = new ED(ctx("x", ty()), ctx("e", dept()), eqs(), eqs(), false, ops());
       assertTrue(ed.As.get("x").left, "type-sorted variables are not remapped by sigma");
     }
   }
@@ -603,7 +597,7 @@ class EDTest {
 
     @SuppressWarnings("rawtypes")
     private Transform transform(String name) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       return d.env.defs.trans.get(name);
@@ -620,7 +614,7 @@ class EDTest {
 
     @Test
     void substitutesTheExistentialsThatTheTargetFixes() throws Exception {
-      ED e = ed("h");
+      var e = ed("h");
       assertEquals(Set.of("Aa"), e.As.keySet());
       assertTrue(e.Es.isEmpty());
       assertTrue(e.Awh.isEmpty());
@@ -629,7 +623,7 @@ class EDTest {
 
     @Test
     void keepsAnExistentialThatTheTargetLeavesFree() throws Exception {
-      ED e = ed("k");
+      var e = ed("k");
       assertEquals(Set.of("Ea2"), e.Es.keySet());
       assertEquals(Set.of("(Aa.f, Ea2.f)"), strings(e.Ewh));
     }
@@ -640,7 +634,7 @@ class EDTest {
      */
     @Test
     void turnsTheEquationsOfTheSourceIntoHypotheses() throws Exception {
-      ED e = ed("idj");
+      var e = ed("idj");
       assertEquals(Set.of("Aa", "Ab"), e.As.keySet());
       assertTrue(e.Es.isEmpty());
       assertEquals(Set.of("(Aa.f, Ab)", "(Ab.n, x)"), strings(e.Awh));
@@ -654,7 +648,7 @@ class EDTest {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void buildsItsFrontTwoWays() throws Exception {
       var h = transform("idj");
-      ED e = new ED(ops(), h);
+      var e = new ED(ops(), h);
       Schema<String, String, Sym, Fk, Att> s = h.src().schema();
       assertEquals(e.front(s).gens().toString(), e.frontQ(s).gens().toString());
       assertEquals(e.front(s).size(), e.frontQ(s).size());

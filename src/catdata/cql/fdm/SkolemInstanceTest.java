@@ -127,7 +127,7 @@ class SkolemInstanceTest {
         Sym.Sym("isNull", new Pair<>(Collections.singletonList("Varchar"), "Boolean"));
 
     private static CqlMultiDriver run() throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       assertNull(d.env.exn);
@@ -148,7 +148,7 @@ class SkolemInstanceTest {
     /** a has a value and b has none; every pair of rows shares c. */
     @Test
     void answersQueriesThroughIsNullAndTheRowsOfTheInstance() throws Exception {
-      CqlMultiDriver d = run();
+      var d = run();
       assertEquals(1, rows(d, "KNull"));
       assertEquals(1, rows(d, "KNotNull"));
       assertEquals(4, rows(d, "KPairs"));
@@ -158,8 +158,8 @@ class SkolemInstanceTest {
     void decidesIsNullOfALabelledNull() throws Exception {
       var k = k(run());
       var dp = k.dp();
-      Object a = k.algebra().gen("a");
-      Object b = k.algebra().gen("b");
+      var a = k.algebra().gen("a");
+      var b = k.algebra().gen("b");
       Term<String, String, Sym, Fk, Att, String, Pair<Object, Att>> t = SqlTypeSide.t.convert();
       Term<String, String, Sym, Fk, Att, String, Pair<Object, Att>> isNullOfB =
           Term.Sym(IS_NULL, List.of(Term.Sk(new Pair<>(b, N))));
@@ -173,8 +173,8 @@ class SkolemInstanceTest {
     void wrapsTheAlgebraOfTheInstance() throws Exception {
       var k = k(run());
       var alg = k.algebra();
-      Object a = alg.gen("a");
-      Object c = alg.gen("c");
+      var a = alg.gen("a");
+      var c = alg.gen("c");
       assertEquals(c, alg.fk(Fk.Fk("A", "f"), a));
       assertEquals("a", alg.printX("A", a));
       assertEquals(a + ".n", alg.printY("Varchar", new Pair<>(a, N)));
@@ -228,7 +228,7 @@ class SkolemInstanceTest {
 
     /** The names of the rows that a query on K returns, sorted. */
     private static List<String> names(String query) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser()
                   .parseProgram(
@@ -265,7 +265,7 @@ class SkolemInstanceTest {
      */
     @Test
     void refusesIsNullOfAComputedTerm() throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser()
                   .parseProgram(
@@ -275,7 +275,7 @@ class SkolemInstanceTest {
                           + "instance J = eval Q K\n"),
               null);
       d.start();
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(
           msg.matches("java\\.lang\\.RuntimeException: isNull\\(isNull\\([ab]\\.n\\)\\)"), msg);
     }

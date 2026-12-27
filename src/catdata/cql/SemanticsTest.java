@@ -29,7 +29,7 @@ class SemanticsTest {
 
   @Test
   void aValueHasNoSampleUnlessItDefinesOne() {
-    Semantics s = plain();
+    var s = plain();
     assertNull(s.sample(3));
     assertEquals(Kind.COMMENT, s.kind());
   }

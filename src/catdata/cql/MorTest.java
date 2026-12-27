@@ -16,7 +16,7 @@ class MorTest {
 
   @Test
   void keepsItsTablesAndHasTheSizeOfItsSource() {
-    TypeSide<String, Sym> src = colors();
+    var src = colors();
     TypeSide<String, Sym> dst = TypeSide.initial(ops());
     Map<String, String> tys = Map.of(CqlTestHelpers.COLOR, "Hue");
     Map<Sym, Pair<List<String>, Term<String, Void, Sym, Void, Void, Void, Void>>> syms =

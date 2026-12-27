@@ -49,8 +49,8 @@ public class QueryExpReformulate extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    Pair<SchExp, SchExp> p = Q.type(G);
-    SchExp q = C.type(G);
+    var p = Q.type(G);
+    var q = C.type(G);
     if (!p.first.equals(q)) {
       throw new RuntimeException(
           "Source of query,\n" + p.first + "\nis not that of constraints,\n" + q + "\n");
@@ -95,11 +95,11 @@ public class QueryExpReformulate extends QueryExp {
         return t;
       }
       //			System.out.println("no " + t.arg.asGen() + " in " + gens.keySet());
-      for (Entry<String, Chc<String, String>> x : gens.entrySet()) {
+      for (var x : gens.entrySet()) {
         if (!x.getValue().left) {
           continue;
         }
-        for (Att att : i.schema.attsFrom(x.getValue().l)) {
+        for (var att : i.schema.attsFrom(x.getValue().l)) {
           if (!i.schema.atts.get(att).second.equals(i.schema.atts.get(t.att()).second)) {
             continue;
           }
@@ -115,7 +115,7 @@ public class QueryExpReformulate extends QueryExp {
       if (gens.containsKey(t.arg.asSk().sk())) {
         return t;
       }
-      for (Entry<String, Chc<String, String>> x : gens.entrySet()) {
+      for (var x : gens.entrySet()) {
         if (x.getValue().left) {
           continue;
         }
@@ -185,7 +185,7 @@ public class QueryExpReformulate extends QueryExp {
     }
 
     for (var r : ret) {
-      Term<String, String, Sym, Fk, Att, String, String> t = helper0(i, gens, r.second);
+      var t = helper0(i, gens, r.second);
       if (t == null) {
         return null;
       }
@@ -232,7 +232,7 @@ public class QueryExpReformulate extends QueryExp {
             return Integer.compare(o1.size(), o2.size());
           }
         });
-    for (Set<Chc<Pair<String, String>, Pair<String, String>>> can : cands0) {
+    for (var can : cands0) {
       // System.out.println("Consider " + Util.sep(can, " , "));
       for (var x : ignoreList) {
         if (can.containsAll(x)) {
@@ -328,7 +328,7 @@ public class QueryExpReformulate extends QueryExp {
   private static <X, Y> List<Map<X, Y>> extend(List<Map<X, Y>> ms, X x, Y y) {
     List<Map<X, Y>> ret = new LinkedList<>();
 
-    for (Map<X, Y> m : ms) {
+    for (var m : ms) {
       Map<X, Y> n = new HashMap<>(m);
       n.put(x, y);
       ret.add(n);
@@ -435,7 +435,7 @@ public class QueryExpReformulate extends QueryExp {
       Util.anomaly();
     }
 
-    for (String name : q1.ens.keySet()) {
+    for (var name : q1.ens.keySet()) {
       var i1 = q1.ens.get(name);
       var i2 = q2.ens.get(name);
 
@@ -590,7 +590,7 @@ public class QueryExpReformulate extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpReformulate other = (QueryExpReformulate) obj;
+    var other = (QueryExpReformulate) obj;
     return Objects.equals(C, other.C)
         && Objects.equals(Q, other.Q)
         && Objects.equals(T, other.T)

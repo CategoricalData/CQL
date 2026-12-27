@@ -70,7 +70,7 @@ class InstExpRdfAllTest {
       assertEquals(Set.of("R"), i.schema().ens);
       assertEquals(3, i.algebra().size("R"));
       assertEquals(1, i.algebra().talg().sks.size());
-      String text = i.toString();
+      var text = i.toString();
       assertTrue(text.contains(".object = lit@Dom"), text);
       assertTrue(text.contains(".subject = \"_:"), text);
     }
@@ -93,27 +93,27 @@ class InstExpRdfAllTest {
 
     @Test
     void rejectsAnUnknownReasoner() throws Exception {
-      String msg = ExpTestHelpers.error(program("{ options jena_reasoner = nope }"));
+      var msg = ExpTestHelpers.error(program("{ options jena_reasoner = nope }"));
       assertTrue(msg.contains("Not a jena reasoner: nope."), msg);
     }
 
     @Test
     void needsTheRdfTypeside() throws Exception {
-      String program =
+      var program =
           "typeside Ty = literal { types String }\n" + program("").replace(": rdf", ": Ty");
       assertTrue(ExpTestHelpers.error(program).contains("Import not onto rdf typeside"));
     }
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(program("")).env;
+      var env = ExpTestHelpers.run(program("")).env;
       InstExpRdfAll e = ExpTestHelpers.exp(program(""), "I");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
 
     @Test
     void makesTheTripleSchema() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(program("")).env;
+      var env = ExpTestHelpers.run(program("")).env;
       InstExpRdfAll e = ExpTestHelpers.exp(program(""), "I");
       assertEquals(Set.of("R"), e.makeSchema(env, null).ens);
     }
@@ -136,7 +136,7 @@ class InstExpRdfAllTest {
 
     @Test
     void dependsOnItsTypeside() throws Exception {
-      InstExpRdfAll e = new InstExpRdfAll("f", List.of(), new TyExpVar("Ty"));
+      var e = new InstExpRdfAll("f", List.of(), new TyExpVar("Ty"));
       assertEquals(List.of(new Pair<>("Ty", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertTrue(exp.direct(null).isEmpty());
       assertTrue(exp.options().isEmpty());

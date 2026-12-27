@@ -40,7 +40,7 @@ public class UnionFind<X> {
     iso2 = new TObjectIntHashMap<>(n, .75f, -1);
 
     top = 0;
-    for (X x : xs) {
+    for (var x : xs) {
       parent[top] = top;
       size[top] = 1;
       iso1[top] = x;
@@ -114,16 +114,16 @@ public class UnionFind<X> {
 
   public synchronized Map<X, Set<X>> toMap() {
     Map<X, Set<X>> ret = new THashMap<>(iso2.size());
-    for (X x : iso2.keySet()) {
+    for (var x : iso2.keySet()) {
       ret.put(x, eqc(x));
     }
     return ret;
   }
 
   public synchronized Map<X, X> toRep(BiPredicate<X, X> leq) {
-    Map<X, Set<X>> m = toMap();
+    var m = toMap();
     Map<X, X> ret = new THashMap<>(m.size());
-    for (Entry<X, Set<X>> x : m.entrySet()) {
+    for (var x : m.entrySet()) {
       X y = Util.findMinimal(x.getValue(), leq);
       if (x.getKey() == null) {
         Util.anomaly();
@@ -138,7 +138,7 @@ public class UnionFind<X> {
 
   private synchronized Set<X> eqc(X x) {
     Set<X> ret = new THashSet<>();
-    for (X x0 : iso2.keySet()) {
+    for (var x0 : iso2.keySet()) {
       if (connected(x, x0)) {
         ret.add(x0);
       }

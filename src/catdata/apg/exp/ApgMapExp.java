@@ -146,7 +146,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgMapExpVar other = (ApgMapExpVar) obj;
+      var other = (ApgMapExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -168,7 +168,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
     @Override
     public String toString() {
-      String s =
+      var s =
           "literal : "
               + src
               + " -> "
@@ -181,7 +181,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
                   " -> ",
                   "\n\t",
                   x -> " lambda " + x.first + " : " + x.second + " . " + x.third);
-      String x = "";
+      var x = "";
 
       return s + x + "\n}";
     }
@@ -209,7 +209,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     public void doGuiIndex(List<Pair<LocStr, Triple<String, ApgTy, ApgPreTerm>>> ls0) {
 
       List<InteriorLabel<Object>> f = new LinkedList<>();
-      for (Pair<LocStr, Triple<String, ApgTy, ApgPreTerm>> p : ls0) {
+      for (var p : ls0) {
         f.add(
             new InteriorLabel<>(
                     "labels",
@@ -238,7 +238,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @Override
     public Collection<Pair<String, Kind>> deps() {
       Set<Pair<String, Kind>> ret = new THashSet<>();
-      for (ApgMapExp x : imports) {
+      for (var x : imports) {
         ret.addAll(x.deps());
       }
       ret.addAll(src.deps());
@@ -262,21 +262,21 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     protected synchronized ApgMapping eval0(CqlEnv env, boolean isCompileTime) {
-      ApgSchema<Object> s = src.eval(env, isCompileTime);
-      ApgSchema<Object> t = dst.eval(env, isCompileTime);
+      var s = src.eval(env, isCompileTime);
+      var t = dst.eval(env, isCompileTime);
 
       Map<Object, Triple<String, ApgTy<Object>, ApgTerm<Object, Void>>> Ls0 = new THashMap<>();
-      for (ApgMapExp w : imports) {
+      for (var w : imports) {
         ApgMapping x = w.eval(env, isCompileTime);
         Util.putAllSafely(Ls0, x.mapping);
       }
-      for (Entry<String, Triple<String, ApgTy, ApgPreTerm>> z : Ls.entrySet()) {
-        String var = (z.getValue().first);
-        ApgTy ty = z.getValue().second;
-        ApgPreTerm term = z.getValue().third;
+      for (var z : Ls.entrySet()) {
+        var var = (z.getValue().first);
+        var ty = z.getValue().second;
+        var term = z.getValue().third;
         Map<String, ApgTy<Object>> map = new THashMap<>();
         map.put(var, ty);
-        Pair<ApgTy<Object>, ApgTerm<Object, Void>> u = infer(s.typeside, map, term, t.schema);
+        var u = infer(s.typeside, map, term, t.schema);
         Ls0.put(z.getKey(), new Triple<>((z.getValue().first), z.getValue().second, u.second));
       }
       return new ApgMapping<>(s, t, Ls0);
@@ -291,11 +291,11 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
         Set<String> seen = new THashSet<>();
         Map<String, ApgTy<Object>> m = new THashMap<>();
         Map<String, ApgTerm<Object, Void>> n = new THashMap<>();
-        for (Pair<String, ApgPreTerm> x : term.fields) {
+        for (var x : term.fields) {
           if (seen.contains(x.first)) {
             throw new RuntimeException("Duplicate field: " + x.first);
           }
-          Pair<ApgTy<Object>, ApgTerm<Object, Void>> z = infer(ts, ctx, x.second, atts);
+          var z = infer(ts, ctx, x.second, atts);
           m.put(x.first, z.first);
           n.put(x.first, z.second);
           seen.add(x.first);
@@ -306,15 +306,15 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
         if (!ctx.containsKey(term.str)) {
           throw new RuntimeException("Unbound variable or un-annotated value: " + term.str);
         }
-        ApgTy<Object> z = ctx.get(term.str);
+        var z = ctx.get(term.str);
         return new Pair<>(z, ApgTerm.ApgTermVar((term.str)));
       }
       if (term.str != null && term.ty != null) {
         if (term.ty.b == null || !ts.Bs.containsKey(term.ty.b)) {
           throw new RuntimeException("Not a base type: " + term.ty);
         }
-        Pair<Class<?>, Function<String, Object>> m = ts.Bs.get(term.ty.b);
-        Object o = m.second.apply(term.str);
+        var m = ts.Bs.get(term.ty.b);
+        var o = m.second.apply(term.str);
         if (!m.first.isInstance(o)) {
           throw new RuntimeException(
               "In "
@@ -336,7 +336,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
             || !term.ty.m.containsKey(term.inj)) {
           throw new RuntimeException("Not a variant type containing " + term.inj + ": " + term.ty);
         }
-        Pair<ApgTy<Object>, ApgTerm<Object, Void>> x = infer(ts, ctx, term.arg, atts);
+        var x = infer(ts, ctx, term.arg, atts);
         if (!x.first.equals(term.ty.m.get(term.inj))) {
           throw new RuntimeException(
               x.second
@@ -349,7 +349,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
         return new Pair<>(term.ty, ApgTerm.ApgTermInj(term.inj, x.second, term.ty));
       }
       if (term.proj != null) {
-        Pair<ApgTy<Object>, ApgTerm<Object, Void>> x = infer(ts, ctx, term.arg, atts);
+        var x = infer(ts, ctx, term.arg, atts);
         if (x.first.m == null || !x.first.all) {
           throw new RuntimeException(
               "Argument type " + x.first + " is not a product type containing " + term.proj);
@@ -357,14 +357,14 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
         return new Pair<>(x.first.m.get(term.proj), ApgTerm.ApgTermProj(term.proj, x.second));
       }
       if (term.deref != null) {
-        Pair<ApgTy<Object>, ApgTerm<Object, Void>> x = infer(ts, ctx, term.arg, atts);
+        var x = infer(ts, ctx, term.arg, atts);
         if (x.first.l == null || !x.first.l.equals(term.deref)) {
           throw new RuntimeException("Argument type " + x.first + " is not label " + term.deref);
         }
         return new Pair<>(atts.get(term.deref), ApgTerm.ApgTermDeref(term.deref, x.second));
       }
       if (term.cases != null) {
-        Pair<ApgTy<Object>, ApgTerm<Object, Void>> x = infer(ts, ctx, term.arg, atts);
+        var x = infer(ts, ctx, term.arg, atts);
 
         if (x.first.m == null || x.first.all) {
           throw new RuntimeException("Argument type " + x.first + " is not a variant.");
@@ -380,7 +380,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
         }
         Map<String, Pair<String, ApgTerm<Object, Void>>> map = new THashMap<>();
 
-        for (Entry<String, Pair<String, ApgPreTerm>> z : l.entrySet()) {
+        for (var z : l.entrySet()) {
           if (ctx.containsKey(z.getValue().first)) {
             throw new RuntimeException("Re-bound variable: " + z.getValue().first);
           }
@@ -389,7 +389,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
           }
           Map<String, ApgTy<Object>> ctx2 = new THashMap<>(ctx);
           ctx2.put(z.getValue().first, x.first.m.get(z.getKey()));
-          Pair<ApgTy<Object>, ApgTerm<Object, Void>> w = infer(ts, ctx2, z.getValue().second, atts);
+          var w = infer(ts, ctx2, z.getValue().second, atts);
 
           if (!w.first.equals(term.ty)) {
             throw new RuntimeException(
@@ -400,7 +400,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
         return new Pair<>(term.ty, ApgTerm.ApgTermCase(x.second, map, term.ty));
       } else if (term.head != null) {
-        Triple<List<String>, String, Function<List<Object>, Object>> t = ts.udfs.get(term.head);
+        var t = ts.udfs.get(term.head);
         if (t == null) {
           throw new RuntimeException("Not a UDF: " + term.head);
         }
@@ -416,12 +416,12 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
                   + t.first.size()
                   + " as expected.");
         }
-        Iterator<Pair<ApgTy<Object>, ApgTerm<Object, Void>>> it = l.iterator();
-        Iterator<String> jt = t.first.iterator();
+        var it = l.iterator();
+        var jt = t.first.iterator();
         List<ApgTerm<Object, Void>> ll = new LinkedList<>();
         for (int i = 0; i < l.size(); i++) {
-          Pair<ApgTy<Object>, ApgTerm<Object, Void>> x = it.next();
-          String y = jt.next();
+          var x = it.next();
+          var y = jt.next();
           if (x.first.b == null || !x.first.b.equals(y)) {
             throw new RuntimeException(
                 "In "
@@ -456,8 +456,8 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
     @Override
     public Pair<ApgSchExp, ApgSchExp> type(CqlTyping G) {
-      ApgTyExp a = src.type(G);
-      ApgTyExp b = dst.type(G);
+      var a = src.type(G);
+      var b = dst.type(G);
       if (!a.equals(b)) {
         throw new RuntimeException("Typeside mismatch: " + a + " and " + b);
       }
@@ -469,7 +469,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgMapExpRaw other = (ApgMapExpRaw) obj;
+      var other = (ApgMapExpRaw) obj;
       if (src == null) {
         if (other.src != null) return false;
       } else if (!src.equals(other.src)) return false;
@@ -505,7 +505,7 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgMapExpCompose other = (ApgMapExpCompose) obj;
+      var other = (ApgMapExpCompose) obj;
       if (h1 == null) {
         if (other.h1 != null) return false;
       } else if (!h1.equals(other.h1)) return false;
@@ -532,8 +532,8 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
 
     @Override
     public Pair<ApgSchExp, ApgSchExp> type(CqlTyping G) {
-      Pair<ApgSchExp, ApgSchExp> a = h1.type(G);
-      Pair<ApgSchExp, ApgSchExp> b = h2.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
       if (!a.second.equals(b.first)) {
         throw new RuntimeException(
             "Intermediate schemas do not match: " + a.second + " and " + b.first);

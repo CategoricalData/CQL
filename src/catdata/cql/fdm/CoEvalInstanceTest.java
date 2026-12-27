@@ -73,7 +73,7 @@ class CoEvalInstanceTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -99,7 +99,7 @@ class CoEvalInstanceTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> k()
         throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       assertEquals("", error(d));
       return d.env.defs.insts.get("K");
     }
@@ -112,7 +112,7 @@ class CoEvalInstanceTest {
       rows.sort(null);
       assertEquals(List.of("[a=x1]", "[a=x2]"), rows);
       List<String> printed = new ArrayList<>();
-      for (Object y : alg.talg().sks.keySet()) {
+      for (var y : alg.talg().sks.keySet()) {
         printed.add(alg.printY("String", y).toString());
       }
       assertEquals(alg.talg().sks.size(), printed.size());
@@ -121,7 +121,7 @@ class CoEvalInstanceTest {
     /** Each row of A has its own f, since nothing in J equates them. */
     @Test
     void takesItsJavaFlagFromTheInstanceAndAddsTheForeignKeys() throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       var j = d.env.defs.insts.get("J");
       var k = d.env.defs.insts.get("K");
       assertEquals(j.allowUnsafeJava(), k.allowUnsafeJava());
@@ -130,7 +130,7 @@ class CoEvalInstanceTest {
 
     @Test
     void refusesAnAggregate() throws Exception {
-      String msg =
+      var msg =
           error(
               run(
                   "options allow_aggregation_unsafe = true\n"

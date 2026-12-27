@@ -115,7 +115,7 @@ public class TransExpSigmaDeltaCounit<Gen, Sk, X, Y>
   public Pair<
           InstExp<Pair<String, X>, Y, Integer, Chc<Y, Pair<Integer, Att>>>, InstExp<Gen, Sk, X, Y>>
       type(CqlTyping G) {
-    SchExp x = I.type(G);
+    var x = I.type(G);
     if (!G.eq(x, F.type(G).second)) {
       throw new RuntimeException(
           "In "

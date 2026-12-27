@@ -57,7 +57,7 @@ public class QueryExpFromInst extends QueryExp {
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
       CqlEnv env, boolean isCompileTime) {
-    Instance i = (Instance) I.eval(env, isCompileTime);
+    var i = (Instance) I.eval(env, isCompileTime);
 
     //		Pair p = i.algebra().intifyX(0);
 
@@ -118,7 +118,7 @@ public class QueryExpFromInst extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpFromInst other = (QueryExpFromInst) obj;
+    var other = (QueryExpFromInst) obj;
     return Objects.equals(I, other.I);
   }
 

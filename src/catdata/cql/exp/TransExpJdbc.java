@@ -53,7 +53,7 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
 
   @Override
   public String toString() {
-    StringBuilder sb =
+    var sb =
         new StringBuilder()
             .append("import_jdbc ")
             .append(" ")
@@ -138,10 +138,10 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
   protected void processEn(
       String en, Schema<String, String, Sym, Fk, Att> sch, Connection conn, String q)
       throws Exception {
-    Statement stmt = conn.createStatement();
+    var stmt = conn.createStatement();
     stmt.execute(q);
-    ResultSet rs = stmt.getResultSet();
-    ResultSetMetaData rsmd = rs.getMetaData();
+    var rs = stmt.getResultSet();
+    var rsmd = rs.getMetaData();
     int columnsNumber = rsmd.getColumnCount();
     if (columnsNumber != 2) {
       stmt.close();
@@ -150,13 +150,13 @@ public class TransExpJdbc<X1, Y1, X2, Y2>
           "Error in " + en + ": Expected 2 columns but received " + columnsNumber);
     }
     while (rs.next()) {
-      Object gen = rs.getObject(1);
+      var gen = rs.getObject(1);
       if (gen == null) {
         stmt.close();
         rs.close();
         throw new RuntimeException("Error in " + en + ": Encountered a NULL generator in column 1");
       }
-      Object gen2 = rs.getObject(2);
+      var gen2 = rs.getObject(2);
       if (gen2 == null) {
         stmt.close();
         rs.close();

@@ -28,13 +28,13 @@ import org.apache.commons.cli.ParseException;
 public class IDE {
 
   public static void main(String... args) {
-    final Options options = new Options();
+    final var options = new Options();
 
     options.addOption(
         Option.builder("i").longOpt("input").required(false).desc("input file").hasArgs().build());
 
-    final CommandLineParser cmdlineParser = new DefaultParser();
-    final HelpFormatter formatter = new HelpFormatter();
+    final var cmdlineParser = new DefaultParser();
+    final var formatter = new HelpFormatter();
 
     CommandLine tempCmdLine = null;
     try {
@@ -45,9 +45,9 @@ public class IDE {
       System.exit(1);
       return;
     }
-    final CommandLine cmdLine = tempCmdLine;
+    final var cmdLine = tempCmdLine;
 
-    String cqlParser = "combinator"; // cmdLine.getOptionValue("cqlparser","combinator");
+    var cqlParser = "combinator"; // cmdLine.getOptionValue("cqlparser","combinator");
     CqlParserFactory.mode = switch (cqlParser.toLowerCase()) {
 	case "combinator" -> CqlParserFactory.Mode.COMBINATOR;
 	case "antlr4" -> CqlParserFactory.Mode.ANTLR4;
@@ -73,9 +73,9 @@ public class IDE {
             } catch (Exception ex) {
               ex.printStackTrace();
             }
-            JFrame f = new JFrame("CQL IDE");
+            var f = new JFrame("CQL IDE");
 
-            Pair<JPanel, MenuBar> gui = GUI.makeGUI(f);
+            var gui = GUI.makeGUI(f);
 
             f.setContentPane(gui.first);
             f.setMenuBar(gui.second);
@@ -93,15 +93,15 @@ public class IDE {
                   }
                 });
 
-            String[] inputFilePath = cmdLine.getOptionValues("input");
+            var inputFilePath = cmdLine.getOptionValues("input");
             if (inputFilePath == null) {
               GUI.newAction(null, "", Language.getDefault());
             } else if (inputFilePath.length == 0) {
               GUI.newAction(null, "", Language.getDefault());
             } else {
-              File[] fs = new File[inputFilePath.length];
+              var fs = new File[inputFilePath.length];
               int i = 0;
-              for (String s : inputFilePath) {
+              for (var s : inputFilePath) {
                 fs[i++] = new File(s);
               }
               GUI.openAction(fs);

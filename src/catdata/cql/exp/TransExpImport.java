@@ -54,7 +54,7 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
     this.map = Util.toMapSafely(LocStr.set2(map));
 
     List<InteriorLabel<Object>> f = new LinkedList<>();
-    for (Pair<LocStr, String> p : map) {
+    for (var p : map) {
       f.add(
           new InteriorLabel<>(
                   "imports",
@@ -76,15 +76,15 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
   @Override
   public Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> eval0(
       CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen1, Sk1, X1, Y1> src0 = src.eval(env, isC);
-    Instance<String, String, Sym, Fk, Att, Gen2, Sk2, X2, Y2> dst0 = dst.eval(env, isC);
+    var src0 = src.eval(env, isC);
+    var dst0 = dst.eval(env, isC);
     if (!src0.schema().equals(dst0.schema())) {
       throw new RuntimeException(
           "Schema of instance source is " + src0 + " but schema of target instance is " + dst0);
     }
-    Schema<String, String, Sym, Fk, Att> sch = src0.schema();
+    var sch = src0.schema();
 
-    for (String o : map.keySet()) {
+    for (var o : map.keySet()) {
       if (!sch.ens.contains((o))) {
         throw new RuntimeException(
             "there is an import for " + o + ", which is not an entity in the schema ");
@@ -105,9 +105,9 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
     }
 
     try {
-      Handle h = start(sch);
+      var h = start(sch);
 
-      for (String en : sch.ens) {
+      for (var en : sch.ens) {
         if (map.containsKey(en)) {
           processEn(en, sch, h, map.get(en));
         }
@@ -177,8 +177,8 @@ public abstract class TransExpImport<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Handl
 
   @Override
   public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> type(CqlTyping G) {
-    SchExp s = src.type(G);
-    SchExp t = dst.type(G);
+    var s = src.type(G);
+    var t = dst.type(G);
     if (!G.eq(s, t)) {
       throw new RuntimeException(
           "Source instance of transform has schema\n"

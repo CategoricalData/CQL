@@ -35,19 +35,19 @@ public class ApgTransform<L1, E1, L2, E2> implements Semantics {
   }
 
   public void validate() {
-    for (Entry<E1, Pair<L1, ApgTerm<L1, E1>>> e1 : src.Es.entrySet()) {
-      L2 l2 = lMap.get(e1.getValue().first);
+    for (var e1 : src.Es.entrySet()) {
+      var l2 = lMap.get(e1.getValue().first);
       if (l2 == null) {
         throw new RuntimeException("No mapping for label: " + e1.getValue().first);
       }
       if (!dst.Ls.containsKey(l2)) {
         throw new RuntimeException("Not a target label: " + l2);
       }
-      E2 e2 = eMap.get(e1.getKey());
+      var e2 = eMap.get(e1.getKey());
       if (e2 == null) {
         throw new RuntimeException("No mapping for element: " + e1.getKey());
       }
-      Pair<L2, ApgTerm<L2, E2>> w = dst.Es.get(e2);
+      var w = dst.Es.get(e2);
       if (w == null) {
         throw new RuntimeException("Not a target element: " + e2);
       }
@@ -64,8 +64,8 @@ public class ApgTransform<L1, E1, L2, E2> implements Semantics {
   }
 
   public void assertNaturalData() {
-    for (Entry<E1, Pair<L1, ApgTerm<L1, E1>>> e1 : src.Es.entrySet()) {
-      ApgTerm<L2, E2> e2 = dst.Es.get(eMap.get(e1.getKey())).second;
+    for (var e1 : src.Es.entrySet()) {
+      var e2 = dst.Es.get(eMap.get(e1.getKey())).second;
 
       ApgTerm<L1, E2> w = e1.getValue().second.map(eMap::get);
 
@@ -115,7 +115,7 @@ public class ApgTransform<L1, E1, L2, E2> implements Semantics {
 
   @Override
   public String toString() {
-    String s =
+    var s =
         "labels\n\t"
             + Util.sep(lMap, " -> ", "\n\t")
             + "\nelements\n\t"

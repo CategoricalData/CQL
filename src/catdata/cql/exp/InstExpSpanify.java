@@ -68,8 +68,8 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
       throw new IgnoreException();
     }
 
-    CqlOptions ops = new CqlOptions(options, env.defaults);
-    Instance<String, String, Sym, Fk, Att, String, String, X, Y> J = I.eval(env, isC);
+    var ops = new CqlOptions(options, env.defaults);
+    var J = I.eval(env, isC);
 
     if (!J.schema().typeSide.tys.contains("Dom")) {
       throw new RuntimeException("Not on RDF typeside: " + I);
@@ -81,23 +81,23 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
     Collage<String, String, Sym, Fk, Att, Void, Void> col =
         new CCollage<>(J.schema().typeSide.collage());
     Map<String, List<X>> gens = Util.mk();
-    String en = ("R");
+    var en = ("R");
     //    Att s = Att.Att(en, "subject");
-    Att p = Att.Att(en, "predicate");
+    var p = Att.Att(en, "predicate");
     //    Att o = Att.Att(en, "object");
-    String ty = ("Dom");
-    for (X x : J.algebra().en(en)) {
+    var ty = ("Dom");
+    for (var x : J.algebra().en(en)) {
       //      Term<Ty, Void, Sym, Void, Void, Void, Y> ss = J.algebra().att(s, x);
-      Term<String, Void, Sym, Void, Void, Void, Y> pp = J.algebra().att(p, x);
+      var pp = J.algebra().att(p, x);
       //      Term<Ty, Void, Sym, Void, Void, Void, Y> oo = J.algebra().att(o, x);
       if (pp.obj() == null) {
         throw new RuntimeException("Encountered predicate that is not IRI: " + pp);
       }
-      String en2 = ((String) pp.obj());
+      var en2 = ((String) pp.obj());
       col.getEns().add(en2);
       col.atts().put(Att.Att(en2, "subject"), new Pair<>(en2, ty));
       col.atts().put(Att.Att(en2, "object"), new Pair<>(en2, ty));
-      List<X> l = gens.get(en2);
+      var l = gens.get(en2);
       if (l == null) {
         l = new LinkedList<>();
         gens.put(en2, l);
@@ -294,7 +294,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder().append("spanify ").append(I);
+    final var sb = new StringBuilder().append("spanify ").append(I);
     if (!options.isEmpty()) {
       sb.append(" {\n\t")
           .append("\n\toptions\n\t\t")
@@ -329,7 +329,7 @@ public class InstExpSpanify<X, Y> extends InstExp<X, Y, X, Y> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpSpanify other = (InstExpSpanify) obj;
+    var other = (InstExpSpanify) obj;
     if (I == null) {
       if (other.I != null) return false;
     } else if (!I.equals(other.I)) return false;

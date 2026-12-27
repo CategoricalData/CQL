@@ -47,7 +47,7 @@ class CollageSimplifierTest {
       Term<String, String, String, String, String, String, String> r,
       String... vars) {
     Map<String, Chc<String, String>> ctx = new LinkedHashMap<>();
-    for (String x : vars) {
+    for (var x : vars) {
       ctx.put(x, Chc.inLeft(N));
     }
     return new Eq<>(ctx, l, r);
@@ -145,7 +145,7 @@ class CollageSimplifierTest {
               eq(c("b"), app("g", c("a"))));
       var s = simplify(col);
       assertEquals(1, s.simplified.eqs().size());
-      Set<String> left = s.simplified.syms().keySet();
+      var left = s.simplified.syms().keySet();
       assertTrue(left.contains("a") ^ left.contains("b"), left.toString());
     }
   }
@@ -197,7 +197,7 @@ class CollageSimplifierTest {
       col.getEns().add(E);
       col.fks().put("f", new Pair<>(E, E));
       col.fks().put("g", new Pair<>(E, E));
-      Term<String, String, String, String, String, String, String> x = v("x");
+      var x = v("x");
       col.eqs().add(new Eq<>(Map.of("x", Chc.inRight(E)), Term.Fk("f", x), Term.Fk("g", x)));
       var s = simplify(col);
       assertEquals(Set.of("g"), s.simplified.fks().keySet());

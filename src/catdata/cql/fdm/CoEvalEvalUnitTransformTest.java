@@ -70,7 +70,7 @@ class CoEvalEvalUnitTransformTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -97,10 +97,10 @@ class CoEvalEvalUnitTransformTest {
 
     @Test
     void sendsEachRowToItsTupleOfTheEvaluation() throws Exception {
-      for (String g : List.of("x1 : X equations x1.m = x", "x1 : X")) {
-        CqlMultiDriver d = run(program(g));
+      for (var g : List.of("x1 : X equations x1.m = x", "x1 : X")) {
+        var d = run(program(g));
         assertEquals("", error(d), g);
-        String v = d.env.defs.get("v", Kind.TRANSFORM).toString();
+        var v = d.env.defs.get("v", Kind.TRANSFORM).toString();
         assertTrue(v.contains("x1 -> \"(a=inl 0)\""), v);
       }
     }
@@ -108,14 +108,14 @@ class CoEvalEvalUnitTransformTest {
     /** The null s is renamed to a null that the evaluation has already defined away. */
     @Test
     void failsOnALabelledNullOfTheInstance() throws Exception {
-      String msg = error(run(program("x1 : X s : String equations x1.m = s")));
+      var msg = error(run(program("x1 : X s : String equations x1.m = s")));
       assertTrue(msg.contains("the labelled null inl inr inl s has no associated type"), msg);
     }
 
     /** A from clause that binds a String gives each tuple a value as well as a row. */
     @Test
     void bindsTheValuesOfTheFromClause() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               program("x1 : X equations x1.m = x")
                   .replace(

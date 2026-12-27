@@ -42,7 +42,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   // be a program
   public static <T, C, V> boolean isProgram(
       Iterator<V> fresh, KBTheory<T, C, V> theory, boolean throwerror) {
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : theory.eqs) {
+    for (var eq : theory.eqs) {
       List<V> vars = new TreeList<>();
       eq.second.vars(vars);
       if (vars.size() != eq.second.getVars().size()) {
@@ -57,9 +57,9 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
 
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> ab0 : theory.eqs) {
+    for (var ab0 : theory.eqs) {
 
-      for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> gd0 : theory.eqs) {
+      for (var gd0 : theory.eqs) {
 
         if (Collections.disjoint(ab0.second.symbols(), gd0.second.symbols())) {
           continue;
@@ -70,9 +70,9 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
         Pair<KBExp<C, V>, KBExp<C, V>> gd =
             LPOUKB.freshen(theory, fresh, new Pair<>(gd0.second, gd0.third));
 
-        Set<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, KBExp<C, V>>>> cps =
+        var cps =
             gd.first.cp((new LinkedList<>()), ab0.second, ab0.third, gd.first, gd.second);
-        for (Triple<KBExp<C, V>, KBExp<C, V>, Map<V, KBExp<C, V>>> cp : cps) {
+        for (var cp : cps) {
           if (!cp.first.equals(cp.second)) {
             if (throwerror) {
               throw new RuntimeException(
@@ -103,7 +103,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   private KBExp<C, V> red(KBExp<C, V> e, Map<V, T> ctx) {
     while (true) {
 
-      KBExp<C, V> e0 = step(e, ctx);
+      var e0 = step(e, ctx);
       if (e.equals(e0)) {
         return e0;
       }
@@ -119,11 +119,11 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
     if (ee.isVar()) {
       return step1(ee, ctx);
     }
-    List<KBExp<C, V>> args0 = (new ArrayList<>(ee.getArgs().size()));
-    for (KBExp<C, V> arg : ee.getArgs()) {
+    var args0 = (new ArrayList<KBExp<C, V>>(ee.getArgs().size()));
+    for (var arg : ee.getArgs()) {
       args0.add(step(arg, ctx)); // needs to be step for correctness
     }
-    KBExp<C, V> ret = kb.factory.KBApp(ee.f(), args0);
+    var ret = kb.factory.KBApp(ee.f(), args0);
     return step1(ret, ctx);
   }
 
@@ -135,8 +135,8 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   private boolean inhabGen1(Set<T> ret) {
     boolean changed = false;
     outer:
-    for (C c : kb.syms.keySet()) {
-      for (T t : kb.syms.get(c).first) {
+    for (var c : kb.syms.keySet()) {
+      for (var t : kb.syms.get(c).first) {
         if (!ret.contains(t)) {
           continue outer;
         }
@@ -147,24 +147,24 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   private synchronized KBExp<C, V> step1(KBExp<C, V> e0, Map<V, T> ctx) {
-    KBExp<C, V> e = e0;
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> r0 : kb.eqs) {
+    var e = e0;
+    for (var r0 : kb.eqs) {
       Pair<KBExp<C, V>, KBExp<C, V>> r = new Pair<>(r0.second, r0.third);
-      Map<V, T> ruleCtx = r0.first;
+      var ruleCtx = r0.first;
       if (!Collections.disjoint(r.first.getVars(), e.getVars())
           || !Collections.disjoint(r.second.getVars(), e.getVars())) {
         Map<V, KBExp<C, V>> renaming = new THashMap<>();
         ruleCtx = new THashMap<>();
-        for (Map.Entry<V, T> v : r0.first.entrySet()) {
-          V fr = fresh.next();
+        for (var v : r0.first.entrySet()) {
+          var fr = fresh.next();
           renaming.put(v.getKey(), kb.factory.KBVar(fr));
           ruleCtx.put(fr, v.getValue());
         }
         r = new Pair<>(r.first.substitute(renaming), r.second.substitute(renaming));
       }
 
-      KBExp<C, V> lhs = r.first;
-      KBExp<C, V> rhs = r.second;
+      var lhs = r.first;
+      var rhs = r.second;
       Map<V, KBExp<C, V>> s = KBUnifier.findSubst(lhs, e);
       if (s == null) {
         continue;
@@ -184,7 +184,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
     Map<V, T> unionCtx = Util.mk();
     unionCtx.putAll(ruleCtx);
     unionCtx.putAll(ctx);
-    for (V x : subst.keySet()) {
+    for (var x : subst.keySet()) {
       if (!kb.type(unionCtx, subst.get(x)).equals(unionCtx.get(x))) {
         return false;
       }
@@ -195,7 +195,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   @Override
   public boolean eq(Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
     Util.assertNotNull(ctx, lhs, rhs);
-    Set<T> g = (new THashSet<>());
+    var g = (new THashSet<T>());
     g.addAll(ctx.values());
     inhabGen(g);
     // System.out.println(g);

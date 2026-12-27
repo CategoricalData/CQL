@@ -42,13 +42,13 @@ public class KBTheory<T, C, V> {
   }
 
   public synchronized void validate() {
-    for (C sym : syms.keySet()) {
-      Pair<List<T>, T> T = syms.get(sym);
+    for (var sym : syms.keySet()) {
+      var T = syms.get(sym);
       if (!tys.contains(T.second)) {
         throw new RuntimeException(
             "On symbol " + sym + ", the return Type " + T.second + " is not declared.");
       }
-      for (T t : T.first) {
+      for (var t : T.first) {
         if (!tys.contains(t)) {
           throw new RuntimeException(
               "On symbol "
@@ -60,9 +60,9 @@ public class KBTheory<T, C, V> {
         }
       }
     }
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : eqs) {
+    for (var eq : eqs) {
       // check that the context is valid for each eq
-      Set<T> used_Ts = (new THashSet<>(eq.first.values()));
+      var used_Ts = (new THashSet<>(eq.first.values()));
       used_Ts.removeAll(tys);
       if (!used_Ts.isEmpty()) {
         throw new RuntimeException(
@@ -115,8 +115,8 @@ public class KBTheory<T, C, V> {
   private boolean inhabGen1(Set<T> ret) {
     boolean changed = false;
     outer:
-    for (C c : syms.keySet()) {
-      for (T t : syms.get(c).first) {
+    for (var c : syms.keySet()) {
+      for (var t : syms.get(c).first) {
         if (!ret.contains(t)) {
           continue outer;
         }
@@ -159,7 +159,7 @@ public class KBTheory<T, C, V> {
       return convertV(e.getVar());
     }
     List<String> l = new ArrayList<>(e.getArgs().size());
-    for (KBExp<C, V> arg : e.getArgs()) {
+    for (var arg : e.getArgs()) {
       l.add(convert(arg));
     }
     if (l.isEmpty()) {
@@ -204,7 +204,7 @@ public class KBTheory<T, C, V> {
   // private String tptp = null;
 
   public synchronized String tptp(Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
-    StringBuffer sb = new StringBuffer(tptp());
+    var sb = new StringBuffer(tptp());
     sb.append("fof(eq" + j + ",conjecture,(");
     j++;
     if (!ctx.isEmpty()) {
@@ -218,14 +218,14 @@ public class KBTheory<T, C, V> {
 
     } else if (ctx.keySet().size() == 1) {
       sb.append("(");
-      for (V v : ctx.keySet()) {
+      for (var v : ctx.keySet()) {
         sb.append(convertT(ctx.get(v)) + "(" + convertV(v) + ")");
       }
       sb.append(") => ");
     } else {
       boolean first = true;
       sb.append("(");
-      for (V v : ctx.keySet()) {
+      for (var v : ctx.keySet()) {
         if (!first) {
           sb.append(" & ");
         }
@@ -245,9 +245,9 @@ public class KBTheory<T, C, V> {
   }
 
   public synchronized String tptp_typed_nonempty() {
-    StringBuilder sb = new StringBuilder();
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : eqs) {
-      Map<V, T> ctx = eq.first;
+    var sb = new StringBuilder();
+    for (var eq : eqs) {
+      var ctx = eq.first;
       sb.append("tff(eq" + j + ",axiom,(");
       if (!ctx.isEmpty()) {
         sb.append("! [");
@@ -256,7 +256,7 @@ public class KBTheory<T, C, V> {
         sb.append("] : ((");
 
         boolean first = true;
-        for (V v : ctx.keySet()) {
+        for (var v : ctx.keySet()) {
           if (first == false) {
             sb.append(" & ");
           }
@@ -274,7 +274,7 @@ public class KBTheory<T, C, V> {
       j++;
     }
 
-    String tptp = sb.toString();
+    var tptp = sb.toString();
     return tptp;
   }
 
@@ -286,9 +286,9 @@ public class KBTheory<T, C, V> {
     // }
 
     // int j = 1; // 0 reserved for other tptp fn
-    StringBuilder sb = new StringBuilder();
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : eqs) {
-      Map<V, T> ctx = eq.first;
+    var sb = new StringBuilder();
+    for (var eq : eqs) {
+      var ctx = eq.first;
       sb.append("fof(eq" + j + ",axiom,(");
       if (!ctx.isEmpty()) {
         sb.append("! [");
@@ -297,7 +297,7 @@ public class KBTheory<T, C, V> {
         sb.append("] : ((");
 
         boolean first = true;
-        for (V v : ctx.keySet()) {
+        for (var v : ctx.keySet()) {
           if (first == false) {
             sb.append(" & ");
           }
@@ -315,16 +315,16 @@ public class KBTheory<T, C, V> {
       j++;
     }
 
-    String tptp = sb.toString();
+    var tptp = sb.toString();
     return tptp;
   }
 
   public synchronized String tptp_preamble() {
-    StringBuilder sb = new StringBuilder();
+    var sb = new StringBuilder();
 
-    for (T t : tys) {
+    for (var t : tys) {
       List<String> y = new LinkedList<>();
-      for (T t2 : tys) {
+      for (var t2 : tys) {
         if (t.equals(t2)) {
           continue;
         }
@@ -342,12 +342,12 @@ public class KBTheory<T, C, V> {
       sb.append(")))).\n");
     }
 
-    for (C c : syms.keySet()) {
+    for (var c : syms.keySet()) {
       sb.append("fof(sym" + (j++) + ",axiom,(");
       List<String> l = new LinkedList<>();
       int i = 0;
-      for (@SuppressWarnings("unused") T t : syms.get(c).first) {
-        String x = "X" + (i++);
+      for (@SuppressWarnings("unused") var t : syms.get(c).first) {
+        var x = "X" + (i++);
         l.add(x);
       }
 
@@ -361,17 +361,17 @@ public class KBTheory<T, C, V> {
       if (!syms.get(c).first.isEmpty()) {
         sb.append("(");
         boolean first = true;
-        for (T t : syms.get(c).first) {
+        for (var t : syms.get(c).first) {
           if (!first) {
             sb.append(" & ");
           }
-          String x = "X" + (i++);
+          var x = "X" + (i++);
           sb.append(convertT(t) + "(" + x + ")");
           first = false;
         }
         sb.append(") => ");
       }
-      String args = l.isEmpty() ? "" : "(" + Util.sep(l, ",") + ")";
+      var args = l.isEmpty() ? "" : "(" + Util.sep(l, ",") + ")";
       sb.append(convertT(syms.get(c).second) + "(" + convertC(c) + args + ")");
       if (!syms.get(c).first.isEmpty()) {
         sb.append(")");
@@ -382,7 +382,7 @@ public class KBTheory<T, C, V> {
       j++;
     }
 
-    String preamble = sb.toString();
+    var preamble = sb.toString();
     return preamble;
   }
 
@@ -396,8 +396,8 @@ public class KBTheory<T, C, V> {
     // }
 
     int j = 1; // 0 reserved for other tptp fn
-    StringBuilder sb = new StringBuilder();
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : eqs) {
+    var sb = new StringBuilder();
+    for (var eq : eqs) {
       // Map<V, T> ctx = eq.first;
       sb.append("cnf(eq" + j + ",axiom,(");
       sb.append(convert(eq.second) + " = " + convert(eq.third) + "))");
@@ -421,17 +421,17 @@ public class KBTheory<T, C, V> {
   }
 
   public String tff() {
-    StringBuilder sb = new StringBuilder();
-    for (T ty : tys) {
+    var sb = new StringBuilder();
+    for (var ty : tys) {
       sb.append(tffTypeDeclaration(ty));
     }
-    for (C sym : syms.keySet()) {
+    for (var sym : syms.keySet()) {
       sb.append(tffSymDeclaration(sym));
     }
-    for (T ty : inhabGen()) {
+    for (var ty : inhabGen()) {
       sb.append(tffSentence(TffRole.AXIOM, tffInhabited(ty)));
     }
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : eqs) {
+    for (var eq : eqs) {
       sb.append(tffSentence(TffRole.AXIOM, tffEquation(eq.first, eq.second, eq.third)));
     }
     return sb.toString();
@@ -447,13 +447,13 @@ public class KBTheory<T, C, V> {
   }
 
   private String tffType(Pair<List<T>, T> type) {
-    List<T> args = type.first;
-    String argsStr = args.isEmpty() ? "" : Util.sep(args, " * ", this::convertT) + " > ";
+    var args = type.first;
+    var argsStr = args.isEmpty() ? "" : Util.sep(args, " * ", this::convertT) + " > ";
     return argsStr + convertT(type.second);
   }
 
   private String tffEquation(Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
-    String equation = String.format("%s = %s", convert(lhs), convert(rhs));
+    var equation = String.format("%s = %s", convert(lhs), convert(rhs));
     if (ctx.isEmpty()) {
       return equation;
     }

@@ -111,15 +111,15 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
   public synchronized Instance<
           String, String, Sym, Fk, Att, Gen2, Sk2, Integer, Chc<Sk2, Pair<Integer, Att>>>
       eval0(CqlEnv env, boolean isC) {
-    Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h1 =
+    var h1 =
         t1.eval(env, isC);
-    Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> h2 =
+    var h2 =
         t2.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
     Collage<String, String, Sym, Fk, Att, Gen2, Sk2> col = new CCollage<>(h1.dst().collage());
-    CqlOptions strat = new CqlOptions(options, env.defaults);
+    var strat = new CqlOptions(options, env.defaults);
     h1.dst()
         .eqs(
             (a, b) -> col.eqs().add(new Eq<>(null, a, b)));
@@ -136,8 +136,8 @@ public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
         .sks()
         .entrySet(
             (k, t) -> {
-              Term<String, String, Sym, Fk, Att, Gen2, Sk2> l = h1.sks().apply(k, t);
-              Term<String, String, Sym, Fk, Att, Gen2, Sk2> r = h2.sks().apply(k, t);
+              var l = h1.sks().apply(k, t);
+              var r = h2.sks().apply(k, t);
               col.eqs().add(new Eq<>(null, l, r));
             });
     InitialAlgebra<String, String, Sym, Fk, Att, Gen2, Sk2> initial0 =

@@ -113,8 +113,8 @@ public class QueryExpForeignKeys extends QueryExp {
 
     @Override
     public String toString() {
-      StringBuilder sb = new StringBuilder(fk + " : " + from + " -> " + to + " where");
-      for (Pair<String, String> p : on) {
+      var sb = new StringBuilder(fk + " : " + from + " -> " + to + " where");
+      for (var p : on) {
         sb.append(" ").append(p.first).append(" = ").append(p.second);
       }
       return sb.toString();
@@ -141,7 +141,7 @@ public class QueryExpForeignKeys extends QueryExp {
     this.sch = sch;
     this.keys = Collections.unmodifiableList(new ArrayList<>(keys));
     List<Pair<List<String>, List<String>>> l = new ArrayList<>(eqs.size());
-    for (Pair<List<String>, List<String>> eq : eqs) {
+    for (var eq : eqs) {
       l.add(new Pair<>(List.copyOf(eq.first), List.copyOf(eq.second)));
     }
     this.eqs = Collections.unmodifiableList(l);
@@ -155,7 +155,7 @@ public class QueryExpForeignKeys extends QueryExp {
    */
   private void checkDeclarations() {
     Set<Pair<String, String>> names = new HashSet<>();
-    for (Key k : keys) {
+    for (var k : keys) {
       if (!names.add(new Pair<>(k.from, k.fk))) {
         throw new RuntimeException(
             "foreign_keys: " + k.fk + " is declared twice for " + k.from + ".");
@@ -164,7 +164,7 @@ public class QueryExpForeignKeys extends QueryExp {
         throw new RuntimeException("foreign_keys: " + k.fk + " names no columns.");
       }
     }
-    for (Pair<List<String>, List<String>> eq : eqs) {
+    for (var eq : eqs) {
       if (eq.first.isEmpty() || eq.second.isEmpty()) {
         throw new RuntimeException("foreign_keys: a path equation has a side with no path.");
       }
@@ -175,7 +175,7 @@ public class QueryExpForeignKeys extends QueryExp {
   public SchExp cod() {
     checkDeclarations();
     List<Pair<String, Pair<String, String>>> fks = new ArrayList<>(keys.size());
-    for (Key k : keys) {
+    for (var k : keys) {
       fks.add(new Pair<>(k.fk, new Pair<>(k.from, k.to)));
     }
     return new SchExpRaw(
@@ -251,7 +251,7 @@ public class QueryExpForeignKeys extends QueryExp {
    */
   private void acyclic(Map<String, List<Key>> out) {
     Set<String> done = new HashSet<>();
-    for (Key k : keys) {
+    for (var k : keys) {
       acyclic(k.from, out, done, new LinkedList<>());
     }
   }
@@ -271,7 +271,7 @@ public class QueryExpForeignKeys extends QueryExp {
       return;
     }
     path.addLast(en);
-    for (Key k : out.getOrDefault(en, Collections.emptyList())) {
+    for (var k : out.getOrDefault(en, Collections.emptyList())) {
       acyclic(k.to, out, done, path);
     }
     path.removeLast();
@@ -286,8 +286,8 @@ public class QueryExpForeignKeys extends QueryExp {
 
   private static Node unfold(
       String en, List<String> path, Node parent, Key by, Map<String, List<Key>> out, int[] n) {
-    Node node = new Node(en, path, "v" + n[0]++, parent, by);
-    for (Key k : out.getOrDefault(en, Collections.emptyList())) {
+    var node = new Node(en, path, "v" + n[0]++, parent, by);
+    for (var k : out.getOrDefault(en, Collections.emptyList())) {
       List<String> p = new ArrayList<>(path);
       p.add(k.fk);
       node.children.add(unfold(k.to, p, node, k, out, n));
@@ -304,7 +304,7 @@ public class QueryExpForeignKeys extends QueryExp {
   private static Node unfoldUpTo(
       String en, Map<String, List<Key>> out, Schema<String, String, Sym, Fk, Att> dst) {
     Map<String, Chc<String, String>> ctx = Collections.singletonMap("v", Chc.inRight(en));
-    Node root = new Node(en, Collections.emptyList(), "v0", null, null);
+    var root = new Node(en, Collections.emptyList(), "v0", null, null);
     List<Node> found = new ArrayList<>();
     List<Term<String, String, Sym, Fk, Att, Void, Void>> terms = new ArrayList<>();
     found.add(root);
@@ -312,14 +312,14 @@ public class QueryExpForeignKeys extends QueryExp {
     Deque<Node> todo = new ArrayDeque<>();
     todo.add(root);
     while (!todo.isEmpty()) {
-      Node node = todo.removeFirst();
-      for (Key k : out.getOrDefault(node.en, Collections.emptyList())) {
+      var node = todo.removeFirst();
+      for (var k : out.getOrDefault(node.en, Collections.emptyList())) {
         if (Thread.currentThread().isInterrupted()) {
           throw new IgnoreException();
         }
         List<String> p = new ArrayList<>(node.path);
         p.add(k.fk);
-        Term<String, String, Sym, Fk, Att, Void, Void> t = path(en, p, dst);
+        var t = path(en, p, dst);
         Node same = null;
         for (int i = 0; i < found.size() && same == null; i++) {
           if (found.get(i).en.equals(k.to) && dst.dp.eq(ctx, terms.get(i), t)) {
@@ -330,7 +330,7 @@ public class QueryExpForeignKeys extends QueryExp {
           node.back.add(new Pair<>(k, same));
           continue;
         }
-        Node child = new Node(k.to, p, "v" + found.size(), node, k);
+        var child = new Node(k.to, p, "v" + found.size(), node, k);
         node.children.add(child);
         found.add(child);
         terms.add(t);
@@ -344,8 +344,8 @@ public class QueryExpForeignKeys extends QueryExp {
   private static Term<String, String, Sym, Fk, Att, Void, Void> path(
       String en, List<String> p, Schema<String, String, Sym, Fk, Att> dst) {
     List<Fk> fks = new ArrayList<>(p.size());
-    for (String name : p) {
-      Fk fk = Fk.Fk(en, name);
+    for (var name : p) {
+      var fk = Fk.Fk(en, name);
       fks.add(fk);
       en = dst.fks.get(fk).second;
     }
@@ -354,19 +354,19 @@ public class QueryExpForeignKeys extends QueryExp {
 
   private static void collect(Node node, List<Node> into) {
     into.add(node);
-    for (Node c : node.children) {
+    for (var c : node.children) {
       collect(c, into);
     }
   }
 
   /** The variable a foreign key leads to from a variable: a child, or the end of a back edge. */
   private static Node step(Node node, String fk) {
-    for (Node c : node.children) {
+    for (var c : node.children) {
       if (c.by.fk.equals(fk)) {
         return c;
       }
     }
-    for (Pair<Key, Node> b : node.back) {
+    for (var b : node.back) {
       if (b.first.fk.equals(fk)) {
         return b.second;
       }
@@ -375,8 +375,8 @@ public class QueryExpForeignKeys extends QueryExp {
   }
 
   private static Node at(Node root, List<String> path) {
-    Node node = root;
-    for (String fk : path) {
+    var node = root;
+    for (var fk : path) {
       node = step(node, fk);
     }
     return node;
@@ -385,7 +385,7 @@ public class QueryExpForeignKeys extends QueryExp {
   /** The where clause of a foreign key from one variable to another: its columns agree. */
   private static void join(
       List<Eq<String, String, Sym, Fk, Att, String, String>> where, Node from, Key by, Node to) {
-    for (Pair<String, String> p : by.on) {
+    for (var p : by.on) {
       Term<String, String, Sym, Fk, Att, String, String> l =
           Term.Att(Att.Att(from.en, p.first), Term.Gen(from.var));
       Term<String, String, Sym, Fk, Att, String, String> r =
@@ -398,7 +398,7 @@ public class QueryExpForeignKeys extends QueryExp {
   private void check(Schema<String, String, Sym, Fk, Att> src) {
     if (!src.fks.isEmpty()) {
       List<String> fks = new ArrayList<>(src.fks.size());
-      for (Fk fk : src.fks.keySet()) {
+      for (var fk : src.fks.keySet()) {
         fks.add(fk.str + " : " + src.fks.get(fk).first + " -> " + src.fks.get(fk).second);
       }
       throw new RuntimeException(
@@ -415,8 +415,8 @@ public class QueryExpForeignKeys extends QueryExp {
               + " has equations. This keyword takes a schema of attributes only, such as an import"
               + " gives.");
     }
-    for (Key k : keys) {
-      for (String en : new String[] {k.from, k.to}) {
+    for (var k : keys) {
+      for (var en : new String[] {k.from, k.to}) {
         if (!src.ens.contains(en)) {
           throw new RuntimeException(
               "foreign_keys: in " + k.fk + ", " + en + " is not an entity of " + sch + ".");
@@ -431,9 +431,9 @@ public class QueryExpForeignKeys extends QueryExp {
                 + " already. A foreign key needs a name of its own, or a path through it could"
                 + " mean either.");
       }
-      for (Pair<String, String> p : k.on) {
-        Att a = Att.Att(k.from, p.first);
-        Att b = Att.Att(k.to, p.second);
+      for (var p : k.on) {
+        var a = Att.Att(k.from, p.first);
+        var b = Att.Att(k.to, p.second);
         if (!src.atts.containsKey(a)) {
           throw new RuntimeException(
               "foreign_keys: in "
@@ -454,8 +454,8 @@ public class QueryExpForeignKeys extends QueryExp {
                   + k.to
                   + ".");
         }
-        String ta = src.atts.get(a).second;
-        String tb = src.atts.get(b).second;
+        var ta = src.atts.get(a).second;
+        var tb = src.atts.get(b).second;
         if (!ta.equals(tb)) {
           throw new RuntimeException(
               "foreign_keys: in "
@@ -477,12 +477,12 @@ public class QueryExpForeignKeys extends QueryExp {
       }
     }
     Map<Pair<String, String>, Key> declared = new LinkedHashMap<>();
-    for (Key k : keys) {
+    for (var k : keys) {
       declared.put(new Pair<>(k.from, k.fk), k);
     }
-    for (Pair<List<String>, List<String>> eq : eqs) {
-      String shown = Util.sep(eq.first, ".") + " = " + Util.sep(eq.second, ".");
-      String start = eq.first.get(0);
+    for (var eq : eqs) {
+      var shown = Util.sep(eq.first, ".") + " = " + Util.sep(eq.second, ".");
+      var start = eq.first.get(0);
       if (!src.ens.contains(start)) {
         throw new RuntimeException(
             "foreign_keys: in the path equation "
@@ -503,8 +503,8 @@ public class QueryExpForeignKeys extends QueryExp {
                 + eq.second.get(0)
                 + ".");
       }
-      String left = end(shown, eq.first, declared);
-      String right = end(shown, eq.second, declared);
+      var left = end(shown, eq.first, declared);
+      var right = end(shown, eq.second, declared);
       if (!left.equals(right)) {
         throw new RuntimeException(
             "foreign_keys: in the path equation "
@@ -521,9 +521,9 @@ public class QueryExpForeignKeys extends QueryExp {
   /** The entity a side of a path equation ends at, each of its foreign keys declared here. */
   private static String end(
       String shown, List<String> side, Map<Pair<String, String>, Key> declared) {
-    String en = side.get(0);
-    for (String fk : side.subList(1, side.size())) {
-      Key k = declared.get(new Pair<>(en, fk));
+    var en = side.get(0);
+    for (var fk : side.subList(1, side.size())) {
+      var k = declared.get(new Pair<>(en, fk));
       if (k == null) {
         throw new RuntimeException(
             "foreign_keys: in the path equation "
@@ -542,23 +542,23 @@ public class QueryExpForeignKeys extends QueryExp {
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
       CqlEnv env, boolean isCompileTime) {
-    Schema<String, String, Sym, Fk, Att> src = sch.eval(env, isCompileTime);
+    var src = sch.eval(env, isCompileTime);
     check(src);
-    Schema<String, String, Sym, Fk, Att> dst = cod().eval(env, isCompileTime);
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var dst = cod().eval(env, isCompileTime);
+    var ops = new CqlOptions(options, env.defaults);
 
     Map<String, List<Key>> out = new LinkedHashMap<>();
-    for (Key k : keys) {
+    for (var k : keys) {
       out.computeIfAbsent(k.from, x -> new ArrayList<>()).add(k);
     }
     Map<String, Node> roots = new LinkedHashMap<>();
     if (eqs.isEmpty()) {
       acyclic(out);
-      for (String en : src.ens) {
+      for (var en : src.ens) {
         roots.put(en, unfold(en, out));
       }
     } else {
-      for (String en : src.ens) {
+      for (var en : src.ens) {
         roots.put(en, unfoldUpTo(en, out, dst));
       }
     }
@@ -570,17 +570,17 @@ public class QueryExpForeignKeys extends QueryExp {
                 Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
                 CqlOptions>>
         ens = new LinkedHashMap<>();
-    for (String en : src.ens) {
+    for (var en : src.ens) {
       List<Node> nodes = new ArrayList<>();
       collect(roots.get(en), nodes);
       LinkedHashMap<String, Chc<String, String>> from = new LinkedHashMap<>();
       List<Eq<String, String, Sym, Fk, Att, String, String>> where = new LinkedList<>();
-      for (Node node : nodes) {
+      for (var node : nodes) {
         from.put(node.var, Chc.inLeft(node.en));
         if (node.parent != null) {
           join(where, node.parent, node.by, node);
         }
-        for (Pair<Key, Node> b : node.back) {
+        for (var b : node.back) {
           join(where, node, b.first, b.second);
         }
       }
@@ -593,19 +593,19 @@ public class QueryExpForeignKeys extends QueryExp {
                 Term<String, String, Sym, Fk, Att, String, String>,
                 Agg<String, String, Sym, Fk, Att>>>
         atts = new LinkedHashMap<>();
-    for (Att att : dst.atts.keySet()) {
-      String en = dst.atts.get(att).first;
+    for (var att : dst.atts.keySet()) {
+      var en = dst.atts.get(att).first;
       atts.put(att, Chc.inLeft(Term.Att(att, Term.Gen(roots.get(en).var))));
     }
 
     Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
         new LinkedHashMap<>();
-    for (Key k : keys) {
-      Node child = step(roots.get(k.from), k.fk);
+    for (var k : keys) {
+      var child = step(roots.get(k.from), k.fk);
       List<Node> theirs = new ArrayList<>();
       collect(roots.get(k.to), theirs);
       Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new LinkedHashMap<>();
-      for (Node node : theirs) {
+      for (var node : theirs) {
         g.put(node.var, Term.Gen(at(child, node.path).var));
       }
       fks.put(Fk.Fk(k.from, k.fk), new Pair<>(g, ops));
@@ -634,7 +634,7 @@ public class QueryExpForeignKeys extends QueryExp {
     if (obj == null || getClass() != obj.getClass()) {
       return false;
     }
-    QueryExpForeignKeys other = (QueryExpForeignKeys) obj;
+    var other = (QueryExpForeignKeys) obj;
     return sch.equals(other.sch)
         && keys.equals(other.keys)
         && eqs.equals(other.eqs)
@@ -643,13 +643,13 @@ public class QueryExpForeignKeys extends QueryExp {
 
   @Override
   public String toString() {
-    StringBuilder sb = new StringBuilder("foreign_keys " + sch + " {");
-    for (Key k : keys) {
+    var sb = new StringBuilder("foreign_keys " + sch + " {");
+    for (var k : keys) {
       sb.append("\n\t").append(k);
     }
     if (!eqs.isEmpty()) {
       sb.append("\n\tpath_equations");
-      for (Pair<List<String>, List<String>> eq : eqs) {
+      for (var eq : eqs) {
         sb.append("\n\t\t")
             .append(Util.sep(eq.first, "."))
             .append(" = ")
@@ -658,7 +658,7 @@ public class QueryExpForeignKeys extends QueryExp {
     }
     if (!options.isEmpty()) {
       sb.append("\n\toptions");
-      for (Map.Entry<String, String> e : options.entrySet()) {
+      for (var e : options.entrySet()) {
         sb.append("\n\t\t").append(e.getKey()).append(" = ").append(e.getValue());
       }
     }

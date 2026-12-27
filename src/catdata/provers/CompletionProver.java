@@ -41,14 +41,14 @@ public class CompletionProver<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     if (prec2 == null) {
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Integer> m = new THashMap<>();
-      for (Head<Ty, En, Sym, Fk, Att, Gen, Sk> c : kb.syms.keySet()) {
+      for (var c : kb.syms.keySet()) {
         m.put(c, kb.syms.get(c).first.size());
       }
       prec2 = LPOUKB.inferPrec(m, E0);
     }
 
     List<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> prec = new TreeList<>(prec2);
-    KBOptions options =
+    var options =
         new KBOptions(
             unfailing,
             sort,
@@ -62,7 +62,7 @@ public class CompletionProver<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     // Util.assertNoDups(prec);
 
-    Set<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> sigMinusPrec = (new THashSet<>(kb.syms.keySet()));
+    var sigMinusPrec = (new THashSet<>(kb.syms.keySet()));
     prec.forEach(sigMinusPrec::remove);
     if (!sigMinusPrec.isEmpty() && !kb.syms.keySet().isEmpty()) {
 

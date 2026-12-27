@@ -35,7 +35,7 @@ class EdsExpSqlNullTest {
   /** The typeside sqlNull T cannot be built, so neither can these constraints. */
   @Test
   void failsLikeItsTypeside() throws Exception {
-    String msg =
+    var msg =
         ExpTestHelpers.error(
             "typeside Ty = literal { types String }\nconstraints C = sqlNull Ty\n");
     assertTrue(msg.contains("not a declared type: Boolean"), msg);
@@ -64,10 +64,10 @@ class EdsExpSqlNullTest {
             "Ty",
             Kind.TYPESIDE);
     Schema<String, String, Sym, Fk, Att> t = Schema.terminal(ts);
-    Constraints c = EdsExpSqlNull.makeEds(t, new CqlOptions(Map.of(), CqlOptions.initialOptions));
+    var c = EdsExpSqlNull.makeEds(t, new CqlOptions(Map.of(), CqlOptions.initialOptions));
     assertEquals(6, c.eds.size());
     assertTrue(c.toString().contains("eq_Int"), c.toString());
-    for (ED ed : c.eds) {
+    for (var ed : c.eds) {
       assertFalse(ed.As.containsValue(Chc.inLeft("Boolean")), ed.toString());
     }
   }

@@ -179,10 +179,10 @@ class SqlDialectTest {
 
     @Test
     void bindsATinyintAsATinyintWhereTheColumnIsOne() {
-      for (SqlDialect d : List.of(SqlDialect.H2, SqlDialect.MYSQL, SqlDialect.SQLITE)) {
+      for (var d : List.of(SqlDialect.H2, SqlDialect.MYSQL, SqlDialect.SQLITE)) {
         assertEquals(Types.TINYINT, columnType(d, "Tinyint").get().jdbcType(), d.name());
       }
-      for (SqlDialect d : List.of(SqlDialect.STANDARD, SqlDialect.SQL_SERVER, SqlDialect.ORACLE)) {
+      for (var d : List.of(SqlDialect.STANDARD, SqlDialect.SQL_SERVER, SqlDialect.ORACLE)) {
         assertEquals(Types.SMALLINT, columnType(d, "Tinyint").get().jdbcType(), d.name());
       }
     }
@@ -260,7 +260,7 @@ class SqlDialectTest {
 
     @Test
     void areEmptyWithoutValues() {
-      for (String ty : List.of("Numeric", "Char", "Binary")) {
+      for (var ty : List.of("Numeric", "Char", "Binary")) {
         assertEquals(Optional.empty(), SqlDialect.sizeOf(ty, List.of()), ty);
       }
     }

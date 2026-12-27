@@ -41,25 +41,25 @@ class ApgTransformTest {
 
     @Test
     void emptyTransformCreatesSuccessfully() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> src = emptyInstance(schema);
-      ApgInstance<String, String> dst = emptyInstance(schema);
+      var schema = personSchema();
+      var src = emptyInstance(schema);
+      var dst = emptyInstance(schema);
       assertDoesNotThrow(
           () -> new ApgTransform<>(src, dst, Collections.emptyMap(), Collections.emptyMap()));
     }
 
     @Test
     void identityTransformCreatesSuccessfully() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       assertDoesNotThrow(
           () -> new ApgTransform<>(inst, inst, Map.of("person", "person"), Map.of("e1", "e1")));
     }
 
     @Test
     void throwsForMissingLabelMapping() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       assertThrows(
           RuntimeException.class,
           () -> new ApgTransform<>(inst, inst, Collections.emptyMap(), Map.of("e1", "e1")));
@@ -67,8 +67,8 @@ class ApgTransformTest {
 
     @Test
     void throwsForMissingElementMapping() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       assertThrows(
           RuntimeException.class,
           () -> new ApgTransform<>(inst, inst, Map.of("person", "person"), Collections.emptyMap()));
@@ -80,9 +80,9 @@ class ApgTransformTest {
 
     @Test
     void kindReturnsApgMorphism() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> src = emptyInstance(schema);
-      ApgInstance<String, String> dst = emptyInstance(schema);
+      var schema = personSchema();
+      var src = emptyInstance(schema);
+      var dst = emptyInstance(schema);
       ApgTransform<String, String, String, String> t =
           new ApgTransform<>(src, dst, Collections.emptyMap(), Collections.emptyMap());
       assertEquals(Kind.APG_morphism, t.kind());
@@ -90,8 +90,8 @@ class ApgTransformTest {
 
     @Test
     void sizeReturnsSumOfSrcAndDst() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       ApgTransform<String, String, String, String> t =
           new ApgTransform<>(inst, inst, Map.of("person", "person"), Map.of("e1", "e1"));
       assertEquals(inst.size() + inst.size(), t.size());
@@ -103,8 +103,8 @@ class ApgTransformTest {
 
     @Test
     void throwsWhenLabelNotMapped() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       assertThrows(
           RuntimeException.class,
           () -> new ApgTransform<>(inst, inst, Collections.emptyMap(), Map.of("e1", "e1")));
@@ -112,8 +112,8 @@ class ApgTransformTest {
 
     @Test
     void throwsWhenElementNotMapped() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       assertThrows(
           RuntimeException.class,
           () -> new ApgTransform<>(inst, inst, Map.of("person", "person"), Collections.emptyMap()));
@@ -121,7 +121,7 @@ class ApgTransformTest {
 
     @Test
     void throwsWhenLabelsInconsistent() {
-      ApgTypeside ts = intTypeside();
+      var ts = intTypeside();
       ApgSchema<String> schema =
           new ApgSchema<>(
               ts,
@@ -147,8 +147,8 @@ class ApgTransformTest {
 
     @Test
     void equalsSame() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       ApgTransform<String, String, String, String> t1 =
           new ApgTransform<>(inst, inst, Map.of("person", "person"), Map.of("e1", "e1"));
       ApgTransform<String, String, String, String> t2 =
@@ -158,9 +158,9 @@ class ApgTransformTest {
 
     @Test
     void notEqualsDifferent() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> src = emptyInstance(schema);
-      ApgInstance<String, String> dst = singletonInstance(schema);
+      var schema = personSchema();
+      var src = emptyInstance(schema);
+      var dst = singletonInstance(schema);
       ApgTransform<String, String, String, String> t1 =
           new ApgTransform<>(src, src, Collections.emptyMap(), Collections.emptyMap());
       ApgTransform<String, String, String, String> t2 =
@@ -170,8 +170,8 @@ class ApgTransformTest {
 
     @Test
     void equalsReflexive() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = emptyInstance(schema);
+      var schema = personSchema();
+      var inst = emptyInstance(schema);
       ApgTransform<String, String, String, String> t =
           new ApgTransform<>(inst, inst, Collections.emptyMap(), Collections.emptyMap());
       assertEquals(t, t);
@@ -179,8 +179,8 @@ class ApgTransformTest {
 
     @Test
     void hashCodeConsistent() {
-      ApgSchema<String> schema = personSchema();
-      ApgInstance<String, String> inst = singletonInstance(schema);
+      var schema = personSchema();
+      var inst = singletonInstance(schema);
       ApgTransform<String, String, String, String> t1 =
           new ApgTransform<>(inst, inst, Map.of("person", "person"), Map.of("e1", "e1"));
       ApgTransform<String, String, String, String> t2 =

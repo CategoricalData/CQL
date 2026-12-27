@@ -29,10 +29,10 @@ public class JsPragma extends Pragma {
   @Override
   public void execute() {
     List<String> ret = new LinkedList<>();
-    String e = (String) options.getOrDefault(CqlOption.js_env_name);
-    try (ExternalCodeUtils ext = new ExternalCodeUtils()) {
+    var e = (String) options.getOrDefault(CqlOption.js_env_name);
+    try (var ext = new ExternalCodeUtils()) {
       ext.bind(ExternalCodeUtils.LANG_JS, e, env);
-      for (String js : jss) {
+      for (var js : jss) {
         try {
           Object o = ext.eval(ExternalCodeUtils.LANG_JS, Object.class, js);
           ret.add(js + (o == null ? "" : " : " + o));

@@ -29,7 +29,7 @@ public class VampireProver<T, C, V> extends DPKB<T, C, V> {
 
   /** Checks that the prover is there, before a file is made for it. */
   private static void exists(String exePath) {
-    File f = new File(exePath);
+    var f = new File(exePath);
     if (!f.exists()) {
       throw new RuntimeException("File does not exist: " + exePath);
     }
@@ -50,11 +50,11 @@ public class VampireProver<T, C, V> extends DPKB<T, C, V> {
     Path problem = null;
     try {
       problem = TemporaryFiles.file("CqlVampireProver", ".tptp", s);
-      Process proc = runProver(exePath, seconds, problem);
-      BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+      var proc = runProver(exePath, seconds, problem);
+      var reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
       String line;
-      StringBuffer sb = new StringBuffer();
+      var sb = new StringBuffer();
 
       while ((line = reader.readLine()) != null) {
         sb.append(line);
@@ -89,8 +89,8 @@ public class VampireProver<T, C, V> extends DPKB<T, C, V> {
     Path problem = null;
     try {
       problem = TemporaryFiles.file("CqlVampireProver", ".tptp", kb.tff(ctx, lhs, rhs));
-      Process proc = runProver(exePath, seconds, problem);
-      BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+      var proc = runProver(exePath, seconds, problem);
+      var reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
       String line;
 

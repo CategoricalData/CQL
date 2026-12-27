@@ -70,7 +70,7 @@ class ColimSchExpModifyTest {
     @Test
     void renamesThenRemoves() throws Exception {
       ColimitSchema<String> m = ExpTestHelpers.eval(PROGRAM, "M", Kind.SCHEMA_COLIMIT);
-      Schema<String, String, Sym, Fk, Att> s = m.schemaStr;
+      var s = m.schemaStr;
       assertEquals(Set.of("A2", "S_B"), s.ens);
       assertEquals(Map.of(Fk.Fk("A2", "f2"), new Pair<>("A2", "S_B")), s.fks);
       assertEquals(Map.of(Att.Att("A2", "n2"), new Pair<>("A2", "String")), s.atts);
@@ -79,19 +79,19 @@ class ColimSchExpModifyTest {
 
     @Test
     void rejectsAForeignKeyTheColimitLacks() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace("A2.g -> f2", "A2.nope -> f2"));
+      var msg = ExpTestHelpers.error(PROGRAM.replace("A2.g -> f2", "A2.nope -> f2"));
       assertTrue(msg.contains("Not an fk: (A2, nope) in\n\nentities\n\tA2 S_B"), msg);
     }
 
     @Test
     void rejectsAnAttributeTheColimitLacks() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace("A2.m -> lambda", "A2.nope -> lambda"));
+      var msg = ExpTestHelpers.error(PROGRAM.replace("A2.m -> lambda", "A2.nope -> lambda"));
       assertTrue(msg.contains("Not an attribute: (A2, nope) in\n\nentities\n\tA2 S_B"), msg);
     }
 
     @Test
     void rejectsAVariableOfAnotherEntity() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace("lambda x : A2", "lambda x : S_B"));
+      var msg = ExpTestHelpers.error(PROGRAM.replace("lambda x : A2", "lambda x : S_B"));
       assertTrue(
           msg.endsWith(
               "In processing (A2, m) -> lambda x.x.n2.h,  given type is S_B but expected A2"),
@@ -101,7 +101,7 @@ class ColimSchExpModifyTest {
     /** eval0 reads allow_java_eqs_unsafe from the options, which the typing never lets through. */
     @Test
     void allowsNoOptionOfItsOwn() throws Exception {
-      String program = PROGRAM.replace("timeout = 5", "allow_java_eqs_unsafe = true");
+      var program = PROGRAM.replace("timeout = 5", "allow_java_eqs_unsafe = true");
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(
@@ -150,7 +150,7 @@ class ColimSchExpModifyTest {
 
     @Test
     void indexesEachClauseForTheOutline() throws Exception {
-      Map<String, List<InteriorLabel<Object>>> raw = exp(MODIFY).raw();
+      var raw = exp(MODIFY).raw();
       assertEquals(
           Set.of("rename_entities", "rename_fks", "rename_atts", "remove_fks", "remove_atts"),
           raw.keySet());
@@ -163,8 +163,8 @@ class ColimSchExpModifyTest {
 
     @Test
     void isTypedAndDependsAsItsColimit() throws Exception {
-      ColimSchExpModify e = exp(MODIFY);
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var e = exp(MODIFY);
+      var g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(Set.of("S"), e.type(g));
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("S"), e.getNode("S", g));
@@ -180,11 +180,11 @@ class ColimSchExpModifyTest {
 
     @Test
     void equalityComparesEveryClause() throws Exception {
-      ColimSchExpModify e = exp(MODIFY);
+      var e = exp(MODIFY);
       assertEquals(e, e);
       assertEquals(e, exp(MODIFY));
       assertEquals(e.hashCode(), exp(MODIFY).hashCode());
-      for (Pair<String, String> change :
+      for (var change :
           List.of(
               new Pair<>("S_A -> A2", "S_A -> A3"),
               new Pair<>("A2.f -> f2", "A2.f -> f3"),
@@ -202,7 +202,7 @@ class ColimSchExpModifyTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
-      ColimSchExpModify e = exp(MODIFY);
+      var e = exp(MODIFY);
       ColimSchExpVisitor<String, Unit, RuntimeException> v = mock(ColimSchExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));

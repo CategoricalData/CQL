@@ -60,7 +60,7 @@ public final class QueryExpId extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpId other = (QueryExpId) obj;
+    var other = (QueryExpId) obj;
     return sch.equals(other.sch) && sch2.equals(other.sch2);
   }
 
@@ -74,7 +74,7 @@ public final class QueryExpId extends QueryExp {
 
   @Override
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att> s =
+    var s =
         sch.eval(env, isC);
     if (sch2.isEmpty()) {
       return Query.id(new CqlOptions(env.defaults, CqlOption.dont_validate_unsafe, true), s, s);

@@ -51,16 +51,16 @@ public class Triple<S1, S2, S3> implements Comparable<Triple<S1, S2, S3>> {
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
   public int compareTo(Triple<S1, S2, S3> o) {
-    Comparable x = (Comparable) first;
-    Comparable y = (Comparable) o.first;
+    var x = (Comparable) first;
+    var y = (Comparable) o.first;
     int c = x.compareTo(y);
     if (c == 0) {
-      Comparable a = (Comparable) second;
-      Comparable b = (Comparable) o.second;
+      var a = (Comparable) second;
+      var b = (Comparable) o.second;
       c = a.compareTo(b);
       if (c == 0) {
-        Comparable i = (Comparable) third;
-        Comparable j = (Comparable) o.third;
+        var i = (Comparable) third;
+        var j = (Comparable) o.third;
         return i.compareTo(j);
       }
       return c;

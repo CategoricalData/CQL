@@ -55,9 +55,9 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       CqlJs<Ty, Sym> js,
       boolean doTrivialityCheck) {
-    ProverName name = (ProverName) ops.getOrDefault(CqlOption.prover);
+    var name = (ProverName) ops.getOrDefault(CqlOption.prover);
     long timeout = (Long) ops.getOrDefault(CqlOption.timeout);
-    Integer shouldSimplifyMax = (Integer) ops.getOrDefault(CqlOption.prover_simplify_max);
+    var shouldSimplifyMax = (Integer) ops.getOrDefault(CqlOption.prover_simplify_max);
     boolean shouldSimplify = col.eqs().size() < shouldSimplifyMax;
     boolean allowNew = (boolean) ops.getOrDefault(CqlOption.prover_allow_fresh_constants);
 
@@ -84,7 +84,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
     if (name.equals(ProverName.auto)) {
       name = auto(ops, col_simpl);
       if (name == null) {
-        RuntimeException ex =
+        var ex =
             new RuntimeException(
                 "Cannot automatically chose prover: theory is not free, ground, monoidal, or program.  Possible solutions include: \n\n0) Upgrade to Conexus CQL \n\n1) use the completion prover, possibly with an explicit precedence (see KB example) \n\n2) Reorient equations from left to right to obtain a size-reducing orthogonal rewrite system \n\n3) Remove all equations involving function symbols of arity > 1 \n\n4) Remove all type side and schema equations \n\n5) disable checking of equations in queries using dont_validate_unsafe=true as an option \n\n6) adding options program_allow_nontermination_unsafe=true \n\n7) Switching to the e prover, as described in the CQL manual \n\n8) emailing support, info@conexus.ai\n\n\n"
                     + col_simpl);
@@ -125,20 +125,13 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         dpkb = new ProgramProver<>(check, VarIt.it(), col_simpl.toKB());
         break;
       case completion:
-        String str = (String) ops.getOrDefault(CqlOption.completion_precedence);
+        var str = (String) ops.getOrDefault(CqlOption.completion_precedence);
 
         List<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> prec = null;
         if (str != null) {
           List<String> z = Arrays.asList(str.trim().split("\\s+"));
           prec = new ArrayList<>(z.size());
-          Collage<
-                  String,
-                  String,
-                  catdata.cql.exp.Sym,
-                  catdata.cql.exp.Fk,
-                  catdata.cql.exp.Att,
-                  String,
-                  String>
+          var
               col2 =
                   (Collage<
                           String,
@@ -149,7 +142,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
                           String,
                           String>)
                       col;
-          for (String x : z) {
+          for (var x : z) {
             try {
               Head o = catdata.cql.exp.RawTerm.toHeadNoPrim(x, col2);
               prec.add(o);
@@ -167,7 +160,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         dpkb = new catdata.cql.MonoidalFreeDPFixed<>(col_simpl.toKB());
         break;
       case e:
-        String exePath = (String) ops.getOrDefault(CqlOption.e_path);
+        var exePath = (String) ops.getOrDefault(CqlOption.e_path);
         boolean auto = (boolean) ops.getOrDefault(CqlOption.e_use_auto);
         dpkb = new EProver<>(exePath, col_simpl.toKB(), timeout, auto);
         break;
@@ -176,7 +169,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         dpkb = new VampireProver<>(exePath, col_simpl.toKB(), timeout);
         break;
       case egglog:
-        Integer bound = (Integer) ops.getOrDefault(CqlOption.egglog_bound);
+        var bound = (Integer) ops.getOrDefault(CqlOption.egglog_bound);
         exePath = (String) ops.getOrDefault(CqlOption.egglog_path);
         dpkb = new EgglogProver<>(exePath, col_simpl.toKB(), bound);
         break;
@@ -192,7 +185,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         String x = (Util.uniqueName()), y = (Util.uniqueName());
         KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> l = dpkb.kb.factory.KBVar(x),
             r = dpkb.kb.factory.KBVar(y);
-        for (Chc<Ty, En> sort : dpkb.kb.inhabGen()) {
+        for (var sort : dpkb.kb.inhabGen()) {
           Map<String, Chc<Ty, En>> m = Util.mk();
           m.put(x, sort);
           m.put(y, sort);
@@ -248,7 +241,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col) {
     Collage<Ty, En, Sym, Fk, Att, Gen, Sk> ret = new CCollage<>(col);
     ret.eqs().clear();
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : col.eqs()) {
+    for (var eq : col.eqs()) {
       if (size(eq.lhs) < size(eq.rhs)) {
         ret.eqs().add(new Eq<>(eq.ctx, eq.rhs, eq.lhs));
       } else if (size(eq.lhs) > size(eq.rhs) && numOccs(eq.lhs, eq.rhs)) {
@@ -262,7 +255,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
 
   private static <Ty, En, Sym, Fk, Att, Gen, Sk> boolean numOccs(
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs, Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs) {
-    for (String v : lhs.vars()) {
+    for (var v : lhs.vars()) {
       if (!(lhs.vars().stream().filter((x) -> x.equals(v)).count()
           >= rhs.vars().stream().filter((x) -> x.equals(v)).count())) {
         return false;
@@ -278,7 +271,7 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       return 1 + size(e.arg);
     }
     int ret = 1;
-    for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : e.args) {
+    for (var arg : e.args) {
       ret += size(arg);
     }
     return ret;

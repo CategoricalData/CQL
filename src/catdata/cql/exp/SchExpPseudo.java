@@ -49,7 +49,7 @@ public class SchExpPseudo extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpPseudo other = (SchExpPseudo) obj;
+    var other = (SchExpPseudo) obj;
     if (exp == null) {
       if (other.exp != null) return false;
     } else if (!exp.equals(other.exp)) return false;

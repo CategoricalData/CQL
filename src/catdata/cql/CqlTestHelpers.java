@@ -65,7 +65,7 @@ class CqlTestHelpers {
       Map<Att, Pair<String, String>> atts,
       Map<Fk, Pair<String, String>> fks,
       List<Eq<String, String, Sym, Fk, Att, Void, Void>> eqs) {
-    TypeSide<String, Sym> ts = sqlTypeSide();
+    var ts = sqlTypeSide();
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>();
     col.tys().addAll(ts.tys);
     col.syms().putAll(ts.syms);
@@ -157,7 +157,7 @@ class CqlTestHelpers {
   /** A typeside of one type, Color, without java types; free, so equality is syntactic. */
   static TypeSide<String, Sym> colors() {
     Map<Sym, Pair<List<String>, String>> syms = new LinkedHashMap<>();
-    for (Sym s : List.of(RED, GREEN, MIX)) {
+    for (var s : List.of(RED, GREEN, MIX)) {
       syms.put(s, s.ty);
     }
     return new TypeSide<>(
@@ -167,7 +167,7 @@ class CqlTestHelpers {
   /** A schema over {@link #colors()}. */
   static Schema<String, String, Sym, Fk, Att> colorSchema(
       List<String> ens, Map<Att, Pair<String, String>> atts, Map<Fk, Pair<String, String>> fks) {
-    TypeSide<String, Sym> ts = colors();
+    var ts = colors();
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>();
     col.tys().addAll(ts.tys);
     col.syms().putAll(ts.syms);
@@ -227,8 +227,8 @@ class CqlTestHelpers {
 
   /** Runs r with System.out captured, and returns what it printed. */
   static String stdout(Runnable r) {
-    PrintStream old = System.out;
-    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    var old = System.out;
+    var buf = new ByteArrayOutputStream();
     System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
     try {
       r.run();
@@ -240,8 +240,8 @@ class CqlTestHelpers {
 
   /** Runs r with System.err captured, and returns what it printed. */
   static String stderr(Runnable r) {
-    PrintStream old = System.err;
-    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    var old = System.err;
+    var buf = new ByteArrayOutputStream();
     System.setErr(new PrintStream(buf, true, StandardCharsets.UTF_8));
     try {
       r.run();

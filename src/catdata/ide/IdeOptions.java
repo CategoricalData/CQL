@@ -58,7 +58,7 @@ public class IdeOptions {
   }
 
   private String get(String k) {
-    String r = prop.getProperty(k);
+    var r = prop.getProperty(k);
     if (r == null) {
       throw new RuntimeException("Returned null on " + k);
     }
@@ -66,8 +66,8 @@ public class IdeOptions {
   }
 
   public void fontSizeUp() {
-    Font old = getFont(IdeOption.FONT);
-    Font font = new Font(old.getFontName(), old.getStyle(), old.getSize() + 1);
+    var old = getFont(IdeOption.FONT);
+    var font = new Font(old.getFontName(), old.getStyle(), old.getSize() + 1);
     setFont(IdeOption.FONT, font);
 
     old = getFont(IdeOption.OUTLINE_FONT);
@@ -78,8 +78,8 @@ public class IdeOptions {
   }
 
   public void fontSizeDown() {
-    Font old = getFont(IdeOption.FONT);
-    Font font = new Font(old.getFontName(), old.getStyle(), Integer.max(1, old.getSize() - 1));
+    var old = getFont(IdeOption.FONT);
+    var font = new Font(old.getFontName(), old.getStyle(), Integer.max(1, old.getSize() - 1));
     setFont(IdeOption.FONT, font);
 
     old = getFont(IdeOption.OUTLINE_FONT);
@@ -97,15 +97,15 @@ public class IdeOptions {
 
   public IdeOptions(IdeOptions o) {
     prop = new Properties(); // can't pass o.prop bc defaults aren't serialized
-    for (Object obj : o.prop.keySet()) {
-      String s = (String) obj;
+    for (var obj : o.prop.keySet()) {
+      var s = (String) obj;
       prop.setProperty(s, o.prop.getProperty(s));
     }
   }
 
   private static Properties makeDefault() {
-    Properties ret = new Properties();
-    for (IdeOption o : IdeOption.values()) {
+    var ret = new Properties();
+    for (var o : IdeOption.values()) {
       ret.setProperty(o.name(), toString(o, o.default0));
     }
     return ret;
@@ -117,8 +117,8 @@ public class IdeOptions {
 	case COLOR -> Integer.toString(((Color) obj).getRGB());
 	case FILE -> ((File) obj).toURI().toString();
 	case FONT -> {
-		Font f = (Font) obj;
-		String s = "";
+		var f = (Font) obj;
+		var s = "";
 		if (f.isBold()) {
           s += "BOLD";
         }
@@ -194,7 +194,7 @@ public class IdeOptions {
 
   public void setFont(IdeOption o, Font f) {
     prop.put(o.name(), toString(o, f));
-    Font font = UIManager.getFont("Table.font");
+    var font = UIManager.getFont("Table.font");
     font = new Font(font.getFontName(), font.getStyle(), f.getSize());
     UIManager.put("Table.font", font);
 
@@ -209,7 +209,7 @@ public class IdeOptions {
 
   private static int size(boolean onlyColors) {
     int i = 0;
-    for (IdeOption o : IdeOption.values()) {
+    for (var o : IdeOption.values()) {
       if ((onlyColors && o.type == IdeOptionType.COLOR)
           || (!onlyColors && o.type != IdeOptionType.COLOR)) {
         i++;
@@ -223,15 +223,15 @@ public class IdeOptions {
   }
 
   private JComponent onlyColors() {
-    JPanel p1 = new JPanel(new GridLayout(size() - 12, 1));
-    JPanel p2 = new JPanel(new GridLayout(size() - 12, 1));
+    var p1 = new JPanel(new GridLayout(size() - 12, 1));
+    var p2 = new JPanel(new GridLayout(size() - 12, 1));
 
-    JSplitPane p = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+    var p = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
 
     p.add(p1);
     p.add(p2);
 
-    for (IdeOption o : IdeOption.values()) {
+    for (var o : IdeOption.values()) {
       if (o.type == IdeOptionType.COLOR) {
         p1.add(new JLabel(o.toString()));
         p2.add(viewerFor(o, p2));
@@ -243,15 +243,15 @@ public class IdeOptions {
   }
 
   private JComponent general() {
-    JPanel p1 = new JPanel(new GridLayout(size() - 5, 1));
-    JPanel p2 = new JPanel(new GridLayout(size() - 5, 1));
+    var p1 = new JPanel(new GridLayout(size() - 5, 1));
+    var p2 = new JPanel(new GridLayout(size() - 5, 1));
 
-    JSplitPane p = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+    var p = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
 
     p.add(p1);
     p.add(p2);
 
-    for (IdeOption o : IdeOption.values()) {
+    for (var o : IdeOption.values()) {
       if (o.type != IdeOptionType.COLOR && !o.name().contains("OUTLINE")) {
         p1.add(new JLabel(o.toString()));
         p2.add(viewerFor(o, p2));
@@ -262,16 +262,16 @@ public class IdeOptions {
   }
 
   private JComponent outline() {
-    JPanel p1 = new JPanel(new GridLayout(7, 1));
-    JPanel p2 = new JPanel(new GridLayout(7, 1));
+    var p1 = new JPanel(new GridLayout(7, 1));
+    var p2 = new JPanel(new GridLayout(7, 1));
 
-    JSplitPane p = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+    var p = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
     // p.setPreferredSize(theD);
 
     p.add(p1);
     p.add(p2);
 
-    for (IdeOption o : IdeOption.values()) {
+    for (var o : IdeOption.values()) {
       if (o.name().contains("OUTLINE")) {
         p1.add(new JLabel(o.toString()));
         p2.add(viewerFor(o, p2));
@@ -282,13 +282,13 @@ public class IdeOptions {
   }
 
   private static JComponent pair(JComponent l, JComponent r) {
-    JPanel pan = new JPanel(new GridBagLayout());
-    GridBagConstraints c2 = new GridBagConstraints();
+    var pan = new JPanel(new GridBagLayout());
+    var c2 = new GridBagConstraints();
     c2.fill = GridBagConstraints.HORIZONTAL;
     c2.anchor = GridBagConstraints.LINE_START;
     c2.weightx = 1.0;
 
-    GridBagConstraints c1 = new GridBagConstraints();
+    var c1 = new GridBagConstraints();
     c1.anchor = GridBagConstraints.WEST;
     c1.fill = GridBagConstraints.NONE;
     c1.weightx = 1.0;
@@ -303,19 +303,19 @@ public class IdeOptions {
   private JComponent viewerFor(IdeOption o, JPanel p2) {
     switch (o.type) {
       case BOOL:
-        JCheckBox b = new JCheckBox("", getBool(o));
+        var b = new JCheckBox("", getBool(o));
         b.addActionListener(x -> setBool(o, b.isSelected()));
         return b;
       case COLOR:
-        JButton button = new JButton("Set Color");
-        JLabel l = new JLabel("   ");
+        var button = new JButton("Set Color");
+        var l = new JLabel("   ");
         l.setOpaque(true);
         l.setBackground(getColor(o));
 
         // l.revalidate();
         button.addActionListener(
             x -> {
-              Color c = JColorChooser.showDialog(p2, "Set " + o.toString(), getColor(o));
+              var c = JColorChooser.showDialog(p2, "Set " + o.toString(), getColor(o));
               if (c != null) {
                 setColor(o, c);
                 l.setBackground(getColor(o));
@@ -326,15 +326,15 @@ public class IdeOptions {
         return pair(l, button);
       case FILE:
         button = new JButton("Set Dir");
-        JTextField ll = new JTextField(toString(o, getFile(o)));
+        var ll = new JTextField(toString(o, getFile(o)));
         ll.setEditable(false);
         button.addActionListener(
             x -> {
-              JFileChooser jfc = new JFileChooser();
+              var jfc = new JFileChooser();
               jfc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
               jfc.setSelectedFile(getFile(o));
               jfc.showOpenDialog(null);
-              File f = jfc.getSelectedFile();
+              var f = jfc.getSelectedFile();
               if (f == null) {
                 return;
               }
@@ -349,7 +349,7 @@ public class IdeOptions {
         l = new JLabel(toString(o, getFont(o)).trim());
         button.addActionListener(
             x -> {
-              JFontChooser c = new JFontChooser();
+              var c = new JFontChooser();
               c.setSelectedFont(getFont(o));
               int ret = c.showDialog(null);
               if (ret == JFontChooser.OK_OPTION) {
@@ -361,9 +361,9 @@ public class IdeOptions {
 
         return pair(l, button);
       case LF:
-        String[] items = new String[UIManager.getInstalledLookAndFeels().length + 1];
+        var items = new String[UIManager.getInstalledLookAndFeels().length + 1];
         int i = 0;
-        for (LookAndFeelInfo k : UIManager.getInstalledLookAndFeels()) {
+        for (var k : UIManager.getInstalledLookAndFeels()) {
           items[i++] = k.getClassName();
         }
         items[i] = "com.formdev.flatlaf.FlatLightLaf";
@@ -373,11 +373,11 @@ public class IdeOptions {
             x -> setString(o, (String) lfb.getSelectedItem()));
         return lfb;
       case NAT:
-        SpinnerModel model = new SpinnerNumberModel(getNat(o).intValue(), 0, 1000, 1);
-        JSpinner spinner = new JSpinner(model);
+        var model = new SpinnerNumberModel(getNat(o).intValue(), 0, 1000, 1);
+        var spinner = new JSpinner(model);
         spinner.addChangeListener(
             x -> setNat(o, (Integer) spinner.getValue()));
-        JPanel pan = new JPanel(new GridLayout(1, 6));
+        var pan = new JPanel(new GridLayout(1, 6));
         pan.add(spinner);
         pan.add(new JLabel());
         pan.add(new JLabel());
@@ -408,7 +408,7 @@ public class IdeOptions {
   }
 
   public void apply(JTextArea a) {
-    for (IdeOption o : IdeOption.values()) {
+    for (var o : IdeOption.values()) {
       apply(o, a);
     }
     a.repaint();
@@ -416,7 +416,7 @@ public class IdeOptions {
   }
 
   public void apply(CodeEditor<?, ?, ?> a) {
-    for (IdeOption o : IdeOption.values()) {
+    for (var o : IdeOption.values()) {
       apply(o, a);
       apply(o, a.respArea2.area);
     }
@@ -471,7 +471,7 @@ public class IdeOptions {
   }
 
   private void apply(IdeOption o, CodeEditor<?, ?, ?> a) {
-    SyntaxScheme scheme = a.topArea.getSyntaxScheme();
+    var scheme = a.topArea.getSyntaxScheme();
 
     switch (o) {
 	case BOOKMARKING_ENABLED -> {
@@ -805,7 +805,7 @@ public class IdeOptions {
 
   // does not mutate
   private static void save(IdeOptions o) {
-    try (FileWriter writer = new FileWriter(fname)) {
+    try (var writer = new FileWriter(fname)) {
       o.prop.store(writer, "Categorical Data IDE Properties");
     } catch (IOException i) {
       i.printStackTrace();
@@ -823,8 +823,8 @@ public class IdeOptions {
   }
 
   public static IdeOptions load() {
-    IdeOptions ret = new IdeOptions();
-    try (FileReader writer = new FileReader(fname)) {
+    var ret = new IdeOptions();
+    try (var writer = new FileReader(fname)) {
       ret.prop.load(writer);
     } catch (IOException i) {
       i.printStackTrace();
@@ -840,28 +840,28 @@ public class IdeOptions {
   static Dimension theD = new Dimension(600, 400);
 
   public void showOptions0() {
-    IdeOptions o = this; // new IdeOptions(IdeOptions.theCurrentOptions);
+    var o = this; // new IdeOptions(IdeOptions.theCurrentOptions);
 
-    JPanel p1 = new JPanel(new GridLayout(1, 1));
+    var p1 = new JPanel(new GridLayout(1, 1));
     p1.add(new JScrollPane(general()));
-    JPanel p2 = new JPanel(new GridLayout(1, 1));
+    var p2 = new JPanel(new GridLayout(1, 1));
     p2.add(new JScrollPane(onlyColors()));
-    JPanel p3 = new JPanel(new GridLayout(1, 1));
+    var p3 = new JPanel(new GridLayout(1, 1));
     p3.add(new JScrollPane(outline()));
-    JTabbedPane jtb = new JTabbedPane();
+    var jtb = new JTabbedPane();
     jtb.add("General", p1);
     jtb.add("Colors", p2);
     jtb.add("Outline", p3);
-    CodeTextPanel cc = new CodeTextPanel("", CqlOptions.getMsg());
+    var cc = new CodeTextPanel("", CqlOptions.getMsg());
     jtb.addTab("CQL", cc);
 
     jtb.setSelectedIndex(selected_tab);
-    JPanel oo = new JPanel(new GridLayout(1, 1));
+    var oo = new JPanel(new GridLayout(1, 1));
     oo.add(jtb);
     // oo.setPreferredSize(theD);
 
     // outline at top otherwise weird sizing collapse on screen
-    JOptionPane pane =
+    var pane =
         new JOptionPane(
             oo,
             JOptionPane.PLAIN_MESSAGE,
@@ -870,7 +870,7 @@ public class IdeOptions {
             new String[] {"OK", "Cancel", "Reset", "Save", "Load", "Delete"},
             "OK");
     // pane.setPreferredSize(theD);
-    JDialog dialog = pane.createDialog(null, "Options");
+    var dialog = pane.createDialog(null, "Options");
     dialog.setModal(false);
     dialog.setResizable(true);
     dialog.addWindowListener(
@@ -878,7 +878,7 @@ public class IdeOptions {
 
           @Override
           public void windowDeactivated(WindowEvent e) {
-            Object ret = pane.getValue();
+            var ret = pane.getValue();
 
             selected_tab = jtb.getSelectedIndex();
 

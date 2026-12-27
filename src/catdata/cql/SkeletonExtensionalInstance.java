@@ -60,11 +60,11 @@ public class SkeletonExtensionalInstance<Ty, En, Sym, Fk, Att>
     this.sks = sks;
     this.ops = ops;
     int x = 0;
-    for (En t : en.keySet()) {
+    for (var t : en.keySet()) {
       x += en.get(t);
     }
     this.ens = x;
-    for (Ty t : ty.keySet()) {
+    for (var t : ty.keySet()) {
       x += ty.get(t);
     }
     this.tys = x - ens;
@@ -143,7 +143,7 @@ public class SkeletonExtensionalInstance<Ty, En, Sym, Fk, Att>
               Term<Ty, Void, Sym, Void, Void, Void, Integer>,
               Term<Ty, Void, Sym, Void, Void, Void, Integer>>
           f) {
-    for (Term<Ty, Void, Sym, Void, Void, Void, Integer>[] x : talg_eqs) {
+    for (var x : talg_eqs) {
       f.accept(x[0], x[1]);
     }
   }
@@ -170,7 +170,7 @@ public class SkeletonExtensionalInstance<Ty, En, Sym, Fk, Att>
 
   @Override
   public boolean hasNulls() {
-    for (Integer x : ys.values()) {
+    for (var x : ys.values()) {
       if (x > 0) {
         return true;
       }

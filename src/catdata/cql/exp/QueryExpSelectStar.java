@@ -21,7 +21,7 @@ public class QueryExpSelectStar extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    Pair<SchExp, SchExp> p = Q.type(G);
+    var p = Q.type(G);
     return new Pair<>(p.first, new SchExpCod(this));
   }
 
@@ -46,7 +46,7 @@ public class QueryExpSelectStar extends QueryExp {
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
       CqlEnv env, boolean isCompileTime) {
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> q = Q.eval(env, isCompileTime);
+    var q = Q.eval(env, isCompileTime);
 
     return Query.makeSelect(env.defaults, q);
   }
@@ -63,7 +63,7 @@ public class QueryExpSelectStar extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpSelectStar other = (QueryExpSelectStar) obj;
+    var other = (QueryExpSelectStar) obj;
     return Objects.equals(Q, other.Q);
   }
 

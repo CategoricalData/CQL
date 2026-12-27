@@ -133,7 +133,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      CCollage other = (CCollage) obj;
+      var other = (CCollage) obj;
       if (atts == null) {
         if (other.atts != null) return false;
       } else if (!atts.equals(other.atts)) return false;
@@ -200,10 +200,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
                   Term<Ty, Void, Sym, Void, Void, Void, Void>,
                   Term<Ty, Void, Sym, Void, Void, Void, Void>>>
           set) {
-    for (Triple<
-            Map<String, Ty>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>>
+    for (var
         eq : set) {
       eqs().add(new Eq<>(Util.inLeft(eq.first), eq.second.convert(), eq.third.convert()));
     }
@@ -221,7 +218,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
                 Term<Ty, En, Sym, Fk, Att, Gen, Sk>,
                 Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>
         ret = new ArrayList<>(eqs().size());
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> x : eqs()) {
+    for (var x : eqs()) {
       ret.add(x.toTriple());
     }
     return ret;
@@ -232,7 +229,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       eqsAsPairs() {
     Collection<Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> p =
         new ArrayList<>(eqs().size());
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> x : eqs()) {
+    for (var x : eqs()) {
       if (!x.ctx.isEmpty()) {
         continue;
       }
@@ -243,13 +240,13 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   public default void validate() {
 
-    for (Sym sym : syms().keySet()) {
-      Pair<List<Ty>, Ty> ty = syms().get(sym);
+    for (var sym : syms().keySet()) {
+      var ty = syms().get(sym);
       if (!tys().contains(ty.second)) {
         throw new RuntimeException(
             "On typeside symbol " + sym + ", the return type " + ty.second + " is not declared.");
       }
-      for (Ty t : ty.first) {
+      for (var t : ty.first) {
         if (!tys().contains(t)) {
           throw new RuntimeException(
               "On typeside symbol " + sym + ", the argument type " + t + " is not declared.");
@@ -258,28 +255,28 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       // System.out.println(sym);
     }
 
-    for (Ty k : java_parsers().keySet()) {
+    for (var k : java_parsers().keySet()) {
       if (!java_tys().containsKey(k)) {
         throw new RuntimeException(
             "There is a java parser for " + k + " but it is not declared as a java type");
       }
     }
-    for (Sym sym : java_fns().keySet()) {
+    for (var sym : java_fns().keySet()) {
       if (!syms().containsKey(sym)) {
         throw new RuntimeException("The java function " + sym + " is not a declared function");
       }
     }
-    for (Ty ty : java_tys().keySet()) {
-      String parser = java_parsers().get(ty);
+    for (var ty : java_tys().keySet()) {
+      var parser = java_parsers().get(ty);
       if (parser == null) {
         throw new RuntimeException("No constant parser for " + ty);
       }
-      String clazz = java_tys().get(ty);
+      var clazz = java_tys().get(ty);
       Util.load(clazz);
     }
 
-    for (Att att : atts().keySet()) {
-      Pair<En, Ty> ty = atts().get(att);
+    for (var att : atts().keySet()) {
+      var ty = atts().get(att);
       if (!tys().contains(ty.second)) {
         throw new RuntimeException(
             "On attribute " + att + ", the target type " + ty.second + " is not declared.");
@@ -288,8 +285,8 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
             "On attribute " + att + ", the source entity " + ty.first + " is not declared.");
       }
     }
-    for (Fk fk : fks().keySet()) {
-      Pair<En, En> ty = fks().get(fk);
+    for (var fk : fks().keySet()) {
+      var ty = fks().get(fk);
       if (!getEns().contains(ty.second)) {
         throw new RuntimeException(
             "On foreign key " + fk + ", the target entity " + ty.second + " is not declared.");
@@ -299,24 +296,24 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
       }
     }
 
-    for (Gen gen : gens().keySet()) {
-      En en = gens().get(gen);
+    for (var gen : gens().keySet()) {
+      var en = gens().get(gen);
       if (!getEns().contains(en)) {
         throw new RuntimeException(
             "On generator " + gen + ", the entity " + en + " is not declared.");
       }
     }
-    for (Sk sk : sks().keySet()) {
-      Ty ty = sks().get(sk);
+    for (var sk : sks().keySet()) {
+      var ty = sks().get(sk);
       if (!tys().contains(ty)) {
         throw new RuntimeException(
             "On labelled null " + sk + ", the type " + ty + " is not declared." + "\n\n" + this);
       }
     }
 
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : eqs()) {
-      Chc<Ty, En> x = type(eq.ctx, eq.lhs);
-      Chc<Ty, En> y = type(eq.ctx, eq.rhs);
+    for (var eq : eqs()) {
+      var x = type(eq.ctx, eq.lhs);
+      var y = type(eq.ctx, eq.rhs);
       if (!x.equals(y)) {
         throw new RuntimeException("On " + eq + ", lhs and rhs types are " + x + " and " + y);
       }
@@ -325,7 +322,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   public default <Ty1, En1, Sym1, Fk1, Att1, Gen1, Sk1> String toString(
       Collage<Ty1, En1, Sym1, Fk1, Att1, Gen1, Sk1> skip) {
-    StringBuilder toString = new StringBuilder("");
+    var toString = new StringBuilder("");
 
     toString.append("types\n\t");
     toString.append(Util.sep(Util.diff(tys(), skip.tys()), "\n\t"));
@@ -335,18 +332,18 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
     toString.append("\nfunctions");
     List<String> temp = new LinkedList<>();
-    for (Sym sym : Util.diff(syms().keySet(), skip.syms().keySet())) {
-      Pair<List<Ty>, Ty> t = syms().get(sym);
+    for (var sym : Util.diff(syms().keySet(), skip.syms().keySet())) {
+      var t = syms().get(sym);
       temp.add(sym + " : " + Util.sep(t.first, ", ") + " -> " + t.second);
     }
     toString.append("\n\t" + Util.sep(temp, "\n\t"));
 
     List<String> fks0 = new LinkedList<>();
-    for (Fk fk : Util.diff(fks().keySet(), skip.fks().keySet())) {
+    for (var fk : Util.diff(fks().keySet(), skip.fks().keySet())) {
       fks0.add(fk + " : " + fks().get(fk).first + " -> " + fks().get(fk).second);
     }
     List<String> atts0 = new LinkedList<>();
-    for (Att att : Util.diff(atts().keySet(), skip.atts().keySet())) {
+    for (var att : Util.diff(atts().keySet(), skip.atts().keySet())) {
       atts0.add(att + " : " + atts().get(att).first + " -> " + atts().get(att).second);
     }
 
@@ -368,7 +365,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
     List<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> zz = Util.diff(eqs(), skip.eqs());
     List<String> eqs0 = new ArrayList<>(zz.size());
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : zz) {
+    for (var eq : zz) {
       eqs0.add(eq.toString());
     }
     toString.append("\nequations");
@@ -381,7 +378,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
   public default String tptp() {
     List<String> l = new ArrayList<>(eqs().size());
     int i = 0;
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : eqs()) {
+    for (var eq : eqs()) {
       l.add("cnf(eq" + i + ",axiom,(" + eq.lhs.tptp() + " = " + eq.rhs.tptp() + ")).");
       i++;
     }
@@ -406,10 +403,10 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
     KBTheory<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> kb =
         new KBTheory<>(KBExpFactoryNewImpl.factory, Unit.unit);
 
-    for (Ty ty : tys()) {
+    for (var ty : tys()) {
       kb.tys.add(Chc.inLeft(ty));
     }
-    for (En en : getEns()) {
+    for (var en : getEns()) {
       kb.tys.add(Chc.inRight(en));
     }
 
@@ -432,56 +429,51 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
   private void toKbSk(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
-    for (Sk sk : col.sks().keySet()) {
-      List<Chc<Ty, En>> l = (Collections.emptyList());
-      signature.put(Head.SkHead(sk), new Pair<>(l, Chc.inLeft(col.sks().get(sk))));
+    for (var sk : col.sks().keySet()) {
+      signature.put(Head.SkHead(sk), new Pair<>(Collections.emptyList(), Chc.inLeft(col.sks().get(sk))));
     }
   }
 
   private void toKBGen(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
-    for (Gen gen : col.gens().keySet()) {
-      List<Chc<Ty, En>> l = (Collections.emptyList());
-      signature.put(Head.GenHead(gen), new Pair<>(l, Chc.inRight(col.gens().get(gen))));
+    for (var gen : col.gens().keySet()) {
+      signature.put(Head.GenHead(gen), new Pair<>(Collections.emptyList(), Chc.inRight(col.gens().get(gen))));
     }
   }
 
   private void toKbAtt(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
-    for (Att att : col.atts().keySet()) {
-      List<Chc<Ty, En>> l = (Collections.singletonList(Chc.inRight(col.atts().get(att).first)));
-      signature.put(Head.AttHead(att), new Pair<>(l, Chc.inLeft(col.atts().get(att).second)));
+    for (var att : col.atts().keySet()) {
+      signature.put(Head.AttHead(att), new Pair<>((Collections.singletonList(Chc.inRight(col.atts().get(att).first))), Chc.inLeft(col.atts().get(att).second)));
     }
   }
 
   private void toKbFk(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
-    for (Fk fk : col.fks().keySet()) {
-      List<Chc<Ty, En>> l = (Collections.singletonList(Chc.inRight(col.fks().get(fk).first)));
-      signature.put(Head.FkHead(fk), new Pair<>(l, Chc.inRight(col.fks().get(fk).second)));
+    for (var fk : col.fks().keySet()) {
+      signature.put(Head.FkHead(fk), new Pair<>((Collections.singletonList(Chc.inRight(col.fks().get(fk).first))), Chc.inRight(col.fks().get(fk).second)));
     }
   }
 
   private void toKbSym(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
-    for (Sym sym : col.syms().keySet()) {
-      List<Chc<Ty, En>> l = (Chc.inLeft(col.syms().get(sym).first));
-      signature.put(Head.SymHead(sym), new Pair<>(l, Chc.inLeft(col.syms().get(sym).second)));
+    for (var sym : col.syms().keySet()) {
+      signature.put(Head.SymHead(sym), new Pair<>((Chc.inLeft(col.syms().get(sym).first)), Chc.inLeft(col.syms().get(sym).second)));
     }
   }
 
   private void toKbObj(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,
       Map<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, Pair<List<Chc<Ty, En>>, Chc<Ty, En>>> signature) {
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : col.eqs()) {
+    for (var eq : col.eqs()) {
       Set<Pair<Object, Ty>> objs = new THashSet<>();
       eq.lhs.objs(objs);
       eq.rhs.objs(objs);
-      for (Pair<Object, Ty> p : objs) {
+      for (var p : objs) {
         signature.put(
             Head.ObjHead(p.first, p.second),
             new Pair<>(Collections.emptyList(), Chc.inLeft(p.second)));
@@ -490,7 +482,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
   }
 
   public default boolean isGround() {
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : eqs()) {
+    for (var eq : eqs()) {
       if (!eq.ctx.isEmpty()) {
         return false;
       }
@@ -499,7 +491,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
   }
 
   public default boolean isMonoidal() {
-    for (Sym sym : syms().keySet()) {
+    for (var sym : syms().keySet()) {
       if (syms().get(sym).first.size() > 1) {
         return false;
       }
@@ -524,19 +516,19 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
   public default Collection<String> allSymbolsAsStrings() {
     Collection<String> ret =
         new THashSet<>(syms().size() + atts().size() + fks().size() + gens().size() + sks().size());
-    for (Sym k : syms().keySet()) {
+    for (var k : syms().keySet()) {
       ret.add(k.toString());
     }
-    for (Att k : atts().keySet()) {
+    for (var k : atts().keySet()) {
       ret.add(k.toString());
     }
-    for (Fk k : fks().keySet()) {
+    for (var k : fks().keySet()) {
       ret.add(k.toString());
     }
-    for (Gen k : gens().keySet()) {
+    for (var k : gens().keySet()) {
       ret.add(k.toString());
     }
-    for (Sk k : sks().keySet()) {
+    for (var k : sks().keySet()) {
       ret.add(k.toString());
     }
     List<String> l = new LinkedList<>(ret);
@@ -591,8 +583,8 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> List<String> getVarArgsUnique(
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> term) {
-    List<String> ret = (new LinkedList<>());
-    for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : term.args()) {
+    var ret = (new LinkedList<String>());
+    for (var arg : term.args()) {
       if (arg.var == null || ret.contains(arg.var)) {
         return null;
       }

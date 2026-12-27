@@ -67,7 +67,7 @@ class InstExpCsvTest {
   private static final List<String> A = List.of("A_0.n = x", "A_0.m = 1", "A_1.n = y", "A_1.m = ");
 
   private static void assertImportsA(String text) {
-    for (String eq : A) {
+    for (var eq : A) {
       assertTrue(text.contains(eq), text);
     }
   }
@@ -93,7 +93,7 @@ class InstExpCsvTest {
     void readsOnlyTheFilesWithTheExtension() throws Exception {
       write("B.txt", "k\nz\n");
       assertFalse(instance(program("")).contains("B_0"));
-      String txt = instance(program("{ options csv_file_extension = \"txt\" }"));
+      var txt = instance(program("{ options csv_file_extension = \"txt\" }"));
       assertTrue(txt.contains("B_0.k = z"), txt);
       assertFalse(txt.contains("A_0"), txt);
     }
@@ -104,18 +104,18 @@ class InstExpCsvTest {
      */
     @Test
     void discardsTheBlockOfAnEntity() throws Exception {
-      String program = program("{ A -> { n -> \"m\" } }");
-      CqlMultiDriver d = ExpTestHelpers.run(program);
+      var program = program("{ A -> { n -> \"m\" } }");
+      var d = ExpTestHelpers.run(program);
       assertImportsA(
           ExpTestHelpers.<Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>>value(d, "I", Kind.INSTANCE)
               .toString());
-      InstExpCsv e = (InstExpCsv) d.env.prog.exps.get("I");
+      var e = (InstExpCsv) d.env.prog.exps.get("I");
       assertEquals(Map.of("A", new Pair<>(List.of(), List.of())), e.map);
     }
 
     @Test
     void failsOnABlockForAnEntityWithoutAFile() throws Exception {
-      String msg = ExpTestHelpers.error(program("{ B -> { } }"));
+      var msg = ExpTestHelpers.error(program("{ B -> { } }"));
       assertTrue(msg.contains("On entity B, "), msg);
       assertTrue(msg.contains("\"java.util.List.size()\""), msg);
     }
@@ -129,20 +129,20 @@ class InstExpCsvTest {
     @Test
     void rejectsAnEmptyFile() throws Exception {
       write("A.csv", "");
-      String msg = ExpTestHelpers.error(program(""));
+      var msg = ExpTestHelpers.error(program(""));
       assertTrue(msg.contains("On entity A, No header in CSV file for A"), msg);
     }
 
     @Test
     void rejectsARowShorterThanTheHeader() throws Exception {
       write("A.csv", "n,m\nx\n");
-      String msg = ExpTestHelpers.error(program(""));
+      var msg = ExpTestHelpers.error(program(""));
       assertTrue(msg.contains("Cannot get index 1 from [x]"), msg);
     }
 
     @Test
     void rejectsAFile() throws Exception {
-      String program =
+      var program =
           "typeside Ty = sql\ninstance I = import_csv \""
               + inCqlString(dir.resolve("A.csv"))
               + "\" : Ty\n";
@@ -151,22 +151,22 @@ class InstExpCsvTest {
 
     @Test
     void rejectsAnUnreadableFile() throws Exception {
-      Path a = dir.resolve("A.csv");
+      var a = dir.resolve("A.csv");
       assumeTrue(a.toFile().setReadable(false) && !Files.isReadable(a), "running as root");
-      String msg = ExpTestHelpers.error(program(""));
+      var msg = ExpTestHelpers.error(program(""));
       assertTrue(msg.contains("java.io.FileNotFoundException"), msg);
     }
 
     @Test
     void rejectsATypesideWithoutTheSqlFunctions() throws Exception {
-      String program = program("").replace("typeside Ty = sql", "typeside Ty = literal { }");
+      var program = program("").replace("typeside Ty = sql", "typeside Ty = literal { }");
       assertTrue(
           ExpTestHelpers.error(program).contains("CSV import must be onto sql typeside."), program);
     }
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(program("")).env;
+      var env = ExpTestHelpers.run(program("")).env;
       InstExpCsv e = ExpTestHelpers.exp(program(""), "I");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -195,7 +195,7 @@ class InstExpCsvTest {
               Att.Att("A", "n"), new Pair<>("A", "Dom"),
               Att.Att("A", "m"), new Pair<>("A", "Dom")),
           i.schema().atts);
-      String text = i.toString();
+      var text = i.toString();
       assertTrue(text.contains("A_0.m = \"1\"@Dom"), text);
       assertTrue(text.matches("(?s).*A_1\\.m = \"\\?\\d+\".*"), text);
     }
@@ -203,7 +203,7 @@ class InstExpCsvTest {
     @Test
     void reportsAValueTheParserRejects() throws Exception {
       write("A.csv", "n\nbad\n");
-      String msg = ExpTestHelpers.error(program(""));
+      var msg = ExpTestHelpers.error(program(""));
       assertTrue(
           msg.contains(
               "On att A.n, error while importing bad of class class java.lang.String.  Consider"
@@ -215,7 +215,7 @@ class InstExpCsvTest {
     @Test
     void failsOnARejectedValueWithNullOnError() throws Exception {
       write("A.csv", "n\nbad\n");
-      String msg = ExpTestHelpers.error(program("import_null_on_err_unsafe = true"));
+      var msg = ExpTestHelpers.error(program("import_null_on_err_unsafe = true"));
       assertTrue(
           msg.contains(
               "primitive Optional.empty is given type Dom but is not an instance of class"),
@@ -224,7 +224,7 @@ class InstExpCsvTest {
 
     @Test
     void rejectsATypesideWithoutDom() throws Exception {
-      String program = program("").replace("Dom", "Str");
+      var program = program("").replace("Dom", "Str");
       assertTrue(
           ExpTestHelpers.error(program)
               .contains("CSV import with skolem must be onto rdf typeside."));
@@ -248,8 +248,8 @@ class InstExpCsvTest {
 
     @Test
     void isTypedByItsOwnSchema() throws Exception {
-      InstExpCsv e = exp("{ options csv_file_extension = \"txt\" }");
-      CqlTyping g = ExpTestHelpers.typing(program(""));
+      var e = exp("{ options csv_file_extension = \"txt\" }");
+      var g = ExpTestHelpers.typing(program(""));
       assertEquals(new SchExpInst<>(e), e.type(g));
       assertEquals(List.of(new Pair<>("Ty", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertTrue(e.direct(g).isEmpty());
@@ -269,7 +269,7 @@ class InstExpCsvTest {
 
     @Test
     void equalityComparesEveryPart() throws Exception {
-      InstExpCsv e = exp("");
+      var e = exp("");
       assertEquals(e, e);
       assertEquals(e, exp(""));
       assertEquals(e.hashCode(), exp("").hashCode());
@@ -287,7 +287,7 @@ class InstExpCsvTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
-      InstExpCsv e = exp("");
+      var e = exp("");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));

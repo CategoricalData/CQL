@@ -32,9 +32,9 @@ public class ProcPragma extends Pragma {
   @Override
   public void execute() {
     try {
-      for (String cmd : cmds) {
-        CommandLine cmdLine = CommandLine.parse(cmd);
-        DefaultExecutor executor = new DefaultExecutor();
+      for (var cmd : cmds) {
+        var cmdLine = CommandLine.parse(cmd);
+        var executor = new DefaultExecutor();
         executor.setStreamHandler(new ProcHandler(cmd));
         executor.execute(cmdLine);
       }
@@ -67,9 +67,9 @@ public class ProcPragma extends Pragma {
 
     private Runnable make(InputStream is, String pre) {
       return () -> {
-        String newLine = System.getProperty("line.separator");
-        BufferedReader reader = new BufferedReader(new InputStreamReader(is));
-        StringBuilder result = new StringBuilder();
+        var newLine = System.getProperty("line.separator");
+        var reader = new BufferedReader(new InputStreamReader(is));
+        var result = new StringBuilder();
         String line;
         boolean flag = false;
         try {

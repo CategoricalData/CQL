@@ -82,11 +82,11 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
 
   @Override
   public Pair<InstExp<Gen, Sk, X, Y>, InstExp<Gen, Sk, X, Y>> type(CqlTyping G) {
-    SchExp sch = inst.type(G);
+    var sch = inst.type(G);
     if (inst2.isEmpty()) {
       return new Pair<>(inst, inst);
     }
-    SchExp sch2 = inst2.get().type(G);
+    var sch2 = inst2.get().type(G);
     if (!sch.equals(sch2)) {
       throw new RuntimeException("Schema mismatch: " + sch + " and " + sch2);
     }

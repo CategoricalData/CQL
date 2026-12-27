@@ -24,7 +24,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   private static Map<CqlOptions, SqlTypeSide> cache = new THashMap<>();
 
   public static synchronized SqlTypeSide SqlTypeSide(CqlOptions ops) {
-    SqlTypeSide ret = cache.get(ops);
+    var ret = cache.get(ops);
     if (ret != null) {
       return ret;
     }
@@ -211,9 +211,9 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
   }
 
   private static Map<String, String> jps() {
-    Map<String, String> m = (new THashMap<>(32));
+    var m = (new THashMap<String, String>(32));
 
-    final String ID =
+    final var ID =
         "x => { if (!(x.toLowerCase() === \"null\")) { return java.util.Optional.of(x) } else { return java.util.Optional.empty() } }";
 
     m.put(("Longvarbinary"), ID); // TODO CQL
@@ -440,7 +440,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
         Sym.Sym("isFalse", new Pair<>(Collections.singletonList("Boolean"), "Boolean")),
         "Java.type('catdata.cql.SqlTypeSide').isFalse");
 
-    for (String k : jps().keySet()) {
+    for (var k : jps().keySet()) {
       //	m.put(Sym.Sym("null", new Pair<>(Collections.emptyList(), k)),
       // "Java.type('java.util.Optional').empty");
       m.put(
@@ -535,7 +535,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
         Sym.Sym("isFalse", new Pair<>(Collections.singletonList("Boolean"), "Boolean")),
         new Pair<>(Collections.singletonList("Boolean"), "Boolean"));
 
-    for (String k : jps().keySet()) {
+    for (var k : jps().keySet()) {
      // Pair<List<String>, String> x = new Pair<>(Collections.emptyList(), k);
       //	m.put(Sym.Sym("null", x), x);
       m.put(
@@ -617,9 +617,9 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
-    String x = ("x");
-    String y = ("y");
-    String z = ("z");
+    var x = ("x");
+    var y = ("y");
+    var z = ("z");
     Term<String, String, Sym, Fk, Att, Void, Void> t = SqlTypeSide.t.convert();
     Term<String, String, Sym, Fk, Att, Void, Void> f = SqlTypeSide.f.convert();
 
@@ -643,7 +643,7 @@ public class SqlTypeSide extends TypeSide<String, Sym> {
     lxz.add(Term.Var(x));
     lxz.add(Term.Var(z));
 
-    for (String ty : schT.typeSide.tys) {
+    for (var ty : schT.typeSide.tys) {
       if (ty.equals("Boolean")) {
     	  //we're axiomatize boolean, so strange things happen when we use boolean as ty
         continue;

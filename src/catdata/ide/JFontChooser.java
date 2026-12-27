@@ -126,13 +126,13 @@ public class JFontChooser extends JComponent {
     }
     this.fontSizeStrings = fontSizeStrings;
 
-    JPanel selectPanel = new JPanel();
+    var selectPanel = new JPanel();
     selectPanel.setLayout(new BoxLayout(selectPanel, BoxLayout.X_AXIS));
     selectPanel.add(getFontFamilyPanel());
     selectPanel.add(getFontStylePanel());
     selectPanel.add(getFontSizePanel());
 
-    JPanel contentsPanel = new JPanel();
+    var contentsPanel = new JPanel();
     contentsPanel.setLayout(new GridLayout(2, 1));
     contentsPanel.add(selectPanel, BorderLayout.NORTH);
     contentsPanel.add(getSamplePanel(), BorderLayout.CENTER);
@@ -231,7 +231,7 @@ public class JFontChooser extends JComponent {
    * @see #setSelectedFontFamily
    */
   public String getSelectedFontFamily() {
-    String fontName = (String) getFontFamilyList().getSelectedValue();
+    var fontName = (String) getFontFamilyList().getSelectedValue();
     return fontName;
   }
 
@@ -258,7 +258,7 @@ public class JFontChooser extends JComponent {
    */
   public int getSelectedFontSize() {
     int fontSize = 1;
-    String fontSizeString = getFontSizeTextField().getText();
+    var fontSizeString = getFontSizeTextField().getText();
     while (true) {
       try {
         fontSize = Integer.parseInt(fontSizeString);
@@ -280,7 +280,7 @@ public class JFontChooser extends JComponent {
    * @see java.awt.Font
    */
   public Font getSelectedFont() {
-    Font font = new Font(getSelectedFontFamily(), getSelectedFontStyle(), getSelectedFontSize());
+    var font = new Font(getSelectedFontFamily(), getSelectedFontStyle(), getSelectedFontSize());
     return font;
   }
 
@@ -291,7 +291,7 @@ public class JFontChooser extends JComponent {
    * @see getSelectedFontFamily
    */
   public void setSelectedFontFamily(String name) {
-    String[] names = getFontFamilies();
+    var names = getFontFamilies();
     for (int i = 0; i < names.length; i++) {
       if (names[i].toLowerCase().equals(name.toLowerCase())) {
         getFontFamilyList().setSelectedIndex(i);
@@ -328,7 +328,7 @@ public class JFontChooser extends JComponent {
    * @see #getSelectedFontSize
    */
   public void setSelectedFontSize(int size) {
-    String sizeString = String.valueOf(size);
+    var sizeString = String.valueOf(size);
     for (int i = 0; i < this.fontSizeStrings.length; i++) {
       if (this.fontSizeStrings[i].equals(sizeString)) {
         getFontSizeList().setSelectedIndex(i);
@@ -367,7 +367,7 @@ public class JFontChooser extends JComponent {
    */
   public int showDialog(Component parent) {
     dialogResultValue = ERROR_OPTION;
-    JDialog dialog = createDialog(parent);
+    var dialog = createDialog(parent);
     dialog.addWindowListener(
         new WindowAdapter() {
           @Override
@@ -393,10 +393,10 @@ public class JFontChooser extends JComponent {
     @Override
     public void valueChanged(ListSelectionEvent e) {
       if (e.getValueIsAdjusting() == false) {
-        JList list = (JList) e.getSource();
-        String selectedValue = (String) list.getSelectedValue();
+        var list = (JList) e.getSource();
+        var selectedValue = (String) list.getSelectedValue();
 
-        String oldValue = textComponent.getText();
+        var oldValue = textComponent.getText();
         textComponent.setText(selectedValue);
         if (!oldValue.equalsIgnoreCase(selectedValue)) {
           textComponent.selectAll();
@@ -482,9 +482,9 @@ public class JFontChooser extends JComponent {
     }
 
     private void update(DocumentEvent event) {
-      String newValue = "";
+      var newValue = "";
       try {
-        Document doc = event.getDocument();
+        var doc = event.getDocument();
         newValue = doc.getText(0, doc.getLength());
       } catch (BadLocationException e) {
         e.printStackTrace();
@@ -497,7 +497,7 @@ public class JFontChooser extends JComponent {
         }
         targetList.ensureIndexIsVisible(index);
 
-        String matchedName = targetList.getModel().getElementAt(index).toString();
+        var matchedName = targetList.getModel().getElementAt(index).toString();
         boolean condition = newValue.equalsIgnoreCase(matchedName) && index != targetList.getSelectedIndex();
 		if (condition) {
             SwingUtilities.invokeLater(new ListSelector(index));
@@ -556,34 +556,34 @@ public class JFontChooser extends JComponent {
   }
 
   protected JDialog createDialog(Component parent) {
-    Frame frame =
+    var frame =
         parent instanceof Frame
             ? (Frame) parent
             : (Frame) SwingUtilities.getAncestorOfClass(Frame.class, parent);
-    JDialog dialog = new JDialog(frame, ("Select Font"), true);
+    var dialog = new JDialog(frame, ("Select Font"), true);
 
-    Action okAction = new DialogOKAction(dialog);
-    Action cancelAction = new DialogCancelAction(dialog);
+    var okAction = new DialogOKAction(dialog);
+    var cancelAction = new DialogCancelAction(dialog);
 
-    JButton okButton = new JButton(okAction);
+    var okButton = new JButton(okAction);
     okButton.setFont(DEFAULT_FONT);
-    JButton cancelButton = new JButton(cancelAction);
+    var cancelButton = new JButton(cancelAction);
     cancelButton.setFont(DEFAULT_FONT);
 
-    JPanel buttonsPanel = new JPanel();
+    var buttonsPanel = new JPanel();
     buttonsPanel.setLayout(new GridLayout(2, 1));
     buttonsPanel.add(okButton);
     buttonsPanel.add(cancelButton);
     buttonsPanel.setBorder(BorderFactory.createEmptyBorder(25, 0, 10, 10));
 
-    ActionMap actionMap = buttonsPanel.getActionMap();
+    var actionMap = buttonsPanel.getActionMap();
     actionMap.put(cancelAction.getValue(Action.DEFAULT), cancelAction);
     actionMap.put(okAction.getValue(Action.DEFAULT), okAction);
-    InputMap inputMap = buttonsPanel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+    var inputMap = buttonsPanel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
     inputMap.put(KeyStroke.getKeyStroke("ESCAPE"), cancelAction.getValue(Action.DEFAULT));
     inputMap.put(KeyStroke.getKeyStroke("ENTER"), okAction.getValue(Action.DEFAULT));
 
-    JPanel dialogEastPanel = new JPanel();
+    var dialogEastPanel = new JPanel();
     dialogEastPanel.setLayout(new BorderLayout());
     dialogEastPanel.add(buttonsPanel, BorderLayout.NORTH);
 
@@ -595,7 +595,7 @@ public class JFontChooser extends JComponent {
   }
 
   protected void updateSampleFont() {
-    Font font = getSelectedFont();
+    var font = getSelectedFont();
     getSampleTextField().setFont(font);
   }
 
@@ -606,16 +606,16 @@ public class JFontChooser extends JComponent {
       fontNamePanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
       fontNamePanel.setPreferredSize(new Dimension(180, 130));
 
-      JScrollPane scrollPane = new JScrollPane(getFontFamilyList());
+      var scrollPane = new JScrollPane(getFontFamilyList());
       scrollPane.getVerticalScrollBar().setFocusable(false);
       scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
-      JPanel p = new JPanel();
+      var p = new JPanel();
       p.setLayout(new BorderLayout());
       p.add(getFontFamilyTextField(), BorderLayout.NORTH);
       p.add(scrollPane, BorderLayout.CENTER);
 
-      JLabel label = new JLabel(("Font Name"));
+      var label = new JLabel(("Font Name"));
       label.setHorizontalAlignment(SwingConstants.LEFT);
       label.setHorizontalTextPosition(SwingConstants.LEFT);
       label.setLabelFor(getFontFamilyTextField());
@@ -634,16 +634,16 @@ public class JFontChooser extends JComponent {
       fontStylePanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
       fontStylePanel.setPreferredSize(new Dimension(140, 130));
 
-      JScrollPane scrollPane = new JScrollPane(getFontStyleList());
+      var scrollPane = new JScrollPane(getFontStyleList());
       scrollPane.getVerticalScrollBar().setFocusable(false);
       scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
-      JPanel p = new JPanel();
+      var p = new JPanel();
       p.setLayout(new BorderLayout());
       p.add(getFontStyleTextField(), BorderLayout.NORTH);
       p.add(scrollPane, BorderLayout.CENTER);
 
-      JLabel label = new JLabel(("Font Style"));
+      var label = new JLabel(("Font Style"));
       label.setHorizontalAlignment(SwingConstants.LEFT);
       label.setHorizontalTextPosition(SwingConstants.LEFT);
       label.setLabelFor(getFontStyleTextField());
@@ -662,16 +662,16 @@ public class JFontChooser extends JComponent {
       fontSizePanel.setPreferredSize(new Dimension(70, 130));
       fontSizePanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
-      JScrollPane scrollPane = new JScrollPane(getFontSizeList());
+      var scrollPane = new JScrollPane(getFontSizeList());
       scrollPane.getVerticalScrollBar().setFocusable(false);
       scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
-      JPanel p = new JPanel();
+      var p = new JPanel();
       p.setLayout(new BorderLayout());
       p.add(getFontSizeTextField(), BorderLayout.NORTH);
       p.add(scrollPane, BorderLayout.CENTER);
 
-      JLabel label = new JLabel(("Font Size"));
+      var label = new JLabel(("Font Size"));
       label.setHorizontalAlignment(SwingConstants.LEFT);
       label.setHorizontalTextPosition(SwingConstants.LEFT);
       label.setLabelFor(getFontSizeTextField());
@@ -685,10 +685,10 @@ public class JFontChooser extends JComponent {
 
   protected JPanel getSamplePanel() {
     if (samplePanel == null) {
-      Border titledBorder =
+      var titledBorder =
           BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), ("Sample"));
-      Border empty = BorderFactory.createEmptyBorder(5, 10, 10, 10);
-      Border border = BorderFactory.createCompoundBorder(titledBorder, empty);
+      var empty = BorderFactory.createEmptyBorder(5, 10, 10, 10);
+      var border = BorderFactory.createCompoundBorder(titledBorder, empty);
 
       samplePanel = new JPanel();
       samplePanel.setLayout(new BorderLayout());
@@ -701,7 +701,7 @@ public class JFontChooser extends JComponent {
 
   protected JTextField getSampleTextField() {
     if (sampleText == null) {
-      Border lowered = BorderFactory.createLoweredBevelBorder();
+      var lowered = BorderFactory.createLoweredBevelBorder();
 
       sampleText = new JTextField(("AaBbYyZz"));
       sampleText.setBorder(lowered);
@@ -712,7 +712,7 @@ public class JFontChooser extends JComponent {
 
   protected String[] getFontFamilies() {
     if (fontFamilyNames == null) {
-      GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
+      var env = GraphicsEnvironment.getLocalGraphicsEnvironment();
       fontFamilyNames = env.getAvailableFontFamilyNames();
     }
     return fontFamilyNames;

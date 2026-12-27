@@ -128,7 +128,7 @@ class FrozenTest {
       var alg = f.algebra();
       assertSame(alg, f.algebra());
       assertEquals(4, f.size(), "a, b, c and a.f");
-      It.ID a = alg.gen("a");
+      var a = alg.gen("a");
       assertEquals("a", alg.printX("A", a).toString());
       var y = Chc.<String, Pair<It.ID, Att>>inRight(new Pair<>(a, N));
       assertEquals("a.n", alg.printY(VARCHAR, y).toString());
@@ -146,9 +146,9 @@ class FrozenTest {
     @Test
     void keepsTheGivenOrderUnlessAskedToReorder() {
       var f = abc();
-      CqlOptions off = new CqlOptions(ops(), CqlOption.eval_reorder_joins, false);
+      var off = new CqlOptions(ops(), CqlOption.eval_reorder_joins, false);
       assertSame(f.order, f.order(off, sized(1, 1, 1)));
-      CqlOptions shallow = new CqlOptions(ops(), CqlOption.eval_max_plan_depth, 2);
+      var shallow = new CqlOptions(ops(), CqlOption.eval_max_plan_depth, 2);
       assertSame(f.order, f.order(shallow, sized(1, 1, 1)));
     }
 

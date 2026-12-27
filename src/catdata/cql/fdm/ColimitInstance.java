@@ -65,7 +65,7 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       Map<N, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> nodes,
       Map<E, Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y>> edges,
       CqlOptions options) {
-    for (N n : nodes.keySet()) {
+    for (var n : nodes.keySet()) {
       if (!nodes.get(n).schema().equals(schema)) {
         throw new RuntimeException(
             "The instance for "
@@ -77,7 +77,7 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                 + " as expected");
       }
     }
-    for (E e : shape.edges.keySet()) {
+    for (var e : shape.edges.keySet()) {
       if (!edges.get(e).src().schema().equals(schema)) {
         throw new RuntimeException(
             "On "
@@ -104,7 +104,7 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                 Term<Ty, En, Sym, Fk, Att, Pair<N, Gen>, Pair<N, Sk>>>>
         l = new LinkedList<>();
 
-    for (N n : nodes.keySet()) {
+    for (var n : nodes.keySet()) {
       nodes
           .get(n)
           .gens()
@@ -132,8 +132,8 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                         b.mapGenSk(x -> new Pair<>(n, x), x -> new Pair<>(n, x))));
               });
     }
-    for (E e : shape.edges.keySet()) {
-      Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y> h = edges.get(e);
+    for (var e : shape.edges.keySet()) {
+      var h = edges.get(e);
 
       h.src()
           .gens()
@@ -242,17 +242,8 @@ public class ColimitInstance<N, E, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           Integer,
           Chc<Pair<N, Sk>, Pair<Integer, Att>>>
       get(N n) {
-    Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I = nodes.get(n);
-    Instance<
-            Ty,
-            En,
-            Sym,
-            Fk,
-            Att,
-            Pair<N, Gen>,
-            Pair<N, Sk>,
-            Integer,
-            Chc<Pair<N, Sk>, Pair<Integer, Att>>>
+    var I = nodes.get(n);
+    var
         t = this;
     return new Transform<
         Ty,

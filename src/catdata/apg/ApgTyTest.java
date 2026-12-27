@@ -158,7 +158,7 @@ class ApgTyTest {
       fields.put("x", ApgTy.ApgTyB("Int"));
       fields.put("y", ApgTy.ApgTyB("Str"));
       ApgTy<String> ty = ApgTy.ApgTyP(true, fields);
-      String str = ty.toString();
+      var str = ty.toString();
       assertTrue(str.startsWith("("), "product toString should start with '(' but was: " + str);
       assertTrue(str.endsWith(")"), "product toString should end with ')' but was: " + str);
       assertTrue(str.contains("x"), "product toString should contain field 'x' but was: " + str);
@@ -172,7 +172,7 @@ class ApgTyTest {
       fields.put("a", ApgTy.ApgTyB("Int"));
       fields.put("b", ApgTy.ApgTyB("Str"));
       ApgTy<String> ty = ApgTy.ApgTyP(false, fields);
-      String str = ty.toString();
+      var str = ty.toString();
       assertTrue(str.startsWith("<"), "sum toString should start with '<' but was: " + str);
       assertTrue(str.endsWith(">"), "sum toString should end with '>' but was: " + str);
       assertTrue(str.contains("a"), "sum toString should contain field 'a' but was: " + str);
@@ -214,7 +214,7 @@ class ApgTyTest {
   class ValidateTest {
 
     private ApgSchema<String> createSchema(Map<String, ApgTy<String>> schemaMap) {
-      ApgTypeside typeside = new ApgTypeside(Collections.emptyMap(), Collections.emptyMap());
+      var typeside = new ApgTypeside(Collections.emptyMap(), Collections.emptyMap());
       return new ApgSchema<>(typeside, schemaMap);
     }
 
@@ -222,7 +222,7 @@ class ApgTyTest {
     void validateSucceedsForValidLabel() {
       Map<String, ApgTy<String>> schemaMap = new HashMap<>();
       schemaMap.put("Person", ApgTy.ApgTyB("String"));
-      ApgSchema<String> schema = createSchema(schemaMap);
+      var schema = createSchema(schemaMap);
 
       ApgTy<String> ty = ApgTy.ApgTyL("Person");
       ty.validate(schema); // should not throw
@@ -231,7 +231,7 @@ class ApgTyTest {
     @Test
     void validateThrowsForInvalidLabel() {
       Map<String, ApgTy<String>> schemaMap = new HashMap<>();
-      ApgSchema<String> schema = createSchema(schemaMap);
+      var schema = createSchema(schemaMap);
 
       ApgTy<String> ty = ApgTy.ApgTyL("Missing");
       assertThrows(RuntimeException.class, () -> ty.validate(schema));
@@ -241,7 +241,7 @@ class ApgTyTest {
     void validateRecursesIntoFields() {
       Map<String, ApgTy<String>> schemaMap = new HashMap<>();
       schemaMap.put("Name", ApgTy.ApgTyB("String"));
-      ApgSchema<String> schema = createSchema(schemaMap);
+      var schema = createSchema(schemaMap);
 
       Map<String, ApgTy<String>> fields = new HashMap<>();
       fields.put("name", ApgTy.ApgTyL("Name"));

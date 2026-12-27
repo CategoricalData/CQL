@@ -55,7 +55,7 @@ public class CodeTextPanel extends JPanel {
   public CodeTextPanel(Border bb, String title, String text, Font f, boolean bx) {
     super(new GridLayout(1, 1));
     if (bb != null) {
-      Border b = BorderFactory.createTitledBorder(bb, title);
+      var b = BorderFactory.createTitledBorder(bb, title);
       setBorder(b);
     }
     area = new JTextArea(text);
@@ -71,14 +71,14 @@ public class CodeTextPanel extends JPanel {
 
     // area.setEditable(false);
 
-    UndoManager m = new UndoManager();
+    var m = new UndoManager();
     m.setLimit(16); // since common case is lots of dots in bottom panels
     // area.setundoManager = new UndoManager();
-    Document doc = area.getDocument();
+    var doc = area.getDocument();
     doc.addUndoableEditListener((UndoableEditEvent e) -> m.addEdit(e.getEdit()));
 
-    InputMap im = area.getInputMap(JComponent.WHEN_FOCUSED);
-    ActionMap am = area.getActionMap();
+    var im = area.getInputMap(JComponent.WHEN_FOCUSED);
+    var am = area.getActionMap();
 
     im.put(
         KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()),

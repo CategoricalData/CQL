@@ -185,7 +185,7 @@ public class SkeletonInstanceWrapperInv<Ty, En, Sym, Fk, Att, Gen, Sk>
         return talg;
       }
       talg = new TAlg<>(new THashMap<>(), new LinkedList<>());
-      for (Ty ty : schema().typeSide.tys) {
+      for (var ty : schema().typeSide.tys) {
         for (int i = I.yo(ty); i < I.yo(ty) + I.ys(ty); i++) {
           talg.sks.put(i, ty);
         }

@@ -30,8 +30,8 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
   @Override
   public Set<Pair<SchExp, SchExp>> gotos(ColimSchExp ths) {
     Set<Pair<SchExp, SchExp>> ret = new THashSet<>();
-    SchExp t = new SchExpColim(ths);
-    for (SchExp s : nodes.values()) {
+    var t = new SchExpColim(ths);
+    for (var s : nodes.values()) {
       ret.add(new Pair<>(s, t));
     }
     return ret;
@@ -73,7 +73,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
     this.shape = shape;
     this.ty = ty;
     this.nodes = new LinkedHashMap<>();
-    for (Pair<String, SchExp> xx : LocStr.list2(nodes, x -> x)) {
+    for (var xx : LocStr.list2(nodes, x -> x)) {
       if (this.nodes.containsKey(xx.first)) {
         throw new RuntimeException("Duplicate node: " + xx.first);
       }
@@ -83,7 +83,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
     this.options = Util.toMapSafely(options);
 
     List<InteriorLabel<Object>> f = new TreeList<>();
-    for (Pair<LocStr, SchExp> p : nodes) {
+    for (var p : nodes) {
       f.add(
           new InteriorLabel<>(
                   "nodes",
@@ -95,7 +95,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
     raw.put("nodes", f);
 
     f = new TreeList<>();
-    for (Pair<LocStr, MapExp> p : edges) {
+    for (var p : edges) {
       f.add(
           new InteriorLabel<>(
                   "edges",
@@ -109,7 +109,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     sb.append("literal " + shape + " : " + ty + " {");
     if (!nodes.isEmpty()) {
       sb.append("\n\tnodes\n\t\t");
@@ -140,7 +140,7 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ColimSchExpRaw other = (ColimSchExpRaw) obj;
+    var other = (ColimSchExpRaw) obj;
     if (edges == null) {
       if (other.edges != null) return false;
     } else if (!edges.equals(other.edges)) return false;
@@ -162,10 +162,10 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
   @Override
   public Collection<Pair<String, Kind>> deps() {
     Collection<Pair<String, Kind>> ret = new THashSet<>();
-    for (SchExp k : nodes.values()) {
+    for (var k : nodes.values()) {
       ret.addAll(k.deps());
     }
-    for (MapExp k : edges.values()) {
+    for (var k : edges.values()) {
       ret.addAll(k.deps());
     }
     ret.addAll(shape.deps());
@@ -176,12 +176,12 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
   @Override
   public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     Map<String, Schema<String, String, Sym, Fk, Att>> nodes0 = new THashMap<>(nodes.size());
-    for (String n : nodes.keySet()) {
+    for (var n : nodes.keySet()) {
       nodes0.put(n, nodes.get(n).eval(env, isC));
     }
     Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> edges0 =
         new THashMap<>(edges.size());
-    for (String e : edges.keySet()) {
+    for (var e : edges.keySet()) {
       edges0.put(e, edges.get(e).eval(env, isC));
     }
     return new ColimitSchema<>(
@@ -216,10 +216,10 @@ public class ColimSchExpRaw extends ColimSchExp implements Raw {
   public void mapSubExps(Consumer<Exp<?>> f) {
     ty.map(f);
     shape.map(f);
-    for (SchExp k : nodes.values()) {
+    for (var k : nodes.values()) {
       k.map(f);
     }
-    for (MapExp k : edges.values()) {
+    for (var k : edges.values()) {
       k.map(f);
     }
   }

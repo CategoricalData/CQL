@@ -53,7 +53,7 @@ class InstExpRawTest {
 
     @Test
     void takesTheGeneratorsAndEquationsOfItsImports() throws Exception {
-      String program =
+      var program =
           SCHEMA
               + "instance J = literal : S { generators a : A equations a.n = x }\n"
               + "instance I = literal : S { imports J generators b : A equations b.n = a.n }\n";
@@ -74,14 +74,14 @@ class InstExpRawTest {
 
     @Test
     void rejectsAGeneratorOfAnUnknownSort() throws Exception {
-      String msg = ExpTestHelpers.error(instance("generators a : Nope"));
+      var msg = ExpTestHelpers.error(instance("generators a : Nope"));
       assertTrue(
           msg.contains("The sort for a, namely Nope, is not declared as a type or entity"), msg);
     }
 
     @Test
     void rejectsAnEquationItCannotType() throws Exception {
-      String msg = ExpTestHelpers.error(instance("generators a : A equations a.n = a.f"));
+      var msg = ExpTestHelpers.error(instance("generators a : A equations a.n = a.f"));
       assertTrue(msg.contains("In equation a.n = a.f, "), msg);
     }
   }
@@ -113,13 +113,13 @@ class InstExpRawTest {
 
     @Test
     void rejectsAGeneratorOfAType() throws Exception {
-      String msg = ExpTestHelpers.error(instance("generators s : String " + ALGEBRA));
+      var msg = ExpTestHelpers.error(instance("generators s : String " + ALGEBRA));
       assertTrue(msg.contains("Cannot have generating labelled nulls with import_as_theory"), msg);
     }
 
     @Test
     void rejectsAnEquationThatIsNotARow() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               instance("generators a b : A c : C equations a.f = b.f a.f = c b.f = c " + ALGEBRA));
       assertTrue(
@@ -131,7 +131,7 @@ class InstExpRawTest {
 
     @Test
     void checksThatEveryForeignKeyIsSet() throws Exception {
-      String msg = ExpTestHelpers.error(instance("generators a : A c : C " + ALGEBRA));
+      var msg = ExpTestHelpers.error(instance("generators a : A c : C " + ALGEBRA));
       assertTrue(
           msg.contains(
               "Incomplete import: no value for foreign key f specified for  ID a in entity A"),
@@ -141,7 +141,7 @@ class InstExpRawTest {
     /** Without the check, the unset foreign key fails later, with a message that names nothing. */
     @Test
     void failsLaterWithoutTheClosureCheck() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               instance(
                   "generators a : A c : C options interpret_as_algebra = true"
@@ -159,7 +159,7 @@ class InstExpRawTest {
 
     @Test
     void printsItsGeneratorsAndEquations() throws Exception {
-      String s = exp("generators a : A equations a.n = x").toString();
+      var s = exp("generators a : A equations a.n = x").toString();
       assertTrue(s.startsWith("literal : S {"), s);
       assertTrue(s.contains("a : A"), s);
       assertTrue(s.contains("a.n = x"), s);
@@ -167,7 +167,7 @@ class InstExpRawTest {
 
     @Test
     void indexesItsGeneratorsAndEquationsForTheOutline() throws Exception {
-      InstExpRaw e = exp("generators a : A equations a.n = x");
+      var e = exp("generators a : A equations a.n = x");
       assertTrue(e.raw().keySet().containsAll(Set.of("generators", "equations")));
       assertEquals("a : A", e.raw().get("generators").get(0).toString());
     }
@@ -193,17 +193,17 @@ class InstExpRawTest {
 
     @Test
     void isTypedByItsSchema() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(instance("generators a : A"));
+      var g = ExpTestHelpers.typing(instance("generators a : A"));
       assertEquals(new SchExpVar("S"), exp("generators a : A").type(g));
       List<Exp<?>> seen = new ArrayList<>();
-      InstExpRaw e = exp("generators a : A");
+      var e = exp("generators a : A");
       e.map(seen::add);
       assertEquals(List.of(e, new SchExpVar("S")), seen);
     }
 
     @Test
     void equalityComparesEveryPart() throws Exception {
-      InstExpRaw e = exp("generators a : A equations a.n = x");
+      var e = exp("generators a : A equations a.n = x");
       assertEquals(e, e);
       assertEquals(e, exp("generators a : A equations a.n = x"));
       assertEquals(e.hashCode(), exp("generators a : A equations a.n = x").hashCode());
@@ -224,7 +224,7 @@ class InstExpRawTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
-      InstExpRaw e = exp("generators a : A");
+      var e = exp("generators a : A");
       InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));

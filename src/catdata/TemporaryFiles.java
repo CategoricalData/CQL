@@ -39,21 +39,21 @@ public final class TemporaryFiles {
 
   /** A new, empty file, whose name begins with the prefix and ends with the suffix. */
   public static Path file(String prefix, String suffix) throws IOException {
-    Path file = Files.createTempFile(prefix, suffix).toAbsolutePath();
+    var file = Files.createTempFile(prefix, suffix).toAbsolutePath();
     IN_USE.add(file);
     return file;
   }
 
   /** A new file holding the text, in UTF-8. */
   public static Path file(String prefix, String suffix, String text) throws IOException {
-    Path file = file(prefix, suffix);
+    var file = file(prefix, suffix);
     Files.writeString(file, text, StandardCharsets.UTF_8);
     return file;
   }
 
   /** A new, empty folder, whose name begins with the prefix. */
   public static Path folder(String prefix) throws IOException {
-    Path folder = Files.createTempDirectory(prefix).toAbsolutePath();
+    var folder = Files.createTempDirectory(prefix).toAbsolutePath();
     IN_USE.add(folder);
     return folder;
   }
@@ -79,10 +79,10 @@ public final class TemporaryFiles {
     try {
       if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
         List<Path> all;
-        try (Stream<Path> walk = Files.walk(path)) {
+        try (var walk = Files.walk(path)) {
           all = walk.sorted(Comparator.reverseOrder()).toList();
         }
-        for (Path p : all) {
+        for (var p : all) {
           Files.deleteIfExists(p);
         }
       } else {
@@ -96,7 +96,7 @@ public final class TemporaryFiles {
 
   /** Deletes what is in use, when Java ends. */
   private static void deleteInUse() {
-    for (Path path : IN_USE) {
+    for (var path : IN_USE) {
       deleteTree(path);
     }
   }

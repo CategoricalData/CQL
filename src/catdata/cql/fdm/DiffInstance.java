@@ -48,10 +48,10 @@ public class DiffInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         (x, en) -> I.algebra().repr(en, x);
     BiFunction<Y, Ty, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> n = (k, t) -> I.reprT(Term.Sk(k));
 
-    for (Ty ty : I.schema().typeSide.tys) {
+    for (var ty : I.schema().typeSide.tys) {
       tys.put(ty, new LinkedList<>());
     }
-    for (Y k : I.algebra().talg().sks.keySet()) {
+    for (var k : I.algebra().talg().sks.keySet()) {
       tys.get(I.algebra().talg().sks.get(k)).add(k);
     }
 
@@ -62,12 +62,12 @@ public class DiffInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     BiFunction<En, X, Boolean> inOther =
         (en, x) -> {
           outer:
-          for (Z y : J.algebra().en(en)) {
-            for (Att att : I.schema().attsFrom(en)) {
-              Term<Ty, Void, Sym, Void, Void, Void, Y> l = J.algebra().att(att, y);
-              Term<Ty, Void, Sym, Void, Void, Void, Y> r = I.algebra().att(att, x);
-              Term<Ty, En, Sym, Fk, Att, Gen, Sk> l2 = I.reprT(l);
-              Term<Ty, En, Sym, Fk, Att, Gen, Sk> r2 = I.reprT(r);
+          for (var y : J.algebra().en(en)) {
+            for (var att : I.schema().attsFrom(en)) {
+              var l = J.algebra().att(att, y);
+              var r = I.algebra().att(att, x);
+              var l2 = I.reprT(l);
+              var r2 = I.reprT(r);
               if (!I.dp().eq(null, l2, r2)) {
                 continue outer;
               }
@@ -77,14 +77,14 @@ public class DiffInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           return false;
         };
 
-    for (En en : I.schema().ens) {
+    for (var en : I.schema().ens) {
       Collection<X> c = new ArrayList<>(I.algebra().size(en));
       ens.put(en, c);
       Map<X, Map<Fk, X>> fks = new THashMap<>(I.algebra().size(en), 2);
       Map<X, Map<Att, Term<Ty, Void, Sym, Void, Void, Void, Y>>> atts =
           new THashMap<>(I.algebra().size(en), 2);
       atts0.put(en, atts);
-      for (X x : I.algebra().en(en)) {
+      for (var x : I.algebra().en(en)) {
         if (inOther.apply(en, x)) {
           continue;
         }
@@ -93,7 +93,7 @@ public class DiffInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
         c.add(x);
 
-        for (Att att : I.schema().attsFrom(en)) {
+        for (var att : I.schema().attsFrom(en)) {
           atts.get(x).put(att, I.algebra().att(att, x));
         }
       }
@@ -116,7 +116,7 @@ public class DiffInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         };
 
     int j = 0;
-    for (@SuppressWarnings("unused") Eq<Ty, Void, Sym, Void, Void, Void, Y> i : ooo) {
+    for (@SuppressWarnings("unused") var i : ooo) {
       j++;
     }
     if (j != ooo.size()) {

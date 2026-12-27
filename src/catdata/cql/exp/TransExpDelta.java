@@ -68,7 +68,7 @@ public final class TransExpDelta<Gen, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
           InstExp<Pair<String, X1>, Y1, Pair<String, X1>, Y1>,
           InstExp<Pair<String, X2>, Y2, Pair<String, X2>, Y2>>
       type(CqlTyping G) {
-    Pair<InstExp<Gen, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> x = t.type(G);
+    var x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).second)) {
       throw new RuntimeException(
           "In "

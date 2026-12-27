@@ -201,7 +201,7 @@ class KBFOTest {
     @Test
     void refusesAnEquationBetweenSorts() {
       var syms = syms();
-      Sym d = Sym.Sym("d", new Pair<>(List.of(), "U"));
+      var d = Sym.Sym("d", new Pair<>(List.of(), "U"));
       syms.put(Head.SymHead(d), new Pair<>(List.of(), "U"));
       var eq = eq(CC, Term.Sym(d, List.of()));
       RuntimeException e =
@@ -234,7 +234,7 @@ class KBFOTest {
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> typeInf(kb(f(X)), syms(), cur));
       assertEquals("Variable x requires two different sorts, T and U", e.getMessage());
-      Sym g = Sym.Sym("g", new Pair<>(List.of(), "T"));
+      var g = Sym.Sym("g", new Pair<>(List.of(), "T"));
       e =
           assertThrows(
               RuntimeException.class,
@@ -246,7 +246,7 @@ class KBFOTest {
               () -> typeInf(kb(Term.Sym(C, List.of(CC))), syms(), new HashMap<>()));
       assertEquals("On c(c), too many arguments: 0 >= 0", e.getMessage());
       var syms = syms();
-      Sym d = Sym.Sym("d", new Pair<>(List.of(), "U"));
+      var d = Sym.Sym("d", new Pair<>(List.of(), "U"));
       syms.put(Head.SymHead(d), new Pair<>(List.of(), "U"));
       e =
           assertThrows(

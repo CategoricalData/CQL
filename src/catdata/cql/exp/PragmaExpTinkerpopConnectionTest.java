@@ -74,7 +74,7 @@ class PragmaExpTinkerpopConnectionTest {
 
   /** The configuration files that calls left in the temporary directory. */
   private static Set<String> configFiles() throws IOException {
-    try (Stream<Path> files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+    try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
       return files
           .map(p -> p.getFileName().toString())
           .filter(n -> n.matches("tempfile0.*\\.yaml|tempfile1.*\\.properties"))
@@ -97,7 +97,7 @@ class PragmaExpTinkerpopConnectionTest {
   @Test
   void releasesTheClusterAndTheFilesOfEachCall() throws Exception {
     long threads = threads(DRIVER);
-    Set<String> files = configFiles();
+    var files = configFiles();
     for (int i = 0; i < 5; i++) {
       assertEquals(
           "[2]",
@@ -110,7 +110,7 @@ class PragmaExpTinkerpopConnectionTest {
   @Test
   void releasesTheClusterAndTheFilesWhenAScriptFails() throws Exception {
     long threads = threads(DRIVER);
-    Set<String> files = configFiles();
+    var files = configFiles();
     assertThrows(
         ExecutionException.class,
         () ->

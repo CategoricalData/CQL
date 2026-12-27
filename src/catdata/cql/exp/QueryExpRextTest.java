@@ -60,9 +60,9 @@ class QueryExpRextTest {
           ExpTestHelpers.eval(PROGRAM, "R", Kind.QUERY);
       assertEquals(Set.of("A", "B"), r.ens.keySet());
       assertTrue(r.ens.get("A").gens.containsValue("A"));
-      String n = r.atts.get(Att.Att("A", "n")).l.toString();
+      var n = r.atts.get(Att.Att("A", "n")).l.toString();
       assertTrue(n.matches("gen\\d+\\.n"), n);
-      String b = r.ens.get("B").gens.keySet().iterator().next();
+      var b = r.ens.get("B").gens.keySet().iterator().next();
       assertTrue(r.fks.get(Fk.Fk("A", "f")).gens().apply(b, "B").toString().matches("gen\\d+\\.f"));
     }
 
@@ -77,7 +77,7 @@ class QueryExpRextTest {
 
     @Test
     void rejectsQueriesWithDifferentSources() {
-      String program = PROGRAM + "query QT = identity T\nquery R2 = rext Id QT\n";
+      var program = PROGRAM + "query QT = identity T\nquery R2 = rext Id QT\n";
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(
@@ -92,7 +92,7 @@ class QueryExpRextTest {
       assertEquals(
           new Pair<>(new SchExpVar("S"), new SchExpVar("S")),
           e.type(ExpTestHelpers.typing(PROGRAM)));
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      var env = ExpTestHelpers.run(PROGRAM).env;
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
   }

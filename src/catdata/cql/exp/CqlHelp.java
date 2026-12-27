@@ -42,8 +42,8 @@ public class CqlHelp {
 			""";
 
   private static String allProver() {
-    StringBuffer sb = new StringBuffer();
-    for (ProverName p : Util.alphabetical(Arrays.asList(ProverName.class.getEnumConstants()))) {
+    var sb = new StringBuffer();
+    for (var p : Util.alphabetical(Arrays.asList(ProverName.class.getEnumConstants()))) {
       sb.append(p.name() + " : " + getProverText(p) + "\n\n");
     }
     return sb.toString();
@@ -405,14 +405,14 @@ public class CqlHelp {
   }
 
   public static String getOptionText(CqlOption op) {
-    Object o = CqlOptions.initialOptions.getOrDefault(op);
-    String s = getOptionText2(op);
+    var o = CqlOptions.initialOptions.getOrDefault(op);
+    var s = getOptionText2(op);
     return "<pre>Default: " + o + "</pre>" + s;
   }
 
   public static void main(String[] args) {
     try {
-      File tmp = java.nio.file.Files.createTempDirectory("cqlhelp").toFile();
+      var tmp = java.nio.file.Files.createTempDirectory("cqlhelp").toFile();
       catdata.cql.CqlTester.deleteFilesCreatedDuring(
           () -> {
             help(tmp, true);
@@ -434,7 +434,7 @@ public class CqlHelp {
         dir.mkdir();
       }
 
-      String css = "\n<link rel=\"stylesheet\" href=\"../css/nstyle.css\">";
+      var css = "\n<link rel=\"stylesheet\" href=\"../css/nstyle.css\">";
 
       /*	String search = "<html><head>\n" + "\n" + css + "\n" + "<div>\n"
       		+ "  <form action=\"search.php\" method=\"get\">\n"
@@ -466,14 +466,14 @@ public class CqlHelp {
       // (kind + keyword) that WILL be written, so the per-example keyword cross-links can be
       // suppressed when no target page exists. Mirrors the filters of the syntax-page loop; keep
       // the two in sync. This is the single source of truth for "does a syntax page exist".
-      Map<Kind, Set<Pair<CqlTyping, Exp<?>>>> z =
+      var z =
           new TypingInversion().covisit(Unit.unit, x -> new CqlTyping());
       Set<String> generatedSyntaxPages = new THashSet<>();
-      for (Kind k : Kind.class.getEnumConstants()) {
+      for (var k : Kind.class.getEnumConstants()) {
         if (k.equals(Kind.COMMENT)) {
           continue;
         }
-        for (Pair<CqlTyping, Exp<?>> pair : z.get(k)) {
+        for (var pair : z.get(k)) {
           if (pair.second.isVar()) {
             continue;
           }
@@ -485,8 +485,8 @@ public class CqlHelp {
       // example loop so the docs gap stays visible instead of being silently hidden.
       Set<String> suppressedKeywordLinks = new THashSet<>();
 
-      StringBuffer examples = new StringBuffer("<html><head>" + css + "</head><body>");
-      for (Example ex : Util.alphabetical(Examples.getExamples(Language.CQL))) {
+      var examples = new StringBuffer("<html><head>" + css + "</head><body>");
+      for (var ex : Util.alphabetical(Examples.getExamples(Language.CQL))) {
         if (undocumentedExamples.contains(ex.getName())) {
           continue;
         }
@@ -498,9 +498,9 @@ public class CqlHelp {
                 + "</a><br />");
 
         System.out.println(ex.getName());
-        Program<Exp<?>> prog = new CombinatorParser().parseProgram(ex.getText());
+        var prog = new CombinatorParser().parseProgram(ex.getText());
 
-        StringBuffer other = new StringBuffer();
+        var other = new StringBuffer();
         Set<CqlSyntax> set = new THashSet<>();
         Set<String> opSeen = new THashSet<>();
         index.put(ex, set);
@@ -513,7 +513,7 @@ public class CqlHelp {
           }
           if (!set.contains(e.getSyntax())) {
             set.add(e.getSyntax());
-            String page = e.kind().toString() + e.getKeyword();
+            var page = e.kind().toString() + e.getKeyword();
             if (generatedSyntaxPages.contains(page)) {
               other.append(
                   "\t\t\t<a href=\"" + page + ".html" + "\" >" + e.getKeyword() + "</a><br />\n");
@@ -524,7 +524,7 @@ public class CqlHelp {
               suppressedKeywordLinks.add(page);
             }
           }
-          for (String k : e.options().keySet()) {
+          for (var k : e.options().keySet()) {
             if (opSeen.contains(k)) {
               continue;
             }
@@ -532,17 +532,17 @@ public class CqlHelp {
           }
         }
         other.append("<br/>Options:<br/></br>");
-        for (String x : opSeen) {
+        for (var x : opSeen) {
           other.append("<a href=\"" + x + ".html\" >" + x + "</a><br/>\n");
         }
 
-        StringBuffer insts = new StringBuffer();
+        var insts = new StringBuffer();
         if (run) {
           insts.append("\n");
           try {
-            CqlMultiDriver dr = new CqlMultiDriver(prog, null);
+            var dr = new CqlMultiDriver(prog, null);
             dr.start();
-            for (String k : dr.env.defs.insts.keySet()) {
+            for (var k : dr.env.defs.insts.keySet()) {
               Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> i = dr.env.defs.insts.get(k);
               insts.append("<hr/>");
               insts.append("<h3>instance " + k + "</h3>");
@@ -561,8 +561,8 @@ public class CqlHelp {
                               Object>)
                           i));
             }
-            for (String k : dr.env.defs.ps.keySet()) {
-              Pragma i = dr.env.defs.ps.get(k);
+            for (var k : dr.env.defs.ps.keySet()) {
+              var i = dr.env.defs.ps.get(k);
               insts.append("<hr/>");
               insts.append("<h3>command " + k + "</h3><pre>");
               insts.append(i.toString());
@@ -573,7 +573,7 @@ public class CqlHelp {
           }
         }
 
-        String sss =
+        var sss =
             "<html><head>"
                 + css
                 + "</head><body><h1>"
@@ -599,7 +599,7 @@ public class CqlHelp {
                 + Util.sep(Util.alphabetical(new ArrayList<>(suppressedKeywordLinks)), ", "));
       }
 
-      StringBuffer logo = new StringBuffer("");
+      var logo = new StringBuffer("");
       logo.append("<html><head>" + css + "</head><body>");
       logo.append("\n<a href=\"syntax.html\" target=\"tree\">Syntax</a><br >");
       logo.append("\n<a href=\"options.html\" target=\"tree\">Options</a><br >");
@@ -614,7 +614,7 @@ public class CqlHelp {
           "\n<a href=\"http://github.com/CategoricalData/CQL/wiki\" target=\"_blank\">CQL Wiki</a><br >");
       logo.append("\n</body></html>");
 
-      StringBuffer main = new StringBuffer();
+      var main = new StringBuffer();
       main.append("<!DOCTYPE HTML>");
       main.append("\n<HTML lang=\"en\">");
       main.append("\n<HEAD>");
@@ -630,12 +630,12 @@ public class CqlHelp {
       main.append("\n</FRAMESET>");
       main.append("\n</HTML>");
 
-      StringBuffer syntax = new StringBuffer();
+      var syntax = new StringBuffer();
       syntax.append("<html><head>" + css + "</head>\n\t");
       Map<String, Set<Exp<?>>> opInv = Util.newSetsFor(CqlOptions.optionNames());
 
       boolean isFirstK = true;
-      for (Kind k : Util.alphabetical(Arrays.asList(Kind.class.getEnumConstants()))) {
+      for (var k : Util.alphabetical(Arrays.asList(Kind.class.getEnumConstants()))) {
 
         if (k.equals(Kind.COMMENT)) {
           continue;
@@ -651,19 +651,19 @@ public class CqlHelp {
 
         //URL l = ClassLoader.getSystemResource("docs");
 
-        for (Pair<CqlTyping, Exp<?>> pair : ee) {
+        for (var pair : ee) {
           if (pair.second.isVar()) {
             continue;
           }
 
-          CqlTyping g = pair.first;
+          var g = pair.first;
           Exp<?> e = pair.second;
 
           //	String docFile = "docs/" + pair.second.getSyntax() + ".md";
           String desc;
           try {
-            URI uuu = ClassLoader.getSystemResource("docs").toURI();
-            String vvv = new File(uuu).getAbsolutePath() + "/" + pair.second.getSyntax() + ".md";
+            var uuu = ClassLoader.getSystemResource("docs").toURI();
+            var vvv = new File(uuu).getAbsolutePath() + "/" + pair.second.getSyntax() + ".md";
 
             //		desc =  Util.readFile(new FileReader(new File(vvv)));
             desc = Files.readString(new File(vvv).toPath()); 
@@ -676,11 +676,11 @@ public class CqlHelp {
 
           // String desc = e.accept0(Unit.unit, new CqlHelp());
 
-          String str = e.printNicely(g).replace("<", "&lt;").replace(">", "&gt;");
-          String str2 = "<br/>Appears in:<br/><br/>";
+          var str = e.printNicely(g).replace("<", "&lt;").replace(">", "&gt;");
+          var str2 = "<br/>Appears in:<br/><br/>";
 
-          Set<CqlOption> xx = e.allowedOptions();
-          for (CqlOption op : xx) {
+          var xx = e.allowedOptions();
+          for (var op : xx) {
             opInv.get(op.name()).add(e);
           }
           List<String> yy =
@@ -693,9 +693,9 @@ public class CqlHelp {
                               + x.name()
                               + "</a>\n")
                   .collect(Collectors.toList());
-          String str3 = "Options:<br/><br/>" + Util.sep(Util.alphabetical(yy), "<br/>\n");
+          var str3 = "Options:<br/><br/>" + Util.sep(Util.alphabetical(yy), "<br/>\n");
 
-          for (Example ex : Util.alphabetical(Examples.getExamples(Language.CQL))) {
+          for (var ex : Util.alphabetical(Examples.getExamples(Language.CQL))) {
             if (!index.containsKey(ex)) {
               continue;
             }
@@ -709,7 +709,7 @@ public class CqlHelp {
             }
           }
 
-          String dstFile = new File(dir, e.kind() + e.getKeyword() + ".html").getAbsolutePath();
+          var dstFile = new File(dir, e.kind() + e.getKeyword() + ".html").getAbsolutePath();
           Util.writeFile(
               "<html><head>"
                   + css
@@ -740,15 +740,15 @@ public class CqlHelp {
       }
       syntax.append("</html>\n");
 
-      StringBuffer options = new StringBuffer("<html><head>" + css + "</head><body>");
-      for (CqlOption ex : Util.alphabetical(Arrays.asList(CqlOption.class.getEnumConstants()))) {
+      var options = new StringBuffer("<html><head>" + css + "</head><body>");
+      for (var ex : Util.alphabetical(Arrays.asList(CqlOption.class.getEnumConstants()))) {
 
         options.append(
             "\n<a href=\"" + ex.name() + ".html\" target=\"primary\">" + ex.name() + "</a><br />");
-        StringBuffer zzz = new StringBuffer();
+        var zzz = new StringBuffer();
         Set<CqlSyntax> seen = new THashSet<>();
         for (Exp<?> e : opInv.get(ex.toString())) {
-          CqlSyntax f = e.getSyntax();
+          var f = e.getSyntax();
           if (seen.contains(f)) {
             continue;
           }
@@ -762,8 +762,8 @@ public class CqlHelp {
                   + e.getKeyword()
                   + "</a><br />\n");
         }
-        StringBuffer yyy = new StringBuffer();
-        for (Example example : Util.alphabetical(Examples.getExamples(Language.CQL))) {
+        var yyy = new StringBuffer();
+        for (var example : Util.alphabetical(Examples.getExamples(Language.CQL))) {
           if (undocumentedExamples.contains(example.getName())) {
             continue;
           }
@@ -777,7 +777,7 @@ public class CqlHelp {
           }
         }
 
-        String sss =
+        var sss =
             "<html><head>"
                 + css
                 + "</head><body><h1>"
@@ -808,14 +808,14 @@ public class CqlHelp {
 
   public String report() {
 
-    Map<Kind, Set<Pair<CqlTyping, Exp<?>>>> exps =
+    var exps =
         new TypingInversion().covisit(Unit.unit, x -> new CqlTyping());
 
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
 
-    for (Kind k : Kind.class.getEnumConstants()) {
-      for (Pair<CqlTyping, Exp<?>> pair : exps.get(k)) {
-        CqlTyping g = pair.first;
+    for (var k : Kind.class.getEnumConstants()) {
+      for (var pair : exps.get(k)) {
+        var g = pair.first;
         Exp<?> e = pair.second;
         if (e == null) {
           continue;

@@ -48,7 +48,7 @@ public class EdsExpSigma extends EdsExp {
   @Override
   public synchronized Constraints eval0(CqlEnv env, boolean isC) {
     Mapping f = F.eval(env, isC);
-    Constraints c = C.eval(env, isC);
+    var c = C.eval(env, isC);
     return c.sigma(f, env.defaults);
   }
 
@@ -91,7 +91,7 @@ public class EdsExpSigma extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpSigma other = (EdsExpSigma) obj;
+    var other = (EdsExpSigma) obj;
     if (C == null) {
       if (other.C != null) return false;
     } else if (!C.equals(other.C)) return false;

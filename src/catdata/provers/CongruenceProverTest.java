@@ -32,7 +32,7 @@ class CongruenceProverTest {
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb(
       String equations) throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(
             CqlParserFactory.getParser().parseProgram(TYPESIDE + equations + " }\n"), null);
     d.start();
@@ -66,7 +66,7 @@ class CongruenceProverTest {
     var kb = kb("a = b f(a) = c");
     var p = new CongruenceProver<>(kb);
     var u = new CongruenceProverUniform<>(kb);
-    for (DPKB<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> dp :
+    for (var dp :
         List.of(p, u)) {
       assertTrue(dp.eq(Map.of(), f(c("b")), c("c")));
       assertTrue(dp.eq(Map.of(), f(f(c("a"))), f(c("c"))));

@@ -250,7 +250,7 @@ public abstract class InstExp<Gen, Sk, X, Y>
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      InstExpVar other = (InstExpVar) obj;
+      var other = (InstExpVar) obj;
       return var.equals(other.var);
     }
 

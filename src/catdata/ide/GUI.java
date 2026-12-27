@@ -70,7 +70,7 @@ public class GUI extends JPanel {
     if (c == null || c.lang() != Language.CQL) {
       return null;
     }
-    CqlCodeEditor e = (CqlCodeEditor) c;
+    var e = (CqlCodeEditor) c;
     return new Pair<>(e.last_env, e.title);
   }
 
@@ -90,16 +90,16 @@ public class GUI extends JPanel {
   public static Pair<JPanel, MenuBar> makeGUI(JFrame frame) {
     topFrame = frame;
 
-    MenuBar menuBar = new MenuBar();
+    var menuBar = new MenuBar();
 
-    Menu fileMenu = makeFileMenu();
+    var fileMenu = makeFileMenu();
 
-    Menu editMenu = makeEditMenu();
+    var editMenu = makeEditMenu();
 
-    Menu toolsMenu = makesToolsMenu();
+    var toolsMenu = makesToolsMenu();
 
-    Menu helpMenu = new Menu("Help");
-    MenuItem aboutItem = new MenuItem("Help");
+    var helpMenu = new Menu("Help");
+    var aboutItem = new MenuItem("Help");
     helpMenu.add(aboutItem);
     aboutItem.addActionListener(e -> IdeOptions.showAbout());
 
@@ -107,7 +107,7 @@ public class GUI extends JPanel {
     menuBar.add(editMenu);
     menuBar.add(toolsMenu);
 
-    Menu cqlMenu = populateCql();
+    var cqlMenu = populateCql();
 
     menuBar.add(cqlMenu);
 
@@ -128,11 +128,11 @@ public class GUI extends JPanel {
 
     menuBar.add(helpMenu);
 
-    JPanel pan = new JPanel();
+    var pan = new JPanel();
 
     pan.setLayout(new BorderLayout());
 
-    JPanel toolBar = makeToolBar();
+    var toolBar = makeToolBar();
 
     pan.add(toolBar, BorderLayout.PAGE_START);
     pan.add(editors, BorderLayout.CENTER);
@@ -142,17 +142,17 @@ public class GUI extends JPanel {
 
   @SuppressWarnings("deprecation")
   private static Menu makeFileMenu() {
-    Menu fileMenu = new Menu("File");
+    var fileMenu = new Menu("File");
 
-    MenuItem openItem = new MenuItem("Open");
-    MenuItem saveItem = new MenuItem("Save");
-    MenuItem saveAsItem = new MenuItem("Save As");
-    MenuItem saveAllItem = new MenuItem("Save All");
-    MenuItem closeItem = new MenuItem("Close");
-    MenuItem exitItem = new MenuItem("Quit");
+    var openItem = new MenuItem("Open");
+    var saveItem = new MenuItem("Save");
+    var saveAsItem = new MenuItem("Save As");
+    var saveAllItem = new MenuItem("Save All");
+    var closeItem = new MenuItem("Close");
+    var exitItem = new MenuItem("Quit");
 
     Map<Language, MenuItem> newItems = new THashMap<>();
-    for (Language l : Language.values0()) {
+    for (var l : Language.values0()) {
       if (l.toString().contains(" ")) {
         continue;
       }
@@ -162,7 +162,7 @@ public class GUI extends JPanel {
       if (l.toString().contains("EASIK")) {
         continue;
       }
-      MenuItem newItem = new MenuItem("New " + l);
+      var newItem = new MenuItem("New " + l);
       fileMenu.add(newItem);
       newItems.put(l, newItem);
       newItem.addActionListener((ActionEvent e) -> newAction(null, "", l));
@@ -179,25 +179,25 @@ public class GUI extends JPanel {
     closeItem.addActionListener(e -> closeAction());
     saveAsItem.addActionListener(e -> saveAsActionAlternate(getSelectedEditor()));
 
-    KeyStroke ctrlS =
+    var ctrlS =
         KeyStroke.getKeyStroke(KeyEvent.VK_S, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut s = new MenuShortcut(ctrlS.getKeyCode());
+    var s = new MenuShortcut(ctrlS.getKeyCode());
     saveItem.setShortcut(s);
 
     // TODO cql why doesn't shift mask work? order?
-    MenuShortcut sA = new MenuShortcut(ctrlS.getKeyCode(), true);
+    var sA = new MenuShortcut(ctrlS.getKeyCode(), true);
     saveAllItem.setShortcut(sA);
     saveAllItem.addActionListener(e -> saveAllAction());
 
-    KeyStroke ctrlQ =
+    var ctrlQ =
         KeyStroke.getKeyStroke(KeyEvent.VK_Q, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut q = new MenuShortcut(ctrlQ.getKeyCode());
+    var q = new MenuShortcut(ctrlQ.getKeyCode());
     exitItem.setShortcut(q);
 
-    KeyStroke ctrlW =
+    var ctrlW =
         KeyStroke.getKeyStroke(KeyEvent.VK_W, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
     //	    KeyStroke commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_DOWN_MASK);
-    MenuShortcut c = new MenuShortcut(ctrlW.getKeyCode());
+    var c = new MenuShortcut(ctrlW.getKeyCode());
     closeItem.setShortcut(c);
 
     openItem.addActionListener(e -> openActionAlternate());
@@ -206,13 +206,13 @@ public class GUI extends JPanel {
 
     exitItem.addActionListener(e -> exitAction());
 
-    KeyStroke ctrlN =
+    var ctrlN =
         KeyStroke.getKeyStroke(KeyEvent.VK_N, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut n = new MenuShortcut(ctrlN.getKeyCode());
+    var n = new MenuShortcut(ctrlN.getKeyCode());
     newItems.get(Language.getDefault()).setShortcut(n);
-    KeyStroke ctrlO =
+    var ctrlO =
         KeyStroke.getKeyStroke(KeyEvent.VK_O, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut o = new MenuShortcut(ctrlO.getKeyCode());
+    var o = new MenuShortcut(ctrlO.getKeyCode());
     openItem.setShortcut(o);
     return fileMenu;
   }
@@ -220,17 +220,17 @@ public class GUI extends JPanel {
   @SuppressWarnings("deprecation")
   private static Menu makesToolsMenu() {
 
-    Menu toolsMenu = new Menu("Tools");
+    var toolsMenu = new Menu("Tools");
 
-    MenuItem optionsItem = new MenuItem("Options");
+    var optionsItem = new MenuItem("Options");
     toolsMenu.add(optionsItem);
     optionsItem.addActionListener(e -> IdeOptions.showOptions());
 
-    MenuItem shredItem = new MenuItem("NR Shredder");
+    var shredItem = new MenuItem("NR Shredder");
     toolsMenu.add(shredItem);
     shredItem.addActionListener(x -> new NraViewer());
 
-    MenuItem easikItem = new MenuItem("EASIK");
+    var easikItem = new MenuItem("EASIK");
     toolsMenu.add(easikItem);
     easikItem.addActionListener(x -> easik.Easik.main(new String[0], getEasik()));
 
@@ -238,7 +238,7 @@ public class GUI extends JPanel {
     // toolsMenu.add(validator);
     // validator.addActionListener(x -> SqlValidatorUI.show());
 
-    MenuItem wh = new MenuItem("Warehousing");
+    var wh = new MenuItem("Warehousing");
     toolsMenu.add(wh);
     wh.addActionListener(x -> WarehouseUI.show());
 
@@ -280,7 +280,7 @@ public class GUI extends JPanel {
 		      try {
 		        selFile = TemporaryFiles.file("cql_easik", Language.CQL.fileExtension());
 		        FileSaveAction.saveFileCql(tthis.getOverview(), selFile.toFile());
-		        String str = GuiUtil.readFile(selFile.toFile());
+		        var str = GuiUtil.readFile(selFile.toFile());
 		        if (str == null) {
 		          return;
 		        }
@@ -303,7 +303,7 @@ public class GUI extends JPanel {
 		      // opened from it has no file of its own
 		      Path selFile = null;
 		      try {
-		        Pair<CqlEnv, String> p = GUI.getCurrent();
+		        var p = GUI.getCurrent();
 		        if (p == null) {
 		          return;
 		        } else if (p.first == null) {
@@ -311,7 +311,7 @@ public class GUI extends JPanel {
 		          return;
 		        }
 		        Set<String> warnings = new HashSet<>();
-		        String str = EasikCql.cqlToEasik(p.first, p.second, warnings);
+		        var str = EasikCql.cqlToEasik(p.first, p.second, warnings);
 		        selFile = TemporaryFiles.file("cql_easik", "easik", str);
 		        if (!warnings.isEmpty()) {
 		          JOptionPane.showMessageDialog(null,
@@ -332,7 +332,7 @@ public class GUI extends JPanel {
 		    JComboBox<Example> box = new JComboBox<>(l.toArray(new Example[0]));
 		    box.setSelectedIndex(-1);
 		    box.addActionListener((ActionEvent e) -> {
-		      Example ex = (Example) box.getSelectedItem();
+		      var ex = (Example) box.getSelectedItem();
 		      boolean proceed = true;
 		      if (tthis.getOverview().getDirty()) {
 		        proceed = JUtils.confirmLoss(tthis);
@@ -363,17 +363,17 @@ public class GUI extends JPanel {
 
   @SuppressWarnings("deprecation")
   private static Menu makeEditMenu() {
-    Menu editMenu = new Menu("Edit");
-    MenuItem findItem = new MenuItem("Find/Replace");
+    var editMenu = new Menu("Edit");
+    var findItem = new MenuItem("Find/Replace");
     editMenu.add(findItem);
-    MenuItem gotoItem = new MenuItem("Goto Line");
+    var gotoItem = new MenuItem("Goto Line");
     editMenu.add(gotoItem);
 
-    MenuItem gotoDef = new MenuItem("Goto Definition");
+    var gotoDef = new MenuItem("Goto Definition");
     editMenu.add(gotoDef);
-    KeyStroke ctrlShiftR =
+    var ctrlShiftR =
         KeyStroke.getKeyStroke(KeyEvent.VK_R, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut fx = new MenuShortcut(ctrlShiftR.getKeyCode(), true);
+    var fx = new MenuShortcut(ctrlShiftR.getKeyCode(), true);
     gotoDef.setShortcut(fx);
     gotoDef.addActionListener(
         x -> {
@@ -383,12 +383,12 @@ public class GUI extends JPanel {
           }
         });
 
-    KeyStroke ctrlF =
+    var ctrlF =
         KeyStroke.getKeyStroke(KeyEvent.VK_F, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut f = new MenuShortcut(ctrlF.getKeyCode());
+    var f = new MenuShortcut(ctrlF.getKeyCode());
     findItem.setShortcut(f);
 
-    MenuItem copy = new MenuItem("Copy");
+    var copy = new MenuItem("Copy");
     copy.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -396,13 +396,13 @@ public class GUI extends JPanel {
             ed.topArea.copy();
           }
         });
-    KeyStroke ctrlC =
+    var ctrlC =
         KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut cc = new MenuShortcut(ctrlC.getKeyCode());
+    var cc = new MenuShortcut(ctrlC.getKeyCode());
     copy.setShortcut(cc);
     editMenu.add(copy);
 
-    MenuItem rtf = new MenuItem("Copy as RTF");
+    var rtf = new MenuItem("Copy as RTF");
     editMenu.add(rtf);
     rtf.addActionListener(
         x -> {
@@ -412,7 +412,7 @@ public class GUI extends JPanel {
           }
         });
 
-    MenuItem cut = new MenuItem("Cut");
+    var cut = new MenuItem("Cut");
     cut.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -420,13 +420,13 @@ public class GUI extends JPanel {
             ed.topArea.cut();
           }
         });
-    KeyStroke ctrlX =
+    var ctrlX =
         KeyStroke.getKeyStroke(KeyEvent.VK_X, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut cx = new MenuShortcut(ctrlX.getKeyCode());
+    var cx = new MenuShortcut(ctrlX.getKeyCode());
     cut.setShortcut(cx);
     editMenu.add(cut);
 
-    MenuItem paste = new MenuItem("Paste");
+    var paste = new MenuItem("Paste");
     cut.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -434,13 +434,13 @@ public class GUI extends JPanel {
             ed.topArea.paste();
           }
         });
-    KeyStroke ctrlV =
+    var ctrlV =
         KeyStroke.getKeyStroke(KeyEvent.VK_V, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut cv = new MenuShortcut(ctrlV.getKeyCode());
+    var cv = new MenuShortcut(ctrlV.getKeyCode());
     paste.setShortcut(cv);
     editMenu.add(paste);
 
-    MenuItem undo = new MenuItem("Undo");
+    var undo = new MenuItem("Undo");
     undo.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -448,13 +448,13 @@ public class GUI extends JPanel {
             ed.topArea.undoLastAction();
           }
         });
-    KeyStroke ctrlZ =
+    var ctrlZ =
         KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut z = new MenuShortcut(ctrlZ.getKeyCode());
+    var z = new MenuShortcut(ctrlZ.getKeyCode());
     undo.setShortcut(z);
     editMenu.add(undo);
 
-    MenuItem redo = new MenuItem("Redo");
+    var redo = new MenuItem("Redo");
     redo.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -462,13 +462,13 @@ public class GUI extends JPanel {
             ed.topArea.redoLastAction();
           }
         });
-    KeyStroke ctrlShiftZ =
+    var ctrlShiftZ =
         KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
-    MenuShortcut sz = new MenuShortcut(ctrlShiftZ.getKeyCode(), true);
+    var sz = new MenuShortcut(ctrlShiftZ.getKeyCode(), true);
     redo.setShortcut(sz);
     editMenu.add(redo);
 
-    MenuItem back = new MenuItem("Back");
+    var back = new MenuItem("Back");
     back.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -478,7 +478,7 @@ public class GUI extends JPanel {
         });
     editMenu.add(back);
 
-    MenuItem fwd = new MenuItem("Forward");
+    var fwd = new MenuItem("Forward");
     fwd.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -488,7 +488,7 @@ public class GUI extends JPanel {
         });
     editMenu.add(fwd);
 
-    MenuItem fall = new MenuItem("Fold All");
+    var fall = new MenuItem("Fold All");
     editMenu.add(fall);
     fall.addActionListener(
         x -> {
@@ -498,7 +498,7 @@ public class GUI extends JPanel {
           }
         });
 
-    MenuItem uall = new MenuItem("Unfold All");
+    var uall = new MenuItem("Unfold All");
     editMenu.add(uall);
     uall.addActionListener(
         x -> {
@@ -554,7 +554,7 @@ public class GUI extends JPanel {
 
     @Override
     public Dimension getPreferredSize() {
-      Dimension dim = super.getPreferredSize();
+      var dim = super.getPreferredSize();
       // if ( !layingOut ) {
       dim.width = 40 + dim.width;
       // }
@@ -563,12 +563,12 @@ public class GUI extends JPanel {
   }
 
   private static JPanel makeToolBar() {
-    JPanel toolBar = new JPanel(new GridLayout(1, 9));
+    var toolBar = new JPanel(new GridLayout(1, 9));
 
     // JButton helpb = new JButton("Help");
     // helpb.addActionListener(e -> IdeOptions.showAbout());
 
-    JButton compileB = new JButton("Run");
+    var compileB = new JButton("Run");
     compileB.addActionListener(
         e -> {
           CodeEditor<?, ?, ?> ed =
@@ -592,20 +592,20 @@ public class GUI extends JPanel {
      * ed.deployAction(); } });
      */
 
-    JButton new_button = new JButton("New");
+    var new_button = new JButton("New");
     new_button.addActionListener(e -> newAction(null, "", Language.getDefault()));
 
-    JButton save_button = new JButton("Save");
+    var save_button = new JButton("Save");
     save_button.addActionListener(e -> saveAction());
 
-    JButton open_button = new JButton("Open");
+    var open_button = new JButton("Open");
     open_button.addActionListener(e -> openActionAlternate());
 
-    JButton optionsb = new JButton("Options");
+    var optionsb = new JButton("Options");
     optionsb.addActionListener(e -> IdeOptions.showOptions());
 
-    CardLayout cl = new CardLayout();
-    JPanel boxPanel = new JPanel(cl);
+    var cl = new CardLayout();
+    var boxPanel = new JPanel(cl);
     @SuppressWarnings("rawtypes")
     JComboBox allBox = new ComboBoxFullMenu<>(Examples.filterBy(Language.getDefault().toString()));
     allBox.setSelectedIndex(-1);
@@ -614,8 +614,8 @@ public class GUI extends JPanel {
     boxPanel.add(allBox, Language.getDefault().prefix());
     cl.show(boxPanel, Language.getDefault().prefix());
 
-    JPanel p = new JPanel(new GridLayout(1, 2));
-    JButton back = new JButton("<");
+    var p = new JPanel(new GridLayout(1, 2));
+    var back = new JButton("<");
     back.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -624,7 +624,7 @@ public class GUI extends JPanel {
           }
         });
 
-    JButton fwd = new JButton(">");
+    var fwd = new JButton(">");
     fwd.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> ed = getSelectedEditor();
@@ -652,12 +652,12 @@ public class GUI extends JPanel {
   }
 
   private static Menu populateCql() {
-    Menu menu = new Menu("CQL");
-    MenuItem st = new MenuItem("Self-Test");
+    var menu = new Menu("CQL");
+    var st = new MenuItem("Self-Test");
     st.addActionListener(x -> CqlTester.doSelfTestGui());
     menu.add(st);
 
-    MenuItem ih = new MenuItem("Emit HTML");
+    var ih = new MenuItem("Emit HTML");
     ih.addActionListener(
         x -> {
           CodeEditor<?, ?, ?> c = getSelectedEditor();
@@ -670,13 +670,13 @@ public class GUI extends JPanel {
         });
     menu.add(ih);
 
-    MenuItem formatItem = new MenuItem("Code Format");
+    var formatItem = new MenuItem("Code Format");
     menu.add(formatItem);
     formatItem.addActionListener(x -> formatActionCql());
 
    
 
-    MenuItem runItem = new MenuItem("Run");
+    var runItem = new MenuItem("Run");
     menu.add(runItem);
     runItem.addActionListener(
         e -> {
@@ -686,10 +686,10 @@ public class GUI extends JPanel {
           }
         });
 
-    KeyStroke ctrlR =
+    var ctrlR =
         KeyStroke.getKeyStroke(KeyEvent.VK_R, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask());
 
-    MenuShortcut q2 = new MenuShortcut(ctrlR.getKeyCode());
+    var q2 = new MenuShortcut(ctrlR.getKeyCode());
     runItem.setShortcut(q2);
 
     // MenuItem abortItem = new MenuItem("Stop");
@@ -754,7 +754,7 @@ public class GUI extends JPanel {
   public static void exitAction() {
     delay();
     int i = 0;
-    for (Integer x : keys.keySet()) {
+    for (var x : keys.keySet()) {
       if (dirty.get(x).equals(true)) {
         i++;
       }
@@ -784,9 +784,9 @@ public class GUI extends JPanel {
       CodeEditor<?, ?, ?> e = (CodeEditor<?, ?, ?>) editors.getComponentAt(index);
       editors.setSelectedIndex(index);
       int id = e.id;
-      File f = files.get(id);
+      var f = files.get(id);
       if (f != null) {
-        String s = e.getText();
+        var s = e.getText();
         doSave(f, s, id);
       } else {
         saveAsActionAlternate(e);
@@ -802,7 +802,7 @@ public class GUI extends JPanel {
     if (e == null) {
       return;
     }
-    File f = files.get(e.id);
+    var f = files.get(e.id);
     if (f == null) {
       saveAsActionAlternate(e);
     } else {
@@ -813,7 +813,7 @@ public class GUI extends JPanel {
 
   private static void doSave(File f, String s, Integer id) {
     s = s.replace("\r", "");
-    try (FileWriter fw = new FileWriter(f)) {
+    try (var fw = new FileWriter(f)) {
       fw.write(s);
       fw.flush();
       setDirty(id, false);
@@ -858,7 +858,7 @@ public class GUI extends JPanel {
 
     @Override
     public boolean accept(File dir, String name) {
-      for (Language l : Language.values()) {
+      for (var l : Language.values()) {
         if (name.endsWith("." + l.fileExtension())) {
           return true;
         }
@@ -868,7 +868,7 @@ public class GUI extends JPanel {
 
     public static String getAllString() {
       List<String> l = new LinkedList<>();
-      for (Language lang : Language.values()) {
+      for (var lang : Language.values()) {
         l.add("*." + lang.fileExtension());
       }
       return Util.sep(l, ";");
@@ -879,7 +879,7 @@ public class GUI extends JPanel {
   // http://stackoverflow.com/questions/15016176/jfilechooser-showsavedialog-all-files-greyed-out
 
   private static synchronized void doOpen(File f, Language lang) {
-    String s = GuiUtil.readFile(f.getAbsolutePath());
+    var s = GuiUtil.readFile(f.getAbsolutePath());
     if (s == null) {
       return;
     }
@@ -891,7 +891,7 @@ public class GUI extends JPanel {
           .actionPerformed0(f);
       return;
     }
-    Integer i = newAction(f.getName(), s, lang);
+    var i = newAction(f.getName(), s, lang);
     files.put(i, f);
   }
 
@@ -910,7 +910,7 @@ public class GUI extends JPanel {
   }
 
   private static FileDialog getOpenDialog() {
-    FileDialog d = getFileDialog(FileDialog.LOAD);
+    var d = getFileDialog(FileDialog.LOAD);
     d.setTitle("Open");
     d.setFile(AllNameFilter.getAllString());
     d.setFilenameFilter(new AllNameFilter());
@@ -919,7 +919,7 @@ public class GUI extends JPanel {
   }
 
   private static FileDialog getSaveDialog(Language lang) {
-    FileDialog d = getFileDialog(FileDialog.SAVE);
+    var d = getFileDialog(FileDialog.SAVE);
     d.setTitle("Save");
     d.setFile("*." + lang.fileExtension());
     d.setFilenameFilter(null);
@@ -929,8 +929,8 @@ public class GUI extends JPanel {
 
   public static void openAction(File... fs0) {
     List<File> fs = new ArrayList<>(Arrays.asList(fs0));
-    for (File f : fs) {
-      for (Language l : Language.values()) {
+    for (var f : fs) {
+      for (var l : Language.values()) {
         if (f.getAbsolutePath().endsWith("." + l.fileExtension())) {
           doOpen(f, l);
           break; // bc of Fred, now two .cqls
@@ -941,7 +941,7 @@ public class GUI extends JPanel {
 
   private static void openActionAlternate() {
     // delay();
-    FileDialog jfc = getOpenDialog();
+    var jfc = getOpenDialog();
     jfc.setVisible(true);
     openAction(jfc.getFiles());
   }
@@ -953,21 +953,21 @@ public class GUI extends JPanel {
       return;
     }
 
-    FileDialog jfc = getSaveDialog(e.lang());
+    var jfc = getSaveDialog(e.lang());
     jfc.setVisible(true);
 
-    String f = jfc.getFile();
+    var f = jfc.getFile();
     if (f == null) {
       return;
     }
-    String d = jfc.getDirectory();
+    var d = jfc.getDirectory();
     if (d == null) {
       throw new RuntimeException("Could not save file");
     }
     if (!f.endsWith("." + e.lang().fileExtension())) {
       f = f + "." + e.lang().fileExtension();
     }
-    File file = new File(d, f);
+    var file = new File(d, f);
     files.put(e.id, file);
     titles.put(e.id, file.getName());
     doSave(file, e.getText(), e.id);
@@ -977,7 +977,7 @@ public class GUI extends JPanel {
   public static void setDirty(Integer i, boolean b) {
     dirty.put(i, b);
     CodeEditor<?, ?, ?> wanted = keys.get(i);
-    String title = (b ? "*" : "  ") + titles.get(i);
+    var title = (b ? "*" : "  ") + titles.get(i);
     for (int tab = 0; tab < editors.getTabCount(); tab++) {
       CodeEditor<?, ?, ?> ed = (CodeEditor<?, ?, ?>) editors.getComponentAt(tab);
       if (Objects.equals(wanted, ed)) {
@@ -988,7 +988,7 @@ public class GUI extends JPanel {
   }
 
   public static Boolean getDirty(Integer i) {
-    Boolean ret = dirty.get(i);
+    var ret = dirty.get(i);
     if (ret == null) {
       throw new RuntimeException();
     }
@@ -999,8 +999,8 @@ public class GUI extends JPanel {
     for (CodeEditor<?, ?, ?> c : keys.values()) {
       c.optionsHaveChanged();
     }
-    String prev = UIManager.getLookAndFeel().getClass().getName();
-    String next = IdeOptions.theCurrentOptions.getString(IdeOption.LOOK_AND_FEEL);
+    var prev = UIManager.getLookAndFeel().getClass().getName();
+    var next = IdeOptions.theCurrentOptions.getString(IdeOption.LOOK_AND_FEEL);
     if (!prev.equals(next)) {
       try {
         UIManager.setLookAndFeel(next);
@@ -1050,7 +1050,7 @@ public class GUI extends JPanel {
     if (c == null || !c.lang().equals(Language.CQL)) {
       return;
     }
-    CqlCodeEditor cc = (CqlCodeEditor) c;
+    var cc = (CqlCodeEditor) c;
     cc.format();
   }
 }

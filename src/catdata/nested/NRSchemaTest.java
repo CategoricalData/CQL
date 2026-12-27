@@ -20,9 +20,9 @@ class NRSchemaTest {
   @Test
   @SuppressWarnings("unchecked")
   void dispatchesEachKindToItsVisitor() {
-    Dom dom = new Dom();
-    Rcd rcd = new Rcd(Map.of("a", dom));
-    Pow pow = new Pow(rcd);
+    var dom = new Dom();
+    var rcd = new Rcd(Map.of("a", dom));
+    var pow = new Pow(rcd);
     NRSchemaVisitor<String, Integer> v = mock(NRSchemaVisitor.class);
     when(v.visit(0, dom)).thenReturn("dom");
     when(v.visit(0, rcd)).thenReturn("rcd");

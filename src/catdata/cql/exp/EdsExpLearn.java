@@ -68,13 +68,13 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
 
     int w = 0;
     Map<Object, Object> m = new HashMap<>();
-    for (String en : i.algebra().schema().ens) {
+    for (var en : i.algebra().schema().ens) {
       // System.out.println(en);
-      for (X x : i.algebra().en(en)) {
+      for (var x : i.algebra().en(en)) {
         // System.out.println(x);
         as.put("v" + w, Chc.inRight(en));
-        for (Att att : i.algebra().schema().attsFrom(en)) {
-          Term<String, Void, Sym, Void, Void, Void, Y> t1 = i.algebra().att(att, x);
+        for (var att : i.algebra().schema().attsFrom(en)) {
+          var t1 = i.algebra().att(att, x);
           if (t1.obj() != null && t1.obj() instanceof Optional && ((Optional) t1.obj()).isEmpty()) {
             continue;
           }
@@ -83,7 +83,7 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
               && !((Optional) t1.obj()).isEmpty()) {
             var g = ((Optional) t1.obj()).get();
             if (g instanceof String) {
-              String h = ((String) g).toLowerCase();
+              var h = ((String) g).toLowerCase();
               // 00:00.0 Y N NUll
               if (h.equals("true")
                   || h.equals("false")
@@ -105,13 +105,13 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
       }
     }
 
-    for (String en : i.algebra().schema().ens) {
+    for (var en : i.algebra().schema().ens) {
       // System.out.println("X" + en);
-      for (X x : j.algebra().en(en)) {
+      for (var x : j.algebra().en(en)) {
         // System.out.println("X" + x);
         es.put("v" + w, Chc.inRight(en));
-        for (Att att : j.algebra().schema().attsFrom(en)) {
-          Term<String, Void, Sym, Void, Void, Void, Y> t1 = j.algebra().att(att, x);
+        for (var att : j.algebra().schema().attsFrom(en)) {
+          var t1 = j.algebra().att(att, x);
           if (t1.obj() != null && t1.obj() instanceof Optional && ((Optional) t1.obj()).isEmpty()) {
             // ewh.add(new Pair<>(Term.Att(att, Term.Var("v" + w)),
             // Term.Obj(Optional.empty(), j.schema().atts.get(att).second)));
@@ -172,7 +172,7 @@ public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpLearn other = (EdsExpLearn) obj;
+    var other = (EdsExpLearn) obj;
     if (I == null) {
       if (other.I != null) return false;
     } else if (!I.equals(other.I)) return false;

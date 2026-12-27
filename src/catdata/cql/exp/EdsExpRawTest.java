@@ -64,7 +64,7 @@ class EdsExpRawTest {
 
     @Test
     void addsTheConstraintsOfItsImports() throws Exception {
-      String program =
+      var program =
           SCHEMA
               + "constraints C0 = literal : S { "
               + ED
@@ -75,7 +75,7 @@ class EdsExpRawTest {
 
     @Test
     void rejectsAVariableOfAnUnknownSort() throws Exception {
-      String msg = ExpTestHelpers.error(program("forall a:Nope -> where a = a"));
+      var msg = ExpTestHelpers.error(program("forall a:Nope -> where a = a"));
       assertTrue(
           msg.contains("The sort for a, namely Nope, is not declared as an entity.  Available: "),
           msg);
@@ -83,7 +83,7 @@ class EdsExpRawTest {
 
     @Test
     void buildsAnEmptyLiteralWithoutOptions() {
-      EdsExpRaw e = new EdsExpRaw(new SchExpVar("S"), List.of(), List.of(), Unit.unit);
+      var e = new EdsExpRaw(new SchExpVar("S"), List.of(), List.of(), Unit.unit);
       assertTrue(e.options().isEmpty());
       assertEquals("literal : S {}", e.toString());
     }
@@ -94,7 +94,7 @@ class EdsExpRawTest {
 
     @Test
     void printsItsImportsConstraintsAndOptions() throws Exception {
-      String s =
+      var s =
           ExpTestHelpers.<EdsExpRaw>exp(
                   SCHEMA
                       + "constraints C0 = literal : S { }\n"
@@ -120,7 +120,7 @@ class EdsExpRawTest {
           Set.of(new Pair<>("S", Kind.SCHEMA), new Pair<>("C0", Kind.CONSTRAINTS)),
           Set.copyOf(e.deps()));
       assertEquals(List.of(new EdsExpVar("C0")), new ArrayList<>(e.imports()));
-      CqlTyping g =
+      var g =
           ExpTestHelpers.typing(
               SCHEMA
                   + "constraints C0 = literal : S { }\nconstraints C = literal : S { imports C0 }");
@@ -129,7 +129,7 @@ class EdsExpRawTest {
 
     @Test
     void mapsOverItsSchemaAndConstraints() throws Exception {
-      EdsExpRaw e = exp(ED);
+      var e = exp(ED);
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new SchExpVar("S"), ed(ED)), seen);
@@ -137,7 +137,7 @@ class EdsExpRawTest {
 
     @Test
     void equalityComparesEveryPart() throws Exception {
-      EdsExpRaw e = exp(ED);
+      var e = exp(ED);
       assertEquals(e, e);
       assertEquals(e, exp(ED));
       assertEquals(e.hashCode(), exp(ED).hashCode());
@@ -166,7 +166,7 @@ class EdsExpRawTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
-      EdsExpRaw e = exp(ED);
+      var e = exp(ED);
       EdsExpVisitor<String, Unit, RuntimeException> v = mock(EdsExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));
@@ -178,7 +178,7 @@ class EdsExpRawTest {
 
     @Test
     void indexesItsClausesForTheOutline() throws Exception {
-      EdExpRaw e = ed(ED);
+      var e = ed(ED);
       assertEquals(Set.of("forall", "where", "exists", "where "), e.raw().keySet());
       assertEquals("a : A", e.raw().get("forall").get(0).toString());
       assertEquals(
@@ -188,7 +188,7 @@ class EdsExpRawTest {
 
     @Test
     void isAnInertExpression() throws Exception {
-      EdExpRaw e = ed(ED);
+      var e = ed(ED);
       assertEquals(Optional.of(Chc.inRight(Unit.unit)), e.type(new CqlTyping()));
       assertNull(e.options());
       assertNull(e.kind());
@@ -211,7 +211,7 @@ class EdsExpRawTest {
 
     @Test
     void equalityComparesEveryClause() throws Exception {
-      EdExpRaw e = ed(ED);
+      var e = ed(ED);
       assertEquals(e, e);
       assertEquals(e, ed(ED));
       assertEquals(e.hashCode(), ed(ED).hashCode());

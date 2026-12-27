@@ -79,7 +79,7 @@ public final class SchExpRdf extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpRdf other = (SchExpRdf) obj;
+    var other = (SchExpRdf) obj;
     return Objects.equals(ty, other.ty);
   }
 }

@@ -81,7 +81,7 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
       throw new RuntimeException("Not monoidal: " + th);
     }
     boolean free = false;
-    for (Pair<List<Chc<Ty, En>>, Chc<Ty, En>> type : th.syms.values()) {
+    for (var type : th.syms.values()) {
       free = free || type.first.size() > 1;
     }
     anyFree = free;
@@ -94,7 +94,7 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
       KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> lhs,
       KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> rhs) {
     Set<Chc<Ty, En>> assumed = Collections.emptySet();
-    for (Chc<Ty, En> type : ctx.values()) {
+    for (var type : ctx.values()) {
       if (!main.valued.contains(type)) {
         if (assumed.isEmpty()) {
           assumed = new LinkedHashSet<>();
@@ -108,8 +108,8 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
         && (assumed.isEmpty() || plain(assumed.iterator().next()))) {
       return main.prover.eq(ctx, lhs, rhs);
     }
-    World world = assumed.isEmpty() ? main : others.computeIfAbsent(assumed, World::new);
-    Question question = new Question(ctx, world);
+    var world = assumed.isEmpty() ? main : others.computeIfAbsent(assumed, World::new);
+    var question = new Question(ctx, world);
     return world.prover.eq(Collections.emptyMap(), question.unary(lhs), question.unary(rhs));
   }
 
@@ -117,7 +117,7 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (!anyFree) {
       return true;
     }
-    Boolean known = plain.get(type);
+    var known = plain.get(type);
     if (known == null) {
       Set<Chc<Ty, En>> byAll = new LinkedHashSet<>(main.valued);
       byAll.add(type);
@@ -152,15 +152,15 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
     World(Set<Chc<Ty, En>> assumed) {
       this.assumed = assumed;
       KBTheory<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> local = new KBTheory<>(kb);
-      Iterator<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> it = local.syms.keySet().iterator();
+      var it = local.syms.keySet().iterator();
       while (it.hasNext()) {
-        Head<Ty, En, Sym, Fk, Att, Gen, Sk> h = it.next();
+        var h = it.next();
         if (local.syms.get(h).first.size() > 1) {
           it.remove();
         }
       }
       prover = new MonoidalProver<>(local);
-      for (Chc<Ty, En> type : assumed) {
+      for (var type : assumed) {
         standIn(type, 0);
       }
       settle();
@@ -168,7 +168,7 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     /** The n-th constant of the type that stands for something in a question. */
     KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> standIn(Chc<Ty, En> type, int n) {
-      List<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> ofType =
+      var ofType =
           standIns.computeIfAbsent(type, t -> new ArrayList<>());
       while (ofType.size() <= n) {
         ofType.add(fresh(type));
@@ -177,7 +177,7 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
 
     private KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> fresh(Chc<Ty, En> type) {
-      KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> c = kb.factory.freshConst(type, made++);
+      var c = kb.factory.freshConst(type, made++);
       prover.add(c.f(), type);
       return c;
     }
@@ -189,8 +189,8 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
       Set<Chc<Ty, En>> byAll = new LinkedHashSet<>(assumed);
       kb.inhabGen(byAll);
       if (anyFree) {
-        Set<Chc<Ty, En>> byUnary = prover.kb.inhabGen();
-        for (Chc<Ty, En> type : byAll) {
+        var byUnary = prover.kb.inhabGen();
+        for (var type : byAll) {
           if (!byUnary.contains(type)) {
             fresh(type);
           }
@@ -226,9 +226,9 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
     KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> unary(
         KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> e) {
       if (e.isVar()) {
-        KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> c = variables.get(e.getVar());
+        var c = variables.get(e.getVar());
         if (c == null) {
-          Chc<Ty, En> type = ctx.get(e.getVar());
+          var type = ctx.get(e.getVar());
           if (type == null) {
             throw new RuntimeException("The question has no type for the variable " + e.getVar());
           }
@@ -237,28 +237,28 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
         }
         return c;
       }
-      List<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> args = e.getArgs();
+      var args = e.getArgs();
       if (args.isEmpty()) {
         return e;
       }
       List<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> unaryArgs =
           new ArrayList<>(args.size());
-      for (KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> arg : args) {
+      for (var arg : args) {
         unaryArgs.add(unary(arg));
       }
       if (args.size() == 1) {
         return kb.factory.KBApp(e.f(), unaryArgs);
       }
-      for (Application known : applications) {
+      for (var known : applications) {
         if (known.is(e.f(), unaryArgs)) {
           return known.constant;
         }
       }
-      Pair<List<Chc<Ty, En>>, Chc<Ty, En>> type = kb.syms.get(e.f());
+      var type = kb.syms.get(e.f());
       if (type == null) {
         throw new RuntimeException("The theory has no symbol " + e.f());
       }
-      Application application = new Application(e.f(), unaryArgs, next(type.second));
+      var application = new Application(e.f(), unaryArgs, next(type.second));
       applications.add(application);
       return application.constant;
     }
@@ -290,8 +290,8 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
         if (!symbol.equals(f)) {
           return false;
         }
-        Iterator<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> it = args.iterator();
-        Iterator<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> jt = others.iterator();
+        var it = args.iterator();
+        var jt = others.iterator();
         while (it.hasNext()) {
           if (!world.prover.eq(Collections.emptyMap(), it.next(), jt.next())) {
             return false;
@@ -306,7 +306,7 @@ public class MonoidalFreeDPFixed<Ty, En, Sym, Fk, Att, Gen, Sk>
   public synchronized void add(Head<Ty, En, Sym, Fk, Att, Gen, Sk> c, Chc<Ty, En> t) {
     this.kb.syms.put(c, new Pair<>(Collections.emptyList(), t));
     main.add(c, t);
-    for (World world : others.values()) {
+    for (var world : others.values()) {
       world.add(c, t);
     }
   }

@@ -44,7 +44,7 @@ public enum SqlDialect {
    * {@link #STANDARD} for a database CQL has no dialect for.
    */
   public static SqlDialect of(String databaseProductName) {
-    String name = databaseProductName.toLowerCase();
+    var name = databaseProductName.toLowerCase();
     if (name.equals("h2")) {
       return H2;
     } else if (name.equals("postgresql")) {
@@ -86,7 +86,7 @@ public enum SqlDialect {
     }
     // Text is bound as a VARCHAR, but it is a column without a length
     int columnJdbcType = cqlType.equalsIgnoreCase("text") ? Types.LONGVARCHAR : jdbcType;
-    String ddl = ddl(columnJdbcType, varcharLength, size);
+    var ddl = ddl(columnJdbcType, varcharLength, size);
     return ddl == null ? Optional.empty() : Optional.of(new ColumnType(ddl, bindType(jdbcType)));
   }
 
@@ -144,8 +144,8 @@ public enum SqlDialect {
   private static Optional<Size> decimalSize(Iterable<?> values) {
     int integerDigits = -1;
     int scale = 0;
-    for (Object value : values) {
-      BigDecimal d =
+    for (var value : values) {
+      var d =
           value instanceof BigDecimal ? (BigDecimal) value : new BigDecimal(value.toString());
       if (d.scale() < 0) {
         d = d.setScale(0); // 1E+3 has scale -3, but needs four digits before the point
@@ -168,7 +168,7 @@ public enum SqlDialect {
   private static Optional<Size> lengthOf(Iterable<?> values, boolean binary) {
     int length = 0;
     boolean any = false;
-    for (Object value : values) {
+    for (var value : values) {
       if (binary && !(value instanceof byte[])) {
         continue;
       }
@@ -176,7 +176,7 @@ public enum SqlDialect {
       if (binary) {
         n = ((byte[]) value).length;
       } else {
-        String s = value.toString();
+        var s = value.toString();
         n = s.codePointCount(0, s.length());
       }
       length = Math.max(length, n);

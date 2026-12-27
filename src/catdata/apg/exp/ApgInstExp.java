@@ -147,7 +147,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpVar other = (ApgInstExpVar) obj;
+      var other = (ApgInstExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -169,14 +169,14 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public String toString() {
-      String s =
+      var s =
           "literal : "
               + typeside
               + " {\n"
               + (imports.isEmpty() ? "" : ("\n" + Util.sep(imports, " ")))
               + "\nelements\n\t";
-      String x = "";
-      for (Entry<String, Pair<String, ApgPreTerm>> e : Es.entrySet()) {
+      var x = "";
+      for (var e : Es.entrySet()) {
         x += "\t" + e.getKey() + ":" + e.getValue().first + " -> " + e.getValue().second + "\n";
       }
 
@@ -203,7 +203,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
         List<ApgInstExp> imports0, List<Pair<LocStr, Pair<String, ApgPreTerm>>> es0) {
 
       List<InteriorLabel<Object>> f = new LinkedList<>();
-      for (Pair<LocStr, Pair<String, ApgPreTerm>> p : es0) {
+      for (var p : es0) {
         f.add(
             new InteriorLabel<>(
                     "elements",
@@ -226,7 +226,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @Override
     public Collection<Pair<String, Kind>> deps() {
       Set<Pair<String, Kind>> ret = new THashSet<>();
-      for (ApgInstExp x : imports) {
+      for (var x : imports) {
         ret.addAll(x.deps());
       }
       ret.addAll(typeside.deps());
@@ -263,15 +263,15 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     protected synchronized ApgInstance eval0(CqlEnv env, boolean isCompileTime) {
-      ApgSchema<Object> ts = typeside.eval(env, isCompileTime);
+      var ts = typeside.eval(env, isCompileTime);
       Map<Object, Pair<Object, ApgTerm<Object, Object>>> Es0 = new THashMap<>();
 
-      for (ApgInstExp w : imports) {
+      for (var w : imports) {
         ApgInstance x = w.eval(env, isCompileTime);
         Util.putAllSafely(Es0, x.Es);
       }
-      for (Entry<String, Pair<String, ApgPreTerm>> eld : Es.entrySet()) {
-        ApgTy<Object> z = ts.schema.get(eld.getValue().first);
+      for (var eld : Es.entrySet()) {
+        var z = ts.schema.get(eld.getValue().first);
         if (z == null) {
           throw new RuntimeException(
               eld.getValue().first
@@ -299,11 +299,11 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
         if (term.str == null) {
           throw new RuntimeException("Expecting data at type " + ty.b + ", but received " + term);
         }
-        Pair<Class<?>, Function<String, Object>> x = ts.typeside.Bs.get(ty.b);
+        var x = ts.typeside.Bs.get(ty.b);
         if (x == null) {
           return Util.anomaly(); // should already be checked
         }
-        Object o = x.second.apply(term.str);
+        var o = x.second.apply(term.str);
         if (!x.first.isInstance(o)) {
           Util.anomaly(); // should already be checked
         }
@@ -316,7 +316,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
         if (!(Es0.containsKey(term.str) || Es.containsKey(term.str))) {
           throw new RuntimeException("Not an element: " + term.str);
         }
-        Pair<Object, ApgTerm<Object, Object>> l2x = Es0.get(term.str);
+        var l2x = Es0.get(term.str);
         Object l2;
         if (l2x == null) {
           l2 = Es.get(term.str).first;
@@ -339,15 +339,15 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
         }
         Map<String, ApgTerm<Object, Object>> map = new THashMap<>();
 
-        for (Pair<String, ApgPreTerm> x : term.fields) {
-          ApgTy<Object> w = ty.m.get(x.first);
+        for (var x : term.fields) {
+          var w = ty.m.get(x.first);
           if (w == null) {
             throw new RuntimeException("In " + term + ", " + x.first + ", is not a field in " + ty);
           }
-          ApgTerm<Object, Object> o = eval0(x.second, ts, w, Es0);
+          var o = eval0(x.second, ts, w, Es0);
           map.put(x.first, o);
         }
-        for (String w : ty.m.keySet()) {
+        for (var w : ty.m.keySet()) {
           if (!map.containsKey(w)) {
             throw new RuntimeException("In " + term + ", no field for " + w);
           }
@@ -358,12 +358,12 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
           throw new RuntimeException(
               "Expecting injection at type " + ty + ", but received " + term);
         }
-        Map<String, ApgTy<Object>> d = ty.m;
-        ApgTy<Object> w = d.get(term.inj);
+        var d = ty.m;
+        var w = d.get(term.inj);
         if (w == null) {
           throw new RuntimeException("In " + term + ", " + term.inj + ", is not a field in " + ty);
         }
-        ApgTerm<Object, Object> o2 = eval0(term.arg, ts, w, Es0);
+        var o2 = eval0(term.arg, ts, w, Es0);
         ApgTerm<Object, Object> o = o2.convert();
 
         ApgTerm<Object, Object> z = ApgTerm.ApgTermInj(term.inj, o, d.get(term.inj));
@@ -389,7 +389,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpRaw other = (ApgInstExpRaw) obj;
+      var other = (ApgInstExpRaw) obj;
       if (Es == null) {
         if (other.Es != null) return false;
       } else if (!Es.equals(other.Es)) return false;
@@ -401,12 +401,12 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public ApgSchExp type(CqlTyping G) {
-      ApgTyExp w = typeside.type(G);
+      var w = typeside.type(G);
       for (Exp<?> z : imports()) {
         if (z.kind() != Kind.APG_instance) {
           throw new RuntimeException("Import of wrong kind: " + z);
         }
-        ApgTyExp u = ((ApgInstExp) z).type(G).type(G);
+        var u = ((ApgInstExp) z).type(G).type(G);
         if (!w.equals(u)) {
           throw new RuntimeException(
               "Import instance typeside mismatch on "
@@ -442,7 +442,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpInitial other = (ApgInstExpInitial) obj;
+      var other = (ApgInstExpInitial) obj;
       if (typeside == null) {
         if (other.typeside != null) return false;
       } else if (!typeside.equals(other.typeside)) return false;
@@ -505,7 +505,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpTerminal other = (ApgInstExpTerminal) obj;
+      var other = (ApgInstExpTerminal) obj;
       if (typeside == null) {
         if (other.typeside != null) return false;
       } else if (!typeside.equals(other.typeside)) return false;
@@ -578,7 +578,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpTimes other = (ApgInstExpTimes) obj;
+      var other = (ApgInstExpTimes) obj;
       if (l == null) {
         if (other.l != null) return false;
       } else if (!l.equals(other.l)) return false;
@@ -612,10 +612,10 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public ApgSchExp type(CqlTyping G) {
-      ApgSchExp a = l.type(G);
-      ApgSchExp b = r.type(G);
-      ApgTyExp a0 = a.type(G);
-      ApgTyExp b0 = b.type(G);
+      var a = l.type(G);
+      var b = r.type(G);
+      var a0 = a.type(G);
+      var b0 = b.type(G);
       if (!a0.equals(b0)) {
         throw new RuntimeException("Different typesides: " + a0 + " and " + b0);
       }
@@ -657,7 +657,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpPlus other = (ApgInstExpPlus) obj;
+      var other = (ApgInstExpPlus) obj;
       if (l == null) {
         if (other.l != null) return false;
       } else if (!l.equals(other.l)) return false;
@@ -697,10 +697,10 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public ApgSchExp type(CqlTyping G) {
-      ApgSchExp a = l.type(G);
-      ApgSchExp b = r.type(G);
-      ApgTyExp a0 = a.type(G);
-      ApgTyExp b0 = b.type(G);
+      var a = l.type(G);
+      var b = r.type(G);
+      var a0 = a.type(G);
+      var b0 = b.type(G);
       if (!a0.equals(b0)) {
         throw new RuntimeException("Different typesides: " + a0 + " and " + b0);
       }
@@ -741,7 +741,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpEqualize other = (ApgInstExpEqualize) obj;
+      var other = (ApgInstExpEqualize) obj;
       if (l == null) {
         if (other.l != null) return false;
       } else if (!l.equals(other.l)) return false;
@@ -764,8 +764,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public ApgSchExp type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = l.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = r.type(G);
+      var a = l.type(G);
+      var b = r.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domain mismatch: " + a.first + " is not equal to " + b.first);
       } else if (!a.second.equals(b.second)) {
@@ -820,7 +820,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpCoEqualize other = (ApgInstExpCoEqualize) obj;
+      var other = (ApgInstExpCoEqualize) obj;
       if (l == null) {
         if (other.l != null) return false;
       } else if (!l.equals(other.l)) return false;
@@ -843,8 +843,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public ApgSchExp type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = l.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = r.type(G);
+      var a = l.type(G);
+      var b = r.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domain mismatch: " + a.first + " is not equal to " + b.first);
       } else if (!a.second.equals(b.second)) {
@@ -897,7 +897,7 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgInstExpDelta other = (ApgInstExpDelta) obj;
+      var other = (ApgInstExpDelta) obj;
       if (F == null) {
         if (other.F != null) return false;
       } else if (!F.equals(other.F)) return false;
@@ -925,8 +925,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
     @Override
     public ApgSchExp type(CqlTyping G) {
-      ApgSchExp j = J.type(G);
-      Pair<ApgSchExp, ApgSchExp> f = F.type(G);
+      var j = J.type(G);
+      var f = F.type(G);
       if (!f.first.type(G).equals(j.type(G))) {
         throw new RuntimeException("Typeside mismatch");
       }

@@ -116,7 +116,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
       throw new InterruptedException();
     }
 
-    X x = nf0(term);
+    var x = nf0(term);
     if (x != null) {
       return false;
     }
@@ -127,8 +127,8 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     ens.get(col.type(Collections.emptyMap(), term.convert()).r).add(x);
     reprs.put(x, term);
 
-    Map<Fk, X> map = (new THashMap<>());
-    for (Fk fk : schema().fks.keySet()) {
+    var map = (new THashMap<Fk, X>());
+    for (var fk : schema().fks.keySet()) {
       if (!col.type(Collections.emptyMap(), term.convert()).r.equals(schema().fks.get(fk).first)) {
         continue;
       }
@@ -143,7 +143,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   @SuppressWarnings("unchecked")
   private synchronized boolean saturate1() throws InterruptedException {
     boolean changed = false;
-    for (Gen gen : col.gens().keySet()) {
+    for (var gen : col.gens().keySet()) {
       @SuppressWarnings("rawtypes")
       Term xx = Term.Gen(gen);
       if (col.type(Collections.emptyMap(), xx).left) {
@@ -151,10 +151,10 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
       }
       changed = changed | add(xx);
     }
-    for (Fk fk : col.fks().keySet()) {
-      En en = col.fks().get(fk).first;
-      List<X> set = (new ArrayList<>(ens.get(schema().fks.get(fk).first)));
-      for (X x : set) { // concurrent modification otherwise
+    for (var fk : col.fks().keySet()) {
+      var en = col.fks().get(fk).first;
+      var set = (new ArrayList<>(ens.get(schema().fks.get(fk).first)));
+      for (var x : set) { // concurrent modification otherwise
         changed = changed | add(Term.Fk(fk, repr(en, x)));
       }
     }
@@ -176,7 +176,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   @Override
   public X fk(Fk fk, X x) {
     initDp();
-    X r = fks.get(x).get(fk);
+    var r = fks.get(x).get(fk);
     if (r == null) {
       throw new RuntimeException(
           "Anomaly, please report: foreign key "
@@ -192,17 +192,17 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   @Override
   public Term<Void, En, Void, Fk, Void, Gen, Void> repr(En en, X x) {
     initDp();
-    Term<Void, En, Void, Fk, Void, Gen, Void> ret = reprs.get(x);
+    var ret = reprs.get(x);
     return ret;
   }
 
   private synchronized X nf0(Term<Void, En, Void, Fk, Void, Gen, Void> term) {
-    X xx = nfs.get(term);
+    var xx = nfs.get(term);
     if (xx != null) {
       return xx;
     }
-    En en = col.type(Collections.emptyMap(), term.convert()).r;
-    for (X x : ens.get(en)) {
+    var en = col.type(Collections.emptyMap(), term.convert()).r;
+    for (var x : ens.get(en)) {
       if (dp.eq(null, term.convert(), repr(en, x).convert())) {
         nfs.put(term, x);
         return x;
@@ -214,7 +214,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   @Override
   public X gen(Gen gen) {
     initDp();
-    X x = nf0(Term.Gen(gen));
+    var x = nf0(Term.Gen(gen));
     if (x == null) {
       throw new RuntimeException("Anomaly: please report");
     }
@@ -277,12 +277,9 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
     }
     initDp();
     talg();
-    Set<Eq<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>> l =
+    var l =
         (new THashSet<>(schema().typeSide.eqs.size()));
-    for (Triple<
-            Map<String, Ty>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>>
+    for (var
         eq : schema().typeSide.eqs) {
       l.add(
           new Eq<>(

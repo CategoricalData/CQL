@@ -16,7 +16,7 @@ class ShortestPath<N, E> {
 
   private Collection<DirectedEdge<N, E>> edgesFrom(N n) {
     Collection<DirectedEdge<N, E>> ret = new LinkedList<>();
-    for (DirectedEdge<N, E> e : edges) {
+    for (var e : edges) {
       if (e.from.equals(n)) {
         ret.add(e);
       }
@@ -88,12 +88,12 @@ class ShortestPath<N, E> {
 
   public ShortestPath(DMG<N, E> G, N s) {
     edges = new LinkedList<>();
-    for (E e : G.edges.keySet()) {
+    for (var e : G.edges.keySet()) {
       edges.add(new DirectedEdge<>(G.edges.get(e).first, G.edges.get(e).second, e, 1));
     }
     distTo = new THashMap<>();
     edgeTo = new THashMap<>();
-    for (N n : G.nodes) {
+    for (var n : G.nodes) {
       distTo.put(n, Double.POSITIVE_INFINITY);
       // edgeTo.put(n, null);
     }
@@ -104,8 +104,8 @@ class ShortestPath<N, E> {
     pq = new Wrapper<>(G.nodes);
     pq.insert(s, distTo.get(s));
     while (!pq.isEmpty()) {
-      N v = pq.delMin();
-      for (DirectedEdge<N, E> ed : edgesFrom(v)) {
+      var v = pq.delMin();
+      for (var ed : edgesFrom(v)) {
         relax(ed);
       }
     }
@@ -139,11 +139,11 @@ class ShortestPath<N, E> {
       return null;
     }
     Stack<E> path = new Stack<>();
-    for (DirectedEdge<N, E> e = edgeTo.get(v); e != null; e = edgeTo.get(e.from)) {
+    for (var e = edgeTo.get(v); e != null; e = edgeTo.get(e.from)) {
       path.push(e.e);
     }
     List<E> ret = new LinkedList<>();
-    for (E aPath : path) {
+    for (var aPath : path) {
       ret.add(aPath);
     }
     return Util.reverse(ret); // TODO cql apparently this is backwards
@@ -153,7 +153,7 @@ class ShortestPath<N, E> {
     if (distTo.get(s) != 0.0 || edgeTo.get(s) != null) {
       throw new RuntimeException("distTo[s] and edgeTo[s] inconsistent");
     }
-    for (N v : G.nodes) {
+    for (var v : G.nodes) {
       if (v.equals(s)) {
 
       } else if (edgeTo.get(v) == null && distTo.get(v) != Double.POSITIVE_INFINITY) {
@@ -161,21 +161,21 @@ class ShortestPath<N, E> {
       }
     }
 
-    for (N v : G.nodes) {
-      for (DirectedEdge<N, E> e : edgesFrom(v)) {
-        N w = e.to;
+    for (var v : G.nodes) {
+      for (var e : edgesFrom(v)) {
+        var w = e.to;
         if (distTo.get(v) + e.weight < distTo.get(w)) {
           throw new RuntimeException("edge " + e + " not relaxed");
         }
       }
     }
 
-    for (N w : G.nodes) {
+    for (var w : G.nodes) {
       if (edgeTo.get(w) == null) {
         continue;
       }
-      DirectedEdge<N, E> e = edgeTo.get(w);
-      N v = e.from;
+      var e = edgeTo.get(w);
+      var v = e.from;
       if (!w.equals(e.to)) {
         throw new RuntimeException("Anomaly in Shortest Path, please report");
       }
@@ -195,7 +195,7 @@ class ShortestPath<N, E> {
 
     private Wrapper(Collection<N> nodes) {
       int i = 0;
-      for (N n : nodes) {
+      for (var n : nodes) {
         iso1.put(n, i);
         iso2.put(i, n);
         i++;
@@ -225,7 +225,7 @@ class ShortestPath<N, E> {
 
     @Override
     public Iterator<N> iterator() {
-      Iterator<Integer> it = x.iterator();
+      var it = x.iterator();
       return new Iterator<>() {
         @Override
         public boolean hasNext() {

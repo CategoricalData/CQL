@@ -79,7 +79,7 @@ class SchExpRawTest {
   /** The outline text of every label in a section, in order. */
   private static List<String> labels(SchExpRaw schema, String section) {
     List<String> ret = new ArrayList<>();
-    for (InteriorLabel<Object> label : schema.raw().get(section)) {
+    for (var label : schema.raw().get(section)) {
       ret.add(label.toString());
     }
     return ret;
@@ -87,7 +87,7 @@ class SchExpRawTest {
 
   /** The source position of the label whose outline text is {@code text}. */
   private static int locOf(SchExpRaw schema, String section, String text) {
-    for (InteriorLabel<Object> label : schema.raw().get(section)) {
+    for (var label : schema.raw().get(section)) {
       if (label.toString().equals(text)) {
         return label.loc;
       }
@@ -144,7 +144,7 @@ class SchExpRawTest {
 
     @Test
     void labelsPointAtTheDeclaredNames() throws ParseException {
-      SchExpRaw schema = parse(PER_ENTITY);
+      var schema = parse(PER_ENTITY);
 
       assertEquals(
           PER_ENTITY.indexOf("entity Visit") + "entity ".length(),
@@ -165,13 +165,13 @@ class SchExpRawTest {
 
     @Test
     void matchesTheSectionedForm() throws ParseException {
-      SchExpRaw perEntity = parse(PER_ENTITY);
-      SchExpRaw sectioned = parse(SECTIONED);
+      var perEntity = parse(PER_ENTITY);
+      var sectioned = parse(SECTIONED);
 
       assertEquals(sectioned.ens, perEntity.ens);
       assertEquals(sectioned.fks, perEntity.fks);
       assertEquals(sectioned.atts, perEntity.atts);
-      for (String section : List.of(ENTITIES, FOREIGN_KEYS, ATTRIBUTES)) {
+      for (var section : List.of(ENTITIES, FOREIGN_KEYS, ATTRIBUTES)) {
         assertEquals(labels(sectioned, section), labels(perEntity, section), section);
       }
     }
@@ -182,7 +182,7 @@ class SchExpRawTest {
 
     @Test
     void indexesBothFormsWithTheSectionedOnesFirst() throws ParseException {
-      SchExpRaw schema = parse(MIXED);
+      var schema = parse(MIXED);
 
       assertEquals(List.of("Visit", "Patient"), labels(schema, ENTITIES));
       assertEquals(List.of("patient : Visit -> Patient"), labels(schema, FOREIGN_KEYS));
@@ -191,7 +191,7 @@ class SchExpRawTest {
 
     @Test
     void keepsEveryDeclarationInTheSchema() throws ParseException {
-      SchExpRaw schema = parse(MIXED);
+      var schema = parse(MIXED);
 
       assertEquals(Set.of("Patient", "Visit"), schema.ens);
       assertEquals(Set.of(new Pair<>("patient", new Pair<>("Visit", "Patient"))), schema.fks);

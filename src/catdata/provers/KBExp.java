@@ -48,7 +48,7 @@ public interface KBExp<C, V> {
       return 0;
     }
     int i = 1;
-    for (KBExp<C, V> x : getArgs()) {
+    for (var x : getArgs()) {
       i += x.size();
     }
     return i + 1;
@@ -58,7 +58,7 @@ public interface KBExp<C, V> {
     if (isVar()) {
       return getVar().equals(v);
     }
-    for (KBExp<C, V> arg : getArgs()) {
+    for (var arg : getArgs()) {
       if (arg.occurs(v)) {
         return true;
       }
@@ -76,10 +76,10 @@ public interface KBExp<C, V> {
     if (isVar()) {
       return;
     }
-    for (KBExp<C, V> e : getArgs()) {
+    for (var e : getArgs()) {
       e.symbols(symbols);
     }
-    Integer i = symbols.get(f());
+    var i = symbols.get(f());
     if (i == null) {
       symbols.put(f(), getArgs().size());
     } else {
@@ -100,7 +100,7 @@ public interface KBExp<C, V> {
     Set<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, KBExp<C, V>>>> ret = new THashSet<>();
 
     int q = 0;
-    for (KBExp<C, V> arg : getArgs()) {
+    for (var arg : getArgs()) {
       List<Integer> p0 = new ArrayList<>(p.size() + 1);
       p0.addAll(p);
       p0.add(q++);
@@ -125,14 +125,14 @@ public interface KBExp<C, V> {
     if (isVar()) {
       return cur.get(getVar());
     }
-    Pair<List<S>, S> p = ctx.get(f());
+    var p = ctx.get(f());
     if (p == null) {
       throw new RuntimeException("Missing symbol " + f() + " in ctx " + ctx);
     }
-    List<S> sorts = p.first;
+    var sorts = p.first;
     int i = 0;
-    for (KBExp<C, V> arg : getArgs()) {
-      S s = sorts.get(i);
+    for (var arg : getArgs()) {
+      var s = sorts.get(i);
       S s0 = arg.type(ctx, cur);
       if (!s.equals(s0)) {
         throw new RuntimeException(
@@ -157,7 +157,7 @@ public interface KBExp<C, V> {
     if (equals(sub)) {
       return true;
     }
-    for (KBExp<C, V> arg : getArgs()) {
+    for (var arg : getArgs()) {
       if (arg.hasAsSubterm(sub)) {
         return true;
       }
@@ -170,11 +170,11 @@ public interface KBExp<C, V> {
       vars.add(getVar());
       return;
     }
-    List<KBExp<C, V>> s = getArgs();
+    var s = getArgs();
     if (s == null) {
       return;
     }
-    for (KBExp<C, V> e : s) {
+    for (var e : s) {
       e.vars(vars);
     }
   }
@@ -198,10 +198,10 @@ public interface KBExp<C, V> {
         pred.get(o).put(this, (new THashSet<>()));
         ret = true;
       }
-      List<T> z = fn.get(this.f()).first;
-      Iterator<T> it = z.iterator();
-      for (KBExp<C, V> arg : getArgs()) {
-        T x = it.next();
+      var z = fn.get(this.f()).first;
+      var it = z.iterator();
+      for (var arg : getArgs()) {
+        var x = it.next();
         ret = arg.allSubExps0(fn, x, pred) | ret;
         ret = pred.get(x).get(arg).add(this) | ret;
       }

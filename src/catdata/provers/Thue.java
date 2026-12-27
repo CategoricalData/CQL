@@ -51,10 +51,10 @@ public class Thue<X> {
 
     public Iterable<Pair<ConsList<X>, ConsList<X>>> allRules() {
       IteratorChain<Pair<ConsList<X>, ConsList<X>>> chain = new IteratorChain<>();
-      for (Set<Pair<ConsList<X>, ConsList<X>>> x : rs.values()) {
+      for (var x : rs.values()) {
         chain.addIterator(x.iterator());
       }
-      for (Set<Pair<ConsList<X>, ConsList<X>>> x : es1.values()) {
+      for (var x : es1.values()) {
         chain.addIterator(x.iterator());
       }
       return new IteratorIterable<>(chain, false);
@@ -66,24 +66,24 @@ public class Thue<X> {
       this.es2 = new THashMap<>();
       this.index = new THashMap<>(xs.size());
 
-      for (X x : xs) {
+      for (var x : xs) {
         this.rs.put(x, new THashSet<>());
         this.es1.put(x, new THashSet<>());
         this.es2.put(x, new THashSet<>());
         this.index.put(x, new THashSet<>());
       }
-      for (Pair<List<X>, List<X>> x : rules) {
+      for (var x : rules) {
         add(ConsList.new0(x.first, false), ConsList.new0(x.second, false));
       }
     }
 
     public void add(ConsList<X> x, ConsList<X> y) {
-      Pair<ConsList<X>, ConsList<X>> p = orient(x, y);
+      var p = orient(x, y);
       add0(p);
     }
 
     public void add(Pair<ConsList<X>, ConsList<X>> z) {
-      Pair<ConsList<X>, ConsList<X>> p = orient(z);
+      var p = orient(z);
       add0(p);
     }
 
@@ -91,21 +91,21 @@ public class Thue<X> {
       if (p.first.isEmpty() && p.second.isEmpty()) {
         return;
       } else if (p.first.size() == p.second.size()) {
-        X x = p.first.get(0);
-        Set<Pair<ConsList<X>, ConsList<X>>> set = es1.get(x);
+        var x = p.first.get(0);
+        var set = es1.get(x);
         set.add(p);
         x = p.second.get(0);
         set = es2.get(x);
         set.add(p);
       } else {
-        X x = p.first.get(0);
-        Set<Pair<ConsList<X>, ConsList<X>>> set = rs.get(x);
+        var x = p.first.get(0);
+        var set = rs.get(x);
         set.add(p);
       }
-      for (X y : p.first.list) {
+      for (var y : p.first.list) {
         index.get(y).add(p);
       }
-      for (X y : p.second.list) {
+      for (var y : p.second.list) {
         index.get(y).add(p);
       }
       // nf_cache.map.clear();
@@ -115,7 +115,7 @@ public class Thue<X> {
     public synchronized void simplify() {
       Set<Pair<ConsList<X>, ConsList<X>>> unmarked =
           new THashSet<>(rs.size() + es1.size() + es2.size());
-      for (Pair<ConsList<X>, ConsList<X>> rule : allRules()) {
+      for (var rule : allRules()) {
         unmarked.add(rule);
       }
       Pair<ConsList<X>, ConsList<X>> lr;
@@ -136,10 +136,10 @@ public class Thue<X> {
         /* */
 
         if (!normal_form(lr.first).equals(lr.first)) {
-          for (X y : lr.first.list) {
+          for (var y : lr.first.list) {
             index.get(y).remove(lr);
           }
-          for (X y : lr.second.list) {
+          for (var y : lr.second.list) {
             index.get(y).remove(lr);
           }
         } else {
@@ -173,10 +173,10 @@ public class Thue<X> {
           Util.anomaly();
         }
       }
-      for (X y : rule.first.list) {
+      for (var y : rule.first.list) {
         index.get(y).remove(rule);
       }
-      for (X y : rule.second.list) {
+      for (var y : rule.second.list) {
         index.get(y).remove(rule);
       }
       // nf_cache.map.clear();
@@ -198,7 +198,7 @@ public class Thue<X> {
     }
 
     public synchronized void addAll(Collection<Pair<ConsList<X>, ConsList<X>>> ce) {
-      for (Pair<ConsList<X>, ConsList<X>> x : ce) {
+      for (var x : ce) {
         add(x);
       }
     }
@@ -219,7 +219,7 @@ public class Thue<X> {
         ConsList<X> rule1,
         ConsList<X> rule2,
         ConsList<X> f0) {
-      List<X> test = e.list.subList(i, i + rule1.size());
+      var test = e.list.subList(i, i + rule1.size());
 
       if (!test.equals(rule1.list)) {
         return false;
@@ -238,10 +238,10 @@ public class Thue<X> {
     private synchronized Optional<Set<ConsList<X>>> close1(Set<ConsList<X>> es, ConsList<X> f0) {
       Set<ConsList<X>> ret = new THashSet<>(es.size());
 
-      for (ConsList<X> e : es) {
+      for (var e : es) {
         int i = 0;
-        for (X x : e.list) {
-          for (Pair<ConsList<X>, ConsList<X>> rule0 : es1.get(x)) {
+        for (var x : e.list) {
+          for (var rule0 : es1.get(x)) {
             if (rule0.first.size() > e.size() - i) {
               continue;
             }
@@ -250,7 +250,7 @@ public class Thue<X> {
               return Optional.empty();
             }
           }
-          for (Pair<ConsList<X>, ConsList<X>> rule0 : es2.get(x)) {
+          for (var rule0 : es2.get(x)) {
             if (rule0.second.size() > e.size() - i) {
               continue;
             }
@@ -268,14 +268,14 @@ public class Thue<X> {
 
     private synchronized boolean close(ConsList<X> e, ConsList<X> f0) {
 
-      Set<ConsList<X>> init = (new THashSet<>());
+      var init = (new THashSet<ConsList<X>>());
       init.add(e);
 
       while (true) {
         if (init.contains(f0)) {
           return true;
         }
-        Optional<Set<ConsList<X>>> next = close1(init, f0);
+        var next = close1(init, f0);
 
         if (next.isEmpty()) {
           return true;
@@ -297,25 +297,25 @@ public class Thue<X> {
       Iterator<Pair<List<X>, List<X>>> uvIt = split(li);
       outer:
       while (uvIt.hasNext()) {
-        Pair<List<X>, List<X>> uv = uvIt.next();
-        List<X> u = uv.first;
-        List<X> v = uv.second;
+        var uv = uvIt.next();
+        var u = uv.first;
+        var v = uv.second;
         if (v.size() > lj.size()) {
           continue;
         }
-        Iterator<X> ljIt = lj.iterator();
-        for (X aV : v) {
+        var ljIt = lj.iterator();
+        for (var aV : v) {
           if (!aV.equals(ljIt.next())) {
             continue outer;
           }
         }
 
-        List<X> w = lj.list.subList(v.size(), lj.size());
+        var w = lj.list.subList(v.size(), lj.size());
 
         ConsList<X> urj = ConsList.new0(u, rj.list);
         ConsList<X> riw = ConsList.new0(ri.list, w);
         if (!almost_joinable(urj, riw)) {
-          Pair<ConsList<X>, ConsList<X>> p = orient(urj, riw);
+          var p = orient(urj, riw);
           ret.add(p);
         }
       }
@@ -338,8 +338,8 @@ public class Thue<X> {
           }
         }
 
-        List<X> u = li.list.subList(0, i);
-        List<X> w = li.list.subList(i + lj.size(), li.size());
+        var u = li.list.subList(0, i);
+        var w = li.list.subList(i + lj.size(), li.size());
 
         ConsList<X> urjw = ConsList.new0(u, rj.list, w);
         // Pair<ConsList<X>, ConsList<X>> xx = new Pair<>(ri, urjw);
@@ -355,16 +355,16 @@ public class Thue<X> {
       // * 4
       Set<Pair<ConsList<X>, ConsList<X>>> unmarked =
           new THashSet<>(rs.size() + es1.size() + es2.size());
-      for (Pair<ConsList<X>, ConsList<X>> rule : allRules()) {
+      for (var rule : allRules()) {
         unmarked.add(rule);
       }
       Pair<ConsList<X>, ConsList<X>> lr;
       while ((lr = getUnmarked(marked, unmarked)) != null) {
         remove(lr);
-        ConsList<X> l0 = normal_form(lr.first);
-        ConsList<X> r0 = normal_form(lr.second);
+        var l0 = normal_form(lr.first);
+        var r0 = normal_form(lr.second);
         if (!almost_joinable(l0, r0)) {
-          Pair<ConsList<X>, ConsList<X>> l0r0 = orient(l0, r0);
+          var l0r0 = orient(l0, r0);
           add(l0r0);
           marked.add(l0r0);
           unmarked.remove(l0r0);
@@ -377,7 +377,7 @@ public class Thue<X> {
     private synchronized Pair<ConsList<X>, ConsList<X>> getUnmarked(
         @SuppressWarnings("unused") Set<Pair<ConsList<X>, ConsList<X>>> marked,
         Iterable<Pair<ConsList<X>, ConsList<X>>> unmarked) {
-      for (Pair<ConsList<X>, ConsList<X>> rule : unmarked) {
+      for (var rule : unmarked) {
         // if (!marked.contains(rule)) {
         return rule;
         // }
@@ -394,19 +394,19 @@ public class Thue<X> {
       // return tt;
       // }
 
-      Iterator<X> it = e.iterator();
+      var it = e.iterator();
       int j = 0;
 
       while (it.hasNext()) {
         int i = j;
         j++;
-        X x = it.next();
+        var x = it.next();
 
-        for (Pair<ConsList<X>, ConsList<X>> rule : rs.get(x)) {
+        for (var rule : rs.get(x)) {
           if (rule.first.size() > e.size() - i) {
             continue;
           }
-          ConsList<X> test = e.subList(i, i + rule.first.size(), false);
+          var test = e.subList(i, i + rule.first.size(), false);
           if (!test.equals(rule.first)) {
             continue;
           }
@@ -416,7 +416,7 @@ public class Thue<X> {
           add(ret2, i, rule.second.list);
           ConsList<X> ret = ConsList.new0(ret2, false);
           if (!e.equals(ret)) {
-            ConsList<X> z = normal_form(ret);
+            var z = normal_form(ret);
             return z;
           }
           return e;
@@ -437,8 +437,8 @@ public class Thue<X> {
     }
 
     private synchronized boolean almost_joinable(ConsList<X> urj, ConsList<X> riw) {
-      ConsList<X> e0 = normal_form(urj);
-      ConsList<X> f0 = normal_form(riw);
+      var e0 = normal_form(urj);
+      var f0 = normal_form(riw);
       if (e0.size() != f0.size()) {
         return false;
       }
@@ -466,7 +466,7 @@ public class Thue<X> {
         todo.add(new Quad<>(rule1.first, rule1.second, rule2.first, rule2.second));
         //
       }
-      for (Quad<ConsList<X>, ConsList<X>, ConsList<X>, ConsList<X>> rule : todo) {
+      for (var rule : todo) {
         addCP1(rule.first, rule.second, rule.third, rule.fourth, ret);
         addCP2(rule.first, rule.second, rule.third, rule.fourth, ret);
       }
@@ -476,9 +476,9 @@ public class Thue<X> {
 
       Set<Pair<ConsList<X>, ConsList<X>>> ret = new THashSet<>();
 
-      for (Pair<ConsList<X>, ConsList<X>> rule1 : allRules()) {
-        for (X x : rule1.first.list) {
-          for (Pair<ConsList<X>, ConsList<X>> rule2 : index.get(x)) {
+      for (var rule1 : allRules()) {
+        for (var x : rule1.first.list) {
+          for (var rule2 : index.get(x)) {
             if (rule1.first.size() == rule1.second.size()
                 && rule2.first.size() == rule2.second.size()) {
               continue;
@@ -486,8 +486,8 @@ public class Thue<X> {
             cp_h(ret, rule1, rule2);
           }
         }
-        for (X x : rule1.second.list) {
-          for (Pair<ConsList<X>, ConsList<X>> rule2 : index.get(x)) {
+        for (var x : rule1.second.list) {
+          for (var rule2 : index.get(x)) {
             if (rule1.first.size() == rule1.second.size()
                 && rule2.first.size() == rule2.second.size()) {
               continue;
@@ -502,13 +502,13 @@ public class Thue<X> {
 
     public int size() {
       int i = 0;
-      for (Set<Pair<ConsList<X>, ConsList<X>>> x : rs.values()) {
+      for (var x : rs.values()) {
         i += x.size();
       }
-      for (Set<Pair<ConsList<X>, ConsList<X>>> x : es1.values()) {
+      for (var x : es1.values()) {
         i += x.size();
       }
-      for (Set<Pair<ConsList<X>, ConsList<X>>> x : es2.values()) {
+      for (var x : es2.values()) {
         i += x.size();
       }
       return i;
@@ -595,7 +595,7 @@ public class Thue<X> {
 
     //    check_oriented(rules.allRules());
     rules.normalize();
-    Collection<Pair<ConsList<X>, ConsList<X>>> ce = rules.cp();
+    var ce = rules.cp();
     // System.out.println("+++++");
 
     // System.out.println(Util.sep(ce, "\n"));
@@ -631,9 +631,9 @@ public class Thue<X> {
 
   @Override
   public String toString() {
-    String z = "";
+    var z = "";
 
-    for (X xx : rules.xs()) {
+    for (var xx : rules.xs()) {
       if (rules.rs.get(xx).isEmpty()) {
         continue;
       }
@@ -641,8 +641,8 @@ public class Thue<X> {
           rules.rs.get(xx).stream()
               .map(
                   x -> {
-                    String s1 = Util.sep(x.first.list, ".");
-                    String s2 = Util.sep(x.second.list, ".");
+                    var s1 = Util.sep(x.first.list, ".");
+                    var s2 = Util.sep(x.second.list, ".");
                     if (x.first.size() == x.second.size()) {
                       return Util.anomaly();
                     }
@@ -652,7 +652,7 @@ public class Thue<X> {
       z += Util.sep(ret, "\n") + "\n";
     }
 
-    for (X xx : rules.xs()) {
+    for (var xx : rules.xs()) {
       if (rules.es1.get(xx).isEmpty()) {
         continue;
       }
@@ -660,8 +660,8 @@ public class Thue<X> {
           rules.es1.get(xx).stream()
               .map(
                   x -> {
-                    String s1 = Util.sep(x.first.list, ".");
-                    String s2 = Util.sep(x.second.list, ".");
+                    var s1 = Util.sep(x.first.list, ".");
+                    var s2 = Util.sep(x.second.list, ".");
                     if (x.first.size() == x.second.size()) {
                       return s1 + " = " + s2;
                     }
@@ -671,7 +671,7 @@ public class Thue<X> {
       z += Util.sep(ret, "\n") + "\n";
     }
 
-    for (X xx : rules.xs()) {
+    for (var xx : rules.xs()) {
       if (rules.es2.get(xx).isEmpty()) {
         continue;
       }
@@ -679,8 +679,8 @@ public class Thue<X> {
           rules.es2.get(xx).stream()
               .map(
                   x -> {
-                    String s1 = Util.sep(x.first.list, ".");
-                    String s2 = Util.sep(x.second.list, ".");
+                    var s1 = Util.sep(x.first.list, ".");
+                    var s2 = Util.sep(x.second.list, ".");
                     if (x.first.size() == x.second.size()) {
                       return s1 + " = " + s2;
                     }

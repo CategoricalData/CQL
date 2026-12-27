@@ -76,7 +76,7 @@ class SchExpTinkerpopTest {
     assertEquals(new SchExpTinkerpop().hashCode(), new SchExpTinkerpop().hashCode());
     assertNotEquals(new SchExpTinkerpop(), null);
     assertNotEquals(new SchExpTinkerpop(), "tinkerpop");
-    EdsExpTinkerpop e = new EdsExpTinkerpop();
+    var e = new EdsExpTinkerpop();
     assertEquals(e, e);
     assertEquals(e, new EdsExpTinkerpop());
     assertEquals(e.hashCode(), new EdsExpTinkerpop().hashCode());
@@ -86,18 +86,18 @@ class SchExpTinkerpopTest {
 
   @Test
   void schemaResolvesToItself() {
-    SchExpTinkerpop s = new SchExpTinkerpop();
+    var s = new SchExpTinkerpop();
     assertSame(s, s.resolve(new CqlTyping(), null));
   }
 
   @Test
   @SuppressWarnings("unchecked")
   void bothAcceptAVisitor() {
-    SchExpTinkerpop s = new SchExpTinkerpop();
+    var s = new SchExpTinkerpop();
     SchExpVisitor<String, Unit, RuntimeException> v = mock(SchExpVisitor.class);
     when(v.visit(Unit.unit, s)).thenReturn("schema");
     assertEquals("schema", s.accept(Unit.unit, v));
-    EdsExpTinkerpop e = new EdsExpTinkerpop();
+    var e = new EdsExpTinkerpop();
     EdsExpVisitor<String, Unit, RuntimeException> w = mock(EdsExpVisitor.class);
     when(w.visit(Unit.unit, e)).thenReturn("constraints");
     assertEquals("constraints", e.accept(Unit.unit, w));

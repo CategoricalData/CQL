@@ -75,8 +75,8 @@ public final class InstExpDelta<Gen, Sk, X, Y>
 
   @Override
   public synchronized SchExp type(CqlTyping G) {
-    SchExp t0 = I.type(G);
-    Pair<SchExp, SchExp> t1 = F.type(G);
+    var t0 = I.type(G);
+    var t1 = F.type(G);
 
     if (!G.eq(t1.second, t0)) {
       throw new RuntimeException(
@@ -99,8 +99,8 @@ public final class InstExpDelta<Gen, Sk, X, Y>
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Pair<String, X>, Y, Pair<String, X>, Y>
       eval0(CqlEnv env, boolean isC) {
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> f = F.eval(env, isC);
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
+    var f = F.eval(env, isC);
+    var i = I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }

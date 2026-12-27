@@ -173,7 +173,7 @@ class QueryTest {
   /** The path v.fks[0].fks[1]..., as it appears in a foreign key clause. */
   private static Term<Void, String, Void, Fk, Void, String, Void> path(String v, Fk... fks) {
     Term<Void, String, Void, Fk, Void, String, Void> t = Term.Gen(v);
-    for (Fk f : fks) {
+    for (var f : fks) {
       t = Term.Fk(f, t);
     }
     return t;
@@ -360,7 +360,7 @@ class QueryTest {
 
     @Test
     void buildsOneFrozenBlockPerTargetEntity() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = peopleQuery();
+      var q = peopleQuery();
       assertEquals(Set.of(PERSON, UNIT), new HashSet<>(q.ens.keySet()));
       assertEquals(Map.of("e", EMP), q.ens.get(PERSON).gens);
       assertEquals(Map.of("d", DEPT), q.ens.get(UNIT).gens);
@@ -368,7 +368,7 @@ class QueryTest {
 
     @Test
     void buildsOneSingletonBlockPerSourceType() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       assertEquals(new HashSet<>(Fixtures.SRC.typeSide.tys), new HashSet<>(q.tys.keySet()));
       assertEquals(Map.of("_y_", TY), q.tys.get(TY).sks);
       assertTrue(q.tys.get(TY).gens.isEmpty());
@@ -376,7 +376,7 @@ class QueryTest {
 
     @Test
     void typeSortedFromVariablesBecomeSkolems() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).andType("x"))
               .attribute(OUT, sk("x"))
@@ -388,7 +388,7 @@ class QueryTest {
     @Test
     void foreignKeyTransformsRunFromTheTargetBlockToTheSourceBlock() {
       // A foreign key Person -> Unit becomes a transform from the Unit block to the Person block.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = peopleQuery();
+      var q = peopleQuery();
       var t = q.fks.get(EMPLOYER);
       assertSame(q.ens.get(UNIT), t.src());
       assertSame(q.ens.get(PERSON), t.dst());
@@ -397,7 +397,7 @@ class QueryTest {
 
     @Test
     void foreignKeyTransformsMapTypeSortedVariables() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           peopleBuilder()
               .entity(UNIT, from("d", DEPT).andType("x"))
               .foreignKeySkolem(EMPLOYER, "x", att(NAME, gen("e")))
@@ -407,7 +407,7 @@ class QueryTest {
 
     @Test
     void recordsThePerForeignKeyOptions() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = peopleQuery();
+      var q = peopleQuery();
       assertSame(ops(), q.doNotValidate.get(EMPLOYER));
     }
   }
@@ -422,49 +422,49 @@ class QueryTest {
     @Test
     void rejectsAMissingBlock() {
       // Blocks are checked before return and foreign key clauses, so none are needed here.
-      Builder b = new Builder().entity(PERSON, from("e", EMP));
+      var b = new Builder().entity(PERSON, from("e", EMP));
       assertEquals("no query for Unit", failure(b, Fixtures.PEOPLE).getMessage());
     }
 
     @Test
     void rejectsABlockForAnUnknownEntity() {
-      Builder b = rowBuilder().entity("Ghost", from("e", EMP));
-      String msg = failure(b, Fixtures.ROWS).getMessage();
+      var b = rowBuilder().entity("Ghost", from("e", EMP));
+      var msg = failure(b, Fixtures.ROWS).getMessage();
       assertTrue(
           msg.startsWith("there is a query for Ghost, which is not an entity in the target"), msg);
     }
 
     @Test
     void rejectsAMissingReturnClause() {
-      Builder b = new Builder().entity(ROW, from("e", EMP));
-      String msg = failure(b, Fixtures.ROWS).getMessage();
+      var b = new Builder().entity(ROW, from("e", EMP));
+      var msg = failure(b, Fixtures.ROWS).getMessage();
       assertTrue(msg.startsWith("no return clause for attribute"), msg);
       assertTrue(msg.endsWith("at entity Row"), msg);
     }
 
     @Test
     void rejectsAReturnClauseForAnUnknownAttribute() {
-      Builder b = rowBuilder().attribute(Att.Att(ROW, "ghost"), att(NAME, gen("e")));
-      String msg = failure(b, Fixtures.ROWS).getMessage();
+      var b = rowBuilder().attribute(Att.Att(ROW, "ghost"), att(NAME, gen("e")));
+      var msg = failure(b, Fixtures.ROWS).getMessage();
       assertTrue(msg.startsWith("there is an attributes clause for"), msg);
     }
 
     @Test
     void rejectsAMissingForeignKeyClause() {
-      Builder b =
+      var b =
           new Builder()
               .entity(PERSON, from("e", EMP))
               .entity(UNIT, from("d", DEPT))
               .attribute(PNAME, att(NAME, gen("e")))
               .attribute(UNAME, att(LABEL, gen("d")));
-      String msg = failure(b, Fixtures.PEOPLE).getMessage();
+      var msg = failure(b, Fixtures.PEOPLE).getMessage();
       assertTrue(msg.startsWith("no transform for foreign key"), msg);
     }
 
     @Test
     void rejectsAForeignKeyClauseForAnUnknownForeignKey() {
-      Builder b = peopleBuilder().foreignKey(Fk.Fk(PERSON, "ghost"), "d", path("e", WORKS_IN));
-      String msg = failure(b, Fixtures.PEOPLE).getMessage();
+      var b = peopleBuilder().foreignKey(Fk.Fk(PERSON, "ghost"), "d", path("e", WORKS_IN));
+      var msg = failure(b, Fixtures.PEOPLE).getMessage();
       assertTrue(msg.startsWith("there is a transform for"), msg);
     }
   }
@@ -474,7 +474,7 @@ class QueryTest {
 
     @Test
     void namesTheEntityWhoseBlockFailsToBuild() {
-      Builder b = new Builder().entity(ROW, from("e", "Nowhere")).attribute(OUT, str("x"));
+      var b = new Builder().entity(ROW, from("e", "Nowhere")).attribute(OUT, str("x"));
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> b.build(Fixtures.SRC, Fixtures.ROWS));
       assertTrue(e.getMessage().startsWith("In block for entity Row, "), e.getMessage());
@@ -482,7 +482,7 @@ class QueryTest {
 
     @Test
     void namesTheForeignKeyWhoseTransformFailsToBuild() {
-      Builder b = peopleBuilder().foreignKey(EMPLOYER, "d", path("nope"));
+      var b = peopleBuilder().foreignKey(EMPLOYER, "d", path("nope"));
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> b.build(Fixtures.SRC, Fixtures.PEOPLE));
       assertTrue(
@@ -494,7 +494,7 @@ class QueryTest {
       // Unit requires d.label = "rd", but nothing in the Person block implies e.worksIn.label =
       // "rd",
       // so d -> e.worksIn is not a morphism of the frozen instances.
-      Builder b =
+      var b =
           peopleBuilder().entity(UNIT, from("d", DEPT).where(att(LABEL, gen("d")), str("rd")));
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> b.build(Fixtures.SRC, Fixtures.PEOPLE));
@@ -504,7 +504,7 @@ class QueryTest {
 
     @Test
     void acceptsTheForeignKeyClauseOnceTheSourceBlockImpliesTheEquation() {
-      Builder b =
+      var b =
           peopleBuilder()
               .entity(UNIT, from("d", DEPT).where(att(LABEL, gen("d")), str("rd")))
               .entity(PERSON, from("e", EMP).where(att(LABEL, fk(WORKS_IN, gen("e"))), str("rd")));
@@ -513,7 +513,7 @@ class QueryTest {
 
     @Test
     void dontValidateUnsafeSkipsTheEquationCheck() {
-      Builder b =
+      var b =
           peopleBuilder()
               .entity(UNIT, from("d", DEPT).where(att(LABEL, gen("d")), str("rd")))
               .options(unvalidated());
@@ -532,7 +532,7 @@ class QueryTest {
 
     @Test
     void acceptsAnAttributeEquationThatTheWhereClauseImplies() {
-      Builder b = rowBuilder().entity(ROW, from("e", EMP).where(att(NAME, gen("e")), str("k")));
+      var b = rowBuilder().entity(ROW, from("e", EMP).where(att(NAME, gen("e")), str("k")));
       assertDoesNotThrow(() -> b.build(Fixtures.SRC, Fixtures.CONSTANT_ROWS));
     }
 
@@ -542,7 +542,7 @@ class QueryTest {
           assertThrows(
               RuntimeException.class,
               () -> rowBuilder().build(Fixtures.SRC, Fixtures.CONSTANT_ROWS));
-      String msg = e.getMessage();
+      var msg = e.getMessage();
       assertTrue(msg.startsWith("Target equation "), msg);
       assertTrue(msg.contains(" not respected: transforms to e.name = "), msg);
       assertTrue(msg.contains("which is not provable in the sub-query for Row"), msg);
@@ -554,13 +554,13 @@ class QueryTest {
           assertThrows(
               RuntimeException.class,
               () -> rowBuilder().build(Fixtures.SRC, Fixtures.NON_NULL_ROWS));
-      String msg = e.getMessage();
+      var msg = e.getMessage();
       assertTrue(msg.contains("transforms to isNull(e.name) = "), msg);
     }
 
     @Test
     void anAttributeEquationOverAnAggregateIsAnAnomaly() {
-      Builder b =
+      var b =
           new Builder()
               .entity(ROW, from("e", EMP).where(att(NAME, gen("e")), str("k")))
               .aggregate(OUT, agg());
@@ -578,7 +578,7 @@ class QueryTest {
 
     @Test
     void acceptsAPathEquationThatTheWhereClauseImplies() {
-      Builder b =
+      var b =
           paired()
               .entity(
                   PERSON, from("e", EMP).and("d2", DEPT).where(fk(WORKS_IN, gen("e")), gen("d2")));
@@ -589,7 +589,7 @@ class QueryTest {
     void rejectsAPathEquationThatTheForeignKeyClausesDoNotRespect() {
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> paired().build(Fixtures.SRC, Fixtures.PAIRED));
-      String msg = e.getMessage();
+      var msg = e.getMessage();
       assertTrue(msg.startsWith("Target equation "), msg);
       assertTrue(msg.endsWith("which is not provable in the sub-query for Person"), msg);
     }
@@ -604,7 +604,7 @@ class QueryTest {
 
     @Test
     void removesAnEntityVariableEqualToAPath() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(gen("d"), fk(WORKS_IN, gen("e"))))
               .attribute(OUT, att(LABEL, gen("d")))
@@ -616,7 +616,7 @@ class QueryTest {
 
     @Test
     void removesATypeVariableEqualToATerm() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).andType("x").where(sk("x"), att(NAME, gen("e"))))
               .attribute(OUT, sk("x"))
@@ -627,7 +627,7 @@ class QueryTest {
 
     @Test
     void keepsTheVariablesWhenQueryRemoveRedundancyIsOff() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(gen("d"), fk(WORKS_IN, gen("e"))))
               .attribute(OUT, att(LABEL, gen("d")))
@@ -638,7 +638,7 @@ class QueryTest {
 
     @Test
     void cannotRemoveVariablesFromAQueryWithAggregates() {
-      Builder b =
+      var b =
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(gen("d"), fk(WORKS_IN, gen("e"))))
               .aggregate(OUT, agg());
@@ -673,7 +673,7 @@ class QueryTest {
 
     @Test
     void fksAndAttsOfWhereCollectsEverySymbolInTheWhereClauses() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(
                   ROW,
@@ -683,14 +683,14 @@ class QueryTest {
                       .where(att(NAME, gen("e")), att(LABEL, gen("d"))))
               .attribute(OUT, att(NAME, gen("e")))
               .build(Fixtures.SRC, Fixtures.ROWS);
-      Pair<Collection<Fk>, Collection<Att>> p = q.fksAndAttsOfWhere();
+      var p = q.fksAndAttsOfWhere();
       assertEquals(Set.of(WORKS_IN), new HashSet<>(p.first));
       assertEquals(Set.of(NAME, LABEL), new HashSet<>(p.second));
     }
 
     @Test
     void fksAndAttsOfWhereIgnoresTheReturnClauses() {
-      Pair<Collection<Fk>, Collection<Att>> p = rowQuery().fksAndAttsOfWhere();
+      var p = rowQuery().fksAndAttsOfWhere();
       assertTrue(p.first.isEmpty());
       assertTrue(p.second.isEmpty());
     }
@@ -701,7 +701,7 @@ class QueryTest {
 
     @Test
     void rendersEachBlock() {
-      String s = rowQuery().toString();
+      var s = rowQuery().toString();
       assertTrue(s.startsWith("entity Row -> {"), s);
       assertTrue(s.contains("e:Employee"), s);
       assertTrue(s.contains("attributes"), s);
@@ -711,7 +711,7 @@ class QueryTest {
 
     @Test
     void rendersForeignKeyClauses() {
-      String s = peopleQuery().toString();
+      var s = peopleQuery().toString();
       assertTrue(s.contains("entity Person"), s);
       assertTrue(s.contains("entity Unit"), s);
       assertTrue(s.contains("foreign_keys"), s);
@@ -720,7 +720,7 @@ class QueryTest {
 
     @Test
     void rendersAggregates() {
-      String s = aggQuery().toString();
+      var s = aggQuery().toString();
       assertTrue(s.contains("aggregate"), s);
       assertTrue(s.contains("lambda a b. a"), s);
     }
@@ -731,22 +731,22 @@ class QueryTest {
 
     @Test
     void isReflexive() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = peopleQuery();
+      var q = peopleQuery();
       assertTrue(q.equals(q));
     }
 
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void rejectsNullAndForeignTypes() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       assertFalse(q.equals(null));
       assertFalse(q.equals("not a query"));
     }
 
     @Test
     void identicalQueriesWithoutForeignKeysAreEqualOnceHashed() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> a = hashed(rowQuery());
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> b = hashed(rowQuery());
+      var a = hashed(rowQuery());
+      var b = hashed(rowQuery());
       assertEquals(a.hashCode(), b.hashCode());
       assertEquals(a, b);
     }
@@ -756,16 +756,16 @@ class QueryTest {
       // Instance.equals compares the lazily built collage field without building it first, and a
       // block with no where clause never builds it during construction. THashMap.equals calls
       // equals on the argument's values, so it is the argument's collage that is dereferenced.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> a = hashed(rowQuery());
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> b = rowQuery();
+      var a = hashed(rowQuery());
+      var b = rowQuery();
       assertThrows(NullPointerException.class, () -> a.equals(b));
     }
 
     @Test
     void identicalQueriesAreUnequalWhenOnlyTheArgumentIsHashed() {
       // The argument's collage exists but the receiver's is still null, so the blocks disagree.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> a = rowQuery();
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> b = hashed(rowQuery());
+      var a = rowQuery();
+      var b = hashed(rowQuery());
       assertFalse(a.equals(b));
       a.hashCode();
       assertTrue(a.equals(b));
@@ -773,7 +773,7 @@ class QueryTest {
 
     @Test
     void distinguishesOnTheReturnClauses() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> other =
+      var other =
           new Builder()
               .entity(ROW, from("e", EMP))
               .attribute(OUT, str("x"))
@@ -783,14 +783,14 @@ class QueryTest {
 
     @Test
     void distinguishesOnTheTargetSchema() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> other =
+      var other =
           rowBuilder().entity(BLANK, fromNothing()).build(Fixtures.SRC, Fixtures.BLANKS);
       assertNotEquals(hashed(rowQuery()), hashed(other));
     }
 
     @Test
     void distinguishesOnTheBlocks() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> other =
+      var other =
           rowBuilder()
               .entity(ROW, from("e", EMP).where(att(NAME, gen("e")), str("x")))
               .build(Fixtures.SRC, Fixtures.ROWS);
@@ -823,12 +823,12 @@ class QueryTest {
 
     @Test
     void toSqlRendersTheWhereClause() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(fk(WORKS_IN, gen("e")), gen("d")))
               .attribute(OUT, att(NAME, gen("e")))
               .build(Fixtures.SRC, Fixtures.ROWS);
-      String sql = q.toSQL("", false).get(ROW);
+      var sql = q.toSQL("", false).get(ROW);
       assertTrue(
           sql.startsWith(
               " select e.rowid as e, d.rowid as d from Employee as e, Department as d where "),
@@ -838,7 +838,7 @@ class QueryTest {
 
     @Test
     void toSqlReportsAnEmptyFromClause() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, fromNothing())
               .attribute(OUT, str("x"))
@@ -850,9 +850,9 @@ class QueryTest {
     void toSqlIsComputedOnceAndIgnoresLaterArguments() {
       // The result is cached in a field on the first call; tick and truncate are not part of the
       // cache key, so a second call with different arguments returns the first call's SQL.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
-      Map<String, String> first = q.toSQL("`", false);
-      Map<String, String> second = q.toSQL("\"", true);
+      var q = rowQuery();
+      var first = q.toSQL("`", false);
+      var second = q.toSQL("\"", true);
       assertSame(first, second);
       assertTrue(second.get(ROW).contains("`Employee`"), second.get(ROW));
     }
@@ -864,11 +864,11 @@ class QueryTest {
 
     @Test
     void toSql2RendersTheWhereClause() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           rowBuilder()
               .entity(ROW, from("e", EMP).where(att(NAME, gen("e")), str("x")))
               .build(Fixtures.SRC, Fixtures.ROWS);
-      String sql = q.toSQL2().get(ROW);
+      var sql = q.toSQL2().get(ROW);
       assertTrue(sql.startsWith("\nselect e.name as out\nfrom Employee as e\n\t where "), sql);
     }
 
@@ -876,16 +876,16 @@ class QueryTest {
     void toSql2StopsAtTheFirstEntityWithAnEmptyFromClause() {
       // Entities are visited alphabetically and the loop returns as soon as it meets an empty from
       // clause, so Row, which sorts after Blank, is missing from the result.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           rowBuilder().entity(BLANK, fromNothing()).build(Fixtures.SRC, Fixtures.BLANKS);
       assertEquals(Map.of(BLANK, EMPTY_FROM), q.toSQL2());
     }
 
     @Test
     void toSql2IsRecomputedOnEachCall() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
-      Map<String, String> first = q.toSQL2();
-      Map<String, String> second = q.toSQL2();
+      var q = rowQuery();
+      var first = q.toSQL2();
+      var second = q.toSQL2();
       assertNotSame(first, second, "toSQL2 does not cache");
       assertEquals(first, second);
     }
@@ -896,14 +896,14 @@ class QueryTest {
 
     @Test
     void exposesEveryAttributeOfEveryFromVariable() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(fk(WORKS_IN, gen("e")), gen("d")))
               .attribute(OUT, att(NAME, gen("e")))
               .build(Fixtures.SRC, Fixtures.ROWS);
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> s = Query.makeSelect(ops(), q);
-      Att eName = Att.Att(ROW, "e_name");
-      Att dLabel = Att.Att(ROW, "d_label");
+      var s = Query.makeSelect(ops(), q);
+      var eName = Att.Att(ROW, "e_name");
+      var dLabel = Att.Att(ROW, "d_label");
       assertEquals(Set.of(eName, dLabel), s.dst.atts.keySet());
       assertEquals(new Pair<>(ROW, TY), s.dst.atts.get(eName));
       assertEquals(att(NAME, gen("e")), s.atts.get(eName).l);
@@ -912,19 +912,19 @@ class QueryTest {
 
     @Test
     void keepsTheFromAndWhereClauses() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).and("d", DEPT).where(fk(WORKS_IN, gen("e")), gen("d")))
               .attribute(OUT, att(NAME, gen("e")))
               .build(Fixtures.SRC, Fixtures.ROWS);
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> s = Query.makeSelect(ops(), q);
+      var s = Query.makeSelect(ops(), q);
       assertEquals(q.ens.get(ROW).gens, s.ens.get(ROW).gens);
       assertEquals(q.ens.get(ROW).eqs, s.ens.get(ROW).eqs);
     }
 
     @Test
     void dropsTheForeignKeys() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> s =
+      var s =
           Query.makeSelect(ops(), Query.id(ops(), Fixtures.SRC, Fixtures.SRC));
       assertEquals(Set.of(EMP, DEPT, CO), s.dst.ens);
       assertTrue(s.dst.fks.isEmpty(), "the select-star schema has no foreign keys");
@@ -942,7 +942,7 @@ class QueryTest {
 
     @Test
     void leavesAFlatQueryAlone() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u = rowQuery().unnest();
+      var u = rowQuery().unnest();
       assertEquals(Map.of("e", EMP), u.ens.get(ROW).gens);
       assertTrue(u.ens.get(ROW).eqs.isEmpty());
       assertEquals(att(NAME, gen("e")), u.atts.get(OUT).l);
@@ -950,13 +950,13 @@ class QueryTest {
 
     @Test
     void returnsANewQuery() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       assertNotSame(q, q.unnest());
     }
 
     @Test
     void unfoldsAnAttributeOfAForeignKeyInAReturnClause() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var u =
           new Builder()
               .entity(ROW, from("e", EMP))
               .attribute(OUT, att(LABEL, fk(WORKS_IN, gen("e"))))
@@ -969,7 +969,7 @@ class QueryTest {
 
     @Test
     void unfoldsAWhereClauseOneStepAtATime() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var u =
           rowBuilder()
               .entity(
                   ROW,
@@ -991,9 +991,9 @@ class QueryTest {
       // A return clause is matched only at its root, so e.worksIn.partOf.title, whose root is
       // three applications deep, is left as it is. The where clause, by contrast, is searched
       // through every subterm (see unfoldsAWhereClauseOneStepAtATime).
-      Term<String, String, Sym, Fk, Att, String, String> deep =
+      var deep =
           att(TITLE, fk(PART_OF, fk(WORKS_IN, gen("e"))));
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var u =
           new Builder()
               .entity(ROW, from("e", EMP))
               .attribute(OUT, deep)
@@ -1006,7 +1006,7 @@ class QueryTest {
     @Test
     void unfoldsAForeignKeyClauseAndRewritesItsImage() {
       // Person: from e:Employee; Unit: from c:Company; employer: c -> e.worksIn.partOf.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var u =
           new Builder()
               .entity(PERSON, from("e", EMP))
               .entity(UNIT, from("c", CO))
@@ -1026,8 +1026,8 @@ class QueryTest {
       // Unfolding d.partOf in the Unit block adds a variable unfold0 that the employer clause must
       // also map; its image e.worksIn.partOf is itself nested, so the Person block is unfolded
       // next. The reflexive where clause becomes unfold0.title = unfold0.title and is dropped.
-      Term<String, String, Sym, Fk, Att, String, String> title = att(TITLE, fk(PART_OF, gen("d")));
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var title = att(TITLE, fk(PART_OF, gen("d")));
+      var u =
           peopleBuilder()
               .entity(UNIT, from("d", DEPT).where(title, title))
               .build(Fixtures.SRC, Fixtures.PEOPLE)
@@ -1043,7 +1043,7 @@ class QueryTest {
 
     @Test
     void keepsTypeSortedFromVariables() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var u =
           new Builder()
               .entity(ROW, from("e", EMP).andType("x"))
               .attribute(OUT, sk("x"))
@@ -1055,7 +1055,7 @@ class QueryTest {
 
     @Test
     void keepsTheImagesOfTypeSortedVariablesUnderForeignKeys() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> u =
+      var u =
           peopleBuilder()
               .entity(UNIT, from("d", DEPT).andType("x"))
               .foreignKeySkolem(EMPLOYER, "x", att(NAME, gen("e")))
@@ -1074,7 +1074,7 @@ class QueryTest {
     void rejectsAggregatesInABlockWhoseWhereClauseNeedsUnfolding() {
       // The where clause is searched before the return clauses, so the nested path is found first
       // and the aggregate is only noticed while rewriting, with a different message.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).where(att(LABEL, fk(WORKS_IN, gen("e"))), str("x")))
               .aggregate(OUT, agg())
@@ -1088,7 +1088,7 @@ class QueryTest {
       // Step: from n:Node; next: n -> n.parent.parent. Unfolding n.parent in the Step block adds a
       // variable that next must also map, and since next is a loop its image is again a path of
       // length two, so every round recreates the pattern it removed.
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(STEP, from("n", NODE))
               .foreignKey(NEXT, "n", path("n", PARENT, PARENT))
@@ -1149,7 +1149,7 @@ class QueryTest {
     void freezeAggFreezesNothingOnceALambdaVariableOccurs() {
       // The loop returns the original term as soon as it meets a or b, so x is not frozen even
       // though it is neither a lambda variable nor a parameter.
-      Term<String, String, Sym, Fk, Att, String, String> t = pair(v("a"), v("x"));
+      var t = pair(v("a"), v("x"));
       assertEquals(t, Query.freezeAgg(t, Set.of(), "a", "b"));
     }
   }
@@ -1159,8 +1159,8 @@ class QueryTest {
 
     @Test
     void toFrozenExtendsTheBlockWithTheLocalFromAndWhere() {
-      Frozen<String, String, Sym, Fk, Att> block = rowQuery().ens.get(ROW);
-      Frozen<String, String, Sym, Fk, Att> f = agg().toFrozen(Fixtures.SRC, ops(), block);
+      var block = rowQuery().ens.get(ROW);
+      var f = agg().toFrozen(Fixtures.SRC, ops(), block);
       assertEquals(Map.of("e", EMP, "d", DEPT), f.gens);
       assertEquals(Set.of(eq(gen("d"), fk(WORKS_IN, gen("e")))), f.eqs);
       assertEquals(List.of("e", "d"), f.order);
@@ -1168,7 +1168,7 @@ class QueryTest {
 
     @Test
     void toFrozenDoesNotChangeTheBlock() {
-      Frozen<String, String, Sym, Fk, Att> block = rowQuery().ens.get(ROW);
+      var block = rowQuery().ens.get(ROW);
       agg().toFrozen(Fixtures.SRC, ops(), block);
       assertEquals(Map.of("e", EMP), block.gens);
       assertTrue(block.eqs.isEmpty());
@@ -1176,7 +1176,7 @@ class QueryTest {
 
     @Test
     void rendersEveryClause() {
-      String s = agg().toString();
+      var s = agg().toString();
       assertTrue(s.startsWith("from d:Department\n\twhere d=e.worksIn\n\treturn d.label"), s);
       assertTrue(s.contains("\n\taggregate "), s);
       assertTrue(s.endsWith("\n\tlambda a b. a"), s);
@@ -1191,7 +1191,7 @@ class QueryTest {
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void equalsIsReflexiveAndRejectsNullAndForeignTypes() {
-      Agg<String, String, Sym, Fk, Att> a = agg();
+      var a = agg();
       assertTrue(a.equals(a));
       assertFalse(a.equals(null));
       assertFalse(a.equals("not an aggregate"));
@@ -1207,7 +1207,7 @@ class QueryTest {
 
     @Test
     void distinguishesOnEveryField() {
-      Agg<String, String, Sym, Fk, Att> a = agg();
+      var a = agg();
       List<Agg<String, String, Sym, Fk, Att>> others =
           List.of(
               new Agg<>(str("x"), a.op, a.lgens, a.leqs, a.ret, a.ctx),
@@ -1216,7 +1216,7 @@ class QueryTest {
               new Agg<>(a.zero, a.op, a.lgens, Set.of(), a.ret, a.ctx),
               new Agg<>(a.zero, a.op, a.lgens, a.leqs, att(NAME, gen("e")), a.ctx),
               new Agg<>(a.zero, a.op, a.lgens, a.leqs, a.ret, new Pair<>("b", "a")));
-      for (Agg<String, String, Sym, Fk, Att> other : others) {
+      for (var other : others) {
         assertNotEquals(a, other);
         assertNotEquals(other, a);
       }
@@ -1224,7 +1224,7 @@ class QueryTest {
 
     @Test
     void distinguishesANullFieldFromAPresentOne() {
-      Agg<String, String, Sym, Fk, Att> a = agg();
+      var a = agg();
       List<Agg<String, String, Sym, Fk, Att>> others =
           List.of(
               new Agg<>(null, a.op, a.lgens, a.leqs, a.ret, a.ctx),
@@ -1233,7 +1233,7 @@ class QueryTest {
               new Agg<>(a.zero, a.op, a.lgens, null, a.ret, a.ctx),
               new Agg<>(a.zero, a.op, a.lgens, a.leqs, null, a.ctx),
               new Agg<>(a.zero, a.op, a.lgens, a.leqs, a.ret, null));
-      for (Agg<String, String, Sym, Fk, Att> other : others) {
+      for (var other : others) {
         assertNotEquals(a, other);
         assertNotEquals(other, a);
       }
@@ -1245,7 +1245,7 @@ class QueryTest {
 
     @Test
     void attMapsTheTypeBlockToTheReturnClause() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       var t = q.att(OUT);
       assertSame(q.tys.get(TY), t.src());
       assertSame(q.ens.get(ROW), t.dst());
@@ -1260,7 +1260,7 @@ class QueryTest {
 
     @Test
     void transPListsTheForeignKeysOfAPathOutermostFirst() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       Term<Void, String, Void, Fk, Void, String, Void> p =
           Term.Fk(PART_OF, Term.Fk(WORKS_IN, Term.Var("v")));
       assertEquals(List.of(PART_OF, WORKS_IN), q.transP(p));
@@ -1268,14 +1268,14 @@ class QueryTest {
 
     @Test
     void transPOfAVariableOrGeneratorIsEmpty() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       assertTrue(q.transP(Term.<Void, String, Void, Fk, Void, String, Void>Var("v")).isEmpty());
       assertTrue(q.transP(path("v")).isEmpty());
     }
 
     @Test
     void composeOfTheEmptyPathIsTheIdentityOnTheBlock() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = peopleQuery();
+      var q = peopleQuery();
       var t = q.compose(List.of(), PERSON);
       assertSame(q.ens.get(PERSON), t.src());
       assertSame(q.ens.get(PERSON), t.dst());
@@ -1283,14 +1283,14 @@ class QueryTest {
 
     @Test
     void composeTOfAnAttributeFollowsTheReturnClause() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       var t = q.composeT(Term.Att(OUT, Term.Var("v")), ROW);
       assertEquals(att(NAME, gen("e")), t.sks().apply("_y_", TY));
     }
 
     @Test
     void composeTOfAConstantIsTheConstant() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       var t = q.composeT(str("x"), ROW);
       assertSame(q.tys.get(TY), t.src());
       assertSame(q.ens.get(ROW), t.dst());
@@ -1299,8 +1299,8 @@ class QueryTest {
 
     @Test
     void composeTOfAFunctionComposesItsArguments() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
-      Sym not = Sym.Sym("not", new Pair<>(List.of(BOOL), BOOL));
+      var q = rowQuery();
+      var not = Sym.Sym("not", new Pair<>(List.of(BOOL), BOOL));
       Term<String, String, Sym, Fk, Att, String, String> yes = Term.Obj(Optional.of(true), BOOL);
       var t = q.composeT(Term.Sym(not, List.of(yes)), ROW);
       assertSame(q.tys.get(BOOL), t.src());
@@ -1309,7 +1309,7 @@ class QueryTest {
 
     @Test
     void composeTOfATypeVariableIsTheIdentityOnItsType() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           new Builder()
               .entity(ROW, from("e", EMP).andType("x"))
               .attribute(OUT, sk("x"))
@@ -1324,7 +1324,7 @@ class QueryTest {
 
     @Test
     void composeTRejectsAGenerator() {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = rowQuery();
+      var q = rowQuery();
       RuntimeException e = assertThrows(RuntimeException.class, () -> q.composeT(gen("g"), ROW));
       assertEquals("Anomaly: please report", e.getMessage());
     }
@@ -1355,7 +1355,7 @@ class QueryTest {
         """;
 
     private Query<?, ?, ?, ?, ?, ?, ?, ?> query(String name) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       return d.env.defs.qs.get(name);
@@ -1363,8 +1363,8 @@ class QueryTest {
 
     @Test
     void writesAScriptThatBuildsTheTargetFromCsvFiles() throws Exception {
-      String c = query("Q").toCypher();
-      for (String part :
+      var c = query("Q").toCypher();
+      for (var part :
           List.of(
               "LOAD CSV WITH HEADERS FROM 'file:///Person.csv' AS row\n"
                   + "MERGE (n:Person {name : coalesce(row.name, '')});",
@@ -1386,8 +1386,8 @@ class QueryTest {
      */
     @Test
     void keepsTheSourceNodesApartWhenTheTargetNamesTheSameEntities() throws Exception {
-      String c = query("Q3").toCypher();
-      for (String part :
+      var c = query("Q3").toCypher();
+      for (var part :
           List.of(
               "LOAD CSV WITH HEADERS FROM 'file:///Person.csv' AS row\n"
                   + "MERGE (n:src_Person {name : coalesce(row.name, '')});",

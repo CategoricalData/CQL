@@ -38,7 +38,7 @@ public class ApgInstance<L, E> implements Semantics {
       throw new RuntimeException("Cannot enumerate types: " + t.b);
     } else if (t.l != null) {
       List<ApgTerm<L, E>> ret = new LinkedList<>();
-      for (Entry<E, Pair<L, ApgTerm<L, E>>> e : Es.entrySet()) {
+      for (var e : Es.entrySet()) {
         if (e.getValue().first.equals(t.l)) {
           ret.add(ApgTerm.ApgTermE(e.getKey()));
         }
@@ -46,8 +46,8 @@ public class ApgInstance<L, E> implements Semantics {
       return ret;
     } else if (!t.all) {
       List<ApgTerm<L, E>> ret = new LinkedList<>();
-      for (Entry<String, ApgTy<L>> x : t.m.entrySet()) {
-        for (ApgTerm<L, E> y : elemsFor(x.getValue())) {
+      for (var x : t.m.entrySet()) {
+        for (var y : elemsFor(x.getValue())) {
           ApgTerm<L, E> m = y.convert();
           ret.add(ApgTerm.ApgTermInj(x.getKey(), m, x.getValue()).convert());
         }
@@ -58,10 +58,10 @@ public class ApgInstance<L, E> implements Semantics {
     List<ApgTerm<L, E>> ret = new LinkedList<>();
     ret.add(ApgTerm.ApgTermTuple(Collections.emptyMap()));
 
-    for (Entry<String, ApgTy<L>> x : t.m.entrySet()) {
+    for (var x : t.m.entrySet()) {
       List<ApgTerm<L, E>> ret2 = new LinkedList<>();
-      for (ApgTerm<L, E> y : elemsFor(x.getValue())) {
-        for (ApgTerm<L, E> w : ret) {
+      for (var y : elemsFor(x.getValue())) {
+        for (var w : ret) {
           Map<String, ApgTerm<L, E>> map = new HashMap<>(w.fields);
           map.put(x.getKey(), y);
           ret2.add(ApgTerm.ApgTermTuple(map));
@@ -86,11 +86,11 @@ public class ApgInstance<L, E> implements Semantics {
   }
 
   public void validate() {
-    for (Entry<E, Pair<L, ApgTerm<L, E>>> e : Es.entrySet()) {
+    for (var e : Es.entrySet()) {
       if (!Ls.schema.containsKey(e.getValue().first)) {
         throw new RuntimeException("Label not in instance: " + e.getValue().first);
       }
-      ApgTy<L> t = Ls.schema.get(e.getValue().first);
+      var t = Ls.schema.get(e.getValue().first);
       wf(t);
       type(e.getValue().second, t);
     }
@@ -129,7 +129,7 @@ public class ApgInstance<L, E> implements Semantics {
       if (term.value == null) {
         throw new RuntimeException("Expecting data at type " + ty.b + ", but received " + term);
       }
-      Pair<Class<?>, Function<String, Object>> x = Ls.typeside.Bs.get(ty.b);
+      var x = Ls.typeside.Bs.get(ty.b);
       if (x == null) {
         throw new RuntimeException("Not a type: " + ty.b);
       } else if (!x.first.isInstance(term.value)) {
@@ -149,7 +149,7 @@ public class ApgInstance<L, E> implements Semantics {
       if (!(Es.containsKey(term.e) || Es.containsKey(term.e))) {
         throw new RuntimeException("Not an element: " + term.e);
       }
-      L l2 = Es.get(term.e).first;
+      var l2 = Es.get(term.e).first;
       if (!ty.l.equals(l2)) {
         throw new RuntimeException(
             "Expecting element at label "
@@ -165,15 +165,15 @@ public class ApgInstance<L, E> implements Semantics {
         throw new RuntimeException("Expecting tuple at type " + ty + ", but received " + term);
       }
 
-      for (Entry<String, ApgTerm<L, E>> x : term.fields.entrySet()) {
-        ApgTy<L> w = ty.m.get(x.getKey());
+      for (var x : term.fields.entrySet()) {
+        var w = ty.m.get(x.getKey());
         if (w == null) {
           throw new RuntimeException(
               "In " + term + ", " + x.getKey() + ", is not a field in " + x.getValue());
         }
         type(x.getValue(), w);
       }
-      for (String w : ty.m.keySet()) {
+      for (var w : ty.m.keySet()) {
         if (!term.fields.containsKey(w)) {
           throw new RuntimeException("In " + term + ", no field for " + w);
         }
@@ -184,7 +184,7 @@ public class ApgInstance<L, E> implements Semantics {
         throw new RuntimeException("Expecting injection at type " + ty + ", but received " + term);
       }
 
-      ApgTy<L> w = ty.m.get(term.inj);
+      var w = ty.m.get(term.inj);
       if (w == null) {
         throw new RuntimeException("In " + term + ", " + term.inj + ", is not a field in " + ty);
       }
@@ -229,8 +229,8 @@ public class ApgInstance<L, E> implements Semantics {
 
   @Override
   public String toString() {
-    String x = "";
-    for (Entry<E, Pair<L, ApgTerm<L, E>>> e : Es.entrySet()) {
+    var x = "";
+    for (var e : Es.entrySet()) {
       x += "\t" + e.getKey() + ":" + e.getValue().first + " -> " + e.getValue().second + "\n";
     }
 

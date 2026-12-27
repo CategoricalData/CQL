@@ -121,7 +121,7 @@ class CqlOptionsTest {
         mode = Mode.EXCLUDE,
         names = {"toCoQuery_max_term_size", "completion_precedence"})
     void parsesAValueOfTheTypeOfTheDefault(CqlOption op) {
-      Pair<String, Object> s = sample(dflt(op));
+      var s = sample(dflt(op));
       assertEquals(s.second, parse(op, s.first));
     }
 
@@ -199,8 +199,8 @@ class CqlOptionsTest {
 
     @Test
     void overridesTheDefaultsAndLeavesThemUnchanged() {
-      CqlOptions defaults = new CqlOptions(ProverName.free);
-      CqlOptions ops = new CqlOptions(Map.of("timeout", "5"), defaults);
+      var defaults = new CqlOptions(ProverName.free);
+      var ops = new CqlOptions(Map.of("timeout", "5"), defaults);
       assertEquals(Map.of(CqlOption.prover, ProverName.free, CqlOption.timeout, 5L), ops.options);
       assertEquals(Map.of(CqlOption.prover, ProverName.free), defaults.options);
     }
@@ -257,7 +257,7 @@ class CqlOptionsTest {
 
     @Test
     void theTwoLookupsDisagreeOnAStoredNull() {
-      CqlOptions nul = new CqlOptions(CqlOptions.initialOptions, CqlOption.timeout, null);
+      var nul = new CqlOptions(CqlOptions.initialOptions, CqlOption.timeout, null);
       assertEquals(30L, nul.getOrDefault(CqlOption.timeout));
       assertNull(nul.getOrDefault(Map.of(), CqlOption.timeout));
     }
@@ -272,7 +272,7 @@ class CqlOptionsTest {
 
     @Test
     void addingAnOptionCopiesTheRest() {
-      CqlOptions more = new CqlOptions(ops, CqlOption.emit_ids, false);
+      var more = new CqlOptions(ops, CqlOption.emit_ids, false);
       assertEquals(Map.of(CqlOption.timeout, 5L, CqlOption.emit_ids, false), more.options);
       assertEquals(Map.of(CqlOption.timeout, 5L), ops.options);
     }
@@ -329,8 +329,8 @@ class CqlOptionsTest {
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void comparesTheOptions() {
-      CqlOptions a = new CqlOptions(ProverName.free);
-      CqlOptions b = new CqlOptions(ProverName.free);
+      var a = new CqlOptions(ProverName.free);
+      var b = new CqlOptions(ProverName.free);
       assertEquals(a, b);
       assertEquals(a.hashCode(), b.hashCode());
       assertEquals(a, a);
@@ -357,9 +357,9 @@ class CqlOptionsTest {
               "Options are specified in each CQL expression.\n"
                   + "Here are the available options and their defaults:\n\n\t"),
           msg);
-      for (CqlOption op : CqlOption.values()) {
-        Object d = dflt(op);
-        String line = d == null ? op + " has a null default " : op + " = " + d;
+      for (var op : CqlOption.values()) {
+        var d = dflt(op);
+        var line = d == null ? op + " has a null default " : op + " = " + d;
         assertTrue(msg.contains("\n\t" + line + "\n"), line);
       }
     }

@@ -36,11 +36,11 @@ public interface ExpCoVisitor<R, P, E extends Exception>
 
   public default Map<Kind, Set<Pair<R, Exp<?>>>> covisit(P params, Function<Unit, R> exp) {
     Map<Kind, Set<Pair<R, Exp<?>>>> ret = new THashMap<>();
-    for (Kind k : Kind.class.getEnumConstants()) {
+    for (var k : Kind.class.getEnumConstants()) {
       ret.put(k, new THashSet<>());
     }
-    for (CqlSyntax x : CqlSyntax.class.getEnumConstants()) {
-      R r = exp.apply(Unit.unit);
+    for (var x : CqlSyntax.class.getEnumConstants()) {
+      var r = exp.apply(Unit.unit);
       Exp<?> e = covisit(params, r, x);
       ret.get(e.kind()).add(new Pair<>(r, e));
     }
@@ -49,7 +49,7 @@ public interface ExpCoVisitor<R, P, E extends Exception>
 
   public default Exp<?> covisit(P params, R exp, CqlSyntax x) {
     try {
-      Method clazz = this.getClass().getMethod("visit" + x, params.getClass(), exp.getClass());
+      var clazz = this.getClass().getMethod("visit" + x, params.getClass(), exp.getClass());
 
       Exp<?> ret = (Exp<?>) clazz.invoke(this, params, exp);
 

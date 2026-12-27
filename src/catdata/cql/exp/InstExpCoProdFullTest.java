@@ -72,7 +72,7 @@ class InstExpCoProdFullTest {
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> k = coproduct("I + J");
       assertEquals(2, k.algebra().size("A"));
       assertEquals(2, k.sks().size());
-      String text = k.toString();
+      var text = k.toString();
       assertTrue(text.contains("h(\"(I, s)\") = h(\"(I, t)\")"), text);
       assertTrue(text.contains("\"(I, a)\".n = \"(I, s)\""), text);
     }
@@ -80,7 +80,7 @@ class InstExpCoProdFullTest {
     /** The typing does not compare the schemas, so the mismatch is found when evaluating. */
     @Test
     void rejectsAnInstanceOfAnotherSchema() throws Exception {
-      String program = PROGRAM + "instance K = coproduct J + E : S\n";
+      var program = PROGRAM + "instance K = coproduct J + E : S\n";
       ExpTestHelpers.typing(program);
       assertTrue(ExpTestHelpers.error(program).contains("E not on given schema "));
     }
@@ -96,7 +96,7 @@ class InstExpCoProdFullTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      var env = ExpTestHelpers.run(PROGRAM).env;
       assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
     }
   }

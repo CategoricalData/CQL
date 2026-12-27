@@ -84,9 +84,9 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
       throw new IgnoreException();
     }
 
-    CqlOptions ops = new CqlOptions(options, env.defaults);
-    Schema<String, String, Sym, Fk, Att> sch = makeSchema(env, ops);
-    String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
+    var ops = new CqlOptions(options, env.defaults);
+    var sch = makeSchema(env, ops);
+    var gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
 
     Map<String, Collection<String>> ens0 = new THashMap<>(sch.ens.size(), 2);
     Map<String, Map<String, Map<Fk, String>>> fks0x = new THashMap<>(sch.ens.size(), 2);
@@ -100,7 +100,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
     //		Map<Property<?>, Integer> idsP = new THashMap<>(4096, 1.0f);
     //		Map<Object, Integer> ids0P = new THashMap<>(4096, 1.0f);
 
-    for (String en : sch.ens) {
+    for (var en : sch.ens) {
       //		if (en.equals("Property")) {
       //		ens0.put(en, new THashSet<>(4096, 1.0f));
       // } else {
@@ -109,18 +109,18 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
       fks0x.put(en, new THashMap<>(4096, 1.0f));
       atts0x.put(en, new THashMap<>(4096, 1.0f));
     }
-    for (String ty : sch.typeSide.tys) {
+    for (var ty : sch.typeSide.tys) {
       tys0.put(ty, new LinkedList<>());
     }
     int i = 0;
     try {
-      Collection<String> vertices = ens0.get("Vertex");
-      Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>> m =
+      var vertices = ens0.get("Vertex");
+      var m =
           atts0x.get("Vertex");
-      for (Object x : traverse(ops, gname + ".V()")) {
-        Vertex v = (Vertex) x;
-        Object id = v.id();
-        String j = Integer.toString(i);
+      for (var x : traverse(ops, gname + ".V()")) {
+        var v = (Vertex) x;
+        var id = v.id();
+        var j = Integer.toString(i);
         ids.put(v, i);
         ids0.put(id, i);
         vertices.add(j);
@@ -128,7 +128,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
         n.put(Att.Att("Vertex", "id"), Term.Obj(id, "Dom"));
         m.put(j, n);
 
-        String l = v.label();
+        var l = v.label();
         n.put(
             Att.Att("Vertex", "label"),
             Term.Obj(l == null ? Optional.empty() : Optional.of(l), "Dom"));
@@ -141,15 +141,15 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
     }
 
     try {
-      Collection<String> edges = ens0.get("Edge");
-      Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>> m =
+      var edges = ens0.get("Edge");
+      var m =
           atts0x.get("Edge");
-      Map<String, Map<Fk, String>> m2 = fks0x.get("Edge");
+      var m2 = fks0x.get("Edge");
 
-      for (Object x : traverse(ops, gname + ".E()")) {
-        Edge v = (Edge) x;
-        Object id = v.id();
-        String j = Integer.toString(i);
+      for (var x : traverse(ops, gname + ".E()")) {
+        var v = (Edge) x;
+        var id = v.id();
+        var j = Integer.toString(i);
         idsE.put(v, i);
         ids0E.put(id, i);
         edges.add(j);
@@ -157,13 +157,13 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
         n.put(Att.Att("Edge", "id"), Term.Obj(id, "Dom"));
         m.put(j, n);
 
-        String l = v.label();
+        var l = v.label();
         n.put(
             Att.Att("Edge", "label"),
             Term.Obj(l == null ? Optional.empty() : Optional.of(l), "Dom"));
 
-        String inGen = Integer.toString(ids.get(v.inVertex()));
-        String outGen = Integer.toString(ids.get(v.outVertex()));
+        var inGen = Integer.toString(ids.get(v.inVertex()));
+        var outGen = Integer.toString(ids.get(v.outVertex()));
         Map<Fk, String> n2 = new THashMap<>(4, 1);
         n2.put(Fk.Fk("Edge", "in"), inGen);
         n2.put(Fk.Fk("Edge", "out"), outGen);
@@ -178,10 +178,10 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
     }
 
     try {
-      for (Object x : traverse(ops, gname + ".V().elementMap()")) {
+      for (var x : traverse(ops, gname + ".V().elementMap()")) {
         Map<?, ?> v = (Map<?, ?>) x;
-        Object ii = v.get(org.apache.tinkerpop.gremlin.structure.T.id);
-        String idX = Integer.toString(ids0.get(ii));
+        var ii = v.get(org.apache.tinkerpop.gremlin.structure.T.id);
+        var idX = Integer.toString(ids0.get(ii));
         //	System.out.println("----");
 
         for (Entry<?, ?> kv : v.entrySet()) {
@@ -190,8 +190,8 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
           }
           //					System.out.println(kv.getKey().getClass() + " " + kv.getKey());
 
-          Collection<String> hvp = ens0.get("HasVertexProperty");
-          String xxx = Integer.toString(i);
+          var hvp = ens0.get("HasVertexProperty");
+          var xxx = Integer.toString(i);
           hvp.add(xxx);
           Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>> mP = new THashMap<>(2, 1);
           Map<Fk, String> mQ = new THashMap<>(2, 1);
@@ -212,18 +212,18 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
     }
 
     try {
-      for (Object x : traverse(ops, gname + ".E().elementMap()")) {
+      for (var x : traverse(ops, gname + ".E().elementMap()")) {
         Map<?, ?> v = (Map<?, ?>) x;
-        Object ii = v.get(org.apache.tinkerpop.gremlin.structure.T.id);
-        String idX = Integer.toString(ids0E.get(ii));
+        var ii = v.get(org.apache.tinkerpop.gremlin.structure.T.id);
+        var idX = Integer.toString(ids0E.get(ii));
         for (Entry<?, ?> kv : v.entrySet()) {
-          String pn = kv.getKey().toString();
+          var pn = kv.getKey().toString();
           if (pn.equals("id") || pn.equals("label") || pn.equals("IN") || pn.equals("OUT")) {
             continue;
           }
 
-          Collection<String> hvp = ens0.get("HasEdgeProperty");
-          String xxx = Integer.toString(i);
+          var hvp = ens0.get("HasEdgeProperty");
+          var xxx = Integer.toString(i);
           hvp.add(xxx);
           Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>> mP = new THashMap<>(2, 1);
           Map<Fk, String> mQ = new THashMap<>(2, 1);
@@ -267,7 +267,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder().append("import_tinkerpop_all ");
+    final var sb = new StringBuilder().append("import_tinkerpop_all ");
     if (!options.isEmpty()) {
       sb.append(" {\n\t")
           .append("\n\toptions\n\t\t")
@@ -288,7 +288,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
   }
 
   public static SchExpRaw makeSch() {
-    String s =
+    var s =
         """
 					literal : rdf {
 					  entities
@@ -307,7 +307,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
   }
 
   public static EdsExpRaw makeEds() {
-    String s =
+    var s =
         """
 				literal : tinkerpop {
 					   forall v1 v2 : Vertex where v1.id = v2.id -> where v1 = v2
@@ -329,7 +329,7 @@ public class InstExpTinkerpop extends InstExp<String, Null<?>, String, Null<?>> 
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpTinkerpop other = (InstExpTinkerpop) obj;
+    var other = (InstExpTinkerpop) obj;
     if (options == null) {
       if (other.options != null) return false;
     } else if (!options.equals(other.options)) return false;

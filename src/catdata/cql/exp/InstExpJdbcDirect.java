@@ -48,7 +48,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("import_jdbc_direct ")
             .append(schema)
@@ -100,21 +100,21 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
     if (!sch.fks.isEmpty()) {
       throw new RuntimeException("Direct JDBC import always lands onto attributes.");
     }
-    String prefix =
+    var prefix =
         (String)
             new CqlOptions(options, env.defaults).getOrDefault(CqlOption.import_sql_direct_prefix);
-    String qu =
+    var qu =
         (String) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.jdbc_quote_char);
-    String zero = (String) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.jdbc_zero);
+    var zero = (String) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.jdbc_zero);
     // Boolean oracle = (Boolean) new CqlOptions(options,
     // env.defaults).getOrDefault(CqlOption.oracle_schema_mode);
 
     var lll = Util.toList(options);
     lll.add(new Pair<>(CqlOption.id_column_name.toString(), "CQL_ROW_ID"));
-    for (String en : sch.ens) {
-      String[] l = en.split(Pattern.quote("."));
+    for (var en : sch.ens) {
+      var l = en.split(Pattern.quote("."));
       List<String> eee = new LinkedList<>();
-      for (String ll : l) {
+      for (var ll : l) {
 
         eee.add(qu + ll + qu);
       }
@@ -129,7 +129,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
       } else {
         z += ", " + rowNumStr + " AS CQL_ROW_ID ";
       }
-      String query =
+      var query =
           "SELECT " + z + " FROM " + prefix + Util.sep(eee, ".") + ", " + zero + " AS CQL_ZERO";
       if (zero.isBlank()) {
         query = "SELECT " + z + " FROM " + prefix + Util.sep(eee, ".");
@@ -164,7 +164,7 @@ public class InstExpJdbcDirect extends InstExp<String, String, String, String> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpJdbcDirect other = (InstExpJdbcDirect) obj;
+    var other = (InstExpJdbcDirect) obj;
     if (jdbcString == null) {
       if (other.jdbcString != null) return false;
     } else if (!jdbcString.equals(other.jdbcString)) return false;

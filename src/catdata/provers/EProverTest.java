@@ -32,7 +32,7 @@ class EProverTest {
 
   private String stub(String name, String line) throws Exception {
     assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in prover is a POSIX shell script");
-    Path p = dir.resolve(name);
+    var p = dir.resolve(name);
     Files.writeString(p, "#!/bin/sh\necho '" + line + "'\n");
     assertTrue(p.toFile().setExecutable(true));
     return p.toString();
@@ -44,7 +44,7 @@ class EProverTest {
    */
   private String recorder(Path folder, String line, Path seen) throws Exception {
     assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in prover is a POSIX shell script");
-    Path p = folder.resolve("recorder");
+    var p = folder.resolve("recorder");
     Files.writeString(
         p,
         "#!/bin/sh\nfor last; do :; done\n"
@@ -60,7 +60,7 @@ class EProverTest {
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(
             CqlParserFactory.getParser()
                 .parseProgram("typeside Ty = literal { types T constants a b : T }\n"),
@@ -97,7 +97,7 @@ class EProverTest {
     var p = new EProver<>(stub("undecided", "# Failure: out of time"), kb, 1, false);
     RuntimeException e = assertThrows(RuntimeException.class, () -> p.eq(Map.of(), c("a"), c("b")));
     assertTrue(e.getMessage().startsWith("Theorem prover error: did not decide "), e.getMessage());
-    String missing = dir.resolve("none").toString();
+    var missing = dir.resolve("none").toString();
     var q = new EProver<>(missing, kb, 1, false);
     e = assertThrows(RuntimeException.class, () -> q.eq(Map.of(), c("a"), c("b")));
     assertEquals("File does not exist: " + missing, e.getMessage());
@@ -113,7 +113,7 @@ class EProverTest {
         assertThrows(
             RuntimeException.class, () -> EProver.check(stub("n", "nothing"), 1, "", false));
     assertEquals("0Internal theorem prover anomaly.", e.getMessage());
-    String missing = dir.resolve("none").toString();
+    var missing = dir.resolve("none").toString();
     e = assertThrows(RuntimeException.class, () -> EProver.check(missing, 1, "", false));
     assertEquals("File does not exist: " + missing, e.getMessage());
   }
@@ -121,12 +121,12 @@ class EProverTest {
   /** The problem is written to a file for E, and the file is gone once E has answered. */
   @Test
   void deletesTheProblemOnceTheProverHasAnswered() throws Exception {
-    Path seen = dir.resolve("seen.txt");
-    String e = recorder(dir, "# Proof found!", seen);
+    var seen = dir.resolve("seen.txt");
+    var e = recorder(dir, "# Proof found!", seen);
     assertTrue(new EProver<>(e, kb(), 1, false).eq(Map.of(), c("a"), c("b")));
-    List<String> lines = Files.readAllLines(seen);
+    var lines = Files.readAllLines(seen);
     assertEquals("there", lines.get(1));
-    Path problem = Path.of(lines.get(0));
+    var problem = Path.of(lines.get(0));
     assertTrue(problem.getFileName().toString().endsWith(".tptp"), problem.toString());
     assertFalse(Files.exists(problem));
     assertEquals(Optional.of(true), EProver.check(e, 1, "", false).first);
@@ -138,9 +138,9 @@ class EProverTest {
   /** The command line goes to E as a list, so a path with a space in it reaches E whole. */
   @Test
   void reachesAProverWhosePathHasASpace() throws Exception {
-    Path folder = Files.createDirectory(dir.resolve("e prover"));
-    Path seen = dir.resolve("seen.txt");
-    String e = recorder(folder, "# No proof found!", seen);
+    var folder = Files.createDirectory(dir.resolve("e prover"));
+    var seen = dir.resolve("seen.txt");
+    var e = recorder(folder, "# No proof found!", seen);
     assertFalse(new EProver<>(e, kb(), 1, true).eq(Map.of(), c("a"), c("b")));
     assertEquals("there", Files.readAllLines(seen).get(1));
     assertEquals(Optional.of(false), EProver.check(e, 1, "", true).first);
@@ -148,7 +148,7 @@ class EProverTest {
 
   @Test
   void writesTheCommandLineAsAList() {
-    Path p = Path.of("a b", "c.tptp");
+    var p = Path.of("a b", "c.tptp");
     assertEquals(
         List.of("e prover", "--auto", "--silent", "--cpu-limit=5", p.toString()),
         EProver.command("e prover", true, "--silent", 5, p));

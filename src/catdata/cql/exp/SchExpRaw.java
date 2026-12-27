@@ -62,7 +62,7 @@ public final class SchExpRaw extends SchExp implements Raw {
   @Override
   public Collection<Pair<String, Kind>> deps() {
     Set<Pair<String, Kind>> ret = new THashSet<>();
-    for (SchExp y : imports) {
+    for (var y : imports) {
       ret.addAll(y.deps());
     }
     ret.addAll(typeSide.deps());
@@ -76,7 +76,7 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   @Override
   public synchronized Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    TypeSide<String, Sym> ts = typeSide.eval(env, isC);
+    var ts = typeSide.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(ts.collage());
 
     List<
@@ -86,8 +86,8 @@ public final class SchExpRaw extends SchExp implements Raw {
                 Term<String, String, Sym, Fk, Att, Void, Void>>>
         eqs0 = new LinkedList<>();
 
-    for (SchExp k : imports) {
-      Schema<String, String, Sym, Fk, Att> v = k.eval(env, isC);
+    for (var k : imports) {
+      var v = k.eval(env, isC);
       col.addAll(v.collage());
       eqs0.addAll(v.eqs);
     }
@@ -96,24 +96,21 @@ public final class SchExpRaw extends SchExp implements Raw {
     col.fks().putAll(conv1(fks));
     col.atts().putAll(conv2(atts));
 
-    for (Quad<String, String, RawTerm, RawTerm> eq : t_eqs) {
+    for (var eq : t_eqs) {
       try {
         Map<String, Chc<String, String>> ctx =
             Collections.singletonMap(eq.first, eq.second == null ? null : Chc.inRight((eq.second)));
 
-        Triple<
-                Map<String, Chc<String, String>>,
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>
+        var
             eq0 =
                 RawTerm.infer1x(ctx, eq.third, eq.fourth, null, col.convert(), "", ts.js).first3();
 
-        String eee = (eq.first);
-        Chc<String, String> v = eq0.first.get(eee);
+        var eee = (eq.first);
+        var v = eq0.first.get(eee);
         if (v.left) {
           throw new RuntimeException(eq.first + " has type " + v.l + " which is not an entity");
         }
-        String t = v.r;
+        var t = v.r;
 
         eqs0.add(new Triple<>(new Pair<>(eee, t), eq0.second.convert(), eq0.third.convert()));
       } catch (RuntimeException ex) {
@@ -123,11 +120,11 @@ public final class SchExpRaw extends SchExp implements Raw {
             "In equation " + eq.third + " = " + eq.fourth + ", " + ex.getMessage());
       }
     }
-    String vv = "v";
-    String var = (vv);
-    for (Pair<List<String>, List<String>> eq : p_eqs) {
-      List<String> a = eq.first;
-      List<String> b = eq.second;
+    var vv = "v";
+    var var = (vv);
+    for (var eq : p_eqs) {
+      var a = eq.first;
+      var b = eq.second;
       if (!a.get(0).equals(b.get(0))) {
         throw new RuntimeException(
             "Source entities do not match: " + a.get(0) + " and " + b.get(0));
@@ -139,10 +136,7 @@ public final class SchExpRaw extends SchExp implements Raw {
               toFk(b, col, var).convert()));
     }
 
-    for (Triple<
-            Pair<String, String>,
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : eqs0) {
       col.eqs()
           .add(
@@ -162,16 +156,16 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   private static Term<Void, String, Void, Fk, Void, Void, Void> toFk(
       List<String> a, Collage<String, String, Sym, Fk, Att, Void, Void> col, String var) {
-    Iterator<String> it = a.iterator();
-    String x = it.next();
+    var it = a.iterator();
+    var x = it.next();
     Term<Void, String, Void, Fk, Void, Void, Void> ret = Term.Var(var);
-    String en = (x);
+    var en = (x);
     while (it.hasNext()) {
       if (!col.getEns().contains(en)) {
         throw new RuntimeException(
             "Not an entity: " + en + ".  Paths in path equations must start with entities.");
       }
-      Fk fk = Fk.Fk(en, it.next());
+      var fk = Fk.Fk(en, it.next());
       if (!col.fks().containsKey(fk)) {
         throw new RuntimeException("Not a foreign key with source " + en + ": " + fk + ".");
       }
@@ -189,7 +183,7 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   private static Map<Att, Pair<String, String>> conv2(Set<Pair<String, Pair<String, String>>> map) {
     Map<Att, Pair<String, String>> ret = Util.mk();
-    for (Pair<String, Pair<String, String>> p : map) {
+    for (var p : map) {
       ret.put(Att.Att((p.second.first), p.first), new Pair<>((p.second.first), p.second.second));
     }
     return ret;
@@ -197,8 +191,8 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   private static Map<Fk, Pair<String, String>> conv1(Set<Pair<String, Pair<String, String>>> map) {
     Map<Fk, Pair<String, String>> ret = Util.mk();
-    for (Pair<String, Pair<String, String>> p : map) {
-      Fk z = Fk.Fk((p.second.first), p.first);
+    for (var p : map) {
+      var z = Fk.Fk((p.second.first), p.first);
       if (ret.containsKey(z)) {
         throw new RuntimeException(
             "Duplicate column on same table: " + z + " on " + p.second.first);
@@ -226,7 +220,7 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder().append("literal : ").append(typeSide).append(" {\n");
 
     if (!imports.isEmpty()) {
@@ -244,7 +238,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (!fks.isEmpty()) {
       sb.append("\tforeign_keys");
       temp = new LinkedList<>();
-      for (Pair<String, Pair<String, String>> sym : Util.alphabetical(fks)) {
+      for (var sym : Util.alphabetical(fks)) {
         temp.add(sym.first + " : " + sym.second.first + " -> " + sym.second.second);
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -253,7 +247,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (!p_eqs.isEmpty()) {
       sb.append("\tpath_equations");
       temp = new LinkedList<>();
-      for (Pair<List<String>, List<String>> sym : Util.alphabetical(p_eqs)) {
+      for (var sym : Util.alphabetical(p_eqs)) {
         temp.add(Util.sep(sym.first, ".") + " = " + Util.sep(sym.second, "."));
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -262,7 +256,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (!atts.isEmpty()) {
       sb.append("\tattributes");
       temp = new LinkedList<>();
-      for (Pair<String, Pair<String, String>> sym : Util.alphabetical((atts))) {
+      for (var sym : Util.alphabetical((atts))) {
         temp.add(sym.first + " : " + sym.second.first + " -> " + sym.second.second);
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -271,7 +265,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (!t_eqs.isEmpty()) {
       sb.append("\tobservation_equations");
       temp = new LinkedList<>();
-      for (Quad<String, String, RawTerm, RawTerm> sym : Util.alphabetical(t_eqs)) {
+      for (var sym : Util.alphabetical(t_eqs)) {
         temp.add("forall " + sym.first + ". " + sym.third + " = " + sym.fourth);
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -280,7 +274,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (!options.isEmpty()) {
       sb.append("\toptions");
       temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
 
@@ -310,7 +304,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpRaw other = (SchExpRaw) obj;
+    var other = (SchExpRaw) obj;
     if (atts == null) {
       if (other.atts != null) return false;
     } else if (!atts.equals(other.atts)) return false;
@@ -348,9 +342,9 @@ public final class SchExpRaw extends SchExp implements Raw {
       List<Pair<LocStr, Pair<String, String>>> atts,
       List<Pair<Integer, Quad<String, String, RawTerm, RawTerm>>> list2,
       List<Pair<String, String>> options) {
-    List<LocStr> allEns = whee(ens, ensSimpl);
-    List<Pair<LocStr, Pair<String, String>>> allFks = whee(fks, ensSimpl, true);
-    List<Pair<LocStr, Pair<String, String>>> allAtts = whee(atts, ensSimpl, false);
+    var allEns = whee(ens, ensSimpl);
+    var allFks = whee(fks, ensSimpl, true);
+    var allAtts = whee(atts, ensSimpl, false);
 
     this.typeSide = typeSide;
     this.imports = new THashSet<>(imports);
@@ -370,9 +364,9 @@ public final class SchExpRaw extends SchExp implements Raw {
       boolean isFk) {
     List<Pair<LocStr, Pair<String, String>>> ret = new ArrayList<>(fks2.size() + ensSimpl.size());
     ret.addAll(fks2);
-    for (Pair<LocStr, Pair<List<Pair<LocStr, String>>, List<Pair<LocStr, String>>>> x : ensSimpl) {
+    for (var x : ensSimpl) {
       var v = isFk ? x.second.first : x.second.second;
-      for (Pair<LocStr, String> y : v) {
+      for (var y : v) {
         ret.add(new Pair<>(y.first, new Pair<>(x.first.str, y.second)));
       }
     }
@@ -384,7 +378,7 @@ public final class SchExpRaw extends SchExp implements Raw {
       List<Pair<LocStr, Pair<List<Pair<LocStr, String>>, List<Pair<LocStr, String>>>>> ensSimpl) {
     List<LocStr> ret = new ArrayList<>(ens2.size() + ensSimpl.size());
     ret.addAll(ens2);
-    for (Pair<LocStr, Pair<List<Pair<LocStr, String>>, List<Pair<LocStr, String>>>> x : ensSimpl) {
+    for (var x : ensSimpl) {
       ret.add(x.first);
     }
     return ret;
@@ -398,11 +392,11 @@ public final class SchExpRaw extends SchExp implements Raw {
       List<Pair<Integer, Quad<String, String, RawTerm, RawTerm>>> list2) {
     // List<InteriorLabel<Object>> i = InteriorLabel.imports("imports", imports);
     // raw.put("imports", i);
-    List<InteriorLabel<Object>> t = InteriorLabel.imports("entities", ens);
+    var t = InteriorLabel.imports("entities", ens);
     raw.put("entities", t);
 
     List<InteriorLabel<Object>> f = new LinkedList<>();
-    for (Pair<LocStr, Pair<String, String>> p : fks) {
+    for (var p : fks) {
       f.add(
           new InteriorLabel<>(
                   "foreign keys",
@@ -414,7 +408,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     raw.put("foreign keys", f);
 
     List<InteriorLabel<Object>> e = new LinkedList<>();
-    for (Pair<Integer, Pair<List<String>, List<String>>> p : list) {
+    for (var p : list) {
       e.add(
           new InteriorLabel<>(
                   "path equations",
@@ -427,7 +421,7 @@ public final class SchExpRaw extends SchExp implements Raw {
 
     List<InteriorLabel<Object>> jt = new LinkedList<>();
     raw.put("attributes", jt);
-    for (Pair<LocStr, Pair<String, String>> p : atts) {
+    for (var p : atts) {
       jt.add(
           new InteriorLabel<>(
                   "attributes",
@@ -438,7 +432,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     }
 
     List<InteriorLabel<Object>> jc = new LinkedList<>();
-    for (Pair<Integer, Quad<String, String, RawTerm, RawTerm>> p : list2) {
+    for (var p : list2) {
       jc.add(
           new InteriorLabel<>("obs equations", p.second, p.first, x -> x.third + " = " + x.fourth)
               .conv());

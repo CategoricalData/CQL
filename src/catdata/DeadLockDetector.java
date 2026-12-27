@@ -15,7 +15,7 @@ public class DeadLockDetector {
   }
 
   public static void makeDeadLockDetector() {
-    DeadLockDetector deadlockDetector =
+    var deadlockDetector =
         new DeadLockDetector(new DeadlockConsoleHandler(), 60, TimeUnit.SECONDS);
     deadlockDetector.start();
   }
@@ -29,16 +29,16 @@ public class DeadLockDetector {
         System.err.println("Deadlock detected!");
 
         //        Map<Thread, StackTraceElement[]> stackTraceMap = Thread.getAllStackTraces();
-        for (ThreadInfo threadInfo : deadlockedThreads) {
+        for (var threadInfo : deadlockedThreads) {
 
           if (threadInfo != null) {
 
-            for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            for (var thread : Thread.getAllStackTraces().keySet()) {
 
               if (thread.getId() == threadInfo.getThreadId()) {
                 System.err.println(threadInfo.toString().trim());
 
-                for (StackTraceElement ste : thread.getStackTrace()) {
+                for (var ste : thread.getStackTrace()) {
                   System.err.println("\t" + ste.toString().trim());
                 }
               }

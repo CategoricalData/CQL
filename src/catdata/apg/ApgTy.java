@@ -99,7 +99,7 @@ public class ApgTy<L> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ApgTy other = (ApgTy) obj;
+    var other = (ApgTy) obj;
     if (all != other.all) return false;
     if (b == null) {
       if (other.b != null) return false;
@@ -132,7 +132,7 @@ public class ApgTy<L> {
 
   public void validate(ApgSchema<L> dst) {
     if (m != null) {
-      for (Entry<String, ApgTy<L>> x : m.entrySet()) {
+      for (var x : m.entrySet()) {
         x.getValue().validate(dst);
       }
     } else if (l != null) {

@@ -38,26 +38,26 @@ class CqlHelpTest {
     CqlHelp.help(dir.toFile(), false);
 
     List<String> generated = new ArrayList<>();
-    for (File f : dir.toFile().listFiles()) {
+    for (var f : dir.toFile().listFiles()) {
       generated.add(f.getName());
     }
 
     List<String> broken = new ArrayList<>();
-    for (File f : dir.toFile().listFiles()) {
+    for (var f : dir.toFile().listFiles()) {
       if (!f.getName().endsWith(".html")) {
         continue;
       }
-      String html = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-      Matcher m = LINK.matcher(html);
+      var html = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+      var m = LINK.matcher(html);
       while (m.find()) {
-        String target = m.group(1);
+        var target = m.group(1);
         if (target.isEmpty()
             || target.startsWith("http")
             || target.startsWith("..")
             || target.startsWith("#")) {
           continue;
         }
-        String base = target.split("#")[0].split("\\?")[0];
+        var base = target.split("#")[0].split("\\?")[0];
         if (!generated.contains(base)) {
           broken.add(f.getName() + " -> " + target);
         }
@@ -70,14 +70,14 @@ class CqlHelpTest {
   @Test
   @Tag("integration")
   void createsAMissingDirectory(@TempDir Path dir) {
-    File manual = new File(dir.toFile(), "manual");
+    var manual = new File(dir.toFile(), "manual");
     CqlHelp.help(manual, false);
     assertTrue(new File(manual, "index.html").isFile());
   }
 
   @Test
   void failsWhenThePagesCannotBeWritten(@TempDir Path dir) throws IOException {
-    File file = Files.writeString(dir.resolve("manual"), "").toFile();
+    var file = Files.writeString(dir.resolve("manual"), "").toFile();
     assertThrows(RuntimeException.class, () -> CqlHelp.help(file, false));
   }
 
@@ -90,7 +90,7 @@ class CqlHelpTest {
                 .flatMap(Set::stream)
                 .filter(p -> p.second != null)
                 .count();
-    String report = new CqlHelp().report();
+    var report = new CqlHelp().report();
     assertEquals(samples, report.split("----------------------------------\n", -1).length - 1);
     assertTrue(report.endsWith("\n\n"), report);
   }

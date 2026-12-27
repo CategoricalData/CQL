@@ -55,15 +55,15 @@ public class DefunctGlobalOptions implements Serializable {
   }
 
   {
-    for (Options option : options()) {
+    for (var option : options()) {
       Options.biggestSize = Integer.max(Options.biggestSize, option.size());
     }
   }
 
   private static void save() {
     try {
-      FileOutputStream fileOut = new FileOutputStream("cdide.ser");
-      ObjectOutputStream out = new ObjectOutputStream(fileOut);
+      var fileOut = new FileOutputStream("cdide.ser");
+      var out = new ObjectOutputStream(fileOut);
       out.writeObject(debug);
       out.close();
       fileOut.close();
@@ -74,7 +74,7 @@ public class DefunctGlobalOptions implements Serializable {
   }
 
   private static void delete() {
-    File f = new File("cdide.ser");
+    var f = new File("cdide.ser");
     if (!f.exists()) {
       return;
     }
@@ -88,9 +88,9 @@ public class DefunctGlobalOptions implements Serializable {
       if (!new File("cdide.ser").exists()) {
         return;
       }
-      FileInputStream fileIn = new FileInputStream("cdide.ser");
-      ObjectInputStream in = new ObjectInputStream(fileIn);
-      DefunctGlobalOptions e = (DefunctGlobalOptions) in.readObject();
+      var fileIn = new FileInputStream("cdide.ser");
+      var in = new ObjectInputStream(fileIn);
+      var e = (DefunctGlobalOptions) in.readObject();
       in.close();
       fileIn.close();
 
@@ -107,17 +107,17 @@ public class DefunctGlobalOptions implements Serializable {
   }
 
   public static void showOptions() {
-    JTabbedPane jtb = new JTabbedPane();
+    var jtb = new JTabbedPane();
 
     List<Function<Unit, Unit>> callbacks = new LinkedList<>();
-    for (Options option : DefunctGlobalOptions.options()) {
-      Pair<JComponent, Function<Unit, Unit>> x = option.display();
+    for (var option : DefunctGlobalOptions.options()) {
+      var x = option.display();
       jtb.add(option.getName(), x.first);
       callbacks.add(x.second);
     }
     jtb.setSelectedIndex(selected_tab);
 
-    JOptionPane pane =
+    var pane =
         new JOptionPane(
             new JScrollPane(jtb),
             JOptionPane.PLAIN_MESSAGE,
@@ -126,7 +126,7 @@ public class DefunctGlobalOptions implements Serializable {
             new String[] {"OK", "Cancel", "Reset", "Save", "Load", "Delete"},
             "OK");
 
-    JDialog dialog = pane.createDialog(null, "Options");
+    var dialog = pane.createDialog(null, "Options");
     dialog.setModal(false);
     dialog.setResizable(true);
     dialog.addWindowListener(
@@ -134,19 +134,19 @@ public class DefunctGlobalOptions implements Serializable {
 
           @Override
           public void windowDeactivated(WindowEvent e) {
-            Object ret = pane.getValue();
+            var ret = pane.getValue();
 
             selected_tab = jtb.getSelectedIndex();
 
             if (ret == "OK") {
-              for (Function<Unit, Unit> callback : callbacks) {
+              for (var callback : callbacks) {
                 callback.apply(Unit.unit);
               }
             } else if (ret == "Reset") {
               debug = new DefunctGlobalOptions();
               showOptions();
             } else if (ret == "Save") { // save
-              for (Function<Unit, Unit> callback : callbacks) {
+              for (var callback : callbacks) {
                 callback.apply(Unit.unit);
               }
               save();
@@ -179,8 +179,8 @@ public class DefunctGlobalOptions implements Serializable {
     if (aboutString != null) {
       return aboutString;
     }
-    try (InputStream in = Object.class.getResourceAsStream("/cdide.properties")) {
-      Properties prop = new Properties();
+    try (var in = Object.class.getResourceAsStream("/cdide.properties")) {
+      var prop = new Properties();
       prop.load(in);
 
       aboutString = in == null ? aboutErr : Util.sep(prop, ": ", "\n\n");

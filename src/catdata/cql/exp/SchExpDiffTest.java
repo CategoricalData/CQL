@@ -55,7 +55,7 @@ class SchExpDiffTest {
 
     @Test
     void keepsWhatTheSecondSchemaLacks() throws Exception {
-      Schema<String, String, Sym, Fk, Att> x = except("S", "C");
+      var x = except("S", "C");
       assertEquals(Set.of("A", "B"), x.ens);
       assertEquals(Map.of(Fk.Fk("A", "f"), new Pair<>("A", "B")), x.fks);
       assertEquals(2, x.atts.size());
@@ -63,7 +63,7 @@ class SchExpDiffTest {
 
     @Test
     void removesTheEntitiesOfTheSecondSchemaWithTheirAttributes() throws Exception {
-      Schema<String, String, Sym, Fk, Att> x = except("S2", "T");
+      var x = except("S2", "T");
       assertEquals(Set.of("A"), x.ens);
       assertEquals(Map.of(Att.Att("A", "n"), new Pair<>("A", "String")), x.atts);
     }
@@ -71,19 +71,19 @@ class SchExpDiffTest {
     /** f still points at B, which is removed, and the schema fails to build. */
     @Test
     void failsOnAForeignKeyIntoARemovedEntity() throws Exception {
-      String msg = ExpTestHelpers.error(BASE + "schema X = except S T\n");
+      var msg = ExpTestHelpers.error(BASE + "schema X = except S T\n");
       assertTrue(msg.contains("NullPointerException"), msg);
     }
 
     @Test
     void rejectsEquations() throws Exception {
-      String msg = ExpTestHelpers.error(BASE + "schema X = except E C\n");
+      var msg = ExpTestHelpers.error(BASE + "schema X = except E C\n");
       assertTrue(msg.contains("Equations not support with schema except"), msg);
     }
 
     @Test
     void rejectsSchemasOnDifferentTypesides() {
-      String program = BASE + "schema X = except S U\n";
+      var program = BASE + "schema X = except S U\n";
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(e.getMessage().contains("Unequal type sides: except S U"), e.getMessage());
@@ -119,7 +119,7 @@ class SchExpDiffTest {
           exp.hashCode(), new SchExpDiff(new SchExpVar("S"), new SchExpVar("T")).hashCode());
       assertNotEquals(exp, new SchExpDiff(new SchExpVar("T"), new SchExpVar("T")));
       assertNotEquals(exp, new SchExpDiff(new SchExpVar("S"), new SchExpVar("S")));
-      SchExpDiff none = new SchExpDiff(null, null);
+      var none = new SchExpDiff(null, null);
       assertEquals(none, new SchExpDiff(null, null));
       assertEquals(none.hashCode(), new SchExpDiff(null, null).hashCode());
       assertNotEquals(none, exp);

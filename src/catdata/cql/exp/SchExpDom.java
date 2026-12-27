@@ -48,7 +48,7 @@ public class SchExpDom extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpDom other = (SchExpDom) obj;
+    var other = (SchExpDom) obj;
     if (exp == null) {
       if (other.exp != null) return false;
     } else if (!exp.equals(other.exp)) return false;

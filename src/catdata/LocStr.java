@@ -54,7 +54,7 @@ public class LocStr {
 
   public static Set<String> set1(Collection<LocStr> l) {
     Set<String> ret = new LinkedHashSet<>(l.size());
-    for (LocStr x : l) {
+    for (var x : l) {
       ret.add(x.str);
     }
     return ret;
@@ -64,7 +64,7 @@ public class LocStr {
       imports(String section, Collection<LocStr> l, Function<Pair<String, Object>, String> f) {
     Map<Pair<String, Object>, Pair<Integer, Function<Pair<String, Object>, String>>> ret =
         new LinkedHashMap<>(l.size());
-    for (LocStr s : l) {
+    for (var s : l) {
       ret.put(new Pair<>(section, s.str), new Pair<>(s.loc, f));
     }
     return ret;
@@ -73,7 +73,7 @@ public class LocStr {
   public static Set<Pair<String, Pair<List<String>, String>>> functions1(
       Collection<Pair<LocStr, Pair<List<String>, String>>> f) {
     Set<Pair<String, Pair<List<String>, String>>> ret = new LinkedHashSet<>(f.size());
-    for (Pair<LocStr, Pair<List<String>, String>> x : f) {
+    for (var x : f) {
       ret.add(new Pair<>(x.first.str, x.second));
     }
     return ret;
@@ -87,7 +87,7 @@ public class LocStr {
       Collection<Pair<LocStr, Pair<String, String>>> atts, Function<String, X> f) {
     Set<Pair<String, Pair<String, X>>> ret = new LinkedHashSet<>(atts.size());
 
-    for (Pair<LocStr, Pair<String, String>> x : atts) {
+    for (var x : atts) {
       ret.add(new Pair<>(x.first.str, new Pair<>(x.second.first, f.apply(x.second.second))));
     }
 
@@ -97,7 +97,7 @@ public class LocStr {
   public static <En, Y> Set<Pair<String, En>> set2y(
       Collection<Pair<LocStr, Y>> gens, Function<Y, En> f) {
     Set<Pair<String, En>> ret = new LinkedHashSet<>(gens.size());
-    for (Pair<LocStr, Y> x : gens) {
+    for (var x : gens) {
       ret.add(new Pair<>(x.first.str, f.apply(x.second)));
     }
     return ret;
@@ -106,7 +106,7 @@ public class LocStr {
   public static Set<Pair<String, Triple<List<String>, String, String>>> functions2(
       Collection<Pair<LocStr, Triple<List<String>, String, String>>> f) {
     Set<Pair<String, Triple<List<String>, String, String>>> ret = new LinkedHashSet<>(f.size());
-    for (Pair<LocStr, Triple<List<String>, String, String>> x : f) {
+    for (var x : f) {
       ret.add(new Pair<>(x.first.str, x.second));
     }
     return ret;
@@ -114,7 +114,7 @@ public class LocStr {
 
   public static List<InteriorLabel<Object>> imports(String section, List<LocStr> imports) {
     List<InteriorLabel<Object>> ret = new LinkedList<>();
-    for (LocStr str : imports) {
+    for (var str : imports) {
       ret.add(new InteriorLabel<>(section, str.str, str.loc, x -> x.toString()));
     }
     return ret;

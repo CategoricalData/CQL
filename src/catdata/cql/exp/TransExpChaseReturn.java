@@ -30,7 +30,7 @@ public class TransExpChaseReturn<N, Gen, Sk, X, Y>
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TransExpChaseReturn other = (TransExpChaseReturn) obj;
+    var other = (TransExpChaseReturn) obj;
     if (C == null) {
       if (other.C != null) return false;
     } else if (!C.equals(other.C)) return false;

@@ -73,16 +73,7 @@ public final class PragmaExpConsistent<X, Y> extends PragmaExp {
 
       @Override
       public void execute() {
-        Instance<
-                String,
-                String,
-                catdata.cql.exp.Sym,
-                catdata.cql.exp.Fk,
-                catdata.cql.exp.Att,
-                String,
-                String,
-                X,
-                Y>
+        var
             J = I.eval(env, isC);
         if (!J.algebra().hasFreeTypeAlgebra()) {
           throw new RuntimeException(

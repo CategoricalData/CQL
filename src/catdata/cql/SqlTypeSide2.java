@@ -86,7 +86,7 @@ public class SqlTypeSide2<Ty> {
     synchronized (ts) {
       if (!ts.tys.contains(ty)) {
         ts.addTy(ty);
-        for (Pair<Sym, Pair<List<Ty>, Ty>> genSym : genSymsForTy(ty)) {
+        for (var genSym : genSymsForTy(ty)) {
           ts.addSym(genSym.first, genSym.second);
         }
         return true;
@@ -98,7 +98,7 @@ public class SqlTypeSide2<Ty> {
   public boolean addSym(TypeSide<Ty, Sym> ts, Sym sym, List<Ty> dom, Ty cod) {
     synchronized (ts) {
       if (!ts.syms.containsKey(sym)) {
-        for (Ty ty : dom) addTy(ts, ty);
+        for (var ty : dom) addTy(ts, ty);
         addTy(ts, cod);
         ts.addSym(sym, new Pair<>(dom, cod));
         return true;
@@ -127,8 +127,8 @@ public class SqlTypeSide2<Ty> {
     m.put(AND_SYM, new Pair<>(y, boolTy));
     m.put(OR_SYM, new Pair<>(y, boolTy));
 
-    for (Ty ty : tys(parent)) {
-      for (Pair<Sym, Pair<List<Ty>, Ty>> genSym : genSymsForTy(ty)) {
+    for (var ty : tys(parent)) {
+      for (var genSym : genSymsForTy(ty)) {
         m.put(genSym.first, genSym.second);
       }
       // m.put(Sym.Sym("isNotNull_" + ty.str), new Pair<>(p, boolTy));
@@ -219,7 +219,7 @@ public class SqlTypeSide2<Ty> {
     ret.add(new Triple<>(Collections.emptyMap(), Term.Sym(typedEq(boolTy), Util.list(t, u)), u));
     ret.add(new Triple<>(Collections.emptyMap(), Term.Sym(typedEq(boolTy), Util.list(u, u)), u));
 
-    for (Entry<Sym, Pair<List<Ty>, Ty>> sym : parent.syms.entrySet()) {
+    for (var sym : parent.syms.entrySet()) {
       if (sym.getValue().first.isEmpty()) {
         continue;
       }
@@ -227,12 +227,12 @@ public class SqlTypeSide2<Ty> {
         int i = 0;
         Map<String, Ty> m = new THashMap<>();
         List<Term<Ty, Void, Sym, Void, Void, Void, Void>> l = new LinkedList<>();
-        for (Ty arg : sym.getValue().first) {
+        for (var arg : sym.getValue().first) {
           if (i == j) {
             l.add(Term.Sym(typedNull(arg), Collections.emptyList()));
             continue;
           }
-          String v = ("x" + i++);
+          var v = ("x" + i++);
           l.add(Term.Var(v));
           m.put(v, arg);
         }
@@ -244,7 +244,7 @@ public class SqlTypeSide2<Ty> {
       }
     }
 
-    for (Ty ty : tys(parent)) {
+    for (var ty : tys(parent)) {
       ret.add(
           new Triple<>(
               Collections.emptyMap(),

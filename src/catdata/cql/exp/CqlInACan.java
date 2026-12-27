@@ -26,13 +26,13 @@ public class CqlInACan {
   @SuppressWarnings("unchecked")
   public static String openCan(String can) {
     try {
-      Program<Exp<?>> program = CqlParserFactory.getParser().parseProgram(can);
-      String html =
+      var program = CqlParserFactory.getParser().parseProgram(can);
+      var html =
           "<!DOCTYPE html><html><head><link rel=\"StyleSheet\" href=\"https://dua.azureedge.net/nstyle.css\" type=\"text/css\" media=\"all\" >\r\n"
               + "			<link rel=\"icon\" type=\"image/png\" href=\"https://categoricaldata.net/favicon.ico\" ><script src=\"http://categoricaldata.net/js/simple.js\"></script><title>Result</title></head><body><h1>Result</h1>";
-      CqlEnv env = new CqlEnv(program);
+      var env = new CqlEnv(program);
       env.typing = new CqlTyping(program, false);
-      for (String n : program.order) {
+      for (var n : program.order) {
         Exp<?> exp = program.exps.get(n);
         if (exp.kind() == Kind.PRAGMA) {
           throw new RuntimeException("Commands disabled in web-CQL");
@@ -70,31 +70,31 @@ public class CqlInACan {
   public static <X, Y> String toHtml(
       @SuppressWarnings("unused") CqlEnv env,
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> I) {
-    String ret = "<div>";
+    var ret = "<div>";
 
     Map<String, Pair<List<String>, Object[][]>> tables =
         CqlViewer.makeEnTables(I.algebra(), false, 256, new HashMap<>());
 
-    for (String t : Util.alphabetical(tables.keySet())) {
+    for (var t : Util.alphabetical(tables.keySet())) {
       ret +=
           "<table id=\"table"
               + i
               + "\" style=\"float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px\" border=\"1\"  cellpadding=\"3\">";
       ret += "<caption><b>" + t + "</b></caption>";
-      List<String> cols = tables.get(t).first;
+      var cols = tables.get(t).first;
       cols.remove(0);
       cols.add(0, "ID");
-      Object[][] rows = tables.get(t).second;
+      var rows = tables.get(t).second;
       ret += "<tr>";
       int j = 0;
-      for (String col : cols) {
+      for (var col : cols) {
         ret += "<th onclick=\"sortTable('table" + i + "', " + j + ")\">" + col + "</th>";
         j++;
       }
       ret += "</tr>";
-      for (Object[] row : rows) {
+      for (var row : rows) {
         ret += "<tr>";
-        for (Object col : row) {
+        for (var col : row) {
           // System.ou
           ret += "<td>" + strip(col.toString()) + "</td>";
         }

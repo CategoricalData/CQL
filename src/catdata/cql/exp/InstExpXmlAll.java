@@ -71,9 +71,9 @@ public class InstExpXmlAll extends InstExp<String, Null<?>, String, Null<?>> {
 
     Path f = null;
     try (var ff = new FileReader(new File(jdbcString))) {
-      String in = Util.readFile(ff);
-      JSONObject json = XML.toJSONObject(in); // converts xml to json
-      String s = json.toString(4); // json pretty print
+      var in = Util.readFile(ff);
+      var json = XML.toJSONObject(in); // converts xml to json
+      var s = json.toString(4); // json pretty print
 
       // a temporary file, deleted once it has been read
       f = TemporaryFiles.file("xml_cql_import", ".json", s);
@@ -89,7 +89,7 @@ public class InstExpXmlAll extends InstExp<String, Null<?>, String, Null<?>> {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder().append("import_xml_all ").append(Util.quote(jdbcString));
     if (!options.isEmpty()) {
       sb.append(" {\n\t")
@@ -121,7 +121,7 @@ public class InstExpXmlAll extends InstExp<String, Null<?>, String, Null<?>> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpXmlAll other = (InstExpXmlAll) obj;
+    var other = (InstExpXmlAll) obj;
     return Objects.equals(jdbcString, other.jdbcString)
         && Objects.equals(options, other.options)
         && Objects.equals(ty, other.ty);

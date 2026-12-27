@@ -127,7 +127,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      MapExpVar other = (MapExpVar) obj;
+      var other = (MapExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -194,7 +194,7 @@ public abstract class MapExp extends Exp<Mapping<String, String, Sym, Fk, Att, S
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      MapExpLit other = (MapExpLit) obj;
+      var other = (MapExpLit) obj;
       return map.equals(other.map);
     }
 

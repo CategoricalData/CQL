@@ -80,7 +80,7 @@ class TypeSideTest {
     if (!"not".equals(t.sym())) {
       return t;
     }
-    Term<String, Void, String, Void, Void, Void, Void> a = normal(t.args.get(0));
+    var a = normal(t.args.get(0));
     if ("not".equals(a.sym())) {
       return a.args.get(0);
     } else if ("t".equals(a.sym())) {
@@ -182,7 +182,7 @@ class TypeSideTest {
     void keepsItsComponents() {
       DP<String, Void, String, Void, Void, Void, Void> dp = syntactic();
       Map<String, Pair<List<String>, String>> syms = Map.of("zero", sort(N));
-      CqlJs<String, String> js = noJava(syms);
+      var js = noJava(syms);
       TypeSide<String, String> ts = new TypeSide<>(Set.of(N), syms, Set.of(), js, dp, ops());
       assertEquals(Set.of(N), ts.tys);
       assertSame(syms, ts.syms);
@@ -238,14 +238,14 @@ class TypeSideTest {
     @Test
     void buildsADecisionProcedureForItsEquations() {
       // Ground equations, so the automatic prover choice is congruence closure.
-      DP<String, Void, String, Void, Void, Void, Void> dp = groundBools(ops()).semantics();
+      var dp = groundBools(ops()).semantics();
       assertTrue(dp.eq(Map.of(), app("not", app("not", c("t"))), c("t")));
       assertFalse(dp.eq(Map.of(), c("t"), c("f")));
     }
 
     @Test
     void buildsTheDecisionProcedureOnDemandWhenValidationIsOff() {
-      TypeSide<String, String> ts =
+      var ts =
           groundBools(new CqlOptions(ops(), CqlOption.dont_validate_unsafe, true));
       assertTrue(ts.semantics().eq(Map.of(), app("not", c("t")), c("f")));
       assertSame(ts.semantics(), ts.semantics());
@@ -254,8 +254,8 @@ class TypeSideTest {
     @Test
     void theDecisionProcedureIsNotRebuiltAfterAMutation() {
       // semantics() is cached, and addEq does not clear it, so t = f stays unprovable.
-      TypeSide<String, String> ts = groundBools(ops());
-      DP<String, Void, String, Void, Void, Void, Void> before = ts.semantics();
+      var ts = groundBools(ops());
+      var before = ts.semantics();
       ts.addEq(Map.of(), c("t"), c("f"));
       assertSame(before, ts.semantics());
       assertFalse(ts.semantics().eq(Map.of(), c("t"), c("f")));
@@ -307,7 +307,7 @@ class TypeSideTest {
 
     @Test
     void rejectsAnEquationOverAnUndeclaredType() {
-      String msg =
+      var msg =
           failure(
               Set.of(N),
               Map.of(),
@@ -322,7 +322,7 @@ class TypeSideTest {
     @Test
     void rejectsAnEquationWhoseSidesHaveDifferentTypes() {
       Map<String, Pair<List<String>, String>> syms = Map.of("t", sort(B));
-      String msg =
+      var msg =
           failure(Set.of(B, N), syms, Set.of(eq(Map.of("x", N), v("x"), c("t"))), noJava(syms));
       assertEquals(
           "In typeside equation forall {x=N}. x = t, lhs type is N but rhs type is B", msg);
@@ -332,7 +332,7 @@ class TypeSideTest {
     void printsAGroundEquationWithAnEmptyContext() {
       // toString(eq) adds "forall " only for a non-empty context but always prints the context.
       Map<String, Pair<List<String>, String>> syms = Map.of("t", sort(B), "zero", sort(N));
-      String msg =
+      var msg =
           failure(Set.of(B, N), syms, Set.of(eq(Map.of(), c("t"), c("zero"))), noJava(syms));
       assertEquals("In typeside equation {}. t = zero, lhs type is B but rhs type is N", msg);
     }
@@ -594,7 +594,7 @@ class TypeSideTest {
 
     @Test
     void addsTypesSymbolsAndEquations() {
-      TypeSide<String, String> ts = bools();
+      var ts = bools();
       ts.addTy(N);
       ts.addSym("zero", sort(N));
       ts.addEq(Map.of(), c("zero"), c("zero"));
@@ -606,8 +606,8 @@ class TypeSideTest {
     @Test
     void toStringIsNotRefreshedAfterAMutation() {
       // toString is cached on first use and the mutators do not clear the cache.
-      TypeSide<String, String> ts = bools();
-      String before = ts.toString();
+      var ts = bools();
+      var before = ts.toString();
       ts.addTy(N);
       assertSame(before, ts.toString());
       assertFalse(ts.toString().contains(N), ts.toString());
@@ -646,7 +646,7 @@ class TypeSideTest {
     @Test
     void listsTheJavaBindings() {
       Map<String, Pair<List<String>, String>> syms = Map.of("and", sort(BOOL, BOOL, BOOL));
-      String s = javaBools(Set.of(BOOL), syms, Map.of("and", "(x, y) => x && y"), ops()).toString();
+      var s = javaBools(Set.of(BOOL), syms, Map.of("and", "(x, y) => x && y"), ops()).toString();
       assertTrue(s.contains("\nexternal_types\n\tBool = "), s);
       assertTrue(s.contains(BOOLEAN_CLASS), s);
       assertTrue(s.contains("\nexternal_constants\n\tBool = "), s);
@@ -655,7 +655,7 @@ class TypeSideTest {
 
     @Test
     void isComputedOnce() {
-      TypeSide<String, String> ts = bools();
+      var ts = bools();
       assertSame(ts.toString(), ts.toString());
     }
   }
@@ -672,7 +672,7 @@ class TypeSideTest {
 
     @Test
     void isReflexiveAndRejectsNull() {
-      TypeSide<String, String> ts = bools();
+      var ts = bools();
       assertTrue(ts.equals(ts));
       assertFalse(ts.equals(null));
     }
@@ -681,19 +681,19 @@ class TypeSideTest {
 	@Test
     void throwsOnAForeignType() {
       // equals casts its argument to TypeSide without checking its class.
-      TypeSide<String, String> ts = bools();
+      var ts = bools();
       assertThrows(ClassCastException.class, () -> ts.equals("not a typeside"));
     }
 
     @Test
     void distinguishesOnEveryComponent() {
-      TypeSide<String, String> withType = bools();
+      var withType = bools();
       withType.addTy(N);
-      TypeSide<String, String> withSym = bools();
+      var withSym = bools();
       withSym.addSym("u", sort(B));
-      TypeSide<String, String> withEq = bools();
+      var withEq = bools();
       withEq.addEq(Map.of(), c("t"), c("t"));
-      for (TypeSide<String, String> other : List.of(withType, withSym, withEq)) {
+      for (var other : List.of(withType, withSym, withEq)) {
         assertNotEquals(bools(), other);
       }
       assertNotEquals(nat(), javaBools());
@@ -701,7 +701,7 @@ class TypeSideTest {
 
     @Test
     void distinguishesOnTheJavaBindings() {
-      TypeSide<String, String> a = javaBools();
+      var a = javaBools();
       TypeSide<String, String> b =
           new TypeSide<>(
               Set.of(BOOL),
@@ -742,7 +742,7 @@ class TypeSideTest {
 
     @Test
     void sharesTheTypeSidesSymbols() {
-      TypeSide<String, String> ts = bools();
+      var ts = bools();
       Collage<String, Void, String, Void, Void, Void, Void> col = ts.collage();
       assertSame(ts.tys, col.tys());
       assertSame(ts.syms, col.syms());
@@ -779,7 +779,7 @@ class TypeSideTest {
 
     @Test
     void rendersAsACollage() {
-      String s = bools().collage().toString();
+      var s = bools().collage().toString();
       assertTrue(s.contains("not"), s);
     }
   }
@@ -833,7 +833,7 @@ class TypeSideTest {
 
     @Test
     void closesUnderTheFunctionsUpToProvableEquality() {
-      Set<Term<String, Void, String, Void, Void, Void, Void>> closed =
+      var closed =
           bools().makeModel(Map.of(), 64).get(B);
       assertEquals(2, closed.size(), closed.toString());
       assertEquals(Set.of(c("t"), c("f")), normals(closed));
@@ -842,7 +842,7 @@ class TypeSideTest {
     @Test
     void homHasOneTermPerUnaryBooleanFunction() {
       // Over one variable B0 the terms are B0, not(B0), t and f: the four functions B -> B.
-      Set<Term<String, Void, String, Void, Void, Void, Void>> hom = bools().hom(List.of(B), B);
+      var hom = bools().hom(List.of(B), B);
       assertEquals(4, hom.size(), hom.toString());
       assertEquals(Set.of(v("B0"), app("not", v("B0")), c("t"), c("f")), normals(hom));
     }
@@ -855,9 +855,9 @@ class TypeSideTest {
     @Test
     void stopsAfterTheGivenNumberOfRoundsInAnInfiniteTheory() {
       // zero is applied before succ in each round, so round k adds succ^(k+1)(zero).
-      Term<String, Void, String, Void, Void, Void, Void> one = app("succ", c("zero"));
-      Term<String, Void, String, Void, Void, Void, Void> two = app("succ", one);
-      Term<String, Void, String, Void, Void, Void, Void> three = app("succ", two);
+      var one = app("succ", c("zero"));
+      var two = app("succ", one);
+      var three = app("succ", two);
       assertEquals(Set.of(c("zero"), one, two, three), nat().makeModel(Map.of(), 3).get(N));
     }
 
@@ -894,7 +894,7 @@ class TypeSideTest {
 
     @Test
     void getModelIsComputedOnceAndSeedsLaterModels() {
-      TypeSide<String, String> ts = javaBools();
+      var ts = javaBools();
       assertSame(ts.getModel(), ts.getModel());
       assertEquals(ts.getModel().get(BOOL), ts.makeModel(Map.of(), 0).get(BOOL));
     }
@@ -940,7 +940,7 @@ class TypeSideTest {
     void declaresAConstantWithItsOwnCaseButUsesItLowercased() {
       // The declaration keeps T, but Term.toTpTpForChecker lowercases constants, so the axiom
       // mentions t, which is never declared.
-      Set<String> lines = lines(ground("T").toCheckerTpTp());
+      var lines = lines(ground("T").toCheckerTpTp());
       assertTrue(lines.contains("tff(T_type, type, T: B)."), lines.toString());
       assertTrue(lines.contains("tff(ts0, axiom, (not(t) = f))."), lines.toString());
     }

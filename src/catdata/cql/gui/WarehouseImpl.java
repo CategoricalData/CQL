@@ -76,7 +76,7 @@ public class WarehouseImpl extends Warehouse<String, String> {
         new ColimitSchema<>(typeside, schs, links.enLinks, links.colLinks.values(), options);
 
     var l = new LinkedList<ED>();
-    for (EdExpRaw ed : links.rowLinks.values()) {
+    for (var ed : links.rowLinks.values()) {
       l.add(ed.eval(univ.schemaStr, options));
     }
 

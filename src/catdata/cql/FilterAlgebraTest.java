@@ -122,8 +122,8 @@ class FilterAlgebraTest {
       assertEquals(Set.of(i.algebra().gen("b2")), rows(a.en("B")));
       assertEquals(1, a.size("A"));
       assertEquals(1, a.size("B"));
-      Integer a1 = i.algebra().gen("a1");
-      Integer b1 = i.algebra().gen("b1");
+      var a1 = i.algebra().gen("a1");
+      var b1 = i.algebra().gen("b1");
       assertEquals(Map.of("A", Set.of(a1), "B", Set.of(b1)), a.m);
     }
 
@@ -135,7 +135,7 @@ class FilterAlgebraTest {
     @Test
     void removesARowTwiceWhenTwoForeignKeysPointAtDeletedRows() {
       var a = new FilterAlgebra<>(instance(), T);
-      Collection<Integer> rowsOfA = (Collection<Integer>) a.en("A");
+      var rowsOfA = (Collection<Integer>) a.en("A");
       assertEquals(1, rows(rowsOfA).size());
       assertEquals(0, rowsOfA.size());
       assertEquals(1, a.size("A"));
@@ -158,10 +158,10 @@ class FilterAlgebraTest {
       var i = instance();
       var extraEntity = sqlSchema(List.of("A", "B", "Z"), Map.of(), Map.of());
       assertEquals("Missing entity: Z", message(() -> new FilterAlgebra<>(i, extraEntity)));
-      Fk h = Fk.Fk("A", "h");
+      var h = Fk.Fk("A", "h");
       var extraFk = sqlSchema(List.of("A", "B"), Map.of(), Map.of(h, new Pair<>("A", "B")));
       assertEquals("Missing fk: h", message(() -> new FilterAlgebra<>(i, extraFk)));
-      Att z = Att.Att("B", "z");
+      var z = Att.Att("B", "z");
       var extraAtt = sqlSchema(List.of("A", "B"), Map.of(z, "B"), Map.of());
       assertEquals("Missing att: z", message(() -> new FilterAlgebra<>(i, extraAtt)));
     }
@@ -175,8 +175,8 @@ class FilterAlgebraTest {
       var i = instance();
       var a = new FilterAlgebra<>(i, T);
       var s = i.algebra();
-      Integer a2 = s.gen("a2");
-      Integer b2 = s.gen("b2");
+      var a2 = s.gen("a2");
+      var b2 = s.gen("b2");
       assertSame(T, a.schema());
       assertEquals(a2, a.gen("a2"));
       assertEquals(b2, a.fk(G, a2));

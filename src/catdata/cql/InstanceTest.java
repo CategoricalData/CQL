@@ -55,7 +55,7 @@ class InstanceTest {
 
   private static TypeSide<String, Sym> typeSide(Sym... syms) {
     Map<Sym, Pair<List<String>, String>> m = new LinkedHashMap<>();
-    for (Sym s : syms) {
+    for (var s : syms) {
       m.put(s, s.ty);
     }
     return new TypeSide<>(
@@ -365,7 +365,7 @@ class InstanceTest {
     @Test
     void reprTGivesTheTermOfALabelledNull() {
       var i = threeEs();
-      Integer e2 = i.algebra().gen("e2");
+      var e2 = i.algebra().gen("e2");
       assertEquals(att(A, gen("e2")), i.reprT(Term.Sk(Chc.inRight(new Pair<>(e2, A)))));
     }
   }
@@ -464,10 +464,7 @@ class InstanceTest {
                   eq(fk(F, gen("e2")), gen("d")),
                   eq(sym(MIX, att(A, gen("e1"))), sym(MIX, att(A, gen("e2"))))),
               false);
-      Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, String, String>,
-                  Term<String, String, Sym, Fk, Att, String, String>>>
+      var
           eqs = eqsOf(new Given(i));
       assertEquals(3, eqs.size(), "" + eqs);
       assertTrue(
@@ -512,7 +509,7 @@ class InstanceTest {
 
     @Test
     void cannotEnumerateTheSqlTypes() {
-      Att name = Att.Att(E, "name");
+      var name = Att.Att(E, "name");
       var i =
           literal(
               sqlSchema(List.of(E), Map.of(name, E), Map.of()),
@@ -571,8 +568,8 @@ class InstanceTest {
                   eq(fk(F, gen("e1")), gen("d")),
                   eq(fk(F, gen("e2")), gen("d")),
                   eq(sym(MIX, att(A, gen("e1"))), sym(MIX, att(A, gen("e2")))));
-      Schema<String, String, Sym, Fk, Att> s = ed(typeSide(RED, GREEN, MIX), A, COLOR);
-      String m = message(() -> literal(s, gens, Map.of(), eqs, true));
+      var s = ed(typeSide(RED, GREEN, MIX), A, COLOR);
+      var m = message(() -> literal(s, gens, Map.of(), eqs, true));
       assertTrue(
           m.startsWith(
               "Not necessarily conservative over the typeside (type algebra has equations)."),
@@ -592,7 +589,7 @@ class InstanceTest {
     @Test
     void rejectALabelledNullOfAnUndeclaredType() {
       var i = new Given(threeEs(), Map.of(), Map.of("y", "Money"), List.of(), true);
-      String prefix = "On labelled null y, the type Money is not declared.\n\n";
+      var prefix = "On labelled null y, the type Money is not declared.\n\n";
       assertTrue(message(i::validateNoTalg).startsWith(prefix));
       assertTrue(message(i::validateMore).startsWith(prefix));
     }
@@ -617,7 +614,7 @@ class InstanceTest {
     /** Over a typeside with java functions, such as sql, type-sorted equations are not checked. */
     @Test
     void validateMoreSkipsValuesOverATypesideWithJavaFunctions() {
-      Att name = Att.Att(E, "name");
+      var name = Att.Att(E, "name");
       var base =
           literal(
               sqlSchema(List.of(E), Map.of(name, E), Map.of()),
@@ -643,7 +640,7 @@ class InstanceTest {
     @Test
     void collageHoldsTheGeneratorsLabelledNullsAndEquations() {
       var i = threeEs();
-      Collage<String, String, Sym, Fk, Att, String, String> col = i.collage();
+      var col = i.collage();
       assertSame(col, i.collage());
       assertEquals(Map.of("e1", E, "e2", E, "e3", E, "d", D), col.gens());
       assertTrue(col.sks().isEmpty());
@@ -652,7 +649,7 @@ class InstanceTest {
                   Term<String, String, Sym, Fk, Att, String, String>,
                   Term<String, String, Sym, Fk, Att, String, String>>>
           eqs = new HashSet<>();
-      for (Eq<String, String, Sym, Fk, Att, String, String> e : col.eqs()) {
+      for (var e : col.eqs()) {
         assertTrue(e.ctx.isEmpty());
         eqs.add(new Pair<>(e.lhs, e.rhs));
       }
@@ -676,14 +673,14 @@ class InstanceTest {
     @Test
     void equalsThrowsOnAnotherKindOfObject() {
       var a = threeEs();
-      Object other = "e1";
+      var other = "e1";
       assertThrows(ClassCastException.class, () -> a.equals(other));
     }
 
     @Test
     void toStringListsTheGeneratorsAndTheEquationsOnce() {
       var i = threeEs();
-      String s = i.toString();
+      var s = i.toString();
       assertTrue(s.startsWith("generators\n\te1:E\te2:E\te3:E\td:D\nequations"), s);
       assertTrue(s.contains("e1.a = red"), s);
       assertSame(s, i.toString());
@@ -720,18 +717,15 @@ class InstanceTest {
     @Test
     void numbersTheGeneratorsBeforeTheLabelledNulls() {
       var i = oneValue();
-      Triple<
-              LinkedHashMap<String, Chc<String, String>>,
-              Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-              CqlOptions>
+      var
           u = i.unfreeze(ops());
       assertEquals(Set.of("v0", "v1", "v2"), u.first.keySet());
       assertEquals(Chc.inRight(COLOR), u.first.get("v2"));
       assertEquals(
           Set.of(Chc.inLeft(E), Chc.inLeft(D)), Set.of(u.first.get("v0"), u.first.get("v1")));
       assertSame(ops(), u.third);
-      String e1 = u.first.get("v0").equals(Chc.inLeft(E)) ? "v0" : "v1";
-      String d = e1.equals("v0") ? "v1" : "v0";
+      var e1 = u.first.get("v0").equals(Chc.inLeft(E)) ? "v0" : "v1";
+      var d = e1.equals("v0") ? "v1" : "v0";
       Set<
               Pair<
                   Term<String, String, Sym, Fk, Att, String, String>,
@@ -748,7 +742,7 @@ class InstanceTest {
     void reusesTheFirstResultWithTheNewOptions() {
       var i = oneValue();
       var first = i.unfreeze(ops());
-      CqlOptions other = new CqlOptions(ops(), CqlOption.timeout, 1L);
+      var other = new CqlOptions(ops(), CqlOption.timeout, 1L);
       var second = i.unfreeze(other);
       assertSame(first.first, second.first);
       assertSame(first.second, second.second);
@@ -760,7 +754,7 @@ class InstanceTest {
     void unfreezesATermByTheSameNumbering() {
       var i = oneValue();
       var u = i.unfreeze(ops());
-      String e1 = u.first.get("v0").equals(Chc.inLeft(E)) ? "v0" : "v1";
+      var e1 = u.first.get("v0").equals(Chc.inLeft(E)) ? "v0" : "v1";
       assertEquals(att(A, gen(e1)), i.unfreeze(att(A, gen("e1"))));
       assertEquals(sk("v2"), i.unfreeze(sk("y")));
     }
@@ -790,7 +784,7 @@ class InstanceTest {
       gens.put("s", "Solo");
       gens.put("t", "Tail");
       var i = literal(schema(colors(), ens, atts, Map.of()), gens, Map.of(), List.of(), true);
-      String s = i.sample(1);
+      var s = i.sample(1);
       assertFalse(s.contains("Blank"), s);
       assertTrue(s.startsWith("Row (3 rows)\n"), s);
       assertTrue(s.contains("\n\nSolo (1 rows)\n"), s);
@@ -895,7 +889,7 @@ class InstanceTest {
     @Test
     void imapToMapNoScanRejectsEverythingElse() {
       Map<String, Integer> view = Instance.imapToMapNoScan(Instance.mapToIMap(new HashMap<>()));
-      for (Executable e :
+      for (var e :
           List.<Executable>of(
               () -> view.containsValue(1),
               () -> view.put("a", 1),

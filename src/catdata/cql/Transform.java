@@ -42,8 +42,8 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
 
   public Map<X2, Set<X1>> preImage(En en) {
     Map<X2, Set<X1>> preIm1 = new HashMap<>(src().algebra().size(en));
-    for (X1 x1 : src().algebra().en(en)) {
-      X2 x2 = repr(en, x1);
+    for (var x1 : src().algebra().en(en)) {
+      var x2 = repr(en, x1);
       if (!preIm1.containsKey(x2)) {
         Set<X1> set = new HashSet<>();
         preIm1.put(x2, set);
@@ -62,14 +62,14 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
         .gens()
         .keySet(
             (Gen1 gen1) -> {
-              En en1 = src().gens().get(gen1);
+              var en1 = src().gens().get(gen1);
               if (null == gens().apply(gen1, en1)) {
 
                 throw new RuntimeException(
                     "source generator " + gen1 + " has no transform. " + en1);
               }
               Term<Void, En, Void, Fk, Void, Gen2, Void> gen2 = gens().apply(gen1, en1).convert();
-              Chc<Ty, En> en2 = dst().type(gen2.convert());
+              var en2 = dst().type(gen2.convert());
               if (!en2.equals(Chc.inRight(en1))) {
                 throw new RuntimeException(
                     "source generator "
@@ -87,12 +87,12 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
         .sks()
         .keySet(
             (Sk1 sk1) -> {
-              Ty ty1 = src().sks().get(sk1);
-              Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> sk2 = sks().apply(sk1, ty1);
+              var ty1 = src().sks().get(sk1);
+              var sk2 = sks().apply(sk1, ty1);
               if (sk2 == null) {
                 throw new RuntimeException("source labelled null " + sk1 + " has no transform");
               }
-              Chc<Ty, En> ty2 = dst().type(sk2);
+              var ty2 = dst().type(sk2);
               if (!ty2.equals(Chc.inLeft(ty1))) {
                 throw new RuntimeException(
                     "source labelled null "
@@ -111,8 +111,8 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
         .eqs(
             (aa, bb) -> {
               Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> lhs = trans(aa), rhs = trans(bb);
-              Chc<Ty, En> a = dst().type(lhs);
-              Chc<Ty, En> b = dst().type(rhs);
+              var a = dst().type(lhs);
+              var b = dst().type(rhs);
               if (!a.equals(b)) {
                 throw new RuntimeException(
                     "Equation "
@@ -153,7 +153,7 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
 
                 boolean ok = dst().dp().eq(null, lhs, rhs);
                 if (!ok) {
-                  String xxx =
+                  var xxx =
                       ""; // ", (and further, " + dst().collage().simplify().second.apply(lhs) + " =
                   // " +
                   // dst().collage().simplify().second.apply(rhs) + ")";
@@ -222,7 +222,7 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
   }
 
   public final String toString(String s, String t) {
-    StringBuffer sb = new StringBuffer(s);
+    var sb = new StringBuffer(s);
     sb.append("\n\t");
     src()
         .gens()
@@ -261,7 +261,7 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
       return Term.Att(term.att(), trans(term.arg));
     } else if (term.sym() != null) {
       List<Term<Ty, En, Sym, Fk, Att, Gen2, Sk2>> l = new ArrayList<>(term.args.size());
-      for (Term<Ty, En, Sym, Fk, Att, Gen1, Sk1> x : term.args) {
+      for (var x : term.args) {
         l.add(trans(x));
       }
       return Term.Sym(term.sym(), l);
@@ -274,8 +274,8 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
   }
 
   public X2 repr(En en1, X1 x1) {
-    Term<Void, En, Void, Fk, Void, Gen1, Void> a = src().algebra().repr(en1, x1);
-    Term<Void, En, Void, Fk, Void, Gen2, Void> b = trans0(a);
+    var a = src().algebra().repr(en1, x1);
+    var b = trans0(a);
     return dst().algebra().nf(b);
   }
 
@@ -290,7 +290,7 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
   }
 
   public Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> reprT(Y1 y1) {
-    Term<Ty, En, Sym, Fk, Att, Gen1, Sk1> a = src().reprT(Term.Sk(y1));
+    var a = src().reprT(Term.Sk(y1));
     return trans(a);
   }
 }

@@ -61,10 +61,10 @@ class PragmaExpJsonInstExportTest {
     /** The result is the number of triples; the text of the file it reads first is overwritten. */
     @Test
     void writesTheValuesOfAnSqlInstance() throws Exception {
-      Path file = dir.resolve("out.json");
-      Pragma p = export(program("sql", "hello", file, ""));
+      var file = dir.resolve("out.json");
+      var p = export(program("sql", "hello", file, ""));
       assertEquals("Size 6", p.toString());
-      String json = Files.readString(file);
+      var json = Files.readString(file);
       assertTrue(json.contains("cql://entity/A/0"), json);
       assertTrue(json.contains("\"cql://attribute/A/n\": \"hello\""), json);
     }
@@ -72,18 +72,18 @@ class PragmaExpJsonInstExportTest {
     /** A value that is a constant of the typeside rather than a Java object is left out. */
     @Test
     void dropsAValueThatIsATypesideConstant() throws Exception {
-      Path file = dir.resolve("out.json");
-      Pragma p = export(program(LITERAL, "x", file, ""));
+      var file = dir.resolve("out.json");
+      var p = export(program(LITERAL, "x", file, ""));
       assertEquals("Size 5", p.toString());
-      String json = Files.readString(file);
+      var json = Files.readString(file);
       assertTrue(json.contains("cql://entity/A/0"), json);
       assertFalse(json.contains("\"cql://attribute/A/n\":"), json);
     }
 
     @Test
     void namesTheTypeOfAnAttributeByItsExternalType() throws Exception {
-      Path file = dir.resolve("out.json");
-      String block =
+      var file = dir.resolve("out.json");
+      var block =
           "{ external_types String -> \"http://www.w3.org/2001/XMLSchema#string\" \"x => x\" }";
       export(program(LITERAL, "x", file, block));
       assertTrue(Files.readString(file).contains("http://www.w3.org/2001/XMLSchema#string"));
@@ -92,23 +92,23 @@ class PragmaExpJsonInstExportTest {
     /** A file that cannot be written is reported in the result, and the command still succeeds. */
     @Test
     void reportsAFileItCannotWrite() throws Exception {
-      Path file = Files.writeString(dir.resolve("plain"), "x").resolve("out.json");
-      Pragma p = export(program("sql", "hello", file, ""));
+      var file = Files.writeString(dir.resolve("plain"), "x").resolve("out.json");
+      var p = export(program("sql", "hello", file, ""));
       assertTrue(p.toString().startsWith(file + "\n\n"), p.toString());
     }
 
     /** Like the CSV exports, it creates the directories it needs (#180). */
     @Test
     void createsAMissingDirectory() throws Exception {
-      Path file = dir.resolve("missing").resolve("out.json");
+      var file = dir.resolve("missing").resolve("out.json");
       export(program("sql", "hello", file, ""));
       assertTrue(Files.exists(file));
     }
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      String program = program("sql", "hello", dir.resolve("o.json"), "");
-      CqlEnv env = ExpTestHelpers.run(program).env;
+      var program = program("sql", "hello", dir.resolve("o.json"), "");
+      var env = ExpTestHelpers.run(program).env;
       PragmaExpJsonInstExport<?, ?> e = ExpTestHelpers.exp(program, "c");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }

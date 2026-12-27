@@ -60,7 +60,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
       CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
+    var i = I.eval(env, isC);
     var s = S.eval(env, isC);
 
     DP<String, String, Sym, Fk, Att, Gen, Sk> dp =
@@ -202,7 +202,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpInclude other = (InstExpInclude) obj;
+    var other = (InstExpInclude) obj;
     return Objects.equals(I, other.I) && Objects.equals(S, other.S);
   }
 

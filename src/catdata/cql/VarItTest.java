@@ -20,9 +20,9 @@ class VarItTest {
 
   @Test
   void neverRunsOut() {
-    Iterator<String> it = VarIt.it();
+    var it = VarIt.it();
     assertTrue(it.hasNext());
-    String first = it.next();
+    var first = it.next();
     assertTrue(it.hasNext());
     assertEquals(number(first) + 1, number(it.next()));
   }
@@ -30,10 +30,10 @@ class VarItTest {
   /** Every iterator draws from the same counter, so two of them never hand out the same name. */
   @Test
   void sharesOneCounterAcrossIterators() {
-    Iterator<String> a = VarIt.it();
-    Iterator<String> b = VarIt.it();
-    String x = a.next();
-    String y = b.next();
+    var a = VarIt.it();
+    var b = VarIt.it();
+    var x = a.next();
+    var y = b.next();
     assertNotEquals(x, y);
     assertEquals(number(x) + 1, number(y));
   }

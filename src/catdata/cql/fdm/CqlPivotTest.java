@@ -107,7 +107,7 @@ class CqlPivotTest {
     @SuppressWarnings("unchecked")
     private CqlPivot<String, String, Sym, Fk, Att, String, String, Object, Object> pivot()
         throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       var i =
@@ -134,16 +134,16 @@ class CqlPivotTest {
     @Test
     void decidesAValueOfARowByTheOriginalInstance() throws Exception {
       var p = pivot();
-      for (Object row : p.J.algebra().allXs()) {
-        String en = p.J.algebra().printX(null, row).toString();
+      for (var row : p.J.algebra().allXs()) {
+        var en = p.J.algebra().printX(null, row).toString();
         if (p.intI.atts.containsKey(Att.Att(en, "n"))) {
           Term<String, String, Sym, Fk, Att, Object, Object> n =
               Term.Att(Att.Att(en, "n"), Term.Gen(row));
-          String v = p.J.algebra().att(Att.Att(en, "n"), row).toString();
+          var v = p.J.algebra().att(Att.Att(en, "n"), row).toString();
           assertEquals(v.equals("x"), p.J.dp().eq(null, n, x()), v);
         }
       }
-      Object row = p.J.algebra().allXs().iterator().next();
+      var row = p.J.algebra().allXs().iterator().next();
       assertTrue(p.J.dp().eq(null, Term.Gen(row), Term.Gen(row)));
       assertThrows(
           RuntimeException.class,
@@ -157,7 +157,7 @@ class CqlPivotTest {
     @Test
     void cannotDecideAnEquationOfThePivotSchema() throws Exception {
       var p = pivot();
-      String en = p.intI.atts.keySet().iterator().next().en;
+      var en = p.intI.atts.keySet().iterator().next().en;
       Term<String, String, Sym, Fk, Att, Object, Object> n =
           Term.Att(Att.Att(en, "n"), Term.Var("v"));
       assertThrows(
@@ -172,7 +172,7 @@ class CqlPivotTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> j(String program)
         throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       assertNull(d.env.exn);
@@ -195,7 +195,7 @@ class CqlPivotTest {
               instance J = pivot I { options require_consistency = false }
               """)
               .algebra();
-      Object row = alg.en("0").iterator().next();
+      var row = alg.en("0").iterator().next();
       assertEquals("f(\"inl s\")", alg.att(Att.Att("0", "n"), row).toString());
       assertEquals(1, alg.talg().eqsNoDefns().size());
     }
@@ -210,7 +210,7 @@ class CqlPivotTest {
               instance J = pivot I
               """)
               .algebra();
-      Object row = alg.en("0").iterator().next();
+      var row = alg.en("0").iterator().next();
       assertEquals("hello", alg.att(Att.Att("0", "n"), row).toString());
     }
   }

@@ -106,7 +106,7 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("export_csv_transform ")
             .append(trans)
@@ -127,8 +127,8 @@ public final class PragmaExpToCsvTrans<Gen1, Sk1, X1, Y1, Gen2, Sk2, X2, Y2> ext
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions op1 = new CqlOptions(options1, env.defaults);
-    CqlOptions op2 = new CqlOptions(options2, env.defaults);
+    var op1 = new CqlOptions(options1, env.defaults);
+    var op2 = new CqlOptions(options2, env.defaults);
     return new ToCsvPragmaTransform<>(trans.eval(env, false), file, op1, op2);
   }
 }

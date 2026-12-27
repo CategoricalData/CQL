@@ -149,7 +149,7 @@ class RdfExporterTest {
 
     @Test
     void declaresEntitiesAsClassesAndAttributesAndForeignKeysAsProperties() {
-      Model m = RdfExporter.xmlExport1(SCHEMA, Map.of(VARCHAR, "xsd:string"));
+      var m = RdfExporter.xmlExport1(SCHEMA, Map.of(VARCHAR, "xsd:string"));
       assertTrue(has(m, "cql://entity/E", TYPE, res(CLASS)));
       assertTrue(has(m, "cql://entity/D", TYPE, res(CLASS)));
       assertTrue(has(m, "cql://attribute/E/n", TYPE, res(PROPERTY)));
@@ -187,7 +187,7 @@ class RdfExporterTest {
         String en,
         String g) {
       int k = 0;
-      for (Integer x : i.algebra().en(en)) {
+      for (var x : i.algebra().en(en)) {
         if (x.equals(i.algebra().gen(g))) {
           return "cql://entity/" + en + "/" + k;
         }
@@ -200,9 +200,9 @@ class RdfExporterTest {
     void typesEveryRowAndWritesItsKnownValuesAndForeignKeys() {
       var i = instance();
       Model m = RdfExporter.xmlExport1(i, 0, Map.of(), Map.of());
-      String e1 = uri(i, "E", "e1");
-      String e2 = uri(i, "E", "e2");
-      String d = uri(i, "D", "d");
+      var e1 = uri(i, "E", "e1");
+      var e2 = uri(i, "E", "e2");
+      var d = uri(i, "D", "d");
       assertTrue(has(m, d, TYPE, res("cql://entity/D")));
       assertTrue(has(m, e1, TYPE, res("cql://entity/E")));
       assertTrue(has(m, e1, "cql://attribute/E/n", ResourceFactory.createStringLiteral("ann")));
@@ -285,14 +285,14 @@ class RdfExporterTest {
     }
 
     private Statement only(Model m) {
-      List<Statement> l = m.listStatements().toList();
+      var l = m.listStatements().toList();
       assertEquals(1, l.size(), "" + l);
       return l.get(0);
     }
 
     @Test
     void writesOneTriplePerRow() {
-      Statement st =
+      var st =
           only(RdfExporter.xmlExportRdf(triples("Dom", Term.Obj("o", "Dom"), true, true)));
       assertEquals(res("http://ex/s"), st.getSubject());
       assertEquals(prop("http://ex/p"), st.getPredicate());
@@ -301,7 +301,7 @@ class RdfExporterTest {
 
     @Test
     void writesAnUnknownSubjectOrObjectAsABlankNode() {
-      Statement st = only(RdfExporter.xmlExportRdf(triples("Dom", null, false, true)));
+      var st = only(RdfExporter.xmlExportRdf(triples("Dom", null, false, true)));
       assertTrue(st.getSubject().isAnon());
       assertTrue(st.getObject().isAnon());
     }
@@ -309,22 +309,22 @@ class RdfExporterTest {
     @Test
     void writesAnOptionalObjectByItsValueAndAnEmptyOneAsABlankNode() {
       var some = triples("Opt", Term.Obj(Optional.of("o"), "Opt"), true, true);
-      Statement st = only(RdfExporter.xmlExportRdf(some));
+      var st = only(RdfExporter.xmlExportRdf(some));
       assertEquals(ResourceFactory.createPlainLiteral("o"), st.getObject());
       var none = triples("Opt", Term.Obj(Optional.empty(), "Opt"), true, true);
-      Statement empty = only(RdfExporter.xmlExportRdf(none));
+      var empty = only(RdfExporter.xmlExportRdf(none));
       assertTrue(empty.getObject().isAnon());
     }
 
     @Test
     void rejectsAnUnknownPredicateAndAnObjectOfAnotherClass() {
       var noPredicate = triples("Dom", Term.Obj("o", "Dom"), true, false);
-      String m =
+      var m =
           assertThrows(RuntimeException.class, () -> RdfExporter.xmlExportRdf(noPredicate))
               .getMessage();
       assertEquals("Anonymous predicates not supported in Jena", m);
       var number = triples("Num", Term.Obj(5, "Num"), true, true);
-      String n =
+      var n =
           assertThrows(RuntimeException.class, () -> RdfExporter.xmlExportRdf(number)).getMessage();
       assertEquals("Anomaly: please report", n);
     }

@@ -40,7 +40,7 @@ public final class QueryExpFront extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpFront other = (QueryExpFront) obj;
+    var other = (QueryExpFront) obj;
     if (eds == null) {
       if (other.eds != null) return false;
     } else if (!eds.equals(other.eds)) return false;
@@ -130,22 +130,20 @@ public final class QueryExpFront extends QueryExp {
                   Term<String, String, Sym, Fk, Att, Void, Void>>>
           wh,
       List<Pair<Integer, Pair<RawTerm, RawTerm>>> eqs) {
-    for (Entry<String, Chc<String, String>> x : www) {
-      String v = x.getKey();
+    for (var x : www) {
+      var v = x.getKey();
       gens.add(new Pair<>(new LocStr(0, v), x.getValue().toStringMash()));
       if (x.getValue().left) {
         continue;
       }
-      for (Att att : sch.attsFrom(x.getValue().r)) {
-        RawTerm term = new RawTerm(att.str, Collections.singletonList(new RawTerm(v)));
-        String s = v + "_" + att.str;
+      for (var att : sch.attsFrom(x.getValue().r)) {
+        var term = new RawTerm(att.str, Collections.singletonList(new RawTerm(v)));
+        var s = v + "_" + att.str;
         atts.add(new Pair<>(new LocStr(0, s), Chc.inLeft(term)));
       }
     }
 
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         x : wh) {
       eqs.add(new Pair<>(eqC++, new Pair<>(conv(x.first), conv(x.second))));
     }
@@ -164,7 +162,7 @@ public final class QueryExpFront extends QueryExp {
       return new RawTerm(t.att().str, Collections.singletonList(conv(t.arg)));
     } else if (t.obj() != null) {
       if (t.obj() instanceof Optional) {
-        Optional o = (Optional) t.obj();
+        var o = (Optional) t.obj();
         if (o.isEmpty()) {
           return new RawTerm("null", t.ty());
         }

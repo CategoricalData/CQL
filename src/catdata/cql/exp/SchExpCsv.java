@@ -83,22 +83,22 @@ public class SchExpCsv extends SchExp {
 
   @Override
   protected Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isCompileTime) {
-    CqlOptions op = new CqlOptions(options, env.defaults);
+    var op = new CqlOptions(options, env.defaults);
     TypeSide ts = ty.eval(env, isCompileTime);
-    for (String t : SqlTypeSide.tys()) {
+    for (var t : SqlTypeSide.tys()) {
       if (!ts.tys.contains(t)) {
         throw new RuntimeException("Not on SQL typeside");
       }
     }
 
-    Character sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
-    Character quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
-    Character escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
+    var sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
+    var quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
+    var escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
     //    String colSep = (String) op.getOrDefault(CqlOption.import_col_seperator);
     // String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
-    String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
+    var ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
 
-    final CSVParser parser =
+    final var parser =
         new CSVParserBuilder()
             .withSeparator(sepChar)
             .withQuoteChar(quoteChar)
@@ -106,42 +106,42 @@ public class SchExpCsv extends SchExp {
             .withFieldAsNull(CSVReaderNullFieldIndicator.EMPTY_SEPARATORS)
             .build();
 
-    File f = new File(str);
+    var f = new File(str);
     if (!f.exists()) {
       throw new RuntimeException("Does not exist: " + str);
     } else if (!f.isDirectory()) {
       throw new RuntimeException("Not a directory: " + str);
     }
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(ts.collage());
-    File[] files = f.listFiles();
-    String vc = "String";
-    for (File xx : files) {
+    var files = f.listFiles();
+    var vc = "String";
+    for (var xx : files) {
       if (xx.toString().startsWith(".") || xx.toString().contains(".DS_Store")) continue;
-      try (var dd = new FileInputStream(xx); Reader r = InstExpCsv.csvReader(dd);
-          CSVReader reader =
+      try (var dd = new FileInputStream(xx); var r = InstExpCsv.csvReader(dd);
+          var reader =
               new CSVReaderBuilder(r)
                   .withCSVParser(parser)
                   .withFieldAsNull(CSVReaderNullFieldIndicator.EMPTY_SEPARATORS)
                   .build()) {
 
-        String[] rows = reader.readNext();
+        var rows = reader.readNext();
         if (rows == null) {
           throw new RuntimeException("No header in: " + xx.getPath());
         }
 
-        String en = xx.getName(); // .replaceAll("[\uFEFF-\uFFFF]", "").trim();
+        var en = xx.getName(); // .replaceAll("[\uFEFF-\uFFFF]", "").trim();
         if (en.endsWith("." + ext)) {
           en = en.substring(0, en.length() - (ext.length() + 1));
         }
         xx.list(
             (File dir, String name) -> name.endsWith("." + ext));
-        String e = (en);
+        var e = (en);
         col.getEns().add(e);
-        for (String c0 : rows) {
+        for (var c0 : rows) {
           if (c0 == null) continue;
-          String c = c0; // .replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
-          String d = c;
-          Att att = Att.Att((en), d);
+          var c = c0; // .replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
+          var d = c;
+          var att = Att.Att((en), d);
           col.atts().put(att, new Pair<>(e, vc));
         }
       } catch (Exception ex) {
@@ -168,7 +168,7 @@ public class SchExpCsv extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpCsv other = (SchExpCsv) obj;
+    var other = (SchExpCsv) obj;
     if (options == null) {
       if (other.options != null) return false;
     } else if (!options.equals(other.options)) return false;

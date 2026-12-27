@@ -43,7 +43,7 @@ class EasikCqlTest {
 
   /** A built-in EASIK example, as EASIK saves it. */
   private static String example(String name) throws IOException {
-    try (InputStream in = EasikCqlTest.class.getResourceAsStream("/examples/easik/" + name)) {
+    try (var in = EasikCqlTest.class.getResourceAsStream("/examples/easik/" + name)) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
@@ -91,10 +91,10 @@ class EasikCqlTest {
   }
 
   private static String path(String domain, String codomain, String... edges) {
-    StringBuilder sb = new StringBuilder();
+    var sb = new StringBuilder();
     sb.append("<path codomain=\"").append(codomain).append("\" domain=\"").append(domain);
     sb.append("\">");
-    for (String e : edges) {
+    for (var e : edges) {
       sb.append("<edgeref id=\"").append(e).append("\"/>");
     }
     return sb.append("</path>").toString();
@@ -106,7 +106,7 @@ class EasikCqlTest {
     if (i < 0) {
       return cql;
     }
-    String warnings = cql.substring(i + 2, cql.length() - 2);
+    var warnings = cql.substring(i + 2, cql.length() - 2);
     return cql.substring(0, i) + warnings.replaceAll("(?m)^", "# ");
   }
 
@@ -115,10 +115,10 @@ class EasikCqlTest {
 
     @Test
     void convertsTheSampleWithoutWarningsToAProgramThatRuns() throws Exception {
-      String cql = EasikCql.easikToCql(example("sample.easik"));
+      var cql = EasikCql.easikToCql(example("sample.easik"));
       assertTrue(cql.startsWith("typeside SqlTypeSide = sql \n\n"), cql);
       assertFalse(cql.contains(WARNINGS), cql);
-      CqlMultiDriver d = ExpTestHelpers.run(cql);
+      var d = ExpTestHelpers.run(cql);
       Schema<String, String, Sym, Fk, Att> s =
           ExpTestHelpers.value(d, "NewSketch2_schema", Kind.SCHEMA);
       assertEquals(4, s.ens.size());
@@ -140,7 +140,7 @@ class EasikCqlTest {
           "sampleOverview.easik"
         })
     void writesWarningsInACommentCqlCannotParse(String file) throws Exception {
-      String cql = EasikCql.easikToCql(example(file));
+      var cql = EasikCql.easikToCql(example(file));
       assertTrue(cql.endsWith("*/"), cql);
       ParseException e = assertThrows(ParseException.class, () -> ExpTestHelpers.parse(cql));
       int line =
@@ -151,15 +151,15 @@ class EasikCqlTest {
     @ParameterizedTest
     @ValueSource(strings = {"constraintOverview.easik", "constraints.easik", "demo.easik"})
     void convertsTheOtherSamplesOnceTheWarningsAreLineComments(String file) throws Exception {
-      CqlMultiDriver d = ExpTestHelpers.run(withLineComments(EasikCql.easikToCql(example(file))));
+      var d = ExpTestHelpers.run(withLineComments(EasikCql.easikToCql(example(file))));
       assertNull(d.env.exn, String.valueOf(d.env.exn));
     }
 
     /** Easik.database.types.DoublePrecision becomes DoublePrecision, not Double precision. */
     @Test
     void namesTypesTheSqlTypesideLacks() throws Exception {
-      String cql = withLineComments(EasikCql.easikToCql(example("sampleOverview.easik")));
-      String msg = ExpTestHelpers.error(cql);
+      var cql = withLineComments(EasikCql.easikToCql(example("sampleOverview.easik")));
+      var msg = ExpTestHelpers.error(cql);
       assertTrue(
           msg.contains("On symbol Airport_towerfreq, the return Type inl DoublePrecision is not"),
           msg);
@@ -167,7 +167,7 @@ class EasikCqlTest {
 
     @Test
     void translatesEntitiesAttributesAndEdges() throws Exception {
-      String cql = EasikCql.easikToCql(overview(abc("normal", "")));
+      var cql = EasikCql.easikToCql(overview(abc("normal", "")));
       Schema<String, String, Sym, Fk, Att> s =
           ExpTestHelpers.eval(cql, "My_Sketch_schema", Kind.SCHEMA);
       assertEquals(Set.of("A", "B", "C"), s.ens);
@@ -178,7 +178,7 @@ class EasikCqlTest {
 
     @Test
     void makesNamesSafe() {
-      String cql =
+      var cql =
           EasikCql.easikToCql(
               overview(
                   """
@@ -194,10 +194,10 @@ class EasikCqlTest {
 
     @Test
     void anInjectiveEdgeBecomesAConstraint() throws Exception {
-      String cql = EasikCql.easikToCql(overview(abc("injective", "")));
+      var cql = EasikCql.easikToCql(overview(abc("injective", "")));
       Constraints c = ExpTestHelpers.eval(cql, "My_Sketch_constraints", Kind.CONSTRAINTS);
       assertEquals(1, c.eds.size());
-      ED ed = c.eds.get(0);
+      var ed = c.eds.get(0);
       assertEquals(Set.of("x", "y"), ed.As.keySet());
       assertTrue(ed.Es.isEmpty());
       assertFalse(ed.isUnique);
@@ -210,7 +210,7 @@ class EasikCqlTest {
      */
     @Test
     void exportsAPartialEdgeAsATotalForeignKey() throws Exception {
-      String cql = EasikCql.easikToCql(overview(abc("partial", "")));
+      var cql = EasikCql.easikToCql(overview(abc("partial", "")));
       assertTrue(
           cql.contains("Not exported - partial edges.  Their CQL semantics is unclear"), cql);
       Schema<String, String, Sym, Fk, Att> s =
@@ -220,7 +220,7 @@ class EasikCqlTest {
 
     @Test
     void aUniqueKeyBecomesAConstraintOnItsAttributes() throws Exception {
-      String sketch =
+      var sketch =
           abc("normal", "")
               .replace(
                   "<keys/>",
@@ -230,7 +230,7 @@ class EasikCqlTest {
                   <other/>
                   </uniqueKey></keys>
                   """);
-      String cql = EasikCql.easikToCql(overview(sketch));
+      var cql = EasikCql.easikToCql(overview(sketch));
       assertTrue(cql.contains("x.A_n = y.A_n"), cql);
       Constraints c = ExpTestHelpers.eval(cql, "My_Sketch_constraints", Kind.CONSTRAINTS);
       assertEquals(1, c.eds.size());
@@ -239,7 +239,7 @@ class EasikCqlTest {
 
     @Test
     void aCommutativeDiagramBecomesAPathEquation() throws Exception {
-      String sketch =
+      var sketch =
           abc(
               "normal",
               "<commutativediagram>"
@@ -255,7 +255,7 @@ class EasikCqlTest {
 
     @Test
     void aCommutativeDiagramNeedsTwoPaths() {
-      String sketch =
+      var sketch =
           abc(
               "normal",
               "<commutativediagram>" + path("A", "C", "f", "g") + "</commutativediagram>");
@@ -265,7 +265,7 @@ class EasikCqlTest {
     @Test
     void aPullbackBecomesAnExistsUniqueConstraint() throws Exception {
       // P is the pullback of f : A -> B and g : C -> B, with projections p : P -> A, q : P -> C
-      String sketch =
+      var sketch =
           """
           <entities>
           <entity name="A" x="0" y="0"/><entity name="B" x="0" y="0"/>
@@ -284,12 +284,12 @@ class EasikCqlTest {
                   path("C", "B", "g"),
                   path("P", "A", "p"),
                   path("A", "B", "f"));
-      String cql = EasikCql.easikToCql(overview(sketch));
+      var cql = EasikCql.easikToCql(overview(sketch));
       assertTrue(cql.contains("exists unique"), cql);
       // Constraints splits exists unique into an existence and a uniqueness constraint
       Constraints c = ExpTestHelpers.eval(cql, "My_Sketch_constraints", Kind.CONSTRAINTS);
       assertEquals(2, c.eds.size());
-      ED ed = c.eds.get(0);
+      var ed = c.eds.get(0);
       assertEquals(Set.of("b", "c"), ed.As.keySet());
       assertEquals(Set.of("a"), ed.Es.keySet());
       assertEquals(2, ed.Ewh.size());
@@ -298,7 +298,7 @@ class EasikCqlTest {
 
     @Test
     void aProductBecomesAnExistsUniqueConstraint() throws Exception {
-      String sketch =
+      var sketch =
           """
           <entities>
           <entity name="A" x="0" y="0"/><entity name="B" x="0" y="0"/>
@@ -311,11 +311,11 @@ class EasikCqlTest {
           <constraints><productconstraint>%s<other/>%s</productconstraint></constraints>
           """
               .formatted(path("A", "B", "p"), path("A", "C", "q"));
-      String cql = EasikCql.easikToCql(overview(sketch));
+      var cql = EasikCql.easikToCql(overview(sketch));
       assertTrue(cql.contains("exists unique"), cql);
       Constraints c = ExpTestHelpers.eval(cql, "My_Sketch_constraints", Kind.CONSTRAINTS);
       assertEquals(2, c.eds.size());
-      ED ed = c.eds.get(0);
+      var ed = c.eds.get(0);
       assertEquals(Set.of("b", "c"), ed.As.keySet());
       assertEquals(Set.of("a"), ed.Es.keySet());
       assertTrue(ed.Awh.isEmpty());
@@ -325,7 +325,7 @@ class EasikCqlTest {
     @Test
     void anEqualizerBecomesAnExistsUniqueConstraint() throws Exception {
       // E equalizes f, g : A -> B through h : E -> A
-      String sketch =
+      var sketch =
           """
           <entities>
           <entity name="A" x="0" y="0"/><entity name="B" x="0" y="0"/>
@@ -339,7 +339,7 @@ class EasikCqlTest {
           <constraints><equalizerconstraint>%s%s<other/>%s</equalizerconstraint></constraints>
           """
               .formatted(path("E", "A", "h"), path("A", "B", "f"), path("A", "B", "g"));
-      String cql = EasikCql.easikToCql(overview(sketch));
+      var cql = EasikCql.easikToCql(overview(sketch));
       // the injective edge h, then the existence and uniqueness halves of the equalizer
       Constraints c = ExpTestHelpers.eval(cql, "My_Sketch_constraints", Kind.CONSTRAINTS);
       assertEquals(3, c.eds.size());
@@ -351,15 +351,15 @@ class EasikCqlTest {
     @ParameterizedTest
     @ValueSource(strings = {"pullbackconstraint", "productconstraint", "equalizerconstraint"})
     void aLimitConstraintWithoutItsPathsIsAnAnomaly(String tag) {
-      String sketch = abc("normal", "<" + tag + ">" + path("A", "B", "f") + "</" + tag + ">");
+      var sketch = abc("normal", "<" + tag + ">" + path("A", "B", "f") + "</" + tag + ">");
       assertEquals("Anomaly - please report", EasikCql.easikToCql(overview(sketch)));
     }
 
     @Test
     void warnsAboutWhatItCannotExport() {
-      String sketch = abc("normal", "<sumconstraint/><limitconstraint/><unknownconstraint/>");
-      String cql = EasikCql.easikToCql(overview(sketch, "<views><view/></views>"));
-      String warnings = cql.substring(cql.indexOf(WARNINGS));
+      var sketch = abc("normal", "<sumconstraint/><limitconstraint/><unknownconstraint/>");
+      var cql = EasikCql.easikToCql(overview(sketch, "<views><view/></views>"));
+      var warnings = cql.substring(cql.indexOf(WARNINGS));
       assertEquals(
           """
           /* Warnings:
@@ -373,25 +373,25 @@ class EasikCqlTest {
 
     @Test
     void doesNotWarnAboutAnOverviewWithoutViews() {
-      String xml = overview(abc("normal", ""), "");
+      var xml = overview(abc("normal", ""), "");
       assertFalse(EasikCql.easikToCql(xml).contains(WARNINGS));
     }
 
     @Test
     void skipsChildrenOfSketchesThatAreNotSketches() {
-      String xml = overview(abc("normal", "")).replace("<sketches>", "<sketches><note/>");
+      var xml = overview(abc("normal", "")).replace("<sketches>", "<sketches><note/>");
       assertTrue(EasikCql.easikToCql(xml).contains("schema My_Sketch_schema = "));
     }
 
     @Test
     void rejectsMoreThanOneSketchesElement() {
-      String xml = overview("").replace("</easketch_overview>", "<sketches/></easketch_overview>");
+      var xml = overview("").replace("</easketch_overview>", "<sketches/></easketch_overview>");
       assertEquals("multiple sketches tags", EasikCql.easikToCql(xml));
     }
 
     @Test
     void returnsTheMessageOfAnUnknownType() {
-      String sketch =
+      var sketch =
           """
           <entities><entity name="A" x="0" y="0">
           <attribute attributeTypeClass="easik.database.types.Geometry" name="n"/>
@@ -431,16 +431,16 @@ class EasikCqlTest {
     "Custom, Custom, true"
   })
   void translatesEachEasikType(String easik, String cql, boolean declared) throws Exception {
-    String sketch =
+    var sketch =
         """
         <entities><entity name="A" x="0" y="0">
         <attribute attributeTypeClass="easik.database.types.%s" name="v"/>
         </entity></entities>
         """
             .formatted(easik);
-    String program = EasikCql.easikToCql(overview(sketch));
+    var program = EasikCql.easikToCql(overview(sketch));
     assertTrue(program.contains("A_v : A -> " + cql + "}"), program);
-    CqlMultiDriver d = ExpTestHelpers.run(program);
+    var d = ExpTestHelpers.run(program);
     assertEquals(declared, d.env.exn == null, String.valueOf(d.env.exn));
   }
 
@@ -474,7 +474,7 @@ class EasikCqlTest {
         """;
 
     private String export(String program, Set<String> warnings) throws Exception {
-      CqlMultiDriver d = ExpTestHelpers.run(program);
+      var d = ExpTestHelpers.run(program);
       assertNull(d.env.exn, String.valueOf(d.env.exn));
       return EasikCql.cqlToEasik(d.env, "Title", warnings);
     }
@@ -482,7 +482,7 @@ class EasikCqlTest {
     @Test
     void wrapsTheSchemasInAnOverview() throws Exception {
       Set<String> warnings = new TreeSet<>();
-      String xml = export(TYPESIDE + "schema S = literal : Ty { entities A }", warnings);
+      var xml = export(TYPESIDE + "schema S = literal : Ty { entities A }", warnings);
       assertTrue(
           xml.startsWith(
               "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<easketch_overview>"
@@ -499,7 +499,7 @@ class EasikCqlTest {
 
     @Test
     void exportsEntitiesAttributesAndForeignKeys() throws Exception {
-      String xml =
+      var xml =
           export(
               TYPESIDE
                   + """
@@ -524,7 +524,7 @@ class EasikCqlTest {
 
     @Test
     void laysEntitiesOutInRowsOfFive() throws Exception {
-      String xml =
+      var xml =
           export(TYPESIDE + "schema S = literal : Ty { entities A B C D E F }", new TreeSet<>());
       assertTrue(xml.contains("<entity name=\"E\" x=\"400\" y=\"0\">"), xml);
       assertTrue(xml.contains("<entity name=\"F\" x=\"0\" y=\"100\">"), xml);
@@ -532,13 +532,13 @@ class EasikCqlTest {
 
     @Test
     void laysSchemasOutInRowsOfFive() throws Exception {
-      StringBuilder sb = new StringBuilder(TYPESIDE);
+      var sb = new StringBuilder(TYPESIDE);
       for (int i = 0; i < 6; i++) {
         sb.append("schema S").append(i).append(" = literal : Ty { entities A }\n");
       }
-      String xml = export(sb.toString(), new TreeSet<>());
+      var xml = export(sb.toString(), new TreeSet<>());
       Set<String> positions = new TreeSet<>();
-      for (String line : xml.split("\n")) {
+      for (var line : xml.split("\n")) {
         if (line.startsWith("<easketch ")) {
           positions.add(line.substring(line.indexOf(" x=")));
         }
@@ -556,15 +556,15 @@ class EasikCqlTest {
 
     @Test
     void exportsPathEquationsAsCommutativeDiagrams() throws Exception {
-      StringBuilder eqs = new StringBuilder();
+      var eqs = new StringBuilder();
       for (int i = 0; i < 6; i++) {
         eqs.append("A.f").append(i).append(".g = A.h\n");
       }
-      StringBuilder fks = new StringBuilder("g : B -> C h : A -> C\n");
+      var fks = new StringBuilder("g : B -> C h : A -> C\n");
       for (int i = 0; i < 6; i++) {
         fks.append("f").append(i).append(" : A -> B\n");
       }
-      String xml =
+      var xml =
           export(
               TYPESIDE
                   + "schema S = literal : Ty { entities A B C foreign_keys "
@@ -589,7 +589,7 @@ class EasikCqlTest {
     @Test
     void warnsAboutWhatItCannotExport() throws Exception {
       Set<String> warnings = new TreeSet<>();
-      String xml =
+      var xml =
           export(
               """
               typeside Ty = literal {
@@ -620,7 +620,7 @@ class EasikCqlTest {
      */
     @Test
     void cutsAttributeNamesAtTheirFirstUnderscore() throws Exception {
-      String xml =
+      var xml =
           export(
               TYPESIDE
                   + """
@@ -641,7 +641,7 @@ class EasikCqlTest {
     /** Every type of the sql typeside has the Java class Optional, so becomes Varchar. */
     @Test
     void exportsEveryAttributeOfTheSqlTypesideAsVarchar() throws Exception {
-      String xml =
+      var xml =
           export(
               """
               typeside Ty = sql
@@ -656,7 +656,7 @@ class EasikCqlTest {
 
     @Test
     void exportsATypeWithoutAJavaClassAsVarchar() throws Exception {
-      String xml =
+      var xml =
           export(
               """
               typeside Ty = literal { types Name }
@@ -670,7 +670,7 @@ class EasikCqlTest {
     /** Names are written into the XML without escaping. */
     @Test
     void doesNotEscapeNames() throws Exception {
-      String xml =
+      var xml =
           EasikCql.cqlToEasik(
               ExpTestHelpers.run(TYPESIDE + "schema S = literal : Ty { entities \"R&D\" }").env,
               "Q&A",
@@ -684,9 +684,9 @@ class EasikCqlTest {
 
     @Test
     void roundTripsASketchWithoutUnderscoresOrTypes() throws Exception {
-      String xml = EasikCql.easikToCql(example("sample.easik"));
-      CqlMultiDriver d = ExpTestHelpers.run(xml);
-      String back = EasikCql.cqlToEasik(d.env, "Title", new TreeSet<>());
+      var xml = EasikCql.easikToCql(example("sample.easik"));
+      var d = ExpTestHelpers.run(xml);
+      var back = EasikCql.cqlToEasik(d.env, "Title", new TreeSet<>());
       Schema<String, String, Sym, Fk, Att> s =
           ExpTestHelpers.eval(EasikCql.easikToCql(back), "NewSketch2_schema_schema", Kind.SCHEMA);
       assertEquals(4, s.ens.size());

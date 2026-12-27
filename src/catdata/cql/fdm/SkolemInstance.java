@@ -31,7 +31,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     I = i;
     //	validate();
     //	validateMore();
-    Instance<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>> z = this;
+    var z = this;
     trans =
         new Transform<>() {
 
@@ -46,7 +46,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             return (x, y) -> {
               // catdata.cql.exp.Sym isNull = catdata.cql.exp.Sym.Sym("isNull", new Pair<>(
               // Collections.singletonList(y.toString()),"Boolean"));
-              Term<Void, En, Void, Fk, Void, Gen, Void> u =
+              var u =
                   algebra().repr(schema().atts.get(x.second).first, x.first);
 
               //	Term<Ty, En, catdata.cql.exp.Sym, Fk, Att, Gen, Pair<X,Att>> zzz =
@@ -106,10 +106,10 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
       @Override
       public void entrySet(BiConsumer<? super Pair<X, Att>, ? super Ty> f) {
-        for (En en : schema().ens) {
-          for (Att att : schema().attsFrom(en)) {
-            Ty ty = schema().atts.get(att).second;
-            for (X x : I.algebra().en(en)) {
+        for (var en : schema().ens) {
+          for (var att : schema().attsFrom(en)) {
+            var ty = schema().atts.get(att).second;
+            for (var x : I.algebra().en(en)) {
               f.accept(new Pair<>(x, att), ty);
             }
           }
@@ -119,7 +119,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       @Override
       public int size() {
         int ret = 0;
-        for (En en : schema().ens) {
+        for (var en : schema().ens) {
           int n = I.algebra().size(en);
           int m = schema().attsFrom(en).size();
           ret += (n * m);
@@ -196,25 +196,25 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         }
 
         if (l.get(0).sk() != null) {
-          Pair<X, Att> sk = l.get(0).sk();
+          var sk = l.get(0).sk();
           var ret = I.algebra().att(sk.second, sk.first);
           if (ret.obj() == null) {
             Util.anomaly();
           }
-          Optional<Object> o = (Optional<Object>) ret.obj();
+          var o = (Optional<Object>) ret.obj();
           if (o.isPresent()) {
             return SqlTypeSide.f.convert();
           }
 		  return SqlTypeSide.t.convert();
         } else if (l.get(0).att() != null) {
-          X x = algebra().intoX(l.get(0).arg);
+          var x = algebra().intoX(l.get(0).arg);
           //					En en = schema().atts.get(l.get(0).att()).first;
           Pair<X, Att> sk = new Pair<>(x, l.get(0).att());
           var ret = I.algebra().att(sk.second, sk.first);
           if (ret.obj() == null) {
             Util.anomaly();
           }
-          Optional<Object> o = (Optional<Object>) ret.obj();
+          var o = (Optional<Object>) ret.obj();
           if (o.isPresent()) {
             return SqlTypeSide.f.convert();
           }
@@ -233,7 +233,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   @Override
   public Algebra<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>> algebra() {
-    Algebra<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>> result = cachedAlgebra;
+    var result = cachedAlgebra;
     if (result == null) {
       synchronized (this) {
         result = cachedAlgebra;
@@ -253,16 +253,16 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                 Term<Ty, Void, Sym, Void, Void, Void, Pair<X, Att>>,
                 Term<Ty, Void, Sym, Void, Void, Void, Pair<X, Att>>>>
         eqs = new LinkedList<>();
-    for (En en : schema().ens) {
-      for (Att att : schema().attsFrom(en)) {
-        for (X x : I.algebra().en(en)) {
-          Term<Ty, Void, Sym, Void, Void, Void, Y> v = I.algebra().att(att, x);
+    for (var en : schema().ens) {
+      for (var att : schema().attsFrom(en)) {
+        for (var x : I.algebra().en(en)) {
+          var v = I.algebra().att(att, x);
           if (v.obj() == null) {
             Util.anomaly();
           }
-          Optional<Object> o = ((Optional<Object>) v.obj());
+          var o = ((Optional<Object>) v.obj());
           Term<Ty, Void, Sym, Void, Void, Void, Pair<X, Att>> lhs = Term.Sk(new Pair<>(x, att));
-          catdata.cql.exp.Sym lhs2 =
+          var lhs2 =
               catdata.cql.exp.Sym.Sym(
                   "isNull", new Pair(Collections.singletonList(v.ty()), "Boolean"));
 
@@ -318,7 +318,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         if (ret.obj() == null) {
           Util.anomaly();
         }
-        Optional<Object> o = (Optional<Object>) ret.obj();
+        var o = (Optional<Object>) ret.obj();
         if (o.isPresent()) {
           return Term.Obj(o, ret.ty());
         }

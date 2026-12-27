@@ -44,7 +44,7 @@ class GraphExpTest {
 
     @Test
     void addsTheNodesAndEdgesOfItsImports() throws Exception {
-      Graph<String, String> g = graph("G");
+      var g = graph("G");
       assertEquals(Set.of("a", "b", "c"), g.dmg.nodes);
       assertEquals(Map.of("f", new Pair<>("a", "b"), "g", new Pair<>("b", "c")), g.dmg.edges);
     }

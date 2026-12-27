@@ -66,7 +66,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     this.options = Util.toMapSafely(options);
     this.sch = sch;
     List<InteriorLabel<Object>> f = new LinkedList<>();
-    for (Pair<LocStr, String> p : ens) {
+    for (var p : ens) {
       f.add(
           new InteriorLabel<>(
                   "generators",
@@ -98,7 +98,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpRandom other = (InstExpRandom) obj;
+    var other = (InstExpRandom) obj;
     if (ens == null) {
       if (other.ens != null) return false;
     } else if (!ens.equals(other.ens)) return false;
@@ -113,7 +113,7 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder().append("random : ").append(sch).append(" {");
+    final var sb = new StringBuilder().append("random : ").append(sch).append(" {");
     if (ens.size() > 0) {
       sb.append("\ngenerators\n").append(Util.sep(ens, " -> ", "\n"));
     }
@@ -136,29 +136,29 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
     int seed = (Integer) ops.getOrDefault(CqlOption.random_seed);
-    Random rand = new Random(seed);
+    var rand = new Random(seed);
 
-    Schema<String, String, Sym, Fk, Att> schema = sch.eval(env, false);
+    var schema = sch.eval(env, false);
     if (!schema.eqs.isEmpty() || !schema.typeSide.eqs.isEmpty()) {
     	throw new RuntimeException("Random instance cannot have equations");
     }
 
-    for (String e : schema.ens) {
+    for (var e : schema.ens) {
       ens.putIfAbsent(e, 1);
     }
-    for (String e : schema.typeSide.tys) {
+    for (var e : schema.typeSide.tys) {
       ens.putIfAbsent(e, 1);
     }
 
     Map<String, Integer> en = new THashMap<>();
-    for (String x : schema.ens) {
+    for (var x : schema.ens) {
       int y = this.ens.get(x);
       en.put(x, y);
     }
     Map<String, Integer> ty = new THashMap<>();
-    for (String x : schema.typeSide.tys) {
+    for (var x : schema.typeSide.tys) {
       int y = this.ens.get(x);
       ty.put(x, y);
     }
@@ -166,33 +166,33 @@ public final class InstExpRandom extends InstExp<Integer, Integer, Integer, Inte
     int t = 0;
     Map<String, Integer> m = new THashMap<>();
     Map<String, Integer> n = new THashMap<>();
-    for (String x : schema.ens) {
+    for (var x : schema.ens) {
       m.put(x, t);
       t += this.ens.get(x);
     }
-    for (String x : schema.typeSide.tys) {
+    for (var x : schema.typeSide.tys) {
       n.put(x, t);
       t += this.ens.get(x);
     }
     Map<Fk, int[]> fks = new THashMap<>();
     Map<Att, Term<String, Void, Sym, Void, Void, Void, Integer>[]> atts = new THashMap<>();
 
-    for (String e : schema.ens) {
+    for (var e : schema.ens) {
       int e_size = this.ens.get(e);
-      for (Fk f : schema.fksFrom(e)) {
+      for (var f : schema.fksFrom(e)) {
         int[] xx = new int[e_size];
         fks.put(f, xx);
-        String y = schema.fks.get(f).second;
+        var y = schema.fks.get(f).second;
         int size0 = this.ens.get(y);
         for (int a = 0; a < e_size; a++) {
           xx[a] = rand.nextInt(size0) + m.get(y);
         }
       }
-      for (Att f : schema.attsFrom(e)) {
+      for (var f : schema.attsFrom(e)) {
         @SuppressWarnings("unchecked")
         Term<String, Void, Sym, Void, Void, Void, Integer>[] xx = new Term[e_size];
         atts.put(f, xx);
-        String y = schema.atts.get(f).second;
+        var y = schema.atts.get(f).second;
         int size0 = this.ens.get(y);
         for (int a = 0; a < e_size; a++) {
           xx[a] = Term.Sk(rand.nextInt(size0) + n.get(y));

@@ -36,7 +36,7 @@ class TutorialTspTest {
 
     CqlTester.deleteFilesCreatedDuring(
         () -> {
-          CqlMultiDriver driver = new CqlMultiDriver(program, null);
+          var driver = new CqlMultiDriver(program, null);
           driver.start();
           assertNull(driver.env.exn, () -> "TutorialTSP failed: " + driver.env.exn);
 

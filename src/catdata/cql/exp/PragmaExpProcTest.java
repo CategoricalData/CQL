@@ -31,7 +31,7 @@ class PragmaExpProcTest {
 
   @Test
   void makesAProcessCommand() throws Exception {
-    CqlEnv env = ExpTestHelpers.run("").env;
+    var env = ExpTestHelpers.run("").env;
     assertInstanceOf(ProcPragma.class, exp.eval0(env, false));
     assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
   }
@@ -63,7 +63,7 @@ class PragmaExpProcTest {
     assertEquals(exp.hashCode(), exp(List.of("echo a", "echo b"), List.of()).hashCode());
     assertNotEquals(exp, exp(List.of("echo b", "echo a"), List.of()));
     assertNotEquals(exp, exp(List.of("echo a", "echo b"), List.of(new Pair<>("timeout", "5"))));
-    PragmaExpProc none = exp(null, List.of());
+    var none = exp(null, List.of());
     assertEquals(none, exp(null, List.of()));
     assertEquals(none.hashCode(), exp(null, List.of()).hashCode());
     assertNotEquals(none, exp);

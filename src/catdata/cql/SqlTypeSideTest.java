@@ -230,13 +230,13 @@ class SqlTypeSideTest {
 
     @Test
     void declaresTheConnectivesAndEqAndIsNullForEveryType() {
-      Map<Sym, Pair<List<String>, String>> syms = SqlTypeSide.syms();
+      var syms = SqlTypeSide.syms();
       assertEquals(SqlTypeSide.boolSort1, syms.get(sym("not", List.of(BOOLEAN), BOOLEAN)));
       List<String> two = List.of(BOOLEAN, BOOLEAN);
       assertEquals(SqlTypeSide.boolSort2, syms.get(sym("and", two, BOOLEAN)));
       assertEquals(SqlTypeSide.boolSort2, syms.get(sym("or", two, BOOLEAN)));
       assertEquals(SqlTypeSide.boolSort1, syms.get(sym("isFalse", List.of(BOOLEAN), BOOLEAN)));
-      for (String ty : TYPES) {
+      for (var ty : TYPES) {
         Pair<List<String>, String> eq = new Pair<>(List.of(ty, ty), BOOLEAN);
         Pair<List<String>, String> isNull = new Pair<>(List.of(ty), BOOLEAN);
         assertEquals(eq, syms.get(Sym.Sym("eq", eq)), ty);
@@ -255,7 +255,7 @@ class SqlTypeSideTest {
               .map(s -> s.ty)
               .collect(Collectors.toSet());
       Set<Pair<List<String>, String>> expected = new HashSet<>();
-      for (String ty :
+      for (var ty :
           List.of(
               "Float",
               "Real",
@@ -292,8 +292,8 @@ class SqlTypeSideTest {
 
     @Test
     void alwaysUsesJavascript() {
-      CqlOptions python = new CqlOptions(ops(), CqlOption.graal_language, "python");
-      SqlTypeSide ts = SqlTypeSide.SqlTypeSide(python);
+      var python = new CqlOptions(ops(), CqlOption.graal_language, "python");
+      var ts = SqlTypeSide.SqlTypeSide(python);
       assertNotSame(sqlTypeSide(), ts);
       assertEquals(ExternalCodeUtils.LANG_JS, ts.strat.getOrDefault(CqlOption.graal_language));
       assertSame(ts, SqlTypeSide.SqlTypeSide(python));
@@ -342,7 +342,7 @@ class SqlTypeSideTest {
 
     @Test
     void keepStringTypesAsWritten() {
-      for (String ty : STRING_TYPES) {
+      for (var ty : STRING_TYPES) {
         assertEquals(Optional.of("a b"), parse(ty, "a b"), ty);
       }
     }
@@ -354,15 +354,15 @@ class SqlTypeSideTest {
 
     @Test
     void readNumbersAsTheirJavaTypes() {
-      for (String ty : List.of("Integer", "Tinyint", "Smallint")) {
+      for (var ty : List.of("Integer", "Tinyint", "Smallint")) {
         assertEquals(Optional.of(5), parse(ty, "5"), ty);
       }
       assertEquals(Optional.of(5L), parse("Bigint", "5"));
-      for (String ty : List.of("Double", "Float", "Real")) {
+      for (var ty : List.of("Double", "Float", "Real")) {
         assertEquals(Optional.of(1.5), parse(ty, "1.5"), ty);
         assertEquals(Optional.of(5.0), parse(ty, "5"), ty);
       }
-      for (String ty : List.of("Numeric", "Decimal")) {
+      for (var ty : List.of("Numeric", "Decimal")) {
         assertEquals(Optional.of(new BigDecimal("1.5")), parse(ty, "1.5"), ty);
       }
     }
@@ -376,7 +376,7 @@ class SqlTypeSideTest {
     @Test
     void readTimesAndTimestamps() {
       assertEquals(Optional.of(Time.valueOf("12:00:00")), parse("Time", "12:00:00"));
-      Object ts = parse("Timestamp", "2020-01-01 12:00:00");
+      var ts = parse("Timestamp", "2020-01-01 12:00:00");
       assertEquals(Optional.of(Timestamp.valueOf("2020-01-01 12:00:00")), ts);
       assertEquals("Optional[2020-01-01 12:00:00.0]", ts.toString());
     }
@@ -393,7 +393,7 @@ class SqlTypeSideTest {
 
     @Test
     void readBooleansInAnyCase() {
-      for (String ty : List.of("Boolean", "Bit")) {
+      for (var ty : List.of("Boolean", "Bit")) {
         assertEquals(T, parse(ty, "TRUE"), ty);
         assertEquals(F, parse(ty, "False"), ty);
       }
@@ -402,8 +402,8 @@ class SqlTypeSideTest {
     /** java.lang.Boolean's constructor maps every string other than "true" to false. */
     @Test
     void readEveryOtherWordAsFalse() {
-      for (String ty : List.of("Boolean", "Bit")) {
-        for (String s : List.of("1", "yes", "abc")) {
+      for (var ty : List.of("Boolean", "Bit")) {
+        for (var s : List.of("1", "yes", "abc")) {
           assertEquals(F, parse(ty, s), ty + " " + s);
         }
       }
@@ -417,7 +417,7 @@ class SqlTypeSideTest {
 
     @Test
     void rejectAValueOfTheWrongForm() {
-      String m = parseError("Integer", "1.5");
+      var m = parseError("Integer", "1.5");
       assertTrue(m.contains("execution of 1.5 cannot convert to Integer"), m);
       assertTrue(m.contains("For input string: \"1.5\""), m);
     }
@@ -425,8 +425,8 @@ class SqlTypeSideTest {
     /** `if ( (!(...)) {` has an unbalanced parenthesis. */
     @Test
     void doublePrecisionParsesNothing() {
-      for (String s : List.of("1.5", "null")) {
-        String m = parseError("Double precision", s);
+      for (var s : List.of("1.5", "null")) {
+        var m = parseError("Double precision", s);
         assertTrue(m.contains("SyntaxError"), m);
       }
     }
@@ -434,7 +434,7 @@ class SqlTypeSideTest {
     /** The null branch returns `ava.util.Optional.empty()`. */
     @Test
     void smallintCannotReadNull() {
-      String m = parseError("Smallint", "null");
+      var m = parseError("Smallint", "null");
       assertTrue(m.contains("ReferenceError: ava is not defined"), m);
     }
 
@@ -457,7 +457,7 @@ class SqlTypeSideTest {
           List.of(List.of(T, T, T), List.of(T, F, U), List.of(T, U, U));
       for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-          String at = TFU.get(i) + ", " + TFU.get(j);
+          var at = TFU.get(i) + ", " + TFU.get(j);
           assertEquals(and.get(i).get(j), SqlTypeSide.and(TFU.get(i), TFU.get(j)), "and " + at);
           assertEquals(or.get(i).get(j), SqlTypeSide.or(TFU.get(i), TFU.get(j)), "or " + at);
         }
@@ -499,7 +499,7 @@ class SqlTypeSideTest {
       assertEquals(Optional.of(3.75), SqlTypeSide.plusDouble(Optional.of(1.5), Optional.of(2.25)));
       assertEquals(Optional.empty(), SqlTypeSide.plusDouble(Optional.empty(), Optional.of(1.5)));
       assertEquals(Optional.empty(), SqlTypeSide.plusDouble(Optional.of(1.5), Optional.empty()));
-      BigDecimal x = new BigDecimal("1.5");
+      var x = new BigDecimal("1.5");
       assertEquals(
           Optional.of(new BigDecimal("3.75")),
           SqlTypeSide.plusBigDecimal(Optional.of(x), Optional.of(new BigDecimal("2.25"))));
@@ -521,7 +521,7 @@ class SqlTypeSideTest {
 
     @Test
     void plusOnIntegerTypesAddsIntegers() {
-      for (String ty : List.of("Integer", "Tinyint", "Smallint")) {
+      for (var ty : List.of("Integer", "Tinyint", "Smallint")) {
         assertSame(
             obj(Optional.of(5), ty),
             reduce(app(plus(ty, ty), obj(Optional.of(2), ty), obj(Optional.of(3), ty))),
@@ -531,7 +531,7 @@ class SqlTypeSideTest {
 
     @Test
     void plusOnFloatingTypesAddsDoubles() {
-      for (String ty : List.of("Float", "Real", "Double", "Double precision")) {
+      for (var ty : List.of("Float", "Real", "Double", "Double precision")) {
         assertSame(
             obj(Optional.of(3.75), ty),
             reduce(app(plus(ty, ty), obj(Optional.of(1.5), ty), obj(Optional.of(2.25), ty))),
@@ -541,9 +541,9 @@ class SqlTypeSideTest {
 
     @Test
     void plusOnNumericsAddsDecimalsUnderBothCodomains() {
-      Term<String, Void, Sym, Void, Void, Void, Void> a =
+      var a =
           obj(Optional.of(new BigDecimal("1.5")), "Numeric");
-      Term<String, Void, Sym, Void, Void, Void, Void> b =
+      var b =
           obj(Optional.of(new BigDecimal("2.25")), "Numeric");
       Optional<BigDecimal> sum = Optional.of(new BigDecimal("3.75"));
       assertSame(obj(sum, "Numeric"), reduce(app(plus("Numeric", "Numeric"), a, b)));
@@ -552,18 +552,18 @@ class SqlTypeSideTest {
 
     @Test
     void connectivesAndPredicatesCallTheirJavaMethods() {
-      Term<String, Void, Sym, Void, Void, Void, Void> t = obj(T, BOOLEAN);
-      Term<String, Void, Sym, Void, Void, Void, Void> u = obj(U, BOOLEAN);
+      var t = obj(T, BOOLEAN);
+      var u = obj(U, BOOLEAN);
       assertSame(obj(U, BOOLEAN), reduce(app(sym("not", List.of(BOOLEAN), BOOLEAN), u)));
-      Sym and = sym("and", List.of(BOOLEAN, BOOLEAN), BOOLEAN);
-      Sym or = sym("or", List.of(BOOLEAN, BOOLEAN), BOOLEAN);
+      var and = sym("and", List.of(BOOLEAN, BOOLEAN), BOOLEAN);
+      var or = sym("or", List.of(BOOLEAN, BOOLEAN), BOOLEAN);
       assertSame(obj(U, BOOLEAN), reduce(app(and, t, u)));
       assertSame(obj(T, BOOLEAN), reduce(app(or, t, u)));
       assertSame(obj(F, BOOLEAN), reduce(app(sym("isFalse", List.of(BOOLEAN), BOOLEAN), u)));
       assertSame(
           obj(T, BOOLEAN),
           reduce(app(sym("isNull", List.of("Varchar"), BOOLEAN), obj(U, "Varchar"))));
-      Term<String, Void, Sym, Void, Void, Void, Void> a = obj(Optional.of("a"), "Varchar");
+      var a = obj(Optional.of("a"), "Varchar");
       assertSame(
           obj(T, BOOLEAN), reduce(app(sym("eq", List.of("Varchar", "Varchar"), BOOLEAN), a, a)));
     }
@@ -618,7 +618,7 @@ class SqlTypeSideTest {
       expected.put("Time_with_timezone", Types.TIME_WITH_TIMEZONE);
       expected.put("Timestamp_with_timezone", Types.TIMESTAMP_WITH_TIMEZONE);
       Map<String, Integer> actual = new HashMap<>();
-      for (String ty : TYPES) {
+      for (var ty : TYPES) {
         if (!ty.equals("Custom")) {
           actual.put(ty, SqlTypeSide.getSqlType(ty));
         }
@@ -635,7 +635,7 @@ class SqlTypeSideTest {
     void givesEveryJdbcTypeTheTypeThatMapsBackToIt() {
       Set<String> types = new HashSet<>();
       for (int jdbcType : JDBC_TYPES) {
-        String ty = SqlTypeSide.typeOfJdbcType(jdbcType);
+        var ty = SqlTypeSide.typeOfJdbcType(jdbcType);
         assertTrue(TYPES.contains(ty), ty);
         assertEquals(jdbcType, SqlTypeSide.getSqlType(ty), ty);
         types.add(ty);
@@ -660,7 +660,7 @@ class SqlTypeSideTest {
 
     @Test
     void rejectsCustomAndUnknownNames() {
-      for (String ty : List.of("Custom", "Money")) {
+      for (var ty : List.of("Custom", "Money")) {
         assertEquals(
             "Unknown sql type: " + ty,
             assertThrows(RuntimeException.class, () -> SqlTypeSide.getSqlType(ty)).getMessage());
@@ -672,7 +672,7 @@ class SqlTypeSideTest {
       assertEquals("varchar(256)", SqlTypeSide.mediate(false, 256, "Varchar"));
       assertEquals("varchar(16)", SqlTypeSide.mediate(true, 16, "String"));
       assertEquals("Number", SqlTypeSide.mediate(true, 256, "Numeric"));
-      for (String ty : List.of("Numeric", "Decimal", "Nvarchar", "Text", "Binary", "Custom")) {
+      for (var ty : List.of("Numeric", "Decimal", "Nvarchar", "Text", "Binary", "Custom")) {
         assertEquals(ty, SqlTypeSide.mediate(false, 256, ty), ty);
       }
       assertEquals("Decimal", SqlTypeSide.mediate(true, 256, "Decimal"));
@@ -709,7 +709,7 @@ class SqlTypeSideTest {
     void stateThreePropertiesOfEqPerTypeButBoolean() {
       assertSame(schema, eds.schema);
       assertEquals(3 * (TYPES.size() - 1), eds.eds.size());
-      for (String ty : TYPES) {
+      for (var ty : TYPES) {
         assertEquals(ty.equals("Boolean") ? 0 : 3, over(ty).size(), ty);
       }
     }
@@ -718,7 +718,7 @@ class SqlTypeSideTest {
     void stateReflexivitySymmetryAndThatEqImpliesEquality() {
       Chc<String, String> i = Chc.inLeft("Integer");
       Set<String> found = new HashSet<>();
-      for (ED ed : over("Integer")) {
+      for (var ed : over("Integer")) {
         assertFalse(ed.isUnique);
         assertTrue(ed.Es.isEmpty());
         if (ed.As.equals(Map.of("x", i))) {
@@ -751,8 +751,8 @@ class SqlTypeSideTest {
 
     @Test
     void typeCheckOverTheSqlTypeSide() {
-      TypeSide<String, Sym> ts = sqlTypeSide();
-      for (ED ed : eds.eds) {
+      var ts = sqlTypeSide();
+      for (var ed : eds.eds) {
         Map<String, String> ctx = new HashMap<>();
         ed.As.forEach((v, s) -> ctx.put(v, s.l));
         for (var e : Util.union(ed.Awh, ed.Ewh)) {

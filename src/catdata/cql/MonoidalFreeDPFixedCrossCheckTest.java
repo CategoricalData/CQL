@@ -76,7 +76,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
       List<Question> questions) {}
 
   private static Tm spine(List<String> word, Tm end) {
-    Tm t = end;
+    var t = end;
     for (int i = word.size() - 1; i >= 0; i--) {
       t = Tm.f(word.get(i), t);
     }
@@ -89,7 +89,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
 
   /** What word is applied to in t, if t is word applied to something (end x) or to constant e. */
   private static Tm match(List<String> word, String e, Tm t) {
-    for (String u : word) {
+    for (var u : word) {
       if (t.var() || !t.head().equals(u) || t.args().size() != 1) {
         return null;
       }
@@ -141,7 +141,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
       return Tm.f(pick(r, th.unary()), term(r, th, vars, depth - 1));
     }
     String f = pick(r, new ArrayList<>(th.free().keySet()));
-    Tm[] args = new Tm[th.free().get(f)];
+    var args = new Tm[th.free().get(f)];
     for (int i = 0; i < args.length; i++) {
       args[i] = term(r, th, vars, depth - 1);
     }
@@ -178,14 +178,14 @@ class MonoidalFreeDPFixedCrossCheckTest {
     List<List<Integer>> paths = new ArrayList<>();
     positions(t, new ArrayList<>(), paths);
     List<Pair<List<Integer>, Tm>> cands = new ArrayList<>();
-    for (List<Integer> p : paths) {
-      Tm s = at(t, p);
-      for (Rule q : rules) {
-        for (Rule d : List.of(q, new Rule(q.rw(), q.re(), q.lw(), q.le()))) {
+    for (var p : paths) {
+      var s = at(t, p);
+      for (var q : rules) {
+        for (var d : List.of(q, new Rule(q.rw(), q.re(), q.lw(), q.le()))) {
           if (!d.le().equals("x") && d.re().equals("x")) {
             continue;
           }
-          Tm m = match(d.lw(), d.le(), s);
+          var m = match(d.lw(), d.le(), s);
           if (m != null) {
             cands.add(new Pair<>(p, spine(d.rw(), end(d.re(), m))));
           }
@@ -206,8 +206,8 @@ class MonoidalFreeDPFixedCrossCheckTest {
       t.args().forEach(a -> args.add(nf(a, rules)));
       t = new Tm(t.head(), args, false);
     }
-    for (Rule q : rules) {
-      Tm m = match(q.lw(), q.le(), t);
+    for (var q : rules) {
+      var m = match(q.lw(), q.le(), t);
       if (m != null) {
         return nf(spine(q.rw(), end(q.re(), m)), rules);
       }
@@ -226,7 +226,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
   }
 
   static Theory theory(String family, int seed) {
-    Random r = new Random(seed * 7919L + (family.equals("known") ? 1 : 2));
+    var r = new Random(seed * 7919L + (family.equals("known") ? 1 : 2));
     List<String> unary = new ArrayList<>();
     for (int i = 1; i <= 2 + r.nextInt(2); i++) {
       unary.add("u" + i);
@@ -250,20 +250,20 @@ class MonoidalFreeDPFixedCrossCheckTest {
       for (int j = 0; j < k; j++) {
         for (int tries = 0; tries < 30; tries++) {
           int n = 1 + r.nextInt(3);
-          List<String> lw = word(r, unary, n);
+          var lw = word(r, unary, n);
           boolean ground = r.nextDouble() < 0.25;
           String le = ground ? pick(r, consts) : "x";
           if (!ground && n == 1 && r.nextDouble() < 0.7) {
             continue;
           }
-          List<String> rw = word(r, unary, r.nextInt(n));
+          var rw = word(r, unary, r.nextInt(n));
           String re = ground || r.nextDouble() >= 0.75 ? pick(r, consts) : "x";
           List<String> l = new ArrayList<>(lw);
           if (ground) {
             l.add(le);
           }
           boolean bad = overlap(l, l, true);
-          for (List<String> p : pats) {
+          for (var p : pats) {
             bad = bad || overlap(l, p, false) || overlap(p, l, false);
           }
           if (bad) {
@@ -285,18 +285,18 @@ class MonoidalFreeDPFixedCrossCheckTest {
                 pick(r, consts)));
       }
     }
-    Theory th = new Theory(family + "-" + seed, unary, consts, free, rules, new ArrayList<>());
+    var th = new Theory(family + "-" + seed, unary, consts, free, rules, new ArrayList<>());
     List<String> qv = family.equals("known") ? List.of("q1", "q2") : List.of();
     int tries = 0;
     while (th.questions().size() < 12 && tries++ < 400) {
-      Tm a = term(r, th, qv, 1 + r.nextInt(4));
+      var a = term(r, th, qv, 1 + r.nextInt(4));
       Tm b;
       Boolean known = null;
       if (th.questions().size() % 2 == 0) {
         b = a;
         int n = 1 + r.nextInt(4);
         for (int i = 0; i < n; i++) {
-          Tm c = step(r, b, rules);
+          var c = step(r, b, rules);
           if (c == null) {
             break;
           }
@@ -349,7 +349,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
     Map<String, Sym> syms = new LinkedHashMap<>();
     List<String> all = new ArrayList<>(th.unary());
     all.addAll(th.consts());
-    for (String f : all) {
+    for (var f : all) {
       List<String> dom = th.unary().contains(f) ? List.of(N) : List.of();
       syms.put(f, Sym.Sym(f, new Pair<>(dom, N)));
     }
@@ -363,8 +363,8 @@ class MonoidalFreeDPFixedCrossCheckTest {
               syms.put(f, Sym.Sym(f, new Pair<>(dom, N)));
             });
     syms.values().forEach(f -> col.syms().put(f, f.ty));
-    for (Rule q : th.rules()) {
-      Tm x = Tm.v("x");
+    for (var q : th.rules()) {
+      var x = Tm.v("x");
       boolean hasX = q.le().equals("x") || q.re().equals("x");
       col.eqs()
           .add(
@@ -373,7 +373,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
                   cql(spine(q.lw(), end(q.le(), x)), syms),
                   cql(spine(q.rw(), end(q.re(), x)), syms)));
     }
-    CqlOptions o = new CqlOptions(ops(), CqlOption.prover, name);
+    var o = new CqlOptions(ops(), CqlOption.prover, name);
     if (egglog != null) {
       o = new CqlOptions(o, CqlOption.egglog_path, egglog);
     }
@@ -386,7 +386,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
       return null;
     }
     List<Boolean> out = new ArrayList<>();
-    for (Question q : th.questions()) {
+    for (var q : th.questions()) {
       Boolean b;
       try {
         b = dp.eq(ctx(q.vars()), cql(q.lhs(), syms), cql(q.rhs(), syms));
@@ -399,7 +399,7 @@ class MonoidalFreeDPFixedCrossCheckTest {
   }
 
   private static List<Boolean> fixed(Theory th) {
-    List<Boolean> a = answers(th, ProverName.monoidal_fixed, null);
+    var a = answers(th, ProverName.monoidal_fixed, null);
     assertTrue(a != null && !a.contains(null), th.id() + ": monoidal_fixed did not answer");
     return a;
   }
@@ -409,8 +409,8 @@ class MonoidalFreeDPFixedCrossCheckTest {
   void givesTheKnownAnswers() {
     int questions = 0;
     for (int seed = 1; seed <= THEORIES; seed++) {
-      Theory th = theory("known", seed);
-      List<Boolean> a = fixed(th);
+      var th = theory("known", seed);
+      var a = fixed(th);
       for (int i = 0; i < a.size(); i++) {
         assertEquals(th.questions().get(i).known(), a.get(i), th.id() + " question " + i);
         questions++;
@@ -424,9 +424,9 @@ class MonoidalFreeDPFixedCrossCheckTest {
   void givesWhatCongruenceGivesOnGroundTheories() {
     int questions = 0;
     for (int seed = 1; seed <= THEORIES; seed++) {
-      Theory th = theory("ground", seed);
-      List<Boolean> a = fixed(th);
-      List<Boolean> c = answers(th, ProverName.congruence, null);
+      var th = theory("ground", seed);
+      var a = fixed(th);
+      var c = answers(th, ProverName.congruence, null);
       assertTrue(c != null && !c.contains(null), th.id() + ": congruence did not answer");
       assertEquals(c, a, th.id());
       for (int i = 0; i < a.size(); i += 2) {
@@ -441,12 +441,12 @@ class MonoidalFreeDPFixedCrossCheckTest {
   @Timeout(value = 180, unit = TimeUnit.SECONDS)
   void givesWhatCompletionAndProgramGiveWhereTheyAnswer() {
     Map<ProverName, Integer> compared = new LinkedHashMap<>();
-    for (String family : List.of("known", "ground")) {
+    for (var family : List.of("known", "ground")) {
       for (int seed = 1; seed <= THEORIES; seed++) {
-        Theory th = theory(family, seed);
-        List<Boolean> a = fixed(th);
-        for (ProverName p : List.of(ProverName.completion, ProverName.program)) {
-          List<Boolean> b = answers(th, p, null);
+        var th = theory(family, seed);
+        var a = fixed(th);
+        for (var p : List.of(ProverName.completion, ProverName.program)) {
+          var b = answers(th, p, null);
           if (b == null) {
             continue;
           }
@@ -467,15 +467,15 @@ class MonoidalFreeDPFixedCrossCheckTest {
   @Test
   @Timeout(value = 180, unit = TimeUnit.SECONDS)
   void findsEqualWhateverEgglogProvesEqual() {
-    String egglog = System.getenv("CQL_EGGLOG");
+    var egglog = System.getenv("CQL_EGGLOG");
     assumeTrue(
         egglog != null && new File(egglog).canExecute(), "CQL_EGGLOG names no egglog executable");
     int proved = 0;
-    for (String family : List.of("known", "ground")) {
+    for (var family : List.of("known", "ground")) {
       for (int seed = 1; seed <= EGGLOG_THEORIES; seed++) {
-        Theory th = theory(family, seed);
-        List<Boolean> a = fixed(th);
-        List<Boolean> e = answers(th, ProverName.egglog, egglog);
+        var th = theory(family, seed);
+        var a = fixed(th);
+        var e = answers(th, ProverName.egglog, egglog);
         if (e == null) {
           continue;
         }

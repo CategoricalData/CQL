@@ -42,7 +42,7 @@ class ApgTypesideTest {
           Map.of("Int", new Pair<>(Integer.class, Integer::parseInt));
       Map<String, Triple<List<String>, String, Function<List<Object>, Object>>> udfs =
           Map.of("add", new Triple<>(List.of("Int", "Int"), "Int", args -> args.get(0)));
-      ApgTypeside ts = new ApgTypeside(bs, udfs);
+      var ts = new ApgTypeside(bs, udfs);
       assertNotNull(ts.Bs);
       assertNotNull(ts.udfs);
       assertEquals(1, ts.Bs.size());
@@ -57,7 +57,7 @@ class ApgTypesideTest {
 
     @Test
     void kindReturnsApgTypeside() {
-      ApgTypeside ts = createEmpty();
+      var ts = createEmpty();
       assertEquals(Kind.APG_typeside, ts.kind());
     }
   }
@@ -75,13 +75,13 @@ class ApgTypesideTest {
               new Triple<>(List.of("Int", "Int"), "Int", args -> args.get(0)),
               "sub",
               new Triple<>(List.of("Int", "Int"), "Int", args -> args.get(0)));
-      ApgTypeside ts = new ApgTypeside(bs, udfs);
+      var ts = new ApgTypeside(bs, udfs);
       assertEquals(3, ts.size());
     }
 
     @Test
     void sizeEmptyReturnsZero() {
-      ApgTypeside ts = createEmpty();
+      var ts = createEmpty();
       assertEquals(0, ts.size());
     }
   }
@@ -91,40 +91,40 @@ class ApgTypesideTest {
 
     @Test
     void equalsSame() {
-      ApgTypeside ts1 = createEmpty();
-      ApgTypeside ts2 = createEmpty();
+      var ts1 = createEmpty();
+      var ts2 = createEmpty();
       assertEquals(ts1, ts2);
     }
 
     @Test
     void notEqualsDifferentBs() {
-      ApgTypeside ts1 = createEmpty();
-      ApgTypeside ts2 = createWithOneType();
+      var ts1 = createEmpty();
+      var ts2 = createWithOneType();
       assertNotEquals(ts1, ts2);
     }
 
     @Test
     void equalsReflexive() {
-      ApgTypeside ts = createEmpty();
+      var ts = createEmpty();
       assertEquals(ts, ts);
     }
 
     @Test
     void notEqualsNull() {
-      ApgTypeside ts = createEmpty();
+      var ts = createEmpty();
       assertNotEquals(null, ts);
     }
 
     @Test
     void notEqualsDifferentType() {
-      ApgTypeside ts = createEmpty();
+      var ts = createEmpty();
       assertNotEquals("not a typeside", ts);
     }
 
     @Test
     void hashCodeConsistent() {
-      ApgTypeside ts1 = createEmpty();
-      ApgTypeside ts2 = createEmpty();
+      var ts1 = createEmpty();
+      var ts2 = createEmpty();
       assertEquals(ts1.hashCode(), ts2.hashCode());
     }
   }
@@ -134,8 +134,8 @@ class ApgTypesideTest {
 
     @Test
     void toStringContainsTypeInfo() {
-      ApgTypeside ts = createWithOneType();
-      String str = ts.toString();
+      var ts = createWithOneType();
+      var str = ts.toString();
       assertTrue(str.contains("Int"));
     }
   }

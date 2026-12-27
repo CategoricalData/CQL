@@ -51,12 +51,12 @@ class EdsExpInferTest {
     void relatesEachSourceEntityToEachTargetEntity() throws Exception {
       Constraints c = ExpTestHelpers.eval(infer("A.a1 -> B.b1"), "C", Kind.CONSTRAINTS);
       assertEquals(1, c.eds.size());
-      ED ed = c.eds.get(0);
+      var ed = c.eds.get(0);
       assertEquals(1, ed.As.size());
       assertEquals(1, ed.Es.size());
       assertTrue(ed.Awh.isEmpty());
       assertEquals(1, ed.Ewh.size());
-      String s = c.toString();
+      var s = c.toString();
       // the variables are fresh names from a global counter
       assertTrue(
           Pattern.compile(
@@ -73,10 +73,10 @@ class EdsExpInferTest {
     @Test
     void sortsEntityVariablesAsTypes() throws Exception {
       Constraints c = ExpTestHelpers.eval(infer("A.a1 -> B.b1"), "C", Kind.CONSTRAINTS);
-      ED ed = c.eds.get(0);
+      var ed = c.eds.get(0);
       assertEquals(Chc.inLeft("A"), ed.As.values().iterator().next());
       assertEquals(Chc.inLeft("B"), ed.Es.values().iterator().next());
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               infer("A.a1 -> B.b1")
                   + """
@@ -92,7 +92,7 @@ class EdsExpInferTest {
 
     @Test
     void handWrittenConstraintIsChecked() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               SCHEMA
                   + """
@@ -105,7 +105,7 @@ class EdsExpInferTest {
 
     @Test
     void rejectsForeignKeys() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               infer("A.a1 -> B.b1")
                   .replace("attributes a1", "foreign_keys f : A -> B attributes a1"));
@@ -152,7 +152,7 @@ class EdsExpInferTest {
 
     @Test
     void isTypedByTheCombinedSchema() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(infer("A.a1 -> B.b1"));
+      var g = ExpTestHelpers.typing(infer("A.a1 -> B.b1"));
       assertEquals(new SchExpVar("ST"), exp.type(g));
       assertEquals(new SchExpVar("ST"), g.defs.eds.get("C"));
     }

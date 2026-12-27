@@ -40,16 +40,16 @@ public class FilterAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> i, Schema<Ty, En, Sym, Fk, Att> schema) {
     I = i;
     this.schema = schema;
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       if (!I.schema().ens.contains(en)) {
         throw new RuntimeException("Missing entity: " + en);
       }
-      for (Fk fk : schema.fksFrom(en)) {
+      for (var fk : schema.fksFrom(en)) {
         if (!I.schema().fksFrom(en).contains(fk)) {
           throw new RuntimeException("Missing fk: " + fk);
         }
       }
-      for (Att att : schema.attsFrom(en)) {
+      for (var att : schema.attsFrom(en)) {
         if (!I.schema().attsFrom(en).contains(att)) {
           throw new RuntimeException("Missing att: " + att);
         }
@@ -57,7 +57,7 @@ public class FilterAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     }
 
     m = getUnsatisfying();
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       UnmodifiableIterator<X> z =
           Iterators.filter(I.algebra().en(en).iterator(), x -> !m.get(en).contains(x));
       Set<X> s = new THashSet<>(I.algebra().size(en));
@@ -67,12 +67,12 @@ public class FilterAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     for (; ; ) {
       boolean hit = false;
-      for (En en : schema.ens) {
-        Iterator<X> it = ens.get(en).iterator();
+      for (var en : schema.ens) {
+        var it = ens.get(en).iterator();
         while (it.hasNext()) {
-          X x = it.next();
-          for (Fk fk : schema.fksFrom(en)) {
-            X y = I.algebra().fk(fk, x);
+          var x = it.next();
+          for (var fk : schema.fksFrom(en)) {
+            var y = I.algebra().fk(fk, x);
             if (m.get(schema.fks.get(fk).second).contains(y)) {
               m.get(en).add(x);
               hit = true;
@@ -96,16 +96,13 @@ public class FilterAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   public Map<En, Set<X>> getUnsatisfying() {
     Map<En, Set<X>> ret = new THashMap<>();
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       ret.put(en, new THashSet<>(I.algebra().size(en)));
     }
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : schema().eqs) {
-      for (X x : I.algebra().en(eq.first.second)) {
-        Term<Void, En, Void, Fk, Void, Gen, Void> xx = I.algebra().repr(eq.first.second, x);
+      for (var x : I.algebra().en(eq.first.second)) {
+        var xx = I.algebra().repr(eq.first.second, x);
 
         Map m = Collections.singletonMap(eq.first.first, xx);
 

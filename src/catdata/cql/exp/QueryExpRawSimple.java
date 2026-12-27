@@ -115,16 +115,16 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
   // TODO cql merge with queryexpraw
   @Override
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> src0 = src.eval(env, isC);
+    var src0 = src.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> srcCol = src0.collage();
     if (block.isEmpty()) {
       Util.anomaly();
     }
-    CqlOptions ops = new CqlOptions(block.get().options, env.defaults);
+    var ops = new CqlOptions(block.get().options, env.defaults);
 
-    String q = (String) ops.getOrDefault(CqlOption.simple_query_entity);
+    var q = (String) ops.getOrDefault(CqlOption.simple_query_entity);
 
-    String EEn = (q);
+    var EEn = (q);
     block.get().en = EEn;
 
     Map<
@@ -149,14 +149,14 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
     Collage<String, String, Sym, Fk, Att, Void, Void> colForDst =
         new CCollage<>(src0.typeSide.collage());
     colForDst.getEns().add(EEn);
-    for (Pair<Att, Chc<RawTerm, PreAgg>> p : block.get().atts) {
+    for (var p : block.get().atts) {
 
       if (p.second.left) {
         Map<String, Chc<String, String>> s = Util.inRight((cols.get(EEn).gens()));
-        Term<String, String, Sym, Fk, Att, String, String> term =
+        var term =
             RawTerm.infer1x(s, p.second.l, p.second.l, null, srcCol.convert(), "", src0.typeSide.js)
                 .second;
-        Chc<String, String> ty =
+        var ty =
             srcCol.type(Util.map(s, (k, v) -> new Pair<>((k), v)), term.convert());
         if (!ty.left) {
           throw new LocException(
@@ -173,10 +173,10 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
       }
     }
     if (block.get().star) {
-      for (Pair<String, String> x : block.get().gens) {
+      for (var x : block.get().gens) {
         if (src0.ens.contains((x.second))) {
-          for (Att att : src0.attsFrom((x.second))) {
-            String ty = src0.atts.get(att).second;
+          for (var att : src0.attsFrom((x.second))) {
+            var ty = src0.atts.get(att).second;
             colForDst.atts().put(Att.Att(EEn, x.first + "_" + att), new Pair<>(EEn, ty));
             atts0.put(
                 Att.Att(EEn, x.first + "_" + att), Chc.inLeft(Term.Att(att, Term.Gen(x.first))));
@@ -187,9 +187,9 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
 
     Schema<String, String, Sym, Fk, Att> dst0 = new Schema<>(src0.typeSide, colForDst, ops);
 
-    for (Pair<Att, Chc<RawTerm, PreAgg>> p : block.get().atts) {
+    for (var p : block.get().atts) {
       Set<String> set = new THashSet<>(block.get().gens.size());
-      for (Pair<String, String> z : block.get().gens) {
+      for (var z : block.get().gens) {
         if (src0.typeSide.tys.contains((z.second))) {
           set.add(z.first);
         }
@@ -209,7 +209,7 @@ public class QueryExpRawSimple extends QueryExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder().append("simple : ").append(src).append(" {\n");
+    final var sb = new StringBuilder().append("simple : ").append(src).append(" {\n");
     List<String> temp = new LinkedList<>();
 
     if (!block.isEmpty()) {

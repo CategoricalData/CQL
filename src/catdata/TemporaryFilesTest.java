@@ -26,7 +26,7 @@ private static boolean posix() {
 
   @Test
   void makesAFileForItsOwnerAndDeletesIt() throws Exception {
-    Path file = TemporaryFiles.file("cql-test-", ".txt", "some text");
+    var file = TemporaryFiles.file("cql-test-", ".txt", "some text");
     try {
       assertTrue(TemporaryFiles.inUse(file));
       assertEquals("some text", Files.readString(file));
@@ -45,7 +45,7 @@ private static boolean posix() {
 
   @Test
   void makesAnEmptyFile() throws Exception {
-    Path file = TemporaryFiles.file("cql-test-", null);
+    var file = TemporaryFiles.file("cql-test-", null);
     try {
       assertEquals(0, Files.size(file));
       assertTrue(file.isAbsolute());
@@ -57,7 +57,7 @@ private static boolean posix() {
 
   @Test
   void deletesAFolderWithWhatIsInIt() throws Exception {
-    Path folder = TemporaryFiles.folder("cql-test-");
+    var folder = TemporaryFiles.folder("cql-test-");
     assertTrue(TemporaryFiles.inUse(folder));
     if (posix()) {
       assertEquals(
@@ -73,7 +73,7 @@ private static boolean posix() {
 
   @Test
   void leavesAloneWhatItDidNotMake(@TempDir Path dir) throws Exception {
-    Path file = Files.writeString(dir.resolve("kept.txt"), "kept");
+    var file = Files.writeString(dir.resolve("kept.txt"), "kept");
     TemporaryFiles.delete(file);
     TemporaryFiles.delete(dir);
     TemporaryFiles.delete(null);
@@ -84,8 +84,8 @@ private static boolean posix() {
   /** A link inside a folder is deleted as a link: what it points to stays. */
   @Test
   void deletesALinkAndNotWhatItPointsTo(@TempDir Path dir) throws Exception {
-    Path outside = Files.writeString(dir.resolve("outside.txt"), "outside");
-    Path folder = TemporaryFiles.folder("cql-test-");
+    var outside = Files.writeString(dir.resolve("outside.txt"), "outside");
+    var folder = TemporaryFiles.folder("cql-test-");
     boolean linked;
     try {
       Files.createSymbolicLink(folder.resolve("link"), dir);

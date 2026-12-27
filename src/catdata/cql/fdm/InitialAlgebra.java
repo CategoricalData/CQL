@@ -95,10 +95,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     zzz.getEns().addAll(schema.ens);
     zzz.fks().putAll(schema.fks);
     zzz.gens().putAll(o.gens());
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : schema.eqs) {
       if (!schema.type(eq.first, eq.second).left) {
         zzz.eqs()
@@ -111,7 +108,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     zzz.validate();
     // System.out.println("ZZZ " + zzz);
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : col.eqs()) {
+    for (var eq : col.eqs()) {
       if (!eq.ctx.isEmpty()) {
         continue; // easier for clients to pass in typeside equations so we dont abort here
       }
@@ -131,7 +128,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     this.dp_en = (DP<Void, En, Void, Fk, Void, Gen, Void>) dp;
 
     ens = new THashMap<>(schema.ens.size(), 2);
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       ens.put(en, new TIntHashSet(128, 1, -1));
     }
 
@@ -146,7 +143,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
             (Integer) ops.getOrDefault(CqlOption.talg_reduction));
 
     //		ProverName p = (ProverName) ops.getOrDefault(CqlOption.second_prover);
-    CqlOptions lll = new CqlOptions(ops, CqlOption.prover, p);
+    var lll = new CqlOptions(ops, CqlOption.prover, p);
     lll = new CqlOptions(lll, CqlOption.completion_precedence, null);
 
     col.addAll(schema.collage());
@@ -187,10 +184,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     zzz.getEns().addAll(schema.ens);
     zzz.fks().putAll(schema.fks);
     zzz.gens().putAll(o.gens());
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : schema.eqs) {
       if (!schema.type(eq.first, eq.second).left) {
         zzz.eqs()
@@ -203,7 +197,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     zzz.validate();
     // System.out.println("ZZZ " + zzz);
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : col.eqs()) {
+    for (var eq : col.eqs()) {
       if (!eq.ctx.isEmpty()) {
         continue; // easier for clients to pass in typeside equations so we dont abort here
       }
@@ -224,7 +218,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
         (DP<Void, En, Void, Fk, Void, Gen, Void>) CqlProver.createInstance(ops, zzz, schema);
 
     ens = new THashMap<>(schema.ens.size(), 2);
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       ens.put(en, new TIntHashSet(128, 1, -1));
     }
     while (saturate1(col))
@@ -237,8 +231,8 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
             col.sks(),
             (Integer) ops.getOrDefault(CqlOption.talg_reduction));
 
-    ProverName p = (ProverName) ops.getOrDefault(CqlOption.second_prover);
-    CqlOptions lll = new CqlOptions(ops, CqlOption.prover, p);
+    var p = (ProverName) ops.getOrDefault(CqlOption.second_prover);
+    var lll = new CqlOptions(ops, CqlOption.prover, p);
     lll = new CqlOptions(lll, CqlOption.completion_precedence, null);
 
     col.addAll(schema.collage());
@@ -271,7 +265,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     DAG<En> dag = new DAG<>();
 
-    for (Entry<Fk, Pair<En, En>> fk : c.fks.entrySet()) {
+    for (var fk : c.fks.entrySet()) {
       if (!dag.addEdge(fk.getValue().second, fk.getValue().first)) {
         throw new RuntimeException(
             "An instance with a cyclic schema, generators, and no equations may diverge.  Set diverge_warn=false to continue.  This warning may be the benign consequence of theory simplification; consider prover_simplify_max = 0 as well.");
@@ -291,8 +285,8 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     reprs.put(x, term);
 
     TObjectIntHashMap<Fk> map = new TObjectIntHashMap<>(16, .75f, -1);
-    for (Fk fk : schema().fksFrom(en)) {
-      En e = schema().fks.get(fk).second;
+    for (var fk : schema().fksFrom(en)) {
+      var e = schema().fks.get(fk).second;
       Term<Void, En, Void, Fk, Void, Gen, Void> z = Term.Fk(fk, term);
       add(e, z);
       map.put(fk, nf0(e, z));
@@ -308,14 +302,14 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   private boolean saturate1(Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col) {
     boolean changed = false;
-    for (Gen gen : col.gens().keySet()) {
-      En en = col.gens().get(gen);
+    for (var gen : col.gens().keySet()) {
+      var en = col.gens().get(gen);
       Term<Void, En, Void, Fk, Void, Gen, Void> xx = Term.Gen(gen);
       changed = changed | add(en, xx);
     }
-    for (Fk fk : schema().fks.keySet()) {
-      Pair<En, En> e = schema().fks.get(fk);
-      TIntIterator it = ens.get(e.first).iterator();
+    for (var fk : schema().fks.keySet()) {
+      var e = schema().fks.get(fk);
+      var it = ens.get(e.first).iterator();
       while (it.hasNext()) {
         int x = it.next();
         changed = changed | add(e.second, Term.Fk(fk, repr(e.first, x)));
@@ -335,7 +329,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
         new AbstractCollection<>() {
           @Override
           public Iterator<Integer> iterator() {
-            TIntIterator it = ens.get(en).iterator();
+            var it = ens.get(en).iterator();
             return new Iterator<>() {
               @Override
               public boolean hasNext() {
@@ -356,7 +350,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
         };
 
     int j = 0;
-    for (@SuppressWarnings("unused") Integer i : ret) {
+    for (@SuppressWarnings("unused") var i : ret) {
       j++;
     }
     if (j != ret.size()) {
@@ -373,7 +367,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   @Override
   public Term<Void, En, Void, Fk, Void, Gen, Void> repr(En en, Integer x) {
-    Term<Void, En, Void, Fk, Void, Gen, Void> ret = reprs.get(x);
+    var ret = reprs.get(x);
     return ret;
   }
 
@@ -382,7 +376,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (xx != -1) {
       return xx;
     }
-    TIntIterator it = ens.get(en).iterator();
+    var it = ens.get(en).iterator();
     while (it.hasNext()) {
       int x = it.next();
       if (dp_en.eq(null, term, repr(en, x))) {
@@ -409,7 +403,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     // System.out.println(System.identityHashCode(col) + "in eq col is " + col);
 
-    Chc<Ty, En> x = col.type(Collections.emptyMap(), lhs);
+    var x = col.type(Collections.emptyMap(), lhs);
     if (!x.left) {
       return nf0(x.r, lhs.convert()) == nf0(x.r, rhs.convert());
     }

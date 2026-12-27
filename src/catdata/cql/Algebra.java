@@ -48,7 +48,7 @@ public abstract class Algebra<
       if (toString != null) {
         return toString;
       }
-      StringBuffer sb = new StringBuffer(); // "Labelled nulls:\n");
+      var sb = new StringBuffer(); // "Labelled nulls:\n");
       // sb.append(Util.sep(sks, " : ", "\n"));
       sb.append("\nEquations\n");
       sb.append(Util.sep(eqs.iterator(), " \n ", x -> x.first + " = " + x.second));
@@ -145,7 +145,7 @@ public abstract class Algebra<
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      TAlg other = (TAlg) obj;
+      var other = (TAlg) obj;
       if (eqs == null) {
         if (other.eqs != null) return false;
       } else if (!eqs.equals(other.eqs)) return false;
@@ -260,7 +260,7 @@ public abstract class Algebra<
   public abstract boolean hasNulls();
 
   public boolean hasFreeTypeAlgebra() {
-    for (Pair<Term<Ty, Void, Sym, Void, Void, Void, Y>, Term<Ty, Void, Sym, Void, Void, Void, Y>>
+    for (var
         eq : talg().eqs) {
       if (!schema()
           .typeSide
@@ -273,7 +273,7 @@ public abstract class Algebra<
   }
 
   public boolean hasFreeTypeAlgebraOnJava() {
-    for (Pair<Term<Ty, Void, Sym, Void, Void, Void, Y>, Term<Ty, Void, Sym, Void, Void, Void, Y>>
+    for (var
         eq : talg().eqs) {
       boolean condition = schema().typeSide.js.java_tys.containsKey(talg().type(schema().typeSide, eq.first)) && !schema()
 			    .typeSide
@@ -305,10 +305,10 @@ public abstract class Algebra<
     }
     List<X> l = new LinkedList<>();
     en(en).forEach(l::add);
-    for (Pair<Fk, X> p : fks) {
+    for (var p : fks) {
       l.retainAll(en_indexedFk(en, p.first, p.second));
     }
-    for (Pair<Att, Object> p : atts) {
+    for (var p : atts) {
       l.retainAll(en_indexedAtt(en, p.first, p.second));
     }
     en_index2.put(t, l);
@@ -323,7 +323,7 @@ public abstract class Algebra<
       return fk_index.get(t);
     }
     List<X> ret = new LinkedList<>();
-    for (X y : en(en)) {
+    for (var y : en(en)) {
       if (fk(fk, y).equals(x)) {
         ret.add(y);
       }
@@ -355,7 +355,7 @@ public abstract class Algebra<
       return iterToCol(en(en), size(en));
     }
     List<X> ret = new LinkedList<>();
-    for (X x : en(en)) {
+    for (var x : en(en)) {
       if (att(att, x)
           .equals(Term.Obj(y, schema().atts.get(att).second))) { // TODO cql only works bc free
         ret.add(x);
@@ -389,7 +389,7 @@ public abstract class Algebra<
   // rows
   public int size() {
     int i = 0;
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       i += size(en);
     }
     return i;
@@ -399,7 +399,7 @@ public abstract class Algebra<
 
   public Iterable<X> allXs() {
     IteratorChain<X> it = new IteratorChain<>();
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       it.addIterator(en(en).iterator());
     }
     return new IteratorIterable<>(it, false);
@@ -407,7 +407,7 @@ public abstract class Algebra<
 
   public Iterable<Pair<En, X>> allXs0() {
     IteratorChain<Pair<En, X>> it = new IteratorChain<>();
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       it.addIterator(Iterators.transform(en(en).iterator(), z -> new Pair<>(en, z)));
     }
     return new IteratorIterable<>(it, false);
@@ -435,14 +435,14 @@ public abstract class Algebra<
   public synchronized Term<Ty, En, Sym, Fk, Att, Gen, Sk> reprT(
       Term<Ty, Void, Sym, Void, Void, Void, Y> y) {
     if (y.sk() != null) {
-      Chc<Sk, Pair<X, Att>> x = reprT_prot(y.sk());
+      var x = reprT_prot(y.sk());
       if (x.left) {
         return Term.Sk(x.l);
       }
       return Term.Att(x.r.second, repr(schema().atts.get(x.r.second).first, x.r.first).convert());
     } else if (y.sym() != null) {
       List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> arr = new ArrayList<>(y.args.size());
-      for (Term<Ty, Void, Sym, Void, Void, Void, Y> x : y.args) {
+      for (var x : y.args) {
         arr.add(reprT(x));
       }
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> ret = Term.Sym(y.sym(), arr);
@@ -464,7 +464,7 @@ public abstract class Algebra<
       return term.convert();
     } else if (term.sym() != null) {
       List<Term<Ty, Void, Sym, Void, Void, Void, Y>> l = new ArrayList<>(term.args.size());
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : term.args) {
+      for (var x : term.args) {
         l.add(intoY(x));
       }
       return Term.Sym(term.sym(), l); // could js reduce here
@@ -533,7 +533,7 @@ public abstract class Algebra<
             "\n\t");
 
     ret += "\n\nforeign keys";
-    for (Fk fk : schema().fks.keySet()) {
+    for (var fk : schema().fks.keySet()) {
       ret +=
           "\n\t"
               + fk
@@ -547,7 +547,7 @@ public abstract class Algebra<
     }
 
     ret += "\n\nattributes";
-    for (Att att : schema().atts.keySet()) {
+    for (var att : schema().atts.keySet()) {
       ret +=
           "\n\t"
               + att
@@ -569,8 +569,8 @@ public abstract class Algebra<
   public Pair<TObjectIntMap<X>, TIntObjectMap<X>> intifyX(int i) {
     Pair<TObjectIntMap<X>, TIntObjectMap<X>> intifyX =
         new Pair<>(new TObjectIntHashMap<>(), new TIntObjectHashMap<>());
-    for (En en : schema().ens) {
-      for (X x : en(en)) {
+    for (var en : schema().ens) {
+      for (var x : en(en)) {
         intifyX.first.put(x, i);
         intifyX.second.put(i, x);
         i++;
@@ -582,7 +582,7 @@ public abstract class Algebra<
   public Pair<TObjectIntMap<Y>, TIntObjectMap<Y>> intifyY(int i) {
     Pair<TObjectIntMap<Y>, TIntObjectMap<Y>> intifyX =
         new Pair<>(new TObjectIntHashMap<>(), new TIntObjectHashMap<>());
-    for (Entry<Y, Ty> y : talg().sks.entrySet()) {
+    for (var y : talg().sks.entrySet()) {
       intifyX.first.put(y.getKey(), i);
       intifyX.second.put(i, y.getKey());
       i++;
@@ -601,7 +601,7 @@ public abstract class Algebra<
       return fkAsSet0.get(fk);
     }
     Set<Pair<X, X>> set = new THashSet<>();
-    for (X x : en(schema().fks.get(fk).first)) {
+    for (var x : en(schema().fks.get(fk).first)) {
       set.add(new Pair<>(x, fk(fk, x)));
     }
     fkAsSet0.put(fk, set);
@@ -616,7 +616,7 @@ public abstract class Algebra<
       return attsAsSet0.get(att);
     }
     Set<Pair<X, Term<Ty, Void, Sym, Void, Void, Void, Y>>> set = new THashSet<>();
-    for (X x : en(schema().atts.get(att).first)) {
+    for (var x : en(schema().atts.get(att).first)) {
       set.add(new Pair<>(x, att(att, x)));
     }
     attsAsSet0.put(att, set);
@@ -631,8 +631,8 @@ public abstract class Algebra<
   public synchronized Map<Att, Optional<SqlDialect.ColumnType>> sqlColumnTypes(
       SqlDialect dialect, int vlen) {
     Map<Att, Optional<SqlDialect.ColumnType>> ret = new HashMap<>();
-    for (Entry<Att, Pair<En, Ty>> e : schema().atts.entrySet()) {
-      Att att = e.getKey();
+    for (var e : schema().atts.entrySet()) {
+      var att = e.getKey();
       // read only if sizeOf needs them, which it does for few types
       Iterable<Object> values =
           () ->
@@ -641,7 +641,7 @@ public abstract class Algebra<
                   .filter(o -> o != null && ((Optional<?>) o).isPresent())
                   .map(o -> (Object) ((Optional<?>) o).get())
                   .iterator();
-      String ty = e.getValue().second.toString();
+      var ty = e.getValue().second.toString();
       ret.put(att, dialect.columnType(ty, vlen, SqlDialect.sizeOf(ty, values)));
     }
     return ret;
@@ -652,11 +652,11 @@ public abstract class Algebra<
       Map<En, List<String>> indices, Pair<TObjectIntMap<X>, TIntObjectMap<X>> j, int vlen) {
     try {
       Map<Att, SqlDialect.ColumnType> columnTypes = new HashMap<>();
-      for (Entry<Att, Optional<SqlDialect.ColumnType>> e :
+      for (var e :
           sqlColumnTypes(SqlDialect.H2, vlen).entrySet()) {
         columnTypes.put(e.getKey(), e.getValue().orElse(SqlDialect.H2_JAVA_OBJECT));
       }
-      Map<En, Triple<List<Chc<Fk, Att>>, List<String>, List<String>>> xxx =
+      var xxx =
           schema()
               .toSQL(
                   "",
@@ -667,39 +667,39 @@ public abstract class Algebra<
                   false,
                   att -> columnTypes.get(att).ddl());
       // System.out.println(xxx);
-      Connection conn =
+      var conn =
           DriverManager.getConnection("jdbc:h2:mem:db_temp_" + session_id++ + ";DB_CLOSE_DELAY=-1");
-      String tick = "";
-      String idcol = Query.internal_id_col_name;
+      var tick = "";
+      var idcol = Query.internal_id_col_name;
       // int truncate = -1;
 
-      try (Statement stmt = conn.createStatement()) {
-        for (En en1 : schema().ens) {
-          Triple<List<Chc<Fk, Att>>, List<String>, List<String>> qqq = xxx.get(en1);
-          for (String s : qqq.second) {
+      try (var stmt = conn.createStatement()) {
+        for (var en1 : schema().ens) {
+          var qqq = xxx.get(en1);
+          for (var s : qqq.second) {
             stmt.execute(s);
           }
-          for (String s : qqq.third) {
+          for (var s : qqq.third) {
             // don't need fks for CQL's internal use
             if (!s.startsWith("alter table")) {
               stmt.execute(s);
             }
           }
-          for (String s : indices.get(en1)) {
+          for (var s : indices.get(en1)) {
             stmt.execute(s);
           }
-          List<Chc<Fk, Att>> header = qqq.first;
+          var header = qqq.first;
           List<String> hdrQ = new ArrayList<>(header.size() + 1);
           List<String> hdr = new ArrayList<>(header.size() + 1);
 
           hdr.add(tick + idcol + tick);
           hdrQ.add("?");
-          for (Chc<Fk, Att> aHeader : header) {
+          for (var aHeader : header) {
             hdrQ.add("?");
-            Chc<Fk, Att> chc = aHeader;
+            var chc = aHeader;
             hdr.add(tick + schema().truncate(chc, true) + tick); // TODO cql unsafe
           }
-          for (X x : en(en1)) {
+          for (var x : en(en1)) {
             storeMyRecord(
                 true,
                 hdrQ,
@@ -736,14 +736,14 @@ public abstract class Algebra<
     if (conn == null) {
       conn = createAndLoad(indices, j, vlen);
       this.indicesLoaded = new LinkedList<>();
-      for (List<String> l : indices.values()) {
+      for (var l : indices.values()) {
         this.indicesLoaded.addAll(l);
       }
       return conn;
     }
-    try (Statement stmt = conn.createStatement()) {
-      for (List<String> ss : indices.values()) {
-        for (String s : ss) {
+    try (var stmt = conn.createStatement()) {
+      for (var ss : indices.values()) {
+        for (var s : ss) {
           if (!indicesLoaded.contains(s)) {
             stmt.execute(s);
             indicesLoaded.add(s);
@@ -777,14 +777,14 @@ public abstract class Algebra<
       Function<Att, Integer> jdbcType)
       throws Exception {
 
-    StringBuffer sb = new StringBuffer("INSERT INTO ");
+    var sb = new StringBuffer("INSERT INTO ");
     sb.append(tick);
     sb.append(prefix);
     sb.append(schema().truncate(en, truncate));
     sb.append(tick);
     sb.append("(");
     boolean b = false;
-    for (String o : hdr) {
+    for (var o : hdr) {
       if (b) {
         sb.append(",");
       }
@@ -793,7 +793,7 @@ public abstract class Algebra<
     }
     sb.append(") values (");
     b = false;
-    for (String o : hdrQ) {
+    for (var o : hdrQ) {
       if (b) {
         sb.append(",");
       }
@@ -801,9 +801,9 @@ public abstract class Algebra<
       sb.append(o);
     }
     sb.append(")");
-    String insertSQL = sb.toString();
+    var insertSQL = sb.toString();
     //		System.out.println(insertSQL);
-    PreparedStatement ps = conn2.prepareStatement(insertSQL);
+    var ps = conn2.prepareStatement(insertSQL);
 
     if (emitIds) {
       ps.setObject(1, j.first.get(x), Types.INTEGER);
@@ -811,12 +811,12 @@ public abstract class Algebra<
     int k = emitIds ? 1 : 0;
 
     int i = 0;
-    for (Chc<Fk, Att> chc : header) {
+    for (var chc : header) {
       if (chc.left) {
         ps.setObject(i + 1 + k, j.first.get(fk(chc.l, x)), Types.INTEGER);
       } else {
         int sqlty = jdbcType.apply(chc.r);
-        Object o = fromTerm(sqlty, att(chc.r, x), emitNulls);
+        var o = fromTerm(sqlty, att(chc.r, x), emitNulls);
         ps.setObject(i + 1 + k, o, sqlty);
       }
       i++;
@@ -867,7 +867,7 @@ public abstract class Algebra<
 
   public int sizeOfBiggest() {
     int ret = 0;
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       int x = size(en);
       if (x > ret) {
         ret = x;
@@ -878,7 +878,7 @@ public abstract class Algebra<
 
   public int estimateNullSize(float factor) {
     int i = 0;
-    for (En x : schema().ens) {
+    for (var x : schema().ens) {
       int rows = size(x);
       int cols = schema().attsFrom(x).size();
       float f = rows * cols * factor;
@@ -889,10 +889,10 @@ public abstract class Algebra<
 
   public void validateMore() {
 
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       int i = 0;
       List<X> l = new LinkedList<>();
-      for (X x : en(en)) {
+      for (var x : en(en)) {
         i++;
         l.add(x);
       }

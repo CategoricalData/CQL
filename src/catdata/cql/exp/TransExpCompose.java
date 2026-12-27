@@ -70,8 +70,8 @@ public class TransExpCompose<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2, Gen3, Sk3, X3
 
   @Override
   public Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen3, Sk3, X3, Y3>> type(CqlTyping G) {
-    Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> l = t1.type(G);
-    Pair<InstExp<Gen2, Sk2, X2, Y2>, InstExp<Gen3, Sk3, X3, Y3>> r = t2.type(G);
+    var l = t1.type(G);
+    var r = t2.type(G);
     if (!l.second.equals(r.first)) {
       throw new RuntimeException(
           "Anomaly: in compose transform, dst of t1 is \n\n"

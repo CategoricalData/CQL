@@ -255,7 +255,7 @@ class ExpLitTest {
     @Test
     void evaluatesToItsTransform() {
       assertSame(t, lit.eval0(env, false));
-      Pair<InstExp<String, String, String, String>, InstExp<String, String, String, String>> type =
+      var type =
           lit.type(new CqlTyping());
       assertEquals(new InstExpLit<>(t.src()).toString(), type.first.toString());
       assertEquals(t.toString(), lit.toString());

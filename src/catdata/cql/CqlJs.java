@@ -65,11 +65,11 @@ public CqlJs(
                             + org.graalvm.polyglot.Engine.create().getLanguages().keySet()));
 
     try {
-      for (Map.Entry<Ty, String> entry : java_parsers.entrySet()) {
+      for (var entry : java_parsers.entrySet()) {
         iso1.put(entry.getKey(), entry.getValue());
         last = entry.getKey();
       }
-      for (Map.Entry<Sym, String> entry : java_fns.entrySet()) {
+      for (var entry : java_fns.entrySet()) {
         iso2.put(entry.getKey(), entry.getValue());
         last = entry.getKey();
       }
@@ -127,7 +127,7 @@ public CqlJs(
   }
 
   public synchronized Object parse(Ty ty, String toParse) {
-    String parser = iso1.get(ty);
+    var parser = iso1.get(ty);
     if (parser == null) {
       throw new RuntimeException(
           "In "
@@ -185,15 +185,15 @@ public CqlJs(
     } else if (term.att() != null) {
       return Term.Att(term.att(), arg);
     } else if (term.args != null) {
-      List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = (new ArrayList<>(term.args.size()));
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : term.args) {
+      var args = (new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk> >(term.args.size()));
+      for (var x : term.args) {
         args.add(reduce1(x));
       }
       if (!java_fns.containsKey(term.sym())) {
         return Term.Sym(term.sym(), args);
       }
-      List<Object> unwrapped_args = (new ArrayList<>(args.size()));
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> t : args) {
+      var unwrapped_args = (new ArrayList<Object>(args.size()));
+      for (var t : args) {
         if (t.obj() != null) {
           unwrapped_args.add(t.obj());
         }
@@ -201,8 +201,8 @@ public CqlJs(
       if (unwrapped_args.size() != args.size()) {
         return Term.Sym(term.sym(), args);
       }
-      Object result = apply(term.sym(), unwrapped_args);
-      Ty ty = syms.get(term.sym()).second;
+      var result = apply(term.sym(), unwrapped_args);
+      var ty = syms.get(term.sym()).second;
       return Term.Obj(result, ty);
     }
     throw new RuntimeException("Anomaly: please report");

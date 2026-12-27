@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class ProgramProverTest {
 
   private static String error(String typeside) throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(
             CqlParserFactory.getParser()
                 .parseProgram("typeside Ty = literal { types T " + typeside + " }\n"),
@@ -34,7 +34,7 @@ class ProgramProverTest {
 
   @Test
   void rejectsADuplicatedVariableOnTheLeft() throws Exception {
-    String msg =
+    var msg =
         error(
             "constants a : T functions f : T, T -> T equations forall x. f(x, x) = x"
                 + " options prover = program");
@@ -48,18 +48,18 @@ class ProgramProverTest {
    */
   @Test
   void rejectsOverlappingRules() throws Exception {
-    String typeside =
+    var typeside =
         "constants a b c : T functions g : T -> T equations g(a) = b forall x. g(x) = c"
             + " options prover = program";
     assertNull(error(typeside));
-    String msg = error(typeside + " prover_simplify_max = 0");
+    var msg = error(typeside + " prover_simplify_max = 0");
     assertTrue(msg.contains("Is not a program: equation "), msg);
     assertTrue(msg.contains("g(a) = b") && msg.contains("g(x) = c"), msg);
     assertTrue(msg.contains("the critical pair is "), msg);
   }
 
   private static String programError(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d.env.exn == null ? null : d.env.exn.getMessage();
   }

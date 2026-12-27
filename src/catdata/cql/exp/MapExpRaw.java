@@ -52,7 +52,7 @@ public final class MapExpRaw extends MapExp implements Raw {
     Set<Pair<String, Kind>> ret = new THashSet<>();
     ret.addAll(src.deps());
     ret.addAll(dst.deps());
-    for (MapExp x : imports) {
+    for (var x : imports) {
       ret.addAll(x.deps());
     }
     return ret;
@@ -107,21 +107,18 @@ public final class MapExpRaw extends MapExp implements Raw {
     this.fks = new THashSet<>();
     this.atts = new THashSet<>();
 
-    for (LocStr en : list2.keySet()) {
-      Triple<
-              String,
-              List<Pair<LocStr, List<String>>>,
-              List<Pair<LocStr, Triple<String, String, RawTerm>>>>
+    for (var en : list2.keySet()) {
+      var
           v = list2.get(en);
       this.ens.add(new Pair<>(en.str, v.first));
-      String x = (en.str);
+      var x = (en.str);
       enPos.put(x, en.loc);
 
-      for (Pair<LocStr, List<String>> fk : v.second) {
+      for (var fk : v.second) {
         this.fks.add(new Pair<>(new Pair<>(en.str, fk.first.str), fk.second));
         fkPos.put(Fk.Fk(x, fk.first.str), fk.first.loc);
       }
-      for (Pair<LocStr, Triple<String, String, RawTerm>> att : v.third) {
+      for (var att : v.third) {
         this.atts.add(new Pair<>(new Pair<>(en.str, att.first.str), att.second));
         attPos.put(Att.Att(x, att.first.str), att.first.loc);
       }
@@ -139,10 +136,10 @@ public final class MapExpRaw extends MapExp implements Raw {
     raw.put("foreign keys", new LinkedList<>());
     raw.put("attributes", new LinkedList<>());
 
-    for (Pair<String, String> p : ens) {
+    for (var p : ens) {
       List<InteriorLabel<Object>> inner = new LinkedList<>();
       raw.put(p.first, inner);
-      String x = (p.first);
+      var x = (p.first);
       inner.add(
           new InteriorLabel<>(
                   "entities",
@@ -151,7 +148,7 @@ public final class MapExpRaw extends MapExp implements Raw {
                   xx -> xx.first + " -> " + xx.second)
               .conv());
 
-      for (Pair<Pair<String, String>, List<String>> q :
+      for (var q :
           this.fks.stream()
               .filter(xx -> xx.first.first.equals(p.first)).toList()) {
         inner.add(
@@ -163,7 +160,7 @@ public final class MapExpRaw extends MapExp implements Raw {
                 .conv());
       }
 
-      for (Pair<Pair<String, String>, Triple<String, String, RawTerm>> q :
+      for (var q :
           atts.stream().filter(xx -> xx.first.first.equals(p.first)).toList()) {
         inner.add(
             new InteriorLabel<>(
@@ -185,7 +182,7 @@ public final class MapExpRaw extends MapExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     sb.append("literal : ").append(src).append(" -> ").append(dst).append(" {\n");
 
     if (!imports.isEmpty()) {
@@ -193,7 +190,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       sb.append("\n\t\t").append(Util.sep(imports, " ")).append("\n");
     }
 
-    for (Pair<String, String> en : Util.alphabetical(ens)) {
+    for (var en : Util.alphabetical(ens)) {
       List<String> temp = new LinkedList<>();
 
       sb.append("\tentity");
@@ -209,7 +206,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       if (!x.isEmpty()) {
         sb.append("\tforeign_keys");
         temp = new LinkedList<>();
-        for (Pair<Pair<String, String>, List<String>> sym : Util.alphabetical(x)) {
+        for (var sym : Util.alphabetical(x)) {
           if (sym.second.isEmpty()) {
             temp.add(sym.first.second + " -> identity");
           } else {
@@ -225,7 +222,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       if (!y.isEmpty()) {
         sb.append("\tattributes");
         temp = new LinkedList<>();
-        for (Pair<Pair<String, String>, Triple<String, String, RawTerm>> sym :
+        for (var sym :
             Util.alphabetical(y)) {
           temp.add(sym.first.second + " -> lambda " + sym.second.first + ". " + sym.second.third);
         }
@@ -236,7 +233,7 @@ public final class MapExpRaw extends MapExp implements Raw {
     if (!options.isEmpty()) {
       sb.append("\toptions");
       List<String> temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
 
@@ -265,7 +262,7 @@ public final class MapExpRaw extends MapExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpRaw other = (MapExpRaw) obj;
+    var other = (MapExpRaw) obj;
     if (atts == null) {
       if (other.atts != null) return false;
     } else if (!atts.equals(other.atts)) return false;
@@ -292,8 +289,8 @@ public final class MapExpRaw extends MapExp implements Raw {
 
   @Override
   public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> src0 = src.eval(env, isC);
-    Schema<String, String, Sym, Fk, Att> dst0 = dst.eval(env, isC);
+    var src0 = src.eval(env, isC);
+    var dst0 = dst.eval(env, isC);
     Collage<String, String, Sym, Fk, Att, Void, Void> dcol = new CCollage<>(dst0.collage());
 
     Map<String, String> ens0 = new LinkedHashMap<>(ens.size());
@@ -302,8 +299,8 @@ public final class MapExpRaw extends MapExp implements Raw {
         new LinkedHashMap<>(atts.size());
     Map<Fk, Pair<String, List<Fk>>> fksX = new LinkedHashMap<>(fks.size());
 
-    for (MapExp k : imports) {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> v =
+    for (var k : imports) {
+      var v =
           k.eval(env, isC); // env.defs.maps.get(k);
       Util.putAllSafely(ens0, v.ens);
       Util.putAllSafely(fksX, v.fks);
@@ -314,7 +311,7 @@ public final class MapExpRaw extends MapExp implements Raw {
         ens0,
         Util.toMapSafely(
             ens.stream().map(x -> new Pair<>((x.first), (x.second))).collect(Collectors.toList())));
-    for (String k : ens0.keySet()) {
+    for (var k : ens0.keySet()) {
       if (!dst0.ens.contains(ens0.get(k))) {
         throw new LocException(
             find("entities", new Pair<>(k, ens0.get(k))),
@@ -330,21 +327,21 @@ public final class MapExpRaw extends MapExp implements Raw {
       }
     }
 
-    for (Pair<Pair<String, String>, List<String>> p : this.fks) {
-      String x = (p.first.first);
-      Fk theFk = Fk.Fk(x, p.first.second);
+    for (var p : this.fks) {
+      var x = (p.first.first);
+      var theFk = Fk.Fk(x, p.first.second);
       if (!src0.fks.containsKey(theFk)) {
         throw new RuntimeException("Not a foreign key in source: " + theFk.en + "." + theFk.str);
       }
       try {
-        String start_en_fixed = ens0.get(x);
+        var start_en_fixed = ens0.get(x);
 
-        String start_en = ens0.get(x);
+        var start_en = ens0.get(x);
 
         List<Fk> r = new ArrayList<>(p.second.size());
-        for (String o : p.second) {
+        for (var o : p.second) {
           r.add(Fk.Fk(start_en, o));
-          Fk z = Fk.Fk(start_en, o);
+          var z = Fk.Fk(start_en, o);
           if (!dst0.fks.containsKey(z)) {
             throw new RuntimeException("No target foreign key " + o + " starting at " + start_en);
           }
@@ -364,18 +361,18 @@ public final class MapExpRaw extends MapExp implements Raw {
       }
     }
 
-    for (Pair<Pair<String, String>, Triple<String, String, RawTerm>> att : atts) {
+    for (var att : atts) {
       try {
-        String var = att.second.first;
-        String var_en = att.second.second;
-        RawTerm term = att.second.third;
+        var var = att.second.first;
+        var var_en = att.second.second;
+        var term = att.second.third;
 
-        Pair<String, String> p = src0.atts.get(Att.Att((att.first.first), att.first.second));
+        var p = src0.atts.get(Att.Att((att.first.first), att.first.second));
         if (p == null) {
           throw new RuntimeException(att.first + " is not a source attribute.");
         }
-        String src_att_dom_en = p.first;
-        String dst_att_dom_en = ens0.get(src_att_dom_en);
+        var src_att_dom_en = p.first;
+        var dst_att_dom_en = ens0.get(src_att_dom_en);
         if (dst_att_dom_en == null) {
           throw new RuntimeException(
               "no entity mapping for "
@@ -393,7 +390,7 @@ public final class MapExpRaw extends MapExp implements Raw {
                   + " as expected.");
         }
 
-        String src_att_cod_ty = p.second;
+        var src_att_cod_ty = p.second;
         if (!dst0.typeSide.tys.contains(src_att_cod_ty)) {
           throw new RuntimeException("type " + p.second + " does not exist in target typeside.");
         }
@@ -403,7 +400,7 @@ public final class MapExpRaw extends MapExp implements Raw {
 
         Map<String, Chc<String, String>> ctx = Collections.singletonMap(var, var_en2);
 
-        Term<String, String, Sym, Fk, Att, String, String> term0 =
+        var term0 =
             RawTerm.infer1x(ctx, term, null, proposed_ty2, dcol.convert(), "", src0.typeSide.js)
                 .second;
 
@@ -419,7 +416,7 @@ public final class MapExpRaw extends MapExp implements Raw {
       }
     }
 
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
     Mapping<String, String, Sym, Fk, Att, String, Fk, Att> ret =
         new Mapping<>(

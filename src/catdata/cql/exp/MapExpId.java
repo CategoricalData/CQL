@@ -70,7 +70,7 @@ public final class MapExpId extends MapExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpId other = (MapExpId) obj;
+    var other = (MapExpId) obj;
     return sch.equals(other.sch) && sch2.equals(other.sch2);
   }
 

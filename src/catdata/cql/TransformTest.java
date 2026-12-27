@@ -219,14 +219,14 @@ class TransformTest {
 
     @Test
     void isATransformOfTheSizeOfBothInstances() {
-      Mapped t = collapse();
+      var t = collapse();
       assertEquals(Kind.TRANSFORM, t.kind());
       assertEquals(3 + 2, t.size());
     }
 
     @Test
     void transReplacesGeneratorsAndLabelledNulls() {
-      Mapped t = collapse();
+      var t = collapse();
       assertEquals(gen("x"), t.trans(gen("e2")));
       assertEquals(sk("z"), t.trans(sk("y")));
       assertEquals(Term.Fk(F, gen("x")), t.trans(Term.Fk(F, gen("e1"))));
@@ -235,13 +235,13 @@ class TransformTest {
 
     @Test
     void transKeepsVariablesConstantsAndSymbols() {
-      Mapped t = collapse();
+      var t = collapse();
       Term<String, String, Sym, Fk, Att, String, String> x = Term.Var("v");
       Term<String, String, Sym, Fk, Att, String, String> ann =
           Term.Obj(Optional.of("ann"), VARCHAR);
       assertEquals(x, t.trans(x));
       assertEquals(ann, t.trans(ann));
-      Sym isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));
+      var isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));
       assertEquals(
           Term.Sym(isNull, List.of(Term.Att(A, gen("x")))),
           t.trans(Term.Sym(isNull, List.of(Term.Att(A, gen("e1"))))));
@@ -249,9 +249,9 @@ class TransformTest {
 
     @Test
     void reprSendsEveryRowToItsImage() {
-      Mapped t = collapse();
+      var t = collapse();
       var src = t.src().algebra();
-      Integer x = t.dst().algebra().gen("x");
+      var x = t.dst().algebra().gen("x");
       assertEquals(x, t.repr(E, src.gen("e1")));
       assertEquals(x, t.repr(E, src.gen("e2")));
       assertEquals(t.dst().algebra().gen("c"), t.repr(D, src.gen("d")));
@@ -259,14 +259,14 @@ class TransformTest {
 
     @Test
     void reprTTranslatesTheTermOfAnUnknownValue() {
-      Mapped t = collapse();
-      Integer e2 = t.src().algebra().gen("e2");
+      var t = collapse();
+      var e2 = t.src().algebra().gen("e2");
       assertEquals(Term.Att(A, gen("x")), t.reprT(Chc.inRight(new Pair<>(e2, A))));
     }
 
     @Test
     void preImageGroupsTheRowsOfAnEntityByImage() {
-      Mapped t = collapse();
+      var t = collapse();
       var src = t.src().algebra();
       var dst = t.dst().algebra();
       assertEquals(Map.of(dst.gen("x"), Set.of(src.gen("e1"), src.gen("e2"))), t.preImage(E));
@@ -350,7 +350,7 @@ class TransformTest {
                   eq(Term.Att(A, gen("x2")), Term.Obj(Optional.of("q"), VARCHAR))));
       var t =
           new Mapped(src, dst, Map.of("e1", row("x1"), "e2", row("x2"), "d", row("c")), Map.of());
-      String m = message(() -> t.validate(false));
+      var m = message(() -> t.validate(false));
       assertTrue(
           m.startsWith(
               "Source instance equation e1.a = e2.a translates to x1.a = x2.a, which is not"
@@ -407,7 +407,7 @@ class TransformTest {
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void comparesTheFunctionsByIdentity() {
-      Mapped t = collapse();
+      var t = collapse();
       assertTrue(t.equals(t));
       assertFalse(t.equals(null));
       assertFalse(t.equals("t"));
@@ -430,12 +430,12 @@ class TransformTest {
       i.hashCode();
       i2.hashCode();
       j.hashCode();
-      Mapped t = collapse();
+      var t = collapse();
       var g = t.gens();
       var k = t.sks();
       BiFunction<String, String, Term<String, String, Sym, Fk, Att, String, String>> other =
           (y, ty) -> sk("z");
-      Mapped base = new Mapped(i, j, g, k);
+      var base = new Mapped(i, j, g, k);
       assertEquals(base, new Mapped(i, j, g, k));
       assertEquals(base.hashCode(), new Mapped(i, j, g, k).hashCode());
       assertNotEquals(base, new Mapped(i, j, g, other));
@@ -463,8 +463,8 @@ class TransformTest {
 
     @Test
     void listsTheImageOfEveryGeneratorAndLabelledNull() {
-      Mapped t = collapse();
-      String s = t.toString();
+      var t = collapse();
+      var s = t.toString();
       assertTrue(s.startsWith("generators\n\t"), s);
       assertTrue(s.contains("\n\te1 -> x\n\t"), s);
       assertTrue(s.contains("\n\td -> c\n\t"), s);
@@ -474,7 +474,7 @@ class TransformTest {
 
     @Test
     void namesTheTwoSectionsAsAsked() {
-      String s = collapse().toString("gens", "nulls");
+      var s = collapse().toString("gens", "nulls");
       assertTrue(s.startsWith("gens\n\t"), s);
       assertTrue(s.contains("\nnulls\n\ty -> z"), s);
     }

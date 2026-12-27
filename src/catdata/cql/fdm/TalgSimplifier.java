@@ -96,8 +96,8 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     }
 
     public synchronized void validate() {
-      for (Head<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> x : subst.keySet()) {
-        Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> y = subst.get(x);
+      for (var x : subst.keySet()) {
+        var y = subst.get(x);
         out.type(sch.typeSide, y);
         in.type(sch.typeSide, toTerm(x));
       }
@@ -105,9 +105,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
     private synchronized boolean talg_h1() {
       boolean b = false;
-      for (Pair<
-              Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>,
-              Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>>
+      for (var
           eq : in.eqsNoDefns()) {
         b = talg_h(eq) | b;
       }
@@ -119,10 +117,10 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
                 Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>,
                 Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>>
             eq) {
-      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> l = simpl(eq.first);
+      var l = simpl(eq.first);
 
       if (l.sk() != null && out.sks.containsKey(l.sk())) {
-        Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r = simpl(eq.second);
+        var r = simpl(eq.second);
 
         if (!r.contains(Head.SkHead(l.sk()))) {
           out.sks.remove(l.sk());
@@ -131,7 +129,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         }
         return false;
       }
-      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r = simpl(eq.second);
+      var r = simpl(eq.second);
       if (r.sk() != null && out.sks.containsKey(r.sk()) && !l.contains(Head.SkHead(r.sk()))) {
         out.sks.remove(r.sk());
         compose(r.sk(), l);
@@ -176,7 +174,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       return term.convert();
     } else if (term.sym() != null) {
       List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l = new ArrayList<>(term.args.size());
-      for (Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> t : term.args) {
+      for (var t : term.args) {
         l.add(unflatten(t));
       }
       return Term.Sym(term.sym(), l);
@@ -198,14 +196,14 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     } else if (term.sym() != null) {
       List<Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>> l =
           new ArrayList<>(term.args.size());
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> y : term.args) {
+      for (var y : term.args) {
         l.add(transX(y));
       }
       return Term.Sym(term.sym(), l);
     } else if (term.sk() != null) {
       return Term.Sk(Chc.inLeft(term.sk()));
     } else if (term.att() != null) {
-      X xx = alg.nf(term.arg.asArgForAtt());
+      var xx = alg.nf(term.arg.asArgForAtt());
       return Term.Sk(Chc.inRight(new Pair<>(xx, term.att())));
     } else if (term.var != null) {
       return term.convert();
@@ -264,45 +262,42 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       Map<Sk, Ty> colsks) {
     colsks.forEach(
         (a, b) -> in.sks.put(Chc.inLeftNC(a), b));
-    for (En en : alg.schema().ens) {
-      for (X x : alg.en(en)) {
-        for (Att att : sch.attsFrom(en)) {
+    for (var en : alg.schema().ens) {
+      for (var x : alg.en(en)) {
+        for (var att : sch.attsFrom(en)) {
           in.sks.put(Chc.inRightNC(new Pair<>(x, att)), sch.atts.get(att).second);
         }
       }
     }
     //    in.validate();
     while (it.hasNext()) {
-      Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> eq = it.next();
+      var eq = it.next();
       // System.out.println("&&&& " + eq);
       if (!eq.first.hasTypeType()) {
         continue; // entity
       }
 
-      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> l = transX(eq.first);
-      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r = transX(eq.second);
+      var l = transX(eq.first);
+      var r = transX(eq.second);
 
       if (!l.equals(r)) {
         in.eqsNoDefns().add(new Pair<>(l, r));
       }
     }
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : alg.schema().eqs) {
       if (!sch.type(eq.first, eq.second).left) {
         continue;
       }
       // System.out.println("processing schema eq " + eq);
-      for (X x : alg.en(eq.first.second)) {
+      for (var x : alg.en(eq.first.second)) {
         Term<Ty, En, Sym, Fk, Att, Void, Void> q = alg.repr(eq.first.second, x).convert();
         Map<String, Term<Ty, En, Sym, Fk, Att, Void, Void>> map =
             Collections.singletonMap(eq.first.first, q);
 
-        Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> l =
+        var l =
             transX(eq.second.subst(map).convert());
-        Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r =
+        var r =
             transX(eq.third.subst(map).convert());
 
         if (!l.equals(r)) {
@@ -316,7 +311,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   public Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> simpl(
       Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> t) {
-    Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> x = t.replaceHead(subst, null);
+    var x = t.replaceHead(subst, null);
     return x;
   }
 

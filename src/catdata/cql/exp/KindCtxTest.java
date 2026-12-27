@@ -66,13 +66,13 @@ class KindCtxTest {
   @EnumSource(Kind.class)
   void storesEachKindInItsOwnMap(Kind kind) {
     var c = ctx();
-    Object v = new Object();
+    var v = new Object();
     c.put("x", kind, v);
     assertSame(v, c.get("x", kind));
     assertSame(FIELDS.get(kind).apply(c), c.get(kind));
     assertEquals(Map.of("x", v), c.get(kind));
     assertEquals(1, c.size(kind));
-    for (Kind other : Kind.values()) {
+    for (var other : Kind.values()) {
       if (other != kind) {
         assertEquals(0, c.size(other), other.toString());
       }
@@ -128,7 +128,7 @@ class KindCtxTest {
   void printsEveryMap() {
     var c = ctx();
     c.put("S", Kind.SCHEMA, "s");
-    String s = c.toString();
+    var s = c.toString();
     assertEquals(
         "KindCtx [gs=, tys=, schs=S:s, insts=, trans=, maps=, qs=, ps=, cs=, scs=, eds=, tms=,"
             + " apgts=, apgis=, apgms=, apgschemas=, apgmappings=]",

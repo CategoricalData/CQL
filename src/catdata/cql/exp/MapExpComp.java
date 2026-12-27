@@ -52,7 +52,7 @@ public final class MapExpComp extends MapExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpComp other = (MapExpComp) obj;
+    var other = (MapExpComp) obj;
     if (m1 == null) {
       if (other.m1 != null) return false;
     } else if (!m1.equals(other.m1)) return false;
@@ -83,8 +83,8 @@ public final class MapExpComp extends MapExp {
 
   @Override
   public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> n1 = m1.eval(env, isC);
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> n2 = m2.eval(env, isC);
+    var n1 = m1.eval(env, isC);
+    var n2 = m2.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }

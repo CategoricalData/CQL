@@ -65,7 +65,7 @@ public class InstExpCsv
     if (obj.getClass() != getClass()) {
       return false;
     }
-    InstExpCsv rhs = (InstExpCsv) obj;
+    var rhs = (InstExpCsv) obj;
     return new EqualsBuilder()
         .append(f, rhs.f)
         .append(map, rhs.map)
@@ -80,7 +80,7 @@ public class InstExpCsv
       conv(List<Pair<LocStr, Pair<List<Pair<LocStr, String>>, List<Pair<String, String>>>>> l) {
     List<Pair<LocStr, Pair<List<Pair<String, String>>, List<Pair<String, String>>>>> ret =
         new LinkedList<>();
-    for (Pair<LocStr, Pair<List<Pair<LocStr, String>>, List<Pair<String, String>>>> x : l) {
+    for (var x : l) {
       ret.add(new Pair<>(x.first, new Pair<>(conv2(x.second.first), x.second.second)));
     }
 
@@ -112,7 +112,7 @@ public class InstExpCsv
     }
     Function<Pair<List<Pair<String, String>>, List<Pair<String, String>>>, String> fun =
         p -> {
-          String z =
+          var z =
               p.second.isEmpty()
                   ? ""
                   : " options " + Util.sep(Util.toMapSafely(p.second), " = ", "\n\t");
@@ -131,12 +131,12 @@ public class InstExpCsv
       boolean omitCheck,
       Map<String, Pair<List<Pair<String, String>>, List<Pair<String, String>>>> map2)
       throws Exception {
-    Character sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
-    Character quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
-    Character escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
+    var sepChar = (Character) op.getOrDefault(CqlOption.csv_field_delim_char);
+    var quoteChar = (Character) op.getOrDefault(CqlOption.csv_quote_char);
+    var escapeChar = (Character) op.getOrDefault(CqlOption.csv_escape_char);
     boolean skol = (boolean) op.getOrDefault(CqlOption.csv_import_skolem_nulls);
 
-    final CSVParser parser =
+    final var parser =
         new CSVParserBuilder()
             .withSeparator(sepChar)
             .withQuoteChar(quoteChar)
@@ -145,23 +145,23 @@ public class InstExpCsv
             .build();
 
     Map<String, List<String[]>> ret = new THashMap<>();
-    for (String k : map.keySet()) {
+    for (var k : map.keySet()) {
 
-      Reader r = map.get(k);
+      var r = map.get(k);
 
-      final CSVReader reader =
+      final var reader =
           new CSVReaderBuilder(r)
               .withCSVParser(parser)
               .withFieldAsNull(CSVReaderNullFieldIndicator.EMPTY_SEPARATORS)
               .build();
       sch.getEns().add(k);
 
-      List<String[]> rows = reader.readAll();
+      var rows = reader.readAll();
 
       if (!rows.isEmpty()) {
-        String[] hdrs = rows.get(0);
+        var hdrs = rows.get(0);
         Set<String> ss = new HashSet<>();
-        for (String hdr : hdrs) {
+        for (var hdr : hdrs) {
           ss.add(hdr);
         }
         if (hdrs.length != ss.size()) {
@@ -170,8 +170,8 @@ public class InstExpCsv
           throw new RuntimeException(
               "Duplicated field in csv import: " + Util.sep(Arrays.asList(hdrs), ","));
         }
-        for (String hdr : hdrs) {
-          Att att = Att.Att(k, hdr);
+        for (var hdr : hdrs) {
+          var att = Att.Att(k, hdr);
           sch.atts().put(att, new Pair<>(k, skol ? "Dom" : "String"));
         }
       }
@@ -205,18 +205,18 @@ public class InstExpCsv
 
     Map<String, Reader> m = new THashMap<>();
     // Boolean b = (Boolean) op.getOrDefault(CqlOption.csv_prepend_entity);
-    File dir = new File(f);
+    var dir = new File(f);
     if (!dir.isDirectory()) {
       throw new RuntimeException("Expects folder of CSV files.");
     }
 
-    for (File en : dir.listFiles()) {
-      String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
+    for (var en : dir.listFiles()) {
+      var ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
       if (!en.getName().toLowerCase().endsWith(ext)) {
         continue;
       }
       try {
-        Reader r = csvReader(makeURL(en.getAbsolutePath()));
+        var r = csvReader(makeURL(en.getAbsolutePath()));
         m.put(en.getName().substring(0, (en.getName().length() - ext.length()) - 1), r);
       } catch (Exception ex) {
         System.out.println(en.getAbsolutePath());
@@ -224,15 +224,15 @@ public class InstExpCsv
         throw new RuntimeException(ex);
       }
     }
-    Map<String, List<String[]>> ret = start2(m, op, sch, false, this.map);
+    var ret = start2(m, op, sch, false, this.map);
     tys0 = new THashMap<>(sch.tys().size(), 2);
     data = new THashMap<>(sch.getEns().size(), 2);
 
-    for (Entry<String, List<String[]>> en : ret.entrySet()) {
+    for (var en : ret.entrySet()) {
       data.put(en.getKey(), new THashMap<>(en.getValue().size(), 2));
     }
 
-    for (String ty : sch.tys()) {
+    for (var ty : sch.tys()) {
       tys0.put(ty, new LinkedList<>());
     }
 
@@ -265,7 +265,7 @@ public class InstExpCsv
       Pair<List<Pair<String, String>>, List<Pair<String, String>>> s,
       Collage<String, String, Sym, Fk, Att, Void, Void> sch) {
 
-    String en = en0; // .replaceAll("[\uFEFF-\uFFFF]", "").trim();
+    var en = en0; // .replaceAll("[\uFEFF-\uFFFF]", "").trim();
     Map<String, String> inner;
     if (s == null) {
       inner = new THashMap<>();
@@ -284,7 +284,7 @@ public class InstExpCsv
       // System.out.println(rows.get(en0).get(0)[i]);
       m.put(rows.get(en0).get(0)[i], i);
     }
-    String sep = (String) op.getOrDefault(inner, CqlOption.import_col_seperator);
+    var sep = (String) op.getOrDefault(inner, CqlOption.import_col_seperator);
     boolean skol = (boolean) op.getOrDefault(inner, CqlOption.csv_import_skolem_nulls);
 
     Map<String, String> map;
@@ -295,16 +295,16 @@ public class InstExpCsv
     }
     int startId = 0;
 
-    String[] cols = rows.get(en0).get(0);
-    for (String[] row : rows.get(en0).subList(1, rows.get(en0).size())) {
+    var cols = rows.get(en0).get(0);
+    for (var row : rows.get(en0).subList(1, rows.get(en0).size())) {
       String l0;
 
       l0 = toGen(en0, Integer.toString(startId++));
 
       data.get(en0).put(l0, new Pair<>(new THashMap<>(0, 2), new THashMap<>(row.length, 2)));
 
-      for (String att : cols) {
-        String zz = mediate(en, false, sep, "", map, att);
+      for (var att : cols) {
+        var zz = mediate(en, false, sep, "", map, att);
         if (!m.containsKey(zz) && !m.isEmpty()) {
           throw new RuntimeException(
               "No column "
@@ -322,10 +322,10 @@ public class InstExpCsv
         if (z >= row.length) {
           throw new RuntimeException("Cannot get index " + z + " from " + Arrays.toString(row));
         }
-        String o = row[z];
+        var o = row[z];
         // var js = SqlTypeSide.SqlTypeSide(op).js;
         var attt = Att.Att(en, att);
-        Term<String, Void, Sym, Void, Void, Void, String> r =
+        var r =
             skol
                 ? objectToSk2(sch, o, attt, tys0, nullOnErr, js)
                 : objectToSk(sch, o, attt, nullOnErr, js);
@@ -343,7 +343,7 @@ public class InstExpCsv
       Map<String, Collection<String>> tys0,
       boolean errMeansNull,
       CqlJs<String, Sym> js) {
-    String ty = sch.atts().get(att).second;
+    var ty = sch.atts().get(att).second;
     if (rhs == null) {
       Term<String, Void, Sym, Void, Void, Void, String> r = Term.Sk("?" + sk);
       tys0.get(ty).add("?" + sk);
@@ -380,7 +380,7 @@ public class InstExpCsv
       Att att,
       boolean errMeansNull,
       CqlJs js) {
-    String ty = sch.atts().get(att).second;
+    var ty = sch.atts().get(att).second;
     if (rhs == null) {
       return Term.Obj(Optional.empty(), ty);
     } else if (sch.java_tys().containsKey(ty)) {
@@ -413,14 +413,14 @@ public class InstExpCsv
     if (map.containsKey(x)) {
       return map.get(x);
     }
-    String z = x;
+    var z = x;
     if (prepend) {
       int i = x.indexOf(en + sep);
       if (i != 0) {
         map.put(x, pre + z);
         return pre + z;
       }
-      String temp = x.substring((en + sep).length());
+      var temp = x.substring((en + sep).length());
       map.put(x, pre + temp);
       return pre + temp;
     }

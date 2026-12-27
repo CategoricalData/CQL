@@ -102,7 +102,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
       @Override
       public synchronized void execute() {
         J = I.eval(env, isC);
-        Constraints q = C.eval(env, isC);
+        var q = C.eval(env, isC);
         Collection<
                 Pair<
                     Integer,
@@ -111,10 +111,10 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                         Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
                         Chc<String, String>>>>
             t = q.triggers(J, env.defaults);
-        String outPath =
+        var outPath =
             (String)
                 new CqlOptions(ops, env.defaults).getOrDefault(CqlOption.check_command_export_file);
-        Boolean warn =
+        var warn =
             (Boolean)
                 new CqlOptions(ops, env.defaults)
                     .getOrDefault(CqlOption.check_warn_instead_of_fail);
@@ -130,7 +130,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
         if (!t.isEmpty() && !warn) {
           throw new RuntimeException("Not satisfied.\n\n" + printTriggers(q, t, J));
         } else if (!t.isEmpty()) {
-          String xxx =
+          var xxx =
               outPath.isBlank()
                   ? "Set check_command_export_file=true to record failing rows"
                   : ("See " + outPath + " for failing rows");
@@ -163,44 +163,32 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                         Chc<String, String>>>>
             m = new THashMap<>(t.size());
 
-        for (Pair<
-                Integer,
-                Row<
-                    String,
-                    Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
-                    Chc<String, String>>>
+        for (var
             p : t) {
           m.putIfAbsent(p.first, new LinkedList<>());
-          List<
-                  Row<
-                      String,
-                      Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
-                      Chc<String, String>>>
+          var
               l = m.get(p.first);
           l.add(p.second);
         }
 
-        JsonObjectBuilder xxx = Json.createObjectBuilder();
-        for (Integer ed : m.keySet()) {
-          JsonArrayBuilder yyy = Json.createArrayBuilder();
-          for (Row<
-                  String,
-                  Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
-                  Chc<String, String>>
+        var xxx = Json.createObjectBuilder();
+        for (var ed : m.keySet()) {
+          var yyy = Json.createArrayBuilder();
+          for (var
               x : m.get(ed)) {
-            JsonObjectBuilder zzz = Json.createObjectBuilder();
-            for (Entry<String, Chc<X, Term<String, String, Sym, Fk, Att, String, String>>> entry :
+            var zzz = Json.createObjectBuilder();
+            for (var entry :
                 x.asMap().entrySet()) {
               var x2 = entry.getValue();
               if (x2.left) {
-                Chc<String, String> z = q.eds.get(ed).As.get(entry.getKey());
+                var z = q.eds.get(ed).As.get(entry.getKey());
                 if (z.left) {
                   zzz.add(entry.getKey(), x2.r.toString());
                 } else {
-                  String en = z.r;
-                  X xx = x2.l;
-                  JsonObjectBuilder jjj = Json.createObjectBuilder();
-                  for (Att att : J.schema().attsFrom(en)) {
+                  var en = z.r;
+                  var xx = x2.l;
+                  var jjj = Json.createObjectBuilder();
+                  for (var att : J.schema().attsFrom(en)) {
                     jjj.add(att.str, J.algebra().reprT(J.algebra().att(att, xx)).toString());
                   }
                   zzz.add(entry.getKey(), jjj);
@@ -235,14 +223,14 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
       private String helper(
           String v, Chc<X, Term<String, String, Sym, Fk, Att, String, String>> x, ED ed) {
         if (x.left) {
-          Chc<String, String> z = ed.As.get(v);
+          var z = ed.As.get(v);
           if (z.left) {
             return x.r.toString();
           }
-          String en = z.r;
+          var en = z.r;
           List<String> w = new LinkedList<>();
-          X xx = x.l;
-          for (Att att : J.schema().attsFrom(en)) {
+          var xx = x.l;
+          for (var att : J.schema().attsFrom(en)) {
             w.add(att + ":" + J.algebra().reprT(J.algebra().att(att, xx)).toString());
           }
           return (String) J.algebra().printX(en, xx) + "  [" + Util.sep(w, ", ") + "]";
@@ -271,24 +259,15 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                         Chc<String, String>>>>
             m = new THashMap<>(t.size());
 
-        for (Pair<
-                Integer,
-                Row<
-                    String,
-                    Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
-                    Chc<String, String>>>
+        for (var
             p : t) {
           m.putIfAbsent(p.first, new LinkedList<>());
-          List<
-                  Row<
-                      String,
-                      Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
-                      Chc<String, String>>>
+          var
               l = m.get(p.first);
           l.add(p.second);
         }
-        String ret = "";
-        for (Integer ed : m.keySet()) {
+        var ret = "";
+        for (var ed : m.keySet()) {
           ret += "======================\n";
           ret +=
               "On constraint\n\n" + q.eds.get(ed).toString() + "\n\nthe failing triggers are:\n\n";
@@ -317,8 +296,8 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
 
   @Override
   public Unit type(CqlTyping G) {
-    SchExp x = I.type(G);
-    SchExp y = C.type(G);
+    var x = I.type(G);
+    var y = C.type(G);
     if (!x.equals(y)) {
       throw new RuntimeException(
           "Schema of instance: " + x + " does not match constraint schema " + y);

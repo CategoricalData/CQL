@@ -63,17 +63,17 @@ class CqlSyntaxTest {
 
   /** The simple names of the concrete, named expression classes compiled next to Exp. */
   private static Set<String> expressionClasses() throws IOException, URISyntaxException {
-    Path root = Path.of(Exp.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+    var root = Path.of(Exp.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     assumeTrue(Files.isDirectory(root), "classes are in a jar");
     Set<String> names = new TreeSet<>();
-    for (String pkg : new String[] {"catdata/cql/exp", "catdata/apg/exp"}) {
-      try (Stream<Path> files = Files.list(root.resolve(pkg))) {
-        for (Path f : files.toList()) {
-          String file = f.getFileName().toString();
+    for (var pkg : new String[] {"catdata/cql/exp", "catdata/apg/exp"}) {
+      try (var files = Files.list(root.resolve(pkg))) {
+        for (var f : files.toList()) {
+          var file = f.getFileName().toString();
           if (!file.endsWith(".class")) {
             continue;
           }
-          String binary = pkg.replace('/', '.') + "." + file.substring(0, file.length() - 6);
+          var binary = pkg.replace('/', '.') + "." + file.substring(0, file.length() - 6);
           Class<?> c;
           try {
             c = Class.forName(binary, false, CqlSyntaxTest.class.getClassLoader());
@@ -94,7 +94,7 @@ class CqlSyntaxTest {
 
   private static Set<String> constants() {
     Set<String> names = new TreeSet<>();
-    for (CqlSyntax s : CqlSyntax.values()) {
+    for (var s : CqlSyntax.values()) {
       names.add(s.name());
     }
     return names;
@@ -141,7 +141,7 @@ class CqlSyntaxTest {
   void hasNoConstantForSomeKeywords(String declaration, String cls) throws ParseException {
     Exp<?> e = parse(declaration);
     assertEquals(cls, e.getClass().getSimpleName());
-    String m = assertThrows(IllegalArgumentException.class, e::getSyntax).getMessage();
+    var m = assertThrows(IllegalArgumentException.class, e::getSyntax).getMessage();
     assertEquals("No enum constant catdata.cql.CqlSyntax." + cls, m);
     assertThrows(IllegalArgumentException.class, e::getKeyword);
   }

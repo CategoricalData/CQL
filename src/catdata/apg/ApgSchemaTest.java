@@ -34,7 +34,7 @@ class ApgSchemaTest {
 
     @Test
     void constructorSetsFields() {
-      ApgTypeside ts = emptyTypeside();
+      var ts = emptyTypeside();
       Map<String, ApgTy<String>> map = new HashMap<>();
       ApgSchema<String> schema = new ApgSchema<>(ts, map);
       assertEquals(ts, schema.typeside);
@@ -68,22 +68,22 @@ class ApgSchemaTest {
 
     @Test
     void containsKeyDelegates() {
-      ApgSchema<String> schema = singleLabelSchema();
+      var schema = singleLabelSchema();
       assertTrue(schema.containsKey("Person"));
       assertFalse(schema.containsKey("Animal"));
     }
 
     @Test
     void getDelegates() {
-      ApgSchema<String> schema = singleLabelSchema();
-      ApgTy<String> ty = schema.get("Person");
+      var schema = singleLabelSchema();
+      var ty = schema.get("Person");
       assertEquals(ApgTy.ApgTyB("Int"), ty);
       assertNull(schema.get("Missing"));
     }
 
     @Test
     void putDelegates() {
-      ApgSchema<String> schema = emptySchema();
+      var schema = emptySchema();
       schema.put("Name", ApgTy.ApgTyB("String"));
       assertEquals(1, schema.size());
       assertTrue(schema.containsKey("Name"));
@@ -91,14 +91,14 @@ class ApgSchemaTest {
 
     @Test
     void removeDelegates() {
-      ApgSchema<String> schema = singleLabelSchema();
+      var schema = singleLabelSchema();
       schema.remove("Person");
       assertTrue(schema.isEmpty());
     }
 
     @Test
     void keySetDelegates() {
-      ApgSchema<String> schema = singleLabelSchema();
+      var schema = singleLabelSchema();
       assertTrue(schema.keySet().contains("Person"));
       assertEquals(1, schema.keySet().size());
     }
@@ -109,7 +109,7 @@ class ApgSchemaTest {
 
     @Test
     void equalsSame() {
-      ApgTypeside ts = emptyTypeside();
+      var ts = emptyTypeside();
       Map<String, ApgTy<String>> map = new HashMap<>();
       map.put("X", ApgTy.ApgTyB("Int"));
       ApgSchema<String> s1 = new ApgSchema<>(ts, map);
@@ -119,7 +119,7 @@ class ApgSchemaTest {
 
     @Test
     void notEqualsDifferentSchema() {
-      ApgTypeside ts = emptyTypeside();
+      var ts = emptyTypeside();
       Map<String, ApgTy<String>> map1 = new HashMap<>();
       map1.put("X", ApgTy.ApgTyB("Int"));
       Map<String, ApgTy<String>> map2 = new HashMap<>();
@@ -137,7 +137,7 @@ class ApgSchemaTest {
 
     @Test
     void equalsReflexive() {
-      ApgSchema<String> s = singleLabelSchema();
+      var s = singleLabelSchema();
       assertEquals(s, s);
     }
 
@@ -148,7 +148,7 @@ class ApgSchemaTest {
 
     @Test
     void hashCodeConsistent() {
-      ApgTypeside ts = emptyTypeside();
+      var ts = emptyTypeside();
       Map<String, ApgTy<String>> map = new HashMap<>();
       map.put("X", ApgTy.ApgTyB("Int"));
       ApgSchema<String> s1 = new ApgSchema<>(ts, map);
@@ -162,8 +162,8 @@ class ApgSchemaTest {
 
     @Test
     void toStringContainsLabels() {
-      ApgSchema<String> schema = singleLabelSchema();
-      String str = schema.toString();
+      var schema = singleLabelSchema();
+      var str = schema.toString();
       assertTrue(str.contains("labels"));
     }
   }

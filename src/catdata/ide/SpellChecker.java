@@ -67,7 +67,7 @@ class SpellChecker extends AbstractParser {
     }
     spPrev = spNow;
     doc = doc1;
-    Element root = doc.getDefaultRootElement();
+    var root = doc.getDefaultRootElement();
     int lineCount = root.getElementCount();
     result.clearNotices();
     result.setParsedLines(0, lineCount - 1);
@@ -78,12 +78,12 @@ class SpellChecker extends AbstractParser {
     for (Token t : doc) {
       if (t.isComment()) {
         int startOffs = t.getOffset();
-        String comment = t.getLexeme();
+        var comment = t.getLexeme();
 
-        Matcher matcher = pattern.matcher(comment);
+        var matcher = pattern.matcher(comment);
         while (matcher.find()) {
-          String word = matcher.group();
-          String word2 = word.toLowerCase().replaceAll("[^a-z ]", "");
+          var word = matcher.group();
+          var word2 = word.toLowerCase().replaceAll("[^a-z ]", "");
 
           if (word2.length() > 0
               && !getWords().contains(word2)
@@ -106,8 +106,8 @@ class SpellChecker extends AbstractParser {
   private void spellingError(String word, int off) {
     // int offs = startOffs + off;
     int line = getLineOfOffset(off);
-    String text = word; // noticePrefix + word + noticeSuffix;
-    SpellingParserNotice notice = new SpellingParserNotice(this, text, line, off, word.length());
+    var text = word; // noticePrefix + word + noticeSuffix;
+    var notice = new SpellingParserNotice(this, text, line, off, word.length());
     result.addNotice(notice);
   }
 

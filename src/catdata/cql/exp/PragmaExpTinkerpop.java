@@ -69,7 +69,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpTinkerpop other = (PragmaExpTinkerpop) obj;
+    var other = (PragmaExpTinkerpop) obj;
 
     if (options == null) {
       if (other.options != null) return false;
@@ -94,7 +94,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
           return;
         }
         str = "";
-        CqlOptions ops = new CqlOptions(options, env.defaults);
+        var ops = new CqlOptions(options, env.defaults);
 
         try {
           str += execGremlin(ops, jss, results -> format(results, jss));
@@ -149,32 +149,32 @@ public final class PragmaExpTinkerpop extends PragmaExp {
    */
   public static <X> X execGremlin(CqlOptions ops, List<String> jss, GremlinReader<X> reader)
       throws Exception {
-    String host = (String) ops.getOrDefault(CqlOption.tinkerpop_host);
-    Integer port = (Integer) ops.getOrDefault(CqlOption.tinkerpop_port);
+    var host = (String) ops.getOrDefault(CqlOption.tinkerpop_host);
+    var port = (Integer) ops.getOrDefault(CqlOption.tinkerpop_port);
     long timeout = 1000 * (Long) ops.getOrDefault(CqlOption.timeout);
-    String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
-    GraphBinaryMessageSerializerV1 serializer = new GraphBinaryMessageSerializerV1();
+    var gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
+    var serializer = new GraphBinaryMessageSerializerV1();
     serializer.configure(
         Map.of("ioRegistries", List.of(TinkerIoRegistryV1d0.class.getName())), null);
-    Cluster cluster = Cluster.build(host).port(port).serializer(serializer).create();
-    try (GraphTraversalSource source =
+    var cluster = Cluster.build(host).port(port).serializer(serializer).create();
+    try (var source =
         AnonymousTraversalSource.traversal()
             .withRemote(DriverRemoteConnection.using(cluster, gname))) {
-      ConcurrentBindings b = new ConcurrentBindings();
+      var b = new ConcurrentBindings();
       b.putIfAbsent(gname, source);
 
       List<Object> ret = new ArrayList<>(jss.size());
-      ScheduledThreadPoolExecutor pool = new ScheduledThreadPoolExecutor(4, EXECUTOR_THREADS);
-      try (GremlinExecutor conn =
+      var pool = new ScheduledThreadPoolExecutor(4, EXECUTOR_THREADS);
+      try (var conn =
           GremlinExecutor.build()
               .evaluationTimeout(timeout)
               .globalBindings(b)
               .executorService(pool)
               .scheduledExecutorService(pool)
               .create()) {
-        for (String s : jss) {
-          CompletableFuture<Object> evalResult = conn.eval(s);
-          Object actualResult = evalResult.get();
+        for (var s : jss) {
+          var evalResult = conn.eval(s);
+          var actualResult = evalResult.get();
           ret.add(actualResult);
         }
       } finally {
@@ -192,24 +192,24 @@ public final class PragmaExpTinkerpop extends PragmaExp {
   }
 
   public static String format(List<Object> str0, List<String> jss) throws Exception {
-    String str = "";
+    var str = "";
     for (int i = 0; i < str0.size(); i++) {
-      String s = jss.get(i);
-      Object o = str0.get(i);
+      var s = jss.get(i);
+      var o = str0.get(i);
       str += "Exec " + s + ":\n";
 
       if (o instanceof Iterable) {
         str += "Java class: Iterable\n";
-        Iterable<Object> it = (Iterable<Object>) o;
+        var it = (Iterable<Object>) o;
         str += Util.sep(it, "\n");
       } else if (o.getClass().isArray()) {
         str += "Java class: Array\n";
-        Object[] oo = (Object[]) o;
+        var oo = (Object[]) o;
         str += Arrays.deepToString(oo);
       } else if (o instanceof GraphTraversal<?, ?>) {
         str += "Java class: GraphTraversal\n";
         GraphTraversal<?, ?> t = (GraphTraversal<?, ?>) o;
-        for (Object x : t.toList()) {
+        for (var x : t.toList()) {
           str += (x + "  [ " + x.getClass() + "]\n");
         }
         t.close();
@@ -230,7 +230,7 @@ public final class PragmaExpTinkerpop extends PragmaExp {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("exec_tinkerpop {")
             .append(Util.sep(jss.stream().map(Util::quote).collect(Collectors.toList()), ""));

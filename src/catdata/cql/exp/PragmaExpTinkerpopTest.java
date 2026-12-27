@@ -45,8 +45,8 @@ class PragmaExpTinkerpopTest {
   }
 
   private static String exec(String... scripts) throws Exception {
-    StringBuilder sb = new StringBuilder(server.options() + "command c = exec_tinkerpop {");
-    for (String s : scripts) {
+    var sb = new StringBuilder(server.options() + "command c = exec_tinkerpop {");
+    for (var s : scripts) {
       sb.append(" \"").append(s).append('"');
     }
     Pragma p = ExpTestHelpers.eval(sb.append(" }").toString(), "c", Kind.PRAGMA);
@@ -55,7 +55,7 @@ class PragmaExpTinkerpopTest {
 
   @Test
   void printsEachResultByItsClass() throws Exception {
-    String out = exec("1 + 1", "[1, 2]", "[1, 2] as Object[]", "g.V().count()");
+    var out = exec("1 + 1", "[1, 2]", "[1, 2] as Object[]", "g.V().count()");
     assertEquals(
         """
         Exec 1 + 1:
@@ -75,26 +75,26 @@ class PragmaExpTinkerpopTest {
 
   @Test
   void reportsAScriptThatFails() throws Exception {
-    String out = exec("nope()");
+    var out = exec("nope()");
     assertTrue(out.startsWith("\n\n"), out);
     assertTrue(out.contains("nope"), out);
   }
 
   @Test
   void isSkippedAtCompileTime() throws Exception {
-    PragmaExpTinkerpop e = new PragmaExpTinkerpop(List.of("1"), List.of());
-    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
+    var e = new PragmaExpTinkerpop(List.of("1"), List.of());
+    var env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
   @Test
   void runsOnce() throws Exception {
-    PragmaExpTinkerpop e =
+    var e =
         new PragmaExpTinkerpop(
             List.of("1"), List.of(new Pair<>("tinkerpop_port", Integer.toString(server.port))));
-    Pragma p = e.eval0(new CqlEnv(ExpTestHelpers.parse("")), false);
+    var p = e.eval0(new CqlEnv(ExpTestHelpers.parse("")), false);
     p.execute();
-    String first = p.toString();
+    var first = p.toString();
     p.execute();
     assertEquals(first, p.toString());
   }
@@ -113,7 +113,7 @@ class PragmaExpTinkerpopTest {
 
   @Test
   void hasNoDependenciesAndAllowsTheTinkerpopOptions() {
-    PragmaExpTinkerpop e =
+    var e =
         new PragmaExpTinkerpop(List.of("a"), List.of(new Pair<>("tinkerpop_port", "1")));
     assertTrue(e.deps().isEmpty());
     assertEquals(Map.of("tinkerpop_port", "1"), e.options());
@@ -131,7 +131,7 @@ class PragmaExpTinkerpopTest {
 
   @Test
   void equalityComparesTheScriptsAndOptions() {
-    PragmaExpTinkerpop a = new PragmaExpTinkerpop(List.of("a"), List.of());
+    var a = new PragmaExpTinkerpop(List.of("a"), List.of());
     assertEquals(a, a);
     assertEquals(a, new PragmaExpTinkerpop(List.of("a"), List.of()));
     assertEquals(a.hashCode(), new PragmaExpTinkerpop(List.of("a"), List.of()).hashCode());
@@ -147,7 +147,7 @@ class PragmaExpTinkerpopTest {
   @Test
   @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
-    PragmaExpTinkerpop e = new PragmaExpTinkerpop(List.of("a"), List.of());
+    var e = new PragmaExpTinkerpop(List.of("a"), List.of());
     PragmaExpVisitor<String, Unit, RuntimeException> v = mock(PragmaExpVisitor.class);
     when(v.visit(Unit.unit, e)).thenReturn("visited");
     assertEquals("visited", e.accept(Unit.unit, v));

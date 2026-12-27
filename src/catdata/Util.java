@@ -47,12 +47,12 @@ public class Util {
   /** Writes text to file, creating the directories of its path that do not exist yet. */
   public static void writeFile(String text, String file) throws IOException {
     assertNotNull(text);
-    File f = new File(file);
+    var f = new File(file);
     createParentDirectories(f);
     if (!f.exists()) {
       f.createNewFile();
     }
-    FileWriter w = new FileWriter(file);
+    var w = new FileWriter(file);
     // System.out.println( new File(file).getAbsolutePath() );
     w.write(text);
     w.close();
@@ -64,7 +64,7 @@ public class Util {
    * exception can call it before they open the file.
    */
   public static void createParentDirectories(File file) {
-    File parent = file.getAbsoluteFile().getParentFile();
+    var parent = file.getAbsoluteFile().getParentFile();
     if (parent == null) {
       return;
     }
@@ -88,7 +88,7 @@ public class Util {
 
   public static <K, V> Map<K, V> fromNullable(Map<K, V> m) {
     Map<K, V> ret = new THashMap<>(m.size());
-    for (Entry<K, V> k : m.entrySet()) {
+    for (var k : m.entrySet()) {
       if (k.getValue() != null) {
         ret.put(k.getKey(), k.getValue());
       }
@@ -156,7 +156,7 @@ public class Util {
 
   public static <X, Y> List<Pair<X, Y>> toList(Map<X, Y> map) {
     List<Pair<X, Y>> ret = new ArrayList<>(map.size());
-    for (Entry<X, Y> e : map.entrySet()) {
+    for (var e : map.entrySet()) {
       ret.add(new Pair<>(e.getKey(), e.getValue()));
     }
     return ret;
@@ -164,7 +164,7 @@ public class Util {
 
   public static <X> Set<X> toSetSafely(List<X> set) {
     Set<X> ret = new THashSet<>(set.size());
-    for (X x : set) {
+    for (var x : set) {
       if (ret.contains(x)) {
         throw new RuntimeException("Duplicate elmement " + x);
       }
@@ -175,7 +175,7 @@ public class Util {
 
   public static <X> List<X> concat(List<List<X>> l) {
     List<X> ret = new LinkedList<>();
-    for (List<X> x : l) {
+    for (var x : l) {
       ret.addAll(x);
     }
     return ret;
@@ -244,7 +244,7 @@ public class Util {
   }
 
   public static void assertNotNull(Object... O) {
-    for (Object o : O) {
+    for (var o : O) {
       if (o == null) {
         throw new RuntimeException("Anomaly: please report ");
       }
@@ -255,8 +255,8 @@ public class Util {
       Map<X, Chc<Y, Z>> map) {
     LinkedHashMap<X, Y> m1 = new LinkedHashMap<>();
     LinkedHashMap<X, Z> m2 = new LinkedHashMap<>();
-    for (X x : map.keySet()) {
-      Chc<Y, Z> e = map.get(x);
+    for (var x : map.keySet()) {
+      var e = map.get(x);
       if (e.left) {
         m1.put(x, e.l);
       } else {
@@ -290,10 +290,10 @@ public class Util {
   }
 
   public static <X> String sep(Iterator<X> c, String sep, Function<X, String> fun) {
-    StringBuffer ret = new StringBuffer("");
+    var ret = new StringBuffer("");
     boolean b = false;
     while (c.hasNext()) {
-      X o = c.next();
+      var o = c.next();
       if (b) {
         ret.append(sep);
       }
@@ -324,7 +324,7 @@ public class Util {
 
   public static <X> Map<X, X> id(Collection<X> X) {
     Map<X, X> ret = new LinkedHashMap<>(X.size());
-    for (X x : X) {
+    for (var x : X) {
       ret.put(x, x);
     }
     return ret;
@@ -332,8 +332,8 @@ public class Util {
 
   private static <X, Y> X rev(Map<X, Y> m, Y y) {
     X x = null;
-    for (X x0 : m.keySet()) {
-      Y y0 = m.get(x0);
+    for (var x0 : m.keySet()) {
+      var y0 = m.get(x0);
       if (y0.equals(y)) {
         if (x != null) {
           return null;
@@ -347,7 +347,7 @@ public class Util {
   public static <A, B, C> Map<A, C> compose0(Map<A, B> x, Map<B, C> y) {
     Map<A, C> ret = new THashMap<>(x.size());
 
-    for (Entry<A, B> a : x.entrySet()) {
+    for (var a : x.entrySet()) {
       ret.put(a.getKey(), y.get(a.getValue()));
     }
 
@@ -357,7 +357,7 @@ public class Util {
   public static <A, B, C> Map<A, C> compose1(Map<A, B> x, Map<B, C> y) {
     Map<A, C> ret = new THashMap<>(x.size());
 
-    for (Entry<A, B> a : x.entrySet()) {
+    for (var a : x.entrySet()) {
       var g = y.get(a.getValue());
       if (g != null) ret.put(a.getKey(), g);
     }
@@ -368,7 +368,7 @@ public class Util {
   private static <X, Y> Map<Y, X> rev(Map<X, Y> m, Set<Y> Y) {
     Map<Y, X> ret = new THashMap<>(Y.size());
 
-    for (Y y : Y) {
+    for (var y : Y) {
       X x = rev(m, y);
       if (x == null) {
         return null;
@@ -380,7 +380,7 @@ public class Util {
   }
 
   public static <X> List<X> append(List<X> x, List<X> y) {
-    List<X> ret = (new ArrayList<>(x.size() + y.size()));
+    var ret = (new ArrayList<X>(x.size() + y.size()));
     ret.addAll(x);
     ret.addAll(y);
     return ret;
@@ -393,7 +393,7 @@ public class Util {
 
   @SuppressWarnings("unchecked")
   public static <X, Y> Y[] map(X[] xs, Function<X, Y> f) {
-    Y[] ret = (Y[]) new Object[xs.length];
+    var ret = (Y[]) new Object[xs.length];
     for (int i = 0; i < xs.length; i++) {
       ret[i] = f.apply(xs[i]);
     }
@@ -402,14 +402,14 @@ public class Util {
 
   public static <X, Y> List<Y> map(List<X> xs, Function<X, Y> f) {
     List<Y> ret = list();
-    for (X x : xs) {
+    for (var x : xs) {
       ret.add(f.apply(x));
     }
     return ret;
   }
 
   public static <X, Y> Y fold(X[] xs, Y y, Function<Pair<X, Y>, Y> f) {
-    for (X x : xs) {
+    for (var x : xs) {
       y = f.apply(new Pair<>(x, y));
     }
     return y;
@@ -426,8 +426,8 @@ public class Util {
   }
 
   public static <K, V> Map<K, V> listToMap(List<Pair<K, V>> list) {
-    Map<K, V> map = (new THashMap<>(list.size()));
-    for (Pair<K, V> p : list) {
+    var map = (new THashMap<K, V>(list.size()));
+    for (var p : list) {
       if (map.containsKey(p.first)) {
         throw new RuntimeException("Duplicate entry for " + p.first + " in " + list);
       }
@@ -441,13 +441,13 @@ public class Util {
    * @param m2 source
    */
   public static <K, V> void putAllSafely(Map<K, V> m, Map<K, V> m2) {
-    for (K k : m2.keySet()) {
-      V v2 = m2.get(k);
+    for (var k : m2.keySet()) {
+      var v2 = m2.get(k);
       if (!m.containsKey(k)) {
         m.put(k, v2);
         continue;
       }
-      V v = m.get(k);
+      var v = m.get(k);
       if (v == null) {
         throw new RuntimeException("Anomaly: please report: k=" + k + " m=" + m + " and m2=" + m2);
       }
@@ -462,7 +462,7 @@ public class Util {
   }
 
   public static <X> X get0Y(Collection<X> c) {
-    for (X x : c) {
+    for (var x : c) {
       return x;
     }
     return null;
@@ -473,7 +473,7 @@ public class Util {
       return Collections.emptyMap();
     }
     Map<K, Chc<X, V>> ret = new THashMap<>(map.size());
-    for (K k : map.keySet()) {
+    for (var k : map.keySet()) {
       ret.put(k, Chc.inRight(map.get(k)));
     }
     return ret;
@@ -484,7 +484,7 @@ public class Util {
       return new LinkedHashMap<>();
     }
     LinkedHashMap<K, Chc<V, X>> ret = new LinkedHashMap<>(map.size());
-    for (K k : order) {
+    for (var k : order) {
       ret.put(k, Chc.inLeft(map.get(k)));
     }
     if (map.size() != order.size()) {
@@ -498,14 +498,14 @@ public class Util {
       return Collections.emptyMap();
     }
     Map<K, Chc<V, X>> ret = new THashMap<>(map.size());
-    for (K k : map.keySet()) {
+    for (var k : map.keySet()) {
       ret.put(k, Chc.inLeft(map.get(k)));
     }
     return ret;
   }
 
   public static <X> X get0X(Collection<X> c) {
-    for (X x : c) {
+    for (var x : c) {
       return x;
     }
     throw new RuntimeException();
@@ -515,7 +515,7 @@ public class Util {
     if (c.size() != 1) {
       throw new RuntimeException("Size != 1 on " + c);
     }
-    for (X x : c) {
+    for (var x : c) {
       return x;
     }
     throw new RuntimeException();
@@ -531,8 +531,8 @@ public class Util {
     List<X> l = new ArrayList<>(map.keySet());
     Collections.sort(l);
     boolean first = true;
-    String ret = "";
-    for (X key : l) {
+    var ret = "";
+    for (var key : l) {
       if (!first) {
         ret += ", ";
       }
@@ -554,7 +554,7 @@ public class Util {
   public static String maybeQuote(String s) {
     for (int i = 0; i <= 9; i++)
       if (s.startsWith(Integer.toString(i))) {
-        String z = StringEscapeUtils.escapeJson(s);
+        var z = StringEscapeUtils.escapeJson(s);
         return "\"" + z + "\"";
       }
 
@@ -565,7 +565,7 @@ public class Util {
       return s;
     }
 
-    String z = StringEscapeUtils.escapeJson(s);
+    var z = StringEscapeUtils.escapeJson(s);
     return "\"" + z + "\"";
   }
 
@@ -599,17 +599,17 @@ public class Util {
 
   public static <X, Y> Map<Y, Set<X>> revS(Map<X, Y> m) {
     Map<Y, Set<X>> ret = new THashMap<>(m.size());
-    for (X x : m.keySet()) {
-      Y y = m.get(x);
-      Set<X> s = ret.computeIfAbsent(y, k -> new THashSet<>());
+    for (var x : m.keySet()) {
+      var y = m.get(x);
+      var s = ret.computeIfAbsent(y, k -> new THashSet<>());
       s.add(x);
     }
     return ret;
   }
 
   public static <X> String print(Collection<X[]> c) {
-    String ret = "";
-    for (X[] x : c) {
+    var ret = "";
+    for (var x : c) {
       ret += Arrays.toString(x);
     }
     return ret;
@@ -617,7 +617,7 @@ public class Util {
 
   public static <X, Y> Map<X, Y> reify(Function<X, Y> f, Set<X> set) {
     Map<X, Y> ret = new THashMap<>(set.size());
-    for (X x : set) {
+    for (var x : set) {
       ret.put(x, f.apply(x));
     }
     return ret;
@@ -651,8 +651,8 @@ public class Util {
       boolean skip,
       Function<X, String> fn,
       Function<Y, String> fn2) {
-    StringBuffer ret = new StringBuffer("");
-    Boolean[] b = new Boolean[] {false};
+    var ret = new StringBuffer("");
+    var b = new Boolean[] {false};
     if (order == null) {
       m.forEach(
           (o, z) -> {
@@ -665,8 +665,8 @@ public class Util {
             ret.append(fn.apply((X) m.get(o)));
           });
     } else {
-      for (Object o : order) {
-        Object z = m.get(o);
+      for (var o : order) {
+        var z = m.get(o);
         if (z == null && skip) {
           continue;
         }
@@ -703,7 +703,7 @@ public class Util {
     if (o == null) {
       return "!!!NULL!!!";
     }
-    String s = o.toString();
+    var s = o.toString();
     if ((s.contains("\t") || s.contains("\n") || s.contains("\r") || s.contains("-") || s.isEmpty())
         && !s.contains("\"")) {
       return "\"" + s + "\"";
@@ -720,7 +720,7 @@ public class Util {
   }
 
   public static <X, Y> Y lookupNull(Collection<Pair<X, Y>> s, X x) {
-    for (Pair<X, Y> o : s) {
+    for (var o : s) {
       if (o.first.equals(x)) {
         return o.second;
       }
@@ -732,8 +732,8 @@ public class Util {
       Collection<Pair<X, Y>> x, Collection<Pair<Y, Z>> y) {
     Set<Pair<X, Z>> ret = new THashSet<>(x.size() + y.size());
 
-    for (Pair<X, Y> p1 : x) {
-      for (Pair<Y, Z> p2 : y) {
+    for (var p1 : x) {
+      for (var p2 : y) {
         if (p1.second.equals(p2.first)) {
           Pair<X, Z> p = new Pair<>(p1.first, p2.second);
           ret.add(p);
@@ -745,7 +745,7 @@ public class Util {
 
   public static <X> Set<Pair<X, X>> refl(Set<X> set) {
     Set<Pair<X, X>> ret = new THashSet<>(set.size());
-    for (X x : set) {
+    for (var x : set) {
       ret.add(new Pair<>(x, x));
     }
     return ret;
@@ -754,7 +754,7 @@ public class Util {
   public static <X, Y> Map<X, Y> convert(Set<Pair<X, Y>> t) {
     Map<X, Y> ret = new THashMap<>(t.size());
 
-    for (Pair<X, Y> p : t) {
+    for (var p : t) {
       if (ret.containsKey(p.first)) {
         throw new RuntimeException("Cannot convert to map (not functional): " + t);
       }
@@ -767,7 +767,7 @@ public class Util {
   public static <X, Y> Map<X, Set<Y>> convertMulti(Set<Pair<X, Y>> t) {
     Map<X, Set<Y>> ret = new THashMap<>(t.size());
 
-    for (Pair<X, Y> p : t) {
+    for (var p : t) {
       ret.putIfAbsent(p.first, new THashSet<>());
       ret.get(p.first).add(p.second);
     }
@@ -786,7 +786,7 @@ public class Util {
   public static <X, Y> Map<X, Y> toMapSafely(Collection<Pair<X, Y>> t) {
     Map<X, Y> ret = new LinkedHashMap<>(t.size());
 
-    for (Pair<X, Y> p : t) {
+    for (var p : t) {
       putSafely(ret, p.first, p.second);
     }
 
@@ -800,7 +800,7 @@ public class Util {
   public static <X, Y> Map<X, Y> toMapSafelyNoDups(Collection<Pair<X, Y>> t) {
     Map<X, Y> ret = new THashMap<>(t.size());
 
-    for (Pair<X, Y> p : t) {
+    for (var p : t) {
       putSafelyNoDups(ret, p.first, p.second);
     }
 
@@ -818,7 +818,7 @@ public class Util {
   public static <X, Y> Set<Pair<X, Y>> convert(Map<X, Y> t) {
     Set<Pair<X, Y>> ret = new THashSet<>(t.size());
 
-    for (Entry<X, Y> p : t.entrySet()) {
+    for (var p : t.entrySet()) {
       ret.add(new Pair<>(p.getKey(), p.getValue()));
     }
 
@@ -828,7 +828,7 @@ public class Util {
   public static <X, Y> Map<Y, X> invMap(Map<X, Y> m) {
     Map<Y, X> ret = new THashMap<>(m.size());
 
-    for (Entry<X, Y> e : m.entrySet()) {
+    for (var e : m.entrySet()) {
       if (ret.containsKey(e.getValue()) && !ret.get(e.getValue()).equals(e.getKey())) {
         //	if (!e.getValue().equals(ret.get(e.getValue())))
         throw new RuntimeException(
@@ -848,7 +848,7 @@ public class Util {
   public static <X, Y> Map<Y, X> invMapX(Map<X, Y> m) {
     Map<Y, X> ret = new LinkedHashMap<>(m.size());
 
-    for (Entry<X, Y> e : m.entrySet()) {
+    for (var e : m.entrySet()) {
       if (ret.containsKey(e.getValue()) && !ret.get(e.getValue()).equals(e.getKey())) {
         System.out.println(
             "Not injective: "
@@ -867,7 +867,7 @@ public class Util {
 
   public static <X, Y> Y revLookup(Map<Y, X> m, X x) {
     Y ret = null;
-    for (Entry<Y, X> e : m.entrySet()) {
+    for (var e : m.entrySet()) {
       if (e.getValue().equals(x)) {
         if (ret != null && !ret.equals(e.getKey())) {
           throw new RuntimeException("Inverse is not a function: " + m);
@@ -884,7 +884,7 @@ public class Util {
   }
 
   public static <X, Y> X anyKey(Map<X, Y> m) {
-    for (X x : m.keySet()) {
+    for (var x : m.keySet()) {
       return x;
     }
     throw new RuntimeException();
@@ -898,7 +898,7 @@ public class Util {
       return x.get(0).toString();
     }
 
-    String ret = "(";
+    var ret = "(";
     boolean first = true;
     for (Entry<?, ?> e : x.entrySet()) {
       if (!first) {
@@ -915,10 +915,10 @@ public class Util {
   public static Pair<Function, Object> stripChcs(Object o) {
     if (o instanceof Chc c) {
       if (c.left) {
-        Pair<Function, Object> p = stripChcs(c.l);
+        var p = stripChcs(c.l);
         return new Pair<>(x -> Chc.inLeftNC(p.first.apply(x)), p.second);
       }
-      Pair<Function, Object> p = stripChcs(c.r);
+      var p = stripChcs(c.r);
       return new Pair<>(x -> Chc.inRightNC(p.first.apply(x)), p.second);
     }
     return new Pair<>(x -> x, o);
@@ -928,10 +928,10 @@ public class Util {
     List<List<X>> y = new TreeList<>();
     y.add(new LinkedList<>());
 
-    for (Set<X> X : in1) {
+    for (var X : in1) {
       List<List<X>> y0 = new TreeList<>();
-      for (List<X> a : y) {
-        for (X x : X) {
+      for (var a : y) {
+        for (var x : X) {
           List<X> toadd = new TreeList<>(a);
           toadd.add(x);
           y0.add(toadd);
@@ -954,7 +954,7 @@ public class Util {
     Set<T> duplicates = new THashSet<>(list.size());
     Set<T> uniques = new THashSet<>(list.size());
 
-    for (T t : list) {
+    for (var t : list) {
       if (!uniques.add(t)) {
         duplicates.add(t);
       }
@@ -1004,15 +1004,15 @@ public class Util {
    */
   public static <X, Y, Z> Map<X, Map<Y, Z>> newMapsFor(Collection<X> xs) {
     Map<X, Map<Y, Z>> ret = new THashMap<>(xs.size());
-    for (X x : xs) {
+    for (var x : xs) {
       ret.put(x, new THashMap<>());
     }
     return ret;
   }
 
   public static <X, Y> Map<X, Set<Y>> newSetsFor(Collection<X> xs) {
-    Map<X, Set<Y>> ret = (new THashMap<>(xs.size()));
-    for (X x : xs) {
+    var ret = (new THashMap<X, Set<Y>>(xs.size()));
+    for (var x : xs) {
       ret.put(x, (new THashSet<>()));
     }
     return ret;
@@ -1024,8 +1024,8 @@ public class Util {
 
   */
   public static <X, Y> Map<X, Collection<Y>> newSetsFor0(Collection<X> xs) {
-    Map<X, Collection<Y>> ret = (new THashMap<>(2 * xs.size()));
-    for (X x : xs) {
+    var ret = (new THashMap<X, Collection<Y>>(2 * xs.size()));
+    for (var x : xs) {
       ret.put(x, (new THashSet<>()));
     }
     return ret;
@@ -1033,15 +1033,15 @@ public class Util {
 
   public static <X, Y> Map<X, List<Y>> newListsFor(Collection<X> xs) {
     Map<X, List<Y>> ret = new THashMap<>(2 * xs.size());
-    for (X x : xs) {
+    for (var x : xs) {
       ret.put(x, (new TreeList<>()));
     }
     return ret;
   }
 
   public static <X, Y> Map<X, Y> constMap(Collection<X> xs, Y y) {
-    Map<X, Y> ret = (new THashMap<>(xs.size()));
-    for (X x : xs) {
+    var ret = (new THashMap<X, Y>(xs.size()));
+    for (var x : xs) {
       ret.put(x, y);
     }
     return ret;
@@ -1065,9 +1065,9 @@ public class Util {
       return sets;
     }
     List<T> list = new ArrayList<>(originalSet);
-    T head = list.get(0);
+    var head = list.get(0);
     Set<T> rest = new THashSet<>(list.subList(1, list.size()));
-    for (Set<T> set : powerSet(rest)) {
+    for (var set : powerSet(rest)) {
       Set<T> newSet = new THashSet<>(set.size() + 1);
       newSet.add(head);
       newSet.addAll(set);
@@ -1092,7 +1092,7 @@ public class Util {
       };
 
   private static <K, V> boolean agreeOnOverlap0(Map<K, V> map, Map<K, V> ret) {
-    for (K k : map.keySet()) {
+    for (var k : map.keySet()) {
       boolean condition = ret.containsKey(k) && !ret.get(k).equals(map.get(k));
 	  if (condition) {
 	    return false;
@@ -1128,14 +1128,14 @@ public class Util {
 
     @Override
     public U next() {
-      U u = next.get();
+      var u = next.get();
       repair();
       return u;
     }
 
     private void repair() {
       while (in.hasNext()) {
-        T t = in.next();
+        var t = in.next();
         next = fn.apply(t);
         if (!next.isEmpty()) {
           return;
@@ -1215,10 +1215,10 @@ public class Util {
   }
 
   public static String readFile(Reader r) throws IOException {
-    try (BufferedReader reader = new BufferedReader(r)) {
+    try (var reader = new BufferedReader(r)) {
       String line;
-      StringBuilder stringBuilder = new StringBuilder();
-      String ls = System.getProperty("line.separator");
+      var stringBuilder = new StringBuilder();
+      var ls = System.getProperty("line.separator");
 
       while ((line = reader.readLine()) != null) {
         stringBuilder.append(line);
@@ -1267,7 +1267,7 @@ public class Util {
         throw new NoSuchElementException("No permutations left.");
       }
 
-      List<T> ret = nextPermutation;
+      var ret = nextPermutation;
       generateNextPermutation();
       return ret;
     }
@@ -1328,7 +1328,7 @@ public class Util {
   }
 
   public static <X, Y> boolean containsUpToCase(Collection<X> set, Y s) {
-    for (X t : set) {
+    for (var t : set) {
       if (s.toString().toLowerCase().equals(t.toString().toLowerCase())) {
         return true;
       }
@@ -1337,7 +1337,7 @@ public class Util {
   }
 
   public static String[] union(String[] res, String[] res2) {
-    String[] ret = new String[res.length + res2.length];
+    var ret = new String[res.length + res2.length];
     System.arraycopy(res, 0, ret, 0, res.length);
     System.arraycopy(res2, 0, ret, res.length, res2.length);
     return ret;
@@ -1354,7 +1354,7 @@ public class Util {
   }
 
   public static <X, Y> boolean containsKey(Set<Pair<X, Y>> set, X x) {
-    for (Pair<X, Y> p : set) {
+    for (var p : set) {
       if (p.first.equals(x)) {
         return true;
       }
@@ -1365,8 +1365,8 @@ public class Util {
   public static <K1, V1, K2, V2> Map<K2, V2> map(
       Map<K1, V1> m, BiFunction<K1, V1, Pair<K2, V2>> f) {
     Map<K2, V2> ret = new THashMap<>(m.size());
-    for (K1 k1 : m.keySet()) {
-      Pair<K2, V2> p = f.apply(k1, m.get(k1));
+    for (var k1 : m.keySet()) {
+      var p = f.apply(k1, m.get(k1));
       ret.put(p.first, p.second);
     }
     return ret;
@@ -1375,8 +1375,8 @@ public class Util {
   public static <K1, V1, K2, V2> LinkedHashMap<K2, V2> mapL(
       Map<K1, V1> m, BiFunction<K1, V1, Pair<K2, V2>> f) {
     LinkedHashMap<K2, V2> ret = new LinkedHashMap<>(m.size());
-    for (K1 k1 : m.keySet()) {
-      Pair<K2, V2> p = f.apply(k1, m.get(k1));
+    for (var k1 : m.keySet()) {
+      var p = f.apply(k1, m.get(k1));
       ret.put(p.first, p.second);
     }
     return ret;
@@ -1404,8 +1404,8 @@ public class Util {
       Util.anomaly();
     }
     List<Pair<X, Y>> ret = new ArrayList<>(x.size());
-    Iterator<Y> jt = y.iterator();
-    for (X aX : x) {
+    var jt = y.iterator();
+    for (var aX : x) {
       ret.add(new Pair<>(aX, jt.next()));
     }
     return ret;
@@ -1437,7 +1437,7 @@ public class Util {
     public boolean equals(Object obj) {
       // Collections.
       // if (o)
-      Map<X, Y> o = (Map<X, Y>) obj;
+      var o = (Map<X, Y>) obj;
       return m.equals(o);
     }
 
@@ -1468,14 +1468,14 @@ public class Util {
     @Override
     public Y get(Object key) {
       assertNotNull(key);
-      Y y = m.get(key);
+      var y = m.get(key);
       // assertNotNull(y);
       return y;
     }
 
     @Override
     public Y put(X key, Y value) {
-      Y r = m.put(key, value);
+      var r = m.put(key, value);
       if (r != null && !r.equals(value)) {
         throw new RuntimeException("Conflict on " + key + ", was " + r + " now is " + value);
       }
@@ -1489,7 +1489,7 @@ public class Util {
 
     @Override
     public void putAll(Map<? extends X, ? extends Y> m) {
-      for (X x : m.keySet()) {
+      for (var x : m.keySet()) {
         put(x, m.get(x));
       }
     }
@@ -1523,7 +1523,7 @@ public class Util {
 
   public static <X> X findMinimal(Collection<X> s, BiPredicate<X, X> leq) {
     X x = null;
-    for (X y : s) {
+    for (var y : s) {
       if (x == null || leq.test(x, y)) {
         x = y;
       }
@@ -1546,7 +1546,7 @@ public class Util {
   public static <X, Y> Pair<List<X>, List<Y>> unzip(List<Pair<X, Y>> l) {
     List<X> x = new LinkedList<>();
     List<Y> y = new LinkedList<>();
-    for (Pair<X, Y> p : l) {
+    for (var p : l) {
       x.add(p.first);
       y.add(p.second);
     }

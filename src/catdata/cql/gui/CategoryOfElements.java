@@ -50,13 +50,13 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> map = new HashMap<>();
 
     // FinCat<Node, Term> c = i.thesig.toCategory2().first;
-    for (En n : I.schema().ens) {
-      for (X x : I.algebra().en(n)) {
+    for (var n : I.schema().ens) {
+      for (var x : I.algebra().en(n)) {
         Pair<En, X> xx = new Pair<>(n, x);
         g2.addVertex(xx);
 
         Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> m = new HashMap<>();
-        for (Att attr : I.schema().attsFrom(n)) {
+        for (var attr : I.schema().attsFrom(n)) {
           m.put(attr, I.algebra().reprT(I.algebra().att(attr, x)));
         }
         map.put(xx, m);
@@ -64,10 +64,10 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     }
 
     int j = 0;
-    for (En n : I.schema().ens) {
-      for (X x : I.algebra().en(n)) {
-        for (Fk fk : I.schema().fksFrom(n)) {
-          X y = I.algebra().fk(fk, x);
+    for (var n : I.schema().ens) {
+      for (var x : I.algebra().en(n)) {
+        for (var fk : I.schema().fksFrom(n)) {
+          var y = I.algebra().fk(fk, x);
           g2.addEdge(
               new Pair<>(fk, j++), new Pair<>(n, x), new Pair<>(I.schema().fks.get(fk).second, y));
         }
@@ -81,7 +81,7 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       Color clr,
       Graph<Pair<En, X>, Pair<Fk, Integer>> sgv,
       Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> map0) {
-    JPanel cards = new JPanel(new CardLayout());
+    var cards = new JPanel(new CardLayout());
 
     Layout<Pair<En, X>, Pair<Fk, Integer>> layout = new FRLayout<>(sgv);
     layout.setSize(new Dimension(600, 400));
@@ -95,23 +95,23 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     vv.getRenderContext().setVertexFillPaintTransformer(vertexPaint);
     vv.getRenderContext().setEdgeLabelTransformer(t -> t.first.toString());
 
-    JPanel ret = new JPanel(new GridLayout(1, 1));
-    JSplitPane pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+    var ret = new JPanel(new GridLayout(1, 1));
+    var pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
 
-    for (Pair<En, X> n : sgv.getVertices()) {
-      Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> s = map0.get(n);
-      Object[] columnNames = new Object[s.keySet().size()];
-      Object[][] rowData = new Object[1][s.keySet().size()];
+    for (var n : sgv.getVertices()) {
+      var s = map0.get(n);
+      var columnNames = new Object[s.keySet().size()];
+      var rowData = new Object[1][s.keySet().size()];
 
       int i = 0;
-      for (Att a : s.keySet()) {
+      for (var a : s.keySet()) {
         columnNames[i] = a.toString();
         rowData[0][i] = s.get(a);
         i++;
       }
-      JPanel p = new JPanel(new GridLayout(1, 1));
-      JTable table = new JTable(rowData, columnNames);
-      JScrollPane jsp = new JScrollPane(table);
+      var p = new JPanel(new GridLayout(1, 1));
+      var table = new JTable(rowData, columnNames);
+      var jsp = new JScrollPane(table);
       p.setBorder(
           BorderFactory.createTitledBorder(
               BorderFactory.createEmptyBorder(), "Attributes for " + n.second));
@@ -120,7 +120,7 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       cards.add(p, n.second.toString());
     }
     cards.add(new JPanel(), "blank");
-    CardLayout cl = (CardLayout) (cards.getLayout());
+    var cl = (CardLayout) (cards.getLayout());
     cl.show(cards, "blank");
 
     pane.add(new GraphZoomScrollPane(vv));
@@ -132,23 +132,21 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
   }
 
   public JPanel makePanelLazy(String name, Color c) {
-    JButton b = new JButton("Show elements");
+    var b = new JButton("Show elements");
     return new ProgressPanel(b, b, x -> makePanel(c));
   }
 
   private JPanel makePanel(Color c) {
     try {
       JPanel ret;
-      Pair<
-              Graph<Pair<En, X>, Pair<Fk, Integer>>,
-              Map<Pair<En, X>, Map<Att, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>>>
+      var
           g = build();
       ret = g.first.getVertexCount() == 0 ? new JPanel() : doView(c, g.first, g.second);
       return ret;
     } catch (Exception e) {
       e.printStackTrace();
-      JPanel p = new JPanel(new GridLayout(1, 1));
-      JTextArea a = new JTextArea(e.getMessage());
+      var p = new JPanel(new GridLayout(1, 1));
+      var a = new JTextArea(e.getMessage());
       p.add(new JScrollPane(a));
       return p;
     }
@@ -166,9 +164,9 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     @Override
     public <T> Component getVertexLabelRendererComponent(
         JComponent arg0, Object arg1, Font arg2, boolean arg3, T arg4) {
-      Pair<En, X> p = (Pair<En, X>) arg4;
+      var p = (Pair<En, X>) arg4;
       if (arg3) {
-        CardLayout c = (CardLayout) cards.getLayout();
+        var c = (CardLayout) cards.getLayout();
         c.show(cards, p.second.toString());
       }
 

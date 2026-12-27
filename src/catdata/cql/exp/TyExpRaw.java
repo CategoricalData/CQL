@@ -58,7 +58,7 @@ public final class TyExpRaw extends TyExp implements Raw {
   @Override
   public Collection<Pair<String, Kind>> deps() {
     Set<Pair<String, Kind>> ret = new THashSet<>();
-    for (TyExp x : imports) {
+    for (var x : imports) {
       ret.addAll(x.deps());
     }
     return ret;
@@ -102,18 +102,18 @@ public final class TyExpRaw extends TyExp implements Raw {
 
     this.col = new CCollage<>();
     col.tys().addAll(this.types.stream().map(x -> (x)).toList());
-    for (Pair<String, Pair<List<String>, String>> x : this.functions) {
+    for (var x : this.functions) {
       col.syms().put(Sym.Sym(x.first, x.second), x.second);
     }
 
     col.java_tys().putAll(conv3(Util.toMapSafely(this.java_tys)));
     col.tys().addAll(col.java_tys().keySet());
     col.java_parsers().putAll(conv3(Util.toMapSafely(this.java_parser)));
-    for (Entry<String, Triple<List<String>, String, String>> kv :
+    for (var kv :
         Util.toMapSafely(this.java_fns).entrySet()) {
       List<String> l1 = kv.getValue().first.stream().map(x -> (x)).collect(Collectors.toList());
       var zzz = new Pair<>(l1, (kv.getValue().second));
-      Sym s = Sym.Sym(kv.getKey(), zzz);
+      var s = Sym.Sym(kv.getKey(), zzz);
       col.syms().put(s, zzz);
       col.java_fns().put(s, kv.getValue().third);
     }
@@ -160,11 +160,11 @@ public final class TyExpRaw extends TyExp implements Raw {
       List<Pair<LocStr, String>> java_tys_string,
       List<Pair<LocStr, String>> java_parser_string,
       List<Pair<LocStr, Triple<List<String>, String, String>>> java_fns_string) {
-    List<InteriorLabel<Object>> t = InteriorLabel.imports("types", types);
+    var t = InteriorLabel.imports("types", types);
     raw.put("types", t);
 
     List<InteriorLabel<Object>> f = new LinkedList<>();
-    for (Pair<LocStr, Pair<List<String>, String>> p : functions) {
+    for (var p : functions) {
       f.add(
           new InteriorLabel<>(
                   "functions",
@@ -181,7 +181,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     raw.put("functions", f);
 
     List<InteriorLabel<Object>> e = new LinkedList<>();
-    for (Pair<Integer, Triple<List<Pair<String, String>>, RawTerm, RawTerm>> p : eqs) {
+    for (var p : eqs) {
       e.add(
           new InteriorLabel<>("equations", p.second, p.first, x -> x.second + " = " + x.third)
               .conv());
@@ -190,7 +190,7 @@ public final class TyExpRaw extends TyExp implements Raw {
 
     List<InteriorLabel<Object>> jt = new LinkedList<>();
     raw.put("java_types", jt);
-    for (Pair<LocStr, String> p : java_tys_string) {
+    for (var p : java_tys_string) {
       jt.add(
           new InteriorLabel<>(
                   "java_types",
@@ -201,7 +201,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     }
 
     List<InteriorLabel<Object>> jc = new LinkedList<>();
-    for (Pair<LocStr, String> p : java_parser_string) {
+    for (var p : java_parser_string) {
       jc.add(
           new InteriorLabel<>(
                   "external_constants",
@@ -214,7 +214,7 @@ public final class TyExpRaw extends TyExp implements Raw {
 
     List<InteriorLabel<Object>> jf = new LinkedList<>();
     raw.put("java_functions", jf);
-    for (Pair<LocStr, Triple<List<String>, String, String>> p : java_fns_string) {
+    for (var p : java_fns_string) {
       jf.add(
           new InteriorLabel<>(
                   "java_functions",
@@ -245,7 +245,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TyExpRaw other = (TyExpRaw) obj;
+    var other = (TyExpRaw) obj;
     if (eqs == null) {
       if (other.eqs != null) return false;
     } else if (!eqs.equals(other.eqs)) return false;
@@ -275,7 +275,7 @@ public final class TyExpRaw extends TyExp implements Raw {
 
   @Override
   public synchronized String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
 
     if (!imports.isEmpty()) {
       sb.append("\n\timports");
@@ -291,7 +291,7 @@ public final class TyExpRaw extends TyExp implements Raw {
 
     Map<Object, Object> m = new THashMap<>();
     temp = new LinkedList<>();
-    for (Pair<String, Pair<List<String>, String>> sym : Util.alphabetical(functions)) {
+    for (var sym : Util.alphabetical(functions)) {
       if (sym.second.first.isEmpty()) {
         m.put(sym.first, sym.second.second);
       }
@@ -301,7 +301,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (!n.isEmpty()) {
       sb.append("\tconstants");
 
-      for (Object x : Util.alphabetical(n.keySet())) {
+      for (var x : Util.alphabetical(n.keySet())) {
         temp.add(Util.sep(n.get(x), " ") + " : " + x);
       }
       sb.append("\n\t\t" + Util.sep(temp, "\n\t\t") + "\n");
@@ -310,7 +310,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (functions.size() != n.size()) {
       sb.append("\tfunctions");
       temp = new LinkedList<>();
-      for (Pair<String, Pair<List<String>, String>> sym : Util.alphabetical(functions)) {
+      for (var sym : Util.alphabetical(functions)) {
         if (!sym.second.first.isEmpty()) {
           temp.add(
               sym.first + " : " + Util.sep(sym.second.first, ", ") + " -> " + sym.second.second);
@@ -322,7 +322,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (!java_tys.isEmpty()) {
       sb.append("\tjava_types");
       temp = new LinkedList<>();
-      for (Pair<String, String> sym : Util.alphabetical(java_tys)) {
+      for (var sym : Util.alphabetical(java_tys)) {
         temp.add(sym.first + " = " + Util.quote(sym.second));
       }
       sb.append("\n\t\t" + Util.sep(temp, "\n\t\t") + "\n");
@@ -331,7 +331,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (!java_parser.isEmpty()) {
       sb.append("\tjava_constants");
       temp = new LinkedList<>();
-      for (Pair<String, String> sym : Util.alphabetical(java_parser)) {
+      for (var sym : Util.alphabetical(java_parser)) {
         temp.add(sym.first + " = " + Util.quote(sym.second));
       }
       sb.append("\n\t\t" + Util.sep(temp, "\n\t\t") + "\n");
@@ -341,7 +341,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (!java_fns.isEmpty()) {
       sb.append("\tjava_functions");
       temp = new LinkedList<>();
-      for (Pair<String, Triple<List<String>, String, String>> sym : Util.alphabetical(java_fns)) {
+      for (var sym : Util.alphabetical(java_fns)) {
         temp.add(
             sym.first
                 + " : "
@@ -357,7 +357,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (!eqs.isEmpty()) {
       sb.append("\tequations");
       temp = new LinkedList<>();
-      for (Triple<List<Pair<String, String>>, RawTerm, RawTerm> sym : Util.alphabetical(eqs)) {
+      for (var sym : Util.alphabetical(eqs)) {
         List<String> vars =
             sym.first.stream()
                 .map(x -> (x.second == null) ? x.first : x.first + ":" + x.second)
@@ -370,7 +370,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     if (!options.isEmpty()) {
       sb.append("\toptions");
       temp = new LinkedList<>();
-      for (Entry<String, String> sym : Util.alphabetical(options.entrySet())) {
+      for (var sym : Util.alphabetical(options.entrySet())) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
 
@@ -382,20 +382,17 @@ public final class TyExpRaw extends TyExp implements Raw {
 
   @Override
   public synchronized TypeSide<String, Sym> eval0(CqlEnv env, boolean isC) {
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
-    for (TyExp k : imports) {
+    for (var k : imports) {
       col.addAll(k.eval(env, isC).collage());
     }
     CqlJs<String, Sym> js =
         new CqlJs<>(ops, col.syms(), col.java_tys(), col.java_parsers(), col.java_fns());
 
-    for (Triple<List<Pair<String, String>>, RawTerm, RawTerm> eq : eqs) {
+    for (var eq : eqs) {
       try {
-        Triple<
-                Map<String, Chc<String, Void>>,
-                Term<String, Void, Sym, Void, Void, Void, Void>,
-                Term<String, Void, Sym, Void, Void, Void, Void>>
+        var
             tr = infer1x(yyy(eq.first), eq.second, eq.third, null, col, "", js);
         col.eqs().add(new Eq<>(tr.first, tr.second, tr.third));
       } catch (Exception ex) {
@@ -428,13 +425,12 @@ public final class TyExpRaw extends TyExp implements Raw {
   }
 
   static Map<String, Chc<String, String>> yyy(List<Pair<String, String>> l) {
-    Map<String, Chc<String, String>> ret = (new THashMap<>(l.size()));
-    for (Pair<String, String> p : l) {
+    var ret = (new THashMap<String, Chc<String, String>>(l.size()));
+    for (var p : l) {
       if (ret.containsKey(p.first)) {
         throw new RuntimeException("Duplicate bound variable: " + p.first);
       }
-      Chc<String, String> x = p.second == null ? null : Chc.inLeft((p.second));
-      ret.put(p.first, x);
+      ret.put(p.first, p.second == null ? null : Chc.inLeft((p.second)));
     }
     return ret;
   }

@@ -44,23 +44,23 @@ public class JsonExporter {
       Map<String, String> tym) {
 
     Map<String, JsonObjectBuilder> map = new THashMap<>();
-    JsonObjectBuilder ret = jsonExport0(i.schema(), tym, map);
+    var ret = jsonExport0(i.schema(), tym, map);
 
-    Pair<TObjectIntMap<X>, TIntObjectMap<X>> m = i.algebra().intifyX(start);
+    var m = i.algebra().intifyX(start);
 
-    for (String en : i.schema().ens) {
-      JsonObjectBuilder www = map.get(en);
-      for (X id : i.algebra().en(en)) {
-        JsonObjectBuilder xxx = Json.createObjectBuilder();
+    for (var en : i.schema().ens) {
+      var www = map.get(en);
+      for (var id : i.algebra().en(en)) {
+        var xxx = Json.createObjectBuilder();
         int e = m.first.get(id);
-        for (Att a : i.schema().attsFrom(en)) {
+        for (var a : i.schema().attsFrom(en)) {
           String r = valueConvert(printer, i.algebra().att(a, id));
           if (r == null) {
             r = "null";
           }
           xxx.add("http://cql/" + a.str, r);
         }
-        for (Fk a : i.schema().fksFrom(en)) {
+        for (var a : i.schema().fksFrom(en)) {
           xxx.add("http://cql/" + a.str, m.first.get(i.algebra().fk(a, id)));
         }
         www.add("http://cql/" + Integer.toString(e), xxx);
@@ -75,15 +75,15 @@ public class JsonExporter {
       Schema<String, String, Sym, Fk, Att> s,
       Map<String, String> m,
       Map<String, JsonObjectBuilder> map) {
-    JsonObjectBuilder b = Json.createObjectBuilder();
-    for (String en : s.ens) {
-      JsonObjectBuilder o = Json.createObjectBuilder();
-      for (Att w : s.attsFrom(en)) {
-        JsonObjectBuilder a = Json.createObjectBuilder();
+    var b = Json.createObjectBuilder();
+    for (var en : s.ens) {
+      var o = Json.createObjectBuilder();
+      for (var w : s.attsFrom(en)) {
+        var a = Json.createObjectBuilder();
         a.add("rdfs:domain", "cql://entity/" + s.atts.get(w).first);
 
-        String t = s.atts.get(w).second;
-        String tt = "";
+        var t = s.atts.get(w).second;
+        var tt = "";
         if (m.containsKey(t)) {
           tt = m.get(t);
         } else {
@@ -92,8 +92,8 @@ public class JsonExporter {
         a.add("rdfs:range", tt);
         o.add("cql://atribute" + en + "/" + w.str, a);
       }
-      for (Fk w : s.fksFrom(en)) {
-        JsonObjectBuilder a = Json.createObjectBuilder();
+      for (var w : s.fksFrom(en)) {
+        var a = Json.createObjectBuilder();
         a.add("rdfs:domain", "cql://entity/" + s.fks.get(w).first);
         a.add("rdfs:range", "cql://entity/" + s.fks.get(w).second);
         o.add("cql://foreign_key/" + w.str, a);

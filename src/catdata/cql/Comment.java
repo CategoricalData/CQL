@@ -29,7 +29,7 @@ public class Comment implements Semantics {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    Comment other = (Comment) obj;
+    var other = (Comment) obj;
     if (comment == null) {
       if (other.comment != null) return false;
     } else if (!comment.equals(other.comment)) return false;

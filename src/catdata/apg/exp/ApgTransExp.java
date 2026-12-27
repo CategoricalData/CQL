@@ -177,7 +177,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpVar other = (ApgTransExpVar) obj;
+      var other = (ApgTransExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -199,7 +199,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public String toString() {
-      String s =
+      var s =
           "literal : "
               + src
               + " -> "
@@ -237,7 +237,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     public void doGuiIndex(List<Pair<LocStr, String>> ls0, List<Pair<LocStr, String>> es0) {
 
       List<InteriorLabel<Object>> f = new LinkedList<>();
-      for (Pair<LocStr, String> p : es0) {
+      for (var p : es0) {
         f.add(
             new InteriorLabel<>(
                     "values",
@@ -260,7 +260,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
     @Override
     public Collection<Pair<String, Kind>> deps() {
       Set<Pair<String, Kind>> ret = new THashSet<>();
-      for (ApgTransExp x : imports) {
+      for (var x : imports) {
         ret.addAll(x.deps());
       }
       ret.addAll(src.deps());
@@ -291,7 +291,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       }
       Map<String, String> Es0 = new THashMap<>(Es);
       Map<String, String> Ls0 = new THashMap<>(Ls);
-      for (ApgTransExp w : imports) {
+      for (var w : imports) {
         ApgTransform x = w.eval(env, isCompileTime);
         Util.putAllSafely(Es0, x.eMap);
         Util.putAllSafely(Ls0, x.lMap);
@@ -301,10 +301,10 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      ApgSchExp a = src.type(G);
-      ApgSchExp b = dst.type(G);
-      ApgTyExp ao = a.type(G);
-      ApgTyExp bo = b.type(G);
+      var a = src.type(G);
+      var b = dst.type(G);
+      var ao = a.type(G);
+      var bo = b.type(G);
       if (!ao.equals(bo)) {
         throw new RuntimeException("Not the same typeside: " + ao + " and " + bo);
       }
@@ -329,7 +329,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpRaw other = (ApgTransExpRaw) obj;
+      var other = (ApgTransExpRaw) obj;
       if (Es == null) {
         if (other.Es != null) return false;
       } else if (!Es.equals(other.Es)) return false;
@@ -370,7 +370,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpTerminal other = (ApgTransExpTerminal) obj;
+      var other = (ApgTransExpTerminal) obj;
       if (G == null) {
         if (other.G != null) return false;
       } else if (!G.equals(other.G)) return false;
@@ -399,7 +399,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      ApgSchExp s = this.G.type(G);
+      var s = this.G.type(G);
       return new Pair<>(this.G, new ApgInstExpTerminal(s.type(G)));
     }
 
@@ -432,7 +432,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpInitial other = (ApgTransExpInitial) obj;
+      var other = (ApgTransExpInitial) obj;
       if (G == null) {
         if (other.G != null) return false;
       } else if (!G.equals(other.G)) return false;
@@ -502,7 +502,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpFst other = (ApgTransExpFst) obj;
+      var other = (ApgTransExpFst) obj;
       if (G1 == null) {
         if (other.G1 != null) return false;
       } else if (!G1.equals(other.G1)) return false;
@@ -529,8 +529,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      ApgTyExp a = G1.type(G).type(G);
-      ApgTyExp b = G2.type(G).type(G);
+      var a = G1.type(G).type(G);
+      var b = G2.type(G).type(G);
       if (!a.equals(b)) {
         throw new RuntimeException("Typesides " + a + " and " + b + " not equal.");
       }
@@ -577,7 +577,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpSnd other = (ApgTransExpSnd) obj;
+      var other = (ApgTransExpSnd) obj;
       if (G1 == null) {
         if (other.G1 != null) return false;
       } else if (!G1.equals(other.G1)) return false;
@@ -604,8 +604,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      ApgTyExp a = G1.type(G).type(G);
-      ApgTyExp b = G2.type(G).type(G);
+      var a = G1.type(G).type(G);
+      var b = G2.type(G).type(G);
       if (!a.equals(b)) {
         throw new RuntimeException("Typesides " + a + " and " + b + " not equal.");
       }
@@ -647,7 +647,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpPair other = (ApgTransExpPair) obj;
+      var other = (ApgTransExpPair) obj;
       if (h1 == null) {
         if (other.h1 != null) return false;
       } else if (!h1.equals(other.h1)) return false;
@@ -674,8 +674,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domains do not match: " + a.first + " and " + b.first);
       }
@@ -722,7 +722,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpInl other = (ApgTransExpInl) obj;
+      var other = (ApgTransExpInl) obj;
       if (G1 == null) {
         if (other.G1 != null) return false;
       } else if (!G1.equals(other.G1)) return false;
@@ -749,8 +749,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      ApgTyExp a = G1.type(G).type(G);
-      ApgTyExp b = G2.type(G).type(G);
+      var a = G1.type(G).type(G);
+      var b = G2.type(G).type(G);
       if (!a.equals(b)) {
         throw new RuntimeException("Typesides " + a + " and " + b + " not equal.");
       }
@@ -802,7 +802,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpInr other = (ApgTransExpInr) obj;
+      var other = (ApgTransExpInr) obj;
       if (G1 == null) {
         if (other.G1 != null) return false;
       } else if (!G1.equals(other.G1)) return false;
@@ -824,8 +824,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      ApgTyExp a = G1.type(G).type(G);
-      ApgTyExp b = G2.type(G).type(G);
+      var a = G1.type(G).type(G);
+      var b = G2.type(G).type(G);
       if (!a.equals(b)) {
         throw new RuntimeException("Typesides " + a + " and " + b + " not equal.");
       }
@@ -872,7 +872,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpCase other = (ApgTransExpCase) obj;
+      var other = (ApgTransExpCase) obj;
       if (h1 == null) {
         if (other.h1 != null) return false;
       } else if (!h1.equals(other.h1)) return false;
@@ -899,8 +899,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
       if (!a.second.equals(b.second)) {
         throw new RuntimeException("Co-domains do not match: " + a.second + " and " + b.second);
       }
@@ -951,7 +951,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpId other = (ApgTransExpId) obj;
+      var other = (ApgTransExpId) obj;
       if (G == null) {
         if (other.G != null) return false;
       } else if (!G.equals(other.G)) return false;
@@ -1018,7 +1018,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpCompose other = (ApgTransExpCompose) obj;
+      var other = (ApgTransExpCompose) obj;
       if (h1 == null) {
         if (other.h1 != null) return false;
       } else if (!h1.equals(other.h1)) return false;
@@ -1045,8 +1045,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
       if (!a.second.equals(b.first)) {
         throw new RuntimeException(
             "Intermediate APGs do not match: " + a.second + " and " + b.first);
@@ -1094,7 +1094,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpEqualize other = (ApgTransExpEqualize) obj;
+      var other = (ApgTransExpEqualize) obj;
       if (h1 == null) {
         if (other.h1 != null) return false;
       } else if (!h1.equals(other.h1)) return false;
@@ -1111,8 +1111,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domain mismatch: " + a.first + " is not equal to " + b.first);
       } else if (!a.second.equals(b.second)) {
@@ -1184,7 +1184,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpEqualizeU other = (ApgTransExpEqualizeU) obj;
+      var other = (ApgTransExpEqualizeU) obj;
       if (h == null) {
         if (other.h != null) return false;
       } else if (!h.equals(other.h)) return false;
@@ -1223,9 +1223,9 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
-      Pair<ApgInstExp, ApgInstExp> c = h.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
+      var c = h.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domain mismatch: " + a.first + " is not equal to " + b.first);
       } else if (!a.second.equals(b.second)) {
@@ -1262,7 +1262,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpCoEqualize other = (ApgTransExpCoEqualize) obj;
+      var other = (ApgTransExpCoEqualize) obj;
       if (h1 == null) {
         if (other.h1 != null) return false;
       } else if (!h1.equals(other.h1)) return false;
@@ -1279,8 +1279,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domain mismatch: " + a.first + " is not equal to " + b.first);
       } else if (!a.second.equals(b.second)) {
@@ -1352,7 +1352,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpCoEqualizeU other = (ApgTransExpCoEqualizeU) obj;
+      var other = (ApgTransExpCoEqualizeU) obj;
       if (h == null) {
         if (other.h != null) return false;
       } else if (!h.equals(other.h)) return false;
@@ -1391,9 +1391,9 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h1.type(G);
-      Pair<ApgInstExp, ApgInstExp> b = h2.type(G);
-      Pair<ApgInstExp, ApgInstExp> c = h.type(G);
+      var a = h1.type(G);
+      var b = h2.type(G);
+      var c = h.type(G);
       if (!a.first.equals(b.first)) {
         throw new RuntimeException("Domain mismatch: " + a.first + " is not equal to " + b.first);
       } else if (!a.second.equals(b.second)) {
@@ -1438,7 +1438,7 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTransExpDelta other = (ApgTransExpDelta) obj;
+      var other = (ApgTransExpDelta) obj;
       if (F == null) {
         if (other.F != null) return false;
       } else if (!F.equals(other.F)) return false;
@@ -1460,11 +1460,11 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
 
     @Override
     public Pair<ApgInstExp, ApgInstExp> type(CqlTyping G) {
-      Pair<ApgInstExp, ApgInstExp> a = h.type(G);
-      ApgSchExp z = a.first.type(G);
+      var a = h.type(G);
+      var z = a.first.type(G);
 
-      Pair<ApgSchExp, ApgSchExp> b = F.type(G);
-      ApgTyExp y = b.first.type(G);
+      var b = F.type(G);
+      var y = b.first.type(G);
 
       if (!z.type(G).equals(y)) {
         throw new RuntimeException("Typeside mismatch: " + z.type(G) + " and " + y);

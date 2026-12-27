@@ -51,7 +51,7 @@ class EdsExpLearnTest {
 
     @Test
     void makesAVariablePerRow() throws Exception {
-      ED ed =
+      var ed =
           learned(
               "a b : A equations a.n = x b.n = y a.m = p b.m = q",
               "c : A equations c.n = z c.m = r");
@@ -68,7 +68,7 @@ class EdsExpLearnTest {
      */
     @Test
     void equatesTheLabelledNullsOfRowsWithTheSameNumber() throws Exception {
-      ED ed = learned("a b : A equations a.n = x b.n = y", "c : A equations c.n = z");
+      var ed = learned("a b : A equations a.n = x b.n = y", "c : A equations c.n = z");
       assertTrue(ed.Awh.isEmpty(), ed.Awh.toString());
       assertEquals(1, ed.Ewh.size(), ed.Ewh.toString());
       var eq = ed.Ewh.iterator().next();
@@ -78,7 +78,7 @@ class EdsExpLearnTest {
 
     @Test
     void equatesRepeatedValues() throws Exception {
-      ED ed =
+      var ed =
           learned(
               "a b : A equations a.n = x b.n = x a.m = p b.m = q",
               "c : A equations c.n = r c.m = x");
@@ -88,7 +88,7 @@ class EdsExpLearnTest {
 
     @Test
     void skipsNullsAndPlaceholderValues() throws Exception {
-      ED ed =
+      var ed =
           learned(
               "a b : A equations a.n = null b.n = null a.m = Y b.m = Y",
               "c : A equations c.n = null c.m = \"00:00.0\"");
@@ -98,7 +98,7 @@ class EdsExpLearnTest {
 
     @Test
     void rejectsInstancesOnDifferentSchemas() {
-      String program =
+      var program =
           program("a : A", "c : A")
               .replace(
                   "instance J = literal : S",
@@ -146,7 +146,7 @@ class EdsExpLearnTest {
       assertEquals(exp.hashCode(), learn("I", "J").hashCode());
       assertNotEquals(exp, learn("K", "J"));
       assertNotEquals(exp, learn("I", "K"));
-      EdsExpLearn none = new EdsExpLearn(null, null);
+      var none = new EdsExpLearn(null, null);
       assertEquals(none, new EdsExpLearn(null, null));
       assertEquals(none.hashCode(), new EdsExpLearn(null, null).hashCode());
       assertNotEquals(none, exp);

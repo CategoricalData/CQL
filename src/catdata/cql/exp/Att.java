@@ -9,12 +9,12 @@ public class Att {
   public final String en;
 
   public static synchronized Att Att(String en, String str) {
-    Map<String, Att> m = SchExpRaw.attCache.get(en);
+    var m = SchExpRaw.attCache.get(en);
     if (m == null) {
       m = Collections.synchronizedMap(new THashMap<>(16, 1));
       SchExpRaw.attCache.put(en, m);
     }
-    Att att = m.get(str);
+    var att = m.get(str);
     if (att != null) {
       return att;
     }

@@ -89,7 +89,7 @@ public abstract class TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      TransExpVar other = (TransExpVar) obj;
+      var other = (TransExpVar) obj;
       if (var == null) {
         if (other.var != null) return false;
       } else if (!var.equals(other.var)) return false;

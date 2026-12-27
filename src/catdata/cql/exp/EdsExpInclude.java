@@ -56,8 +56,8 @@ public final class EdsExpInclude extends EdsExp {
 
   @Override
   public synchronized Constraints eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> base = parent.eval(env, isC);
-    Schema<String, String, Sym, Fk, Att> schT = type(env.typing).eval(env, isC);
+    var base = parent.eval(env, isC);
+    var schT = type(env.typing).eval(env, isC);
     return makeEds(base, schT, new CqlOptions(ops, env.defaults));
   }
 
@@ -67,10 +67,10 @@ public final class EdsExpInclude extends EdsExp {
       CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
 
-    String o = ("old");
-    String n = ("new");
+    var o = ("old");
+    var n = ("new");
 
-    for (String en : base.ens) {
+    for (var en : base.ens) {
       Map<String, Chc<String, String>> as = Collections.singletonMap(o, Chc.inRight((old + en)));
       Map<String, Chc<String, String>> es = Collections.singletonMap(n, Chc.inRight((nw + en)));
       Set<
@@ -78,13 +78,13 @@ public final class EdsExpInclude extends EdsExp {
                   Term<String, String, Sym, Fk, Att, Void, Void>,
                   Term<String, String, Sym, Fk, Att, Void, Void>>>
           ewh = new THashSet<>(2 * (base.attsFrom(en).size() + base.fksFrom(en).size()));
-      for (Fk fk : base.fksFrom(en)) {
+      for (var fk : base.fksFrom(en)) {
         ewh.add(
             new Pair<>(
                 Term.Fk(Fk.Fk((old + en), fk.str), Term.Var(o)),
                 Term.Fk(Fk.Fk((nw + en), fk.str), Term.Var(n))));
       }
-      for (Att att : base.attsFrom(en)) {
+      for (var att : base.attsFrom(en)) {
         ewh.add(
             new Pair<>(
                 Term.Att(Att.Att((old + en), att.str), Term.Var(o)),
@@ -118,7 +118,7 @@ public final class EdsExpInclude extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpInclude other = (EdsExpInclude) obj;
+    var other = (EdsExpInclude) obj;
     if (nw == null) {
       if (other.nw != null) return false;
     } else if (!nw.equals(other.nw)) return false;
@@ -136,9 +136,9 @@ public final class EdsExpInclude extends EdsExp {
 
   @Override
   public SchExp type(CqlTyping G) {
-    TyExp t = parent.type(G);
-    SchExp o = new SchExpPrefix(parent, old);
-    SchExp n = new SchExpPrefix(parent, nw);
+    var t = parent.type(G);
+    var o = new SchExpPrefix(parent, old);
+    var n = new SchExpPrefix(parent, nw);
     List<SchExp> l = new ArrayList<>(2);
     l.add(o);
     l.add(n);

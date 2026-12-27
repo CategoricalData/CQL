@@ -30,7 +30,7 @@ class LazySetTest {
 
     @Test
     void constructorDoesNotEvaluateSupplier() {
-      AtomicInteger callCount = new AtomicInteger(0);
+      var callCount = new AtomicInteger(0);
       new LazySet<String>(
           u -> {
             callCount.incrementAndGet();
@@ -62,7 +62,7 @@ class LazySetTest {
 
     @Test
     void sizeDoesNotTriggerInit() {
-      AtomicInteger callCount = new AtomicInteger(0);
+      var callCount = new AtomicInteger(0);
       LazySet<String> set =
           new LazySet<>(
               u -> {
@@ -81,7 +81,7 @@ class LazySetTest {
 
     @Test
     void initTriggeredByContains() {
-      AtomicInteger callCount = new AtomicInteger(0);
+      var callCount = new AtomicInteger(0);
       LazySet<String> set =
           new LazySet<>(
               u -> {
@@ -95,7 +95,7 @@ class LazySetTest {
 
     @Test
     void initOnlyCalledOnce() {
-      AtomicInteger callCount = new AtomicInteger(0);
+      var callCount = new AtomicInteger(0);
       LazySet<String> set =
           new LazySet<>(
               u -> {
@@ -129,9 +129,9 @@ class LazySetTest {
 
     @Test
     void iteratorReturnsAllElements() {
-      LazySet<String> set = lazyOf("x", "y", "z");
+      var set = lazyOf("x", "y", "z");
       List<String> result = new ArrayList<>();
-      for (String aSet : set) {
+      for (var aSet : set) {
         result.add(aSet);
       }
       assertEquals(List.of("x", "y", "z"), result);
@@ -143,7 +143,7 @@ class LazySetTest {
 
     @Test
     void toArrayReturnsElements() {
-      Object[] arr = lazyOf("a", "b").toArray();
+      var arr = lazyOf("a", "b").toArray();
       assertArrayEquals(new Object[] {"a", "b"}, arr);
     }
 
@@ -160,7 +160,7 @@ class LazySetTest {
     @Test
     void addDelegatesToBacking() {
       List<String> backing = new ArrayList<>(List.of("a"));
-      LazySet<String> set = lazyOf(backing, 1);
+      var set = lazyOf(backing, 1);
       set.add("b");
       assertTrue(backing.contains("b"));
     }
@@ -168,7 +168,7 @@ class LazySetTest {
     @Test
     void removeDelegatesToBacking() {
       List<String> backing = new ArrayList<>(List.of("a", "b"));
-      LazySet<String> set = lazyOf(backing, 2);
+      var set = lazyOf(backing, 2);
       set.remove("a");
       assertFalse(backing.contains("a"));
     }
@@ -176,7 +176,7 @@ class LazySetTest {
     @Test
     void clearDelegatesToBacking() {
       List<String> backing = new ArrayList<>(List.of("a", "b"));
-      LazySet<String> set = lazyOf(backing, 2);
+      var set = lazyOf(backing, 2);
       set.clear();
       assertTrue(backing.isEmpty());
     }
@@ -184,7 +184,7 @@ class LazySetTest {
     @Test
     void addAllDelegatesToBacking() {
       List<String> backing = new ArrayList<>();
-      LazySet<String> set = lazyOf(backing, 0);
+      var set = lazyOf(backing, 0);
       set.addAll(List.of("x", "y"));
       assertEquals(List.of("x", "y"), backing);
     }
@@ -192,7 +192,7 @@ class LazySetTest {
     @Test
     void removeAllDelegatesToBacking() {
       List<String> backing = new ArrayList<>(List.of("a", "b", "c"));
-      LazySet<String> set = lazyOf(backing, 3);
+      var set = lazyOf(backing, 3);
       set.removeAll(List.of("a", "c"));
       assertEquals(List.of("b"), backing);
     }
@@ -200,7 +200,7 @@ class LazySetTest {
     @Test
     void retainAllDelegatesToBacking() {
       List<String> backing = new ArrayList<>(List.of("a", "b", "c"));
-      LazySet<String> set = lazyOf(backing, 3);
+      var set = lazyOf(backing, 3);
       set.retainAll(List.of("b"));
       assertEquals(List.of("b"), backing);
     }

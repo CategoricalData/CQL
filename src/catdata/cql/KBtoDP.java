@@ -49,8 +49,8 @@ public class KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk
       return true;
     }
 
-    Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs2 = simp.apply(lhs);
-    Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs2 = simp.apply(rhs);
+    var lhs2 = simp.apply(lhs);
+    var rhs2 = simp.apply(rhs);
 
     var oldLhs = lhs2;
     var oldRhs = rhs2;
@@ -86,7 +86,7 @@ public class KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk
       if (dpkb.kb == null) {
         return;
       }
-      for (Pair<Object, Ty> x : t.objs()) {
+      for (var x : t.objs()) {
         Head<Ty, En, Sym, Fk, Att, Gen, Sk> h = Head.mkHead(x.first, x.second);
         if (!dpkb.kb.syms.containsKey(h)) {
           dpkb.add(h, Chc.inLeft(x.second));

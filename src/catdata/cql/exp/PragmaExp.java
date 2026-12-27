@@ -23,7 +23,7 @@ public abstract class PragmaExp extends Exp<Pragma> {
 
   @Override
   public Exp<Pragma> Var(String v) {
-    Exp<Pragma> ret = new PragmaExpVar(v);
+    var ret = new PragmaExpVar(v);
     return ret;
   }
 
@@ -154,7 +154,7 @@ public abstract class PragmaExp extends Exp<Pragma> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      PragmaExpVar other = (PragmaExpVar) obj;
+      var other = (PragmaExpVar) obj;
       return var.equals(other.var);
     }
 

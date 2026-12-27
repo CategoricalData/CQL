@@ -72,7 +72,7 @@ class QueryExpFromCoSpanTest {
           ExpTestHelpers.eval(PROGRAM, "Q", Kind.QUERY);
       assertEquals(Set.of("A", "B"), q.src.ens);
       assertEquals(Set.of("X", "Y"), q.dst.ens);
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var g = ExpTestHelpers.typing(PROGRAM);
       QueryExpFromCoSpan e = ExpTestHelpers.exp(PROGRAM, "Q");
       assertEquals(new Pair<>(new SchExpVar("C"), new SchExpVar("D")), e.type(g));
     }
@@ -90,7 +90,7 @@ class QueryExpFromCoSpanTest {
 
     @Test
     void rejectsMappingsWithDifferentTargets() throws Exception {
-      String program = PROGRAM.replace("fromCoSpan F (identity D)", "fromCoSpan F (identity C)");
+      var program = PROGRAM.replace("fromCoSpan F (identity D)", "fromCoSpan F (identity C)");
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(
@@ -133,7 +133,7 @@ class QueryExpFromCoSpanTest {
       assertNotEquals(exp, exp("F", "G", List.of()));
       assertEquals(exp.hashCode(), exp("F", "G", List.of()).hashCode());
       assertNotEquals(exp, null);
-      QueryExpCompose compose =
+      var compose =
           new QueryExpCompose(new QueryExpVar("P"), new QueryExpVar("R"), List.of());
       assertThrows(ClassCastException.class, () -> exp.equals(compose));
     }

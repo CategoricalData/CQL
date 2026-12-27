@@ -20,14 +20,14 @@ class ProcPragmaTest {
    * with an append is retried.
    */
   private static String result(ProcPragma pragma, List<String> cmds) throws InterruptedException {
-    String s = "";
+    var s = "";
     for (int i = 0; i < 500; i++) {
       try {
         s = pragma.toString();
       } catch (ConcurrentModificationException e) {
         continue;
       }
-      String done = s;
+      var done = s;
       if (cmds.stream()
           .allMatch(c -> done.contains(c + " stdout: ") && done.contains(c + " stderr: "))) {
         return s;
@@ -76,8 +76,8 @@ class ProcPragmaTest {
       List<String> cmds = List.of("echo one", "echo two");
       var pragma = new ProcPragma(cmds);
       pragma.execute();
-      String s = result(pragma, cmds);
-      for (String c : cmds) {
+      var s = result(pragma, cmds);
+      for (var c : cmds) {
         assertTrue(s.contains(c + " stdout: "), s);
         assertTrue(s.contains(c + " stderr: "), s);
       }

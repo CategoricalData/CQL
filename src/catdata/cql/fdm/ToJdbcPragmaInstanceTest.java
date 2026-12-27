@@ -39,7 +39,7 @@ class ToJdbcPragmaInstanceTest {
 
   /** Runs a program as the IDE does. */
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -47,9 +47,9 @@ class ToJdbcPragmaInstanceTest {
   /** Runs a query and renders each row as its columns joined by |. */
   private static List<String> rows(String url, String query) throws SQLException {
     List<String> ret = new ArrayList<>();
-    try (Connection conn = DriverManager.getConnection(url);
-        Statement stmt = conn.createStatement();
-        ResultSet rs = stmt.executeQuery(query)) {
+    try (var conn = DriverManager.getConnection(url);
+        var stmt = conn.createStatement();
+        var rs = stmt.executeQuery(query)) {
       int n = rs.getMetaData().getColumnCount();
       while (rs.next()) {
         List<String> cols = new ArrayList<>(n);
@@ -84,7 +84,7 @@ class ToJdbcPragmaInstanceTest {
 
     @Test
     void sizesTheColumnsToTheValuesItWrites() throws Exception {
-      String url = database("");
+      var url = database("");
       run(PROGRAM + "command x = export_jdbc_instance I \"" + url + "\" \"X\"");
       // n is numeric(5,2), so 9.99 is not rounded as in an unsized numeric column
       assertEquals(
@@ -97,7 +97,7 @@ class ToJdbcPragmaInstanceTest {
 
     @Test
     void usesTheOracleColumnTypesWithIsOracle() throws Exception {
-      String url = database(";MODE=Oracle");
+      var url = database(";MODE=Oracle");
       run(
           PROGRAM
               + "command x = export_jdbc_instance I \""
@@ -111,13 +111,13 @@ class ToJdbcPragmaInstanceTest {
 
     @Test
     void refusesAttributesWithoutAColumnTypeBeforeTouchingAnyTable() throws Exception {
-      String url = database("");
-      try (Connection conn = DriverManager.getConnection(url);
-          Statement stmt = conn.createStatement()) {
+      var url = database("");
+      try (var conn = DriverManager.getConnection(url);
+          var stmt = conn.createStatement()) {
         stmt.execute("create table \"XE\"(\"kept\" int)");
         stmt.execute("insert into \"XE\" values (1)");
       }
-      CqlMultiDriver d =
+      var d =
           run(
               "typeside Ty = sql\n"
                   + "schema S = literal : Ty { entities E attributes b : E -> Array a : E -> Other"
@@ -127,7 +127,7 @@ class ToJdbcPragmaInstanceTest {
                   + url
                   + "\" \"X\"");
       assertEquals(1, d.exn.size(), d.exn.toString());
-      String e = d.exn.get(0).getMessage();
+      var e = d.exn.get(0).getMessage();
       assertTrue(
           e.contains(
               "Cannot JDBC export: H2 has no column type for the attributes\n\n"

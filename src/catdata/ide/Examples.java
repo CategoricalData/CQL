@@ -32,21 +32,21 @@ public class Examples {
       return Collections.emptyMap();
     }
     Map<Language, List<Example>> es0 = new THashMap<>(Language.values().length);
-    for (Language l : Language.values()) {
+    for (var l : Language.values()) {
       List<Example> es = new LinkedList<>();
       es0.put(l, es);
     }
-    for (File dir : f.listFiles()) {
+    for (var dir : f.listFiles()) {
       if (dir.isHidden()) {
         continue;
       }
-      for (Language l : Language.values()) {
+      for (var l : Language.values()) {
         if (dir.getName().equals(l.filePath())) {
-          for (File ex : dir.listFiles()) {
+          for (var ex : dir.listFiles()) {
             if (ex.isHidden()) {
               continue;
             }
-            String s = GuiUtil.readFile(ex);
+            var s = GuiUtil.readFile(ex);
             es0.get(l)
                 .add(
                     new Example() {
@@ -81,20 +81,20 @@ public class Examples {
       return examples2;
     }
     try {
-      URL l = ClassLoader.getSystemResource("examples");
+      var l = ClassLoader.getSystemResource("examples");
       if (l != null) {
-        URI uri = l.toURI();
+        var uri = l.toURI();
         if (uri.getScheme().equals("jar")) {
           examples2 = getExamplesFromJar(uri);
         } else {
-          File f = new File(uri);
+          var f = new File(uri);
           examples2 = getExamples(f);
         }
       } else {
-        final String classpath = System.getProperty("java.class.path");
+        final var classpath = System.getProperty("java.class.path");
         new RuntimeException("Cannot locate 'examples' from : " + classpath).printStackTrace();
         Map<Language, List<Example>> ret = new THashMap<>();
-        for (Language ll : Language.values()) {
+        for (var ll : Language.values()) {
           ret.put(ll, new LinkedList<>());
         }
         examples2 = ret;
@@ -108,21 +108,21 @@ public class Examples {
 
   private static Map<Language, List<Example>> getExamplesFromJar(URI uri) throws IOException {
     Map<Language, List<Example>> examples2 = new THashMap<>();
-    for (Language l : Language.values()) {
+    for (var l : Language.values()) {
       examples2.put(l, new LinkedList<>());
     }
-    try (FileSystem fileSystem = FileSystems.newFileSystem(uri, Collections.emptyMap())) {
-      for (Language l : Language.values()) {
-        List<Example> list = examples2.get(l);
-        Path myPath = fileSystem.getPath("examples/" + l.filePath() + "/");
+    try (var fileSystem = FileSystems.newFileSystem(uri, Collections.emptyMap())) {
+      for (var l : Language.values()) {
+        var list = examples2.get(l);
+        var myPath = fileSystem.getPath("examples/" + l.filePath() + "/");
         if (!Files.exists(myPath)) continue;
-        try (Stream<Path> walk = Files.walk(myPath, 1)) {
-          for (Iterator<Path> it = walk.iterator(); it.hasNext(); ) {
-            Path p = it.next();
-            String s = p.toString().replace("/examples", "examples");
+        try (var walk = Files.walk(myPath, 1)) {
+          for (var it = walk.iterator(); it.hasNext(); ) {
+            var p = it.next();
+            var s = p.toString().replace("/examples", "examples");
             if (s.endsWith(l.fileExtension())) {
-              try (InputStream in = ClassLoader.getSystemResourceAsStream(s)) {
-                String text = GuiUtil.readFile(in);
+              try (var in = ClassLoader.getSystemResourceAsStream(s)) {
+                var text = GuiUtil.readFile(in);
                 Util.assertNotNull(text);
                 if (text.trim().length() != 0) {
 
@@ -168,7 +168,7 @@ public class Examples {
     }
 
     List<Example> e = new LinkedList<>();
-    for (Language l : Language.values()) {
+    for (var l : Language.values()) {
       e.addAll(l.getExamples());
     }
 
@@ -184,7 +184,7 @@ public class Examples {
 
   public static Vector<Example> filterBy(String string) {
     Vector<Example> ret = new Vector<>();
-    for (Example e : getAllExamples()) {
+    for (var e : getAllExamples()) {
       if (e.lang().toString().equals(string)) {
         ret.add(e);
       }

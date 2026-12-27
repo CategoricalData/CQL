@@ -64,7 +64,7 @@ class PragmaExpCheckTest {
 
     @Test
     void failsWithTheTriggersOfEachViolatedConstraint() throws Exception {
-      String msg = ExpTestHelpers.error(program("y", ""));
+      var msg = ExpTestHelpers.error(program("y", ""));
       assertTrue(msg.contains("Not satisfied.\n\n======================\nOn constraint\n\n"), msg);
       assertTrue(msg.contains("\n\nthe failing triggers are:\n\n\ta -> "), msg);
       assertTrue(msg.contains("[a1:x]"), msg);
@@ -73,7 +73,7 @@ class PragmaExpCheckTest {
     /** A trigger lists the entity variables only; the type variable s is left out. */
     @Test
     void listsOnlyTheEntityVariablesOfATrigger() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               program("y", "")
                   .replace(
@@ -84,31 +84,31 @@ class PragmaExpCheckTest {
 
     @Test
     void writesTheFailingRowsAsJson() throws Exception {
-      Path out = dir.resolve("failing.json");
-      String msg =
+      var out = dir.resolve("failing.json");
+      var msg =
           ExpTestHelpers.error(
               program("y", "{ options check_command_export_file = \"" + inCqlString(out) + "\" }"));
       assertTrue(msg.contains("Not satisfied."), msg);
-      String json = Files.readString(out);
+      var json = Files.readString(out);
       assertTrue(json.startsWith("{\""), json);
       assertTrue(json.contains("\"a1\":\"x\""), json);
     }
 
     @Test
     void writesOnlyTheEntityVariablesOfAFailingRow() throws Exception {
-      Path out = dir.resolve("failing.json");
+      var out = dir.resolve("failing.json");
       ExpTestHelpers.error(
           program("y", "{ options check_command_export_file = \"" + inCqlString(out) + "\" }")
               .replace(
                   "forall a:A -> exists b:B where a.a1 = b.b1",
                   "forall a:A s:String where a.a1 = s -> exists b:B where s = b.b1"));
-      String json = Files.readString(out);
+      var json = Files.readString(out);
       assertTrue(json.endsWith(":[{\"a\":{\"a1\":\"x\"}}]}"), json);
     }
 
     @Test
     void writesNothingForASatisfiedInstance() throws Exception {
-      Path out = dir.resolve("failing.json");
+      var out = dir.resolve("failing.json");
       ExpTestHelpers.eval(
           program("x", "{ options check_command_export_file = \"" + inCqlString(out) + "\" }"),
           "chk",
@@ -118,7 +118,7 @@ class PragmaExpCheckTest {
 
     @Test
     void reportsAFileItCannotWrite() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               program("y", "{ options check_command_export_file = \"" + inCqlString(dir) + "\" }"));
       assertTrue(msg.contains(dir.toString()), msg);
@@ -130,17 +130,17 @@ class PragmaExpCheckTest {
      */
     @Test
     void reportsConstraintsOnAnotherSchemaWhenRun() throws Exception {
-      String program =
+      var program =
           SCHEMA.replace("constraints C = literal : S", "constraints C0 = literal : S")
               + "instance I = literal : S { generators a : A b : B equations a.a1 = x b.b1 = x }\n"
               + "schema S2 = literal : Ty { entities A B attributes a1 : A -> String c1 : B ->"
               + " String }\n"
               + "constraints C = literal : S2 { forall a:A -> exists b:B where a.a1 = b.c1 }\n"
               + "command chk = check C I\n";
-      String msg = ExpTestHelpers.error(program);
+      var msg = ExpTestHelpers.error(program);
       assertTrue(msg.startsWith("In eval instance, source of query is"), msg);
       PragmaExpCheck<?, ?> e = ExpTestHelpers.exp(program, "chk");
-      CqlTyping g = ExpTestHelpers.typing(program);
+      var g = ExpTestHelpers.typing(program);
       RuntimeException t = assertThrows(RuntimeException.class, () -> e.type(g));
       assertEquals("Schema of instance: S does not match constraint schema S2", t.getMessage());
     }
@@ -175,7 +175,7 @@ class PragmaExpCheckTest {
 
     @Test
     void isSkippedAtCompileTime() throws Exception {
-      CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
+      var env = new CqlEnv(ExpTestHelpers.parse(""));
       assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
     }
 

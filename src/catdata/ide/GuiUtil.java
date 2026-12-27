@@ -52,7 +52,7 @@ import javax.swing.text.JTextComponent;
 public class GuiUtil {
 
   public static void show(JComponent p, int w, int h, String title) {
-    JFrame f = new JFrame(title);
+    var f = new JFrame(title);
     f.setContentPane(p);
     f.pack();
     if (w > 0 && h > 0) {
@@ -77,7 +77,7 @@ public class GuiUtil {
     }
 
     public void paintIcon(Component c, Graphics g, int x, int y) {
-      Graphics2D g2d = (Graphics2D) g.create();
+      var g2d = (Graphics2D) g.create();
 
       g2d.setColor(color);
 
@@ -97,10 +97,10 @@ public class GuiUtil {
 
   public static JComponent makeGrid(List<JComponent> list) {
 
-    JPanel ret = new JPanel();
+    var ret = new JPanel();
     ret.setLayout(new BoxLayout(ret, BoxLayout.PAGE_AXIS));
     // int i = 0;
-    for (JComponent x : list) {
+    for (var x : list) {
       x.setAlignmentX(Component.LEFT_ALIGNMENT);
       x.setMinimumSize(x.getPreferredSize());
       ret.add(x);
@@ -109,11 +109,11 @@ public class GuiUtil {
     }
     //    ret.add(new JLabel(""), Box.cre);
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
 
     p.add(ret);
 
-    JScrollPane jsp = new JScrollPane(p); // , JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
+    var jsp = new JScrollPane(p); // , JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
     // JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
     ret.setBorder(BorderFactory.createEmptyBorder());
@@ -124,13 +124,13 @@ public class GuiUtil {
   }
 
   public static JPanel makeGrid2(List<JComponent> list) {
-    JPanel ret = new JPanel(new GridBagLayout());
+    var ret = new JPanel(new GridBagLayout());
     int i = 0;
-    for (JComponent x : list) {
+    for (var x : list) {
       // JScrollPane jsp = new JScrollPane(x);
       // JPanel p = new JPanel(new GridLayout(1, 1));
       // p.add(jsp);
-      GridBagConstraints c = new GridBagConstraints();
+      var c = new GridBagConstraints();
       c.gridx = 0;
       c.weightx = 1;
       // c.gridwidth = 1;
@@ -140,7 +140,7 @@ public class GuiUtil {
       // c.fill = c.HORIZONTAL;
       ret.add(x, c);
     }
-    GridBagConstraints c = new GridBagConstraints();
+    var c = new GridBagConstraints();
     c.gridx = 0;
     c.weighty = 1;
     // c.gridwidth = 1;
@@ -150,9 +150,9 @@ public class GuiUtil {
     c.fill = GridBagConstraints.VERTICAL;
     ret.add(new JLabel(""), c);
 
-    JScrollPane jsp = new JScrollPane(ret); // , JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+    var jsp = new JScrollPane(ret); // , JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
     // JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
 
     p.add(jsp);
     return p;
@@ -165,10 +165,10 @@ public class GuiUtil {
   }
 
   public static void setCellsAlignment(JTable table, int alignment) {
-    DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
+    var rightRenderer = new DefaultTableCellRenderer();
     rightRenderer.setHorizontalAlignment(alignment);
 
-    TableModel tableModel = table.getModel();
+    var tableModel = table.getModel();
 
     for (int columnIndex = 0; columnIndex < tableModel.getColumnCount(); columnIndex++) {
       table.getColumnModel().getColumn(columnIndex).setCellRenderer(rightRenderer);
@@ -187,7 +187,7 @@ public class GuiUtil {
 
           @Override
           public TableCellRenderer getCellRenderer(int row, int col) {
-            TableCellRenderer l = super.getCellRenderer(row, col);
+            var l = super.getCellRenderer(row, col);
 
             if (col >= 0 && col < getColumnCount()) {
               return new DefaultTableCellRenderer() {
@@ -199,7 +199,7 @@ public class GuiUtil {
                     boolean hasFocus,
                     int row,
                     int col) {
-                  JLabel l =
+                  var l =
                       (JLabel)
                           super.getTableCellRendererComponent(
                               table, value, isSelected, hasFocus, row, col);
@@ -226,11 +226,11 @@ public class GuiUtil {
     //	DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
     //		centerRenderer.setHorizontalAlignment( SwingConstants.CENTER );
     //		t.setDefaultRenderer(Object.class, centerRenderer);
-    JLabel headerLabel = (JLabel) t.getTableHeader().getDefaultRenderer();
+    var headerLabel = (JLabel) t.getTableHeader().getDefaultRenderer();
     headerLabel.setHorizontalAlignment(align);
     t.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-    JPanel p = new JPanel(new GridLayout(1, 1));
-    TableRowSorter<?> sorter = new MyTableRowSorter(t.getModel());
+    var p = new JPanel(new GridLayout(1, 1));
+    var sorter = new MyTableRowSorter(t.getModel());
     if (colNames.length > 0) {
       sorter.toggleSortOrder(0);
     }
@@ -244,7 +244,7 @@ public class GuiUtil {
       int rowHeight = t.getRowHeight();
 
       for (int column = 0; column < t.getColumnCount(); column++) {
-        Component comp = t.prepareRenderer(t.getCellRenderer(row, column), row, column);
+        var comp = t.prepareRenderer(t.getCellRenderer(row, column), row, column);
         rowHeight = Math.max(rowHeight, comp.getPreferredSize().height);
       }
 
@@ -252,7 +252,7 @@ public class GuiUtil {
     }
 
     if (border != null) {
-      Font font = UIManager.getFont("TableHeader.font");
+      var font = UIManager.getFont("TableHeader.font");
       p.setBorder(
           BorderFactory.createTitledBorder(
               b,
@@ -280,7 +280,7 @@ public class GuiUtil {
         new JTable(rowData, colNames) {
           @Override
           public Dimension getPreferredScrollableViewportSize() {
-            Dimension d = getPreferredSize();
+            var d = getPreferredSize();
             int m = this.getVisibleRect().width;
             int n = Integer.max(d.height, this.getVisibleRect().height);
             return new Dimension(m, n);
@@ -288,7 +288,7 @@ public class GuiUtil {
 
           @Override
           public TableCellRenderer getCellRenderer(int row, int col) {
-            TableCellRenderer l = super.getCellRenderer(row, col);
+            var l = super.getCellRenderer(row, col);
 
             if (col > 0 && col < getColumnCount()) {
               return new DefaultTableCellRenderer() {
@@ -300,7 +300,7 @@ public class GuiUtil {
                     boolean hasFocus,
                     int row,
                     int col) {
-                  JLabel l =
+                  var l =
                       (JLabel)
                           super.getTableCellRendererComponent(
                               table, value, isSelected, hasFocus, row, col);
@@ -325,12 +325,12 @@ public class GuiUtil {
           }
         };
     // t.getColumnModel().getColumn(0).setHeaderRenderer(new DefaultTableCellRenderer());
-    JLabel headerLabel = (JLabel) t.getTableHeader().getDefaultRenderer();
+    var headerLabel = (JLabel) t.getTableHeader().getDefaultRenderer();
     headerLabel.setHorizontalAlignment(align);
 
-    JPanel tt = new JPanel(new GridLayout(1, 1));
+    var tt = new JPanel(new GridLayout(1, 1));
     tt.add(new PDControlScrollPane(t));
-    TableRowSorter<?> sorter = new MyTableRowSorter(t.getModel());
+    var sorter = new MyTableRowSorter(t.getModel());
     if (colNames.length > 0) {
       sorter.toggleSortOrder(0);
     }
@@ -342,7 +342,7 @@ public class GuiUtil {
       int rowHeight = t.getRowHeight();
 
       for (int column = 0; column < t.getColumnCount(); column++) {
-        Component comp = t.prepareRenderer(t.getCellRenderer(row, column), row, column);
+        var comp = t.prepareRenderer(t.getCellRenderer(row, column), row, column);
         rowHeight = Math.max(rowHeight, comp.getPreferredSize().height);
       }
 
@@ -357,7 +357,7 @@ public class GuiUtil {
     // t.getTableHeader().getDefaultRenderer()));
     // }
 
-    Font font = UIManager.getFont("Label.font");
+    var font = UIManager.getFont("Label.font");
 
     tt.setBorder(
         BorderFactory.createTitledBorder(
@@ -372,14 +372,14 @@ public class GuiUtil {
   }
 
   public static void centerLineInScrollPane(JTextComponent component) {
-    Container container = SwingUtilities.getAncestorOfClass(JViewport.class, component);
+    var container = SwingUtilities.getAncestorOfClass(JViewport.class, component);
 
     if (container == null) return;
 
     try {
-      Rectangle r = component.modelToView(component.getCaretPosition());
+      var r = component.modelToView(component.getCaretPosition());
       // Rectangle2D r = component.modelToView2D(component.getCaretPosition());
-      JViewport viewport = (JViewport) container;
+      var viewport = (JViewport) container;
       if (r == null) { // || viewport == null) {
         return;
       }
@@ -398,7 +398,7 @@ public class GuiUtil {
 
   public static String readFile(InputStream file) {
     Util.assertNotNull(file);
-    try (InputStreamReader r = new InputStreamReader(file)) {
+    try (var r = new InputStreamReader(file)) {
 
       return Util.readFile(r);
     } catch (IOException e) {
@@ -409,7 +409,7 @@ public class GuiUtil {
   }
 
   public static String readFile(String file) {
-    try (FileReader r = new FileReader(file)) {
+    try (var r = new FileReader(file)) {
       return Util.readFile(r);
     } catch (IOException e) {
       e.printStackTrace();
@@ -428,7 +428,7 @@ public class GuiUtil {
   }
 
   public static String readFile(File file) {
-    try (FileReader r = new FileReader(file)) {
+    try (var r = new FileReader(file)) {
       return Util.readFile(r);
     } catch (IOException e) {
       e.printStackTrace();
@@ -472,7 +472,7 @@ public class GuiUtil {
 
       private JScrollPane getParentScrollPane() {
         if (parentScrollPane == null) {
-          Component parent = getParent();
+          var parent = getParent();
           while (!(parent instanceof JScrollPane) && parent != null) {
             parent = parent.getParent();
           }
@@ -486,7 +486,7 @@ public class GuiUtil {
       }
 
       public void mouseWheelMoved(MouseWheelEvent e) {
-        JScrollPane parent = getParentScrollPane();
+        var parent = getParentScrollPane();
         if (parent != null) {
           /*
            * Only dispatch if we have reached top/bottom on previous scroll

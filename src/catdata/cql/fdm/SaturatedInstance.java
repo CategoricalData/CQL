@@ -58,7 +58,7 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     this.allowUnsafeJava = allowUnsafeJava;
 
     int size = 0;
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       size += alg.size(en) * (schema().attsFrom(en).size() + schema().fksFrom(en).size());
     }
     size2 = size;
@@ -75,17 +75,17 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
           @Override
           public En get(X x) {
-            Map<X, En> known = entities;
+            var known = entities;
             if (known == null) {
               known = new HashMap<>();
-              for (En en : alg.schema().ens) {
-                for (X y : alg.en(en)) {
+              for (var en : alg.schema().ens) {
+                for (var y : alg.en(en)) {
                   known.putIfAbsent(y, en);
                 }
               }
               entities = known;
             }
-            En en = known.get(x);
+            var en = known.get(x);
             return en == null ? Util.anomaly() : en;
           }
 
@@ -96,8 +96,8 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
           @Override
           public void entrySet(BiConsumer<? super X, ? super En> f) {
-            for (En en : alg.schema().ens) {
-              for (X y : alg.en(en)) {
+            for (var en : alg.schema().ens) {
+              for (var y : alg.en(en)) {
                 f.accept(y, en);
               }
             }
@@ -147,18 +147,15 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   }
 
   public void checkSatisfaction() {
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : schema().eqs) {
       // Chc<Ty, En> l = schema().type(eq.first, eq.second);
-      for (X x : algebra().en(eq.first.second)) {
-        Term<Ty, En, Sym, Fk, Att, X, Y> lhs =
+      for (var x : algebra().en(eq.first.second)) {
+        var lhs =
             eq.second
                 .mapGenSk(Util.<X>voidFn(), Util.<Y>voidFn())
                 .subst(Collections.singletonMap(eq.first.first, Term.Gen(x)));
-        Term<Ty, En, Sym, Fk, Att, X, Y> rhs =
+        var rhs =
             eq.third
                 .mapGenSk(Util.<X>voidFn(), Util.<Y>voidFn())
                 .subst(Collections.singletonMap(eq.first.first, Term.Gen(x)));
@@ -295,7 +292,7 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         return term.convert();
       } else if (term.sym() != null) {
         List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l = new ArrayList<>(term.args.size());
-        for (Term<Ty, En, Sym, Fk, Att, X, Y> eq : term.args) {
+        for (var eq : term.args) {
           l.add(transL(eq));
         }
         return Term.Sym(term.sym(), l);

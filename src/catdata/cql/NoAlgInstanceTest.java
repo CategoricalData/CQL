@@ -92,7 +92,7 @@ class NoAlgInstanceTest {
   @Test
   void hasNoAlgebraSoItCannotBeCountedOrPrinted() {
     var i = new NoAlgInstance(presentation(), SCHEMA, ops());
-    String m = assertThrows(RuntimeException.class, i::algebra).getMessage();
+    var m = assertThrows(RuntimeException.class, i::algebra).getMessage();
     assertEquals("Anomaly: please report", m);
     assertThrows(RuntimeException.class, i::size);
     assertThrows(RuntimeException.class, i::toString);
@@ -102,7 +102,7 @@ class NoAlgInstanceTest {
   void validatesThePresentationOnConstruction() {
     var col = presentation();
     col.gens().put("o", "Office");
-    String m =
+    var m =
         assertThrows(RuntimeException.class, () -> new NoAlgInstance(col, SCHEMA, ops()))
             .getMessage();
     assertTrue(m.startsWith("On generator o, the entity Office is not declared."), m);

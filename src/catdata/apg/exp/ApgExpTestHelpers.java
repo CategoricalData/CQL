@@ -57,12 +57,12 @@ final class ApgExpTestHelpers {
 
   /** Runs the program and returns the message of its first error, or the empty string. */
   static String runError(String program) throws Exception {
-    CqlMultiDriver d = run(program);
+    var d = run(program);
     return d.env.exn == null ? "" : d.env.exn.getMessage();
   }
 
   static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -84,8 +84,8 @@ final class ApgExpTestHelpers {
 
   /** Asserts that the mocked co-visitor got one call, to the case named after the class of e. */
   static void assertCoVisitedItsCase(Object coVisitor, Exp<?> e) {
-    Collection<Invocation> calls = mockingDetails(coVisitor).getInvocations();
-    List<String> names = calls.stream().map(c -> c.getMethod().getName()).toList();
+    var calls = mockingDetails(coVisitor).getInvocations();
+    var names = calls.stream().map(c -> c.getMethod().getName()).toList();
     assertEquals(List.of("visit" + e.getClass().getSimpleName()), names, e.toString());
   }
 }

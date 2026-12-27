@@ -61,7 +61,7 @@ class InstExpIncludeTest {
      */
     @Test
     void cannotIncludeAnInstanceWithEquations() throws Exception {
-      String msg = ExpTestHelpers.error(program("generators a : A equations a.n = x"));
+      var msg = ExpTestHelpers.error(program("generators a : A equations a.n = x"));
       assertTrue(msg.contains("Anomaly: not equal: a.n and x"), msg);
     }
 
@@ -76,14 +76,14 @@ class InstExpIncludeTest {
     /** An attribute the included schema lacks fails only when it is read. */
     @Test
     void failsWhenReadingAnAttributeTheIncludedSchemaLacks() throws Exception {
-      String program =
+      var program =
           program("generators a : A")
               .replace(
                   "schema T = literal : Ty { imports S entities B }",
                   "schema T = literal : Ty { imports S attributes m : A -> String }");
       Instance<String, String, Sym, Fk, Att, ?, ?, Object, ?> j =
           ExpTestHelpers.eval(program, "J", Kind.INSTANCE);
-      Object row = j.algebra().en("A").iterator().next();
+      var row = j.algebra().en("A").iterator().next();
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> j.algebra().att(Att.Att("A", "m"), row));
       assertTrue(e.getMessage().startsWith("m on "), e.getMessage());
@@ -116,7 +116,7 @@ class InstExpIncludeTest {
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new InstExpVar("I"), new SchExpVar("T")), seen);
-      CqlTyping g = ExpTestHelpers.typing(program("generators a : A"));
+      var g = ExpTestHelpers.typing(program("generators a : A"));
       assertEquals(new SchExpVar("T"), e.type(g));
     }
 

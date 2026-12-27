@@ -34,8 +34,8 @@ class CqlStaticTest {
   private record Checked(CqlStatic s, RSyntaxTextArea area) {}
 
   private static Checked check(String program, boolean validate) throws Exception {
-    CqlStatic s = new CqlStatic(ExpTestHelpers.parse(program));
-    RSyntaxTextArea area = new RSyntaxTextArea(program);
+    var s = new CqlStatic(ExpTestHelpers.parse(program));
+    var area = new RSyntaxTextArea(program);
     s.typeCheck(area);
     if (validate) {
       s.validate(area);
@@ -46,7 +46,7 @@ class CqlStaticTest {
   /** The notices of a check, as line to message, with the color of each. */
   private static Map<Integer, String> notices(CqlStatic s, Color color) {
     Map<Integer, String> ret = new TreeMap<>();
-    for (ParserNotice n : s.result.getNotices()) {
+    for (var n : s.result.getNotices()) {
       if (n.getColor().equals(color)) {
         ret.put(n.getLine(), n.getMessage());
       }
@@ -56,7 +56,7 @@ class CqlStaticTest {
 
   @Test
   void typesAGoodProgramWithoutNotices() throws Exception {
-    CqlStatic s = check(GOOD, true).s();
+    var s = check(GOOD, true).s();
     assertTrue(s.result.getNotices().isEmpty(), s.result.getNotices().toString());
     assertTrue(s.exns.values().stream().allMatch(Optional::isEmpty), s.exns.toString());
     assertTrue(s.env.typing.defs.schs.containsKey("S"));
@@ -65,35 +65,35 @@ class CqlStaticTest {
 
   @Test
   void marksATypeErrorAndItsDependentsInRed() throws Exception {
-    String program =
+    var program =
         GOOD.replace("instance I = literal : S", "instance I = literal : Nope")
             + "instance J = literal : S { imports I }\n";
-    CqlStatic s = check(program, false).s();
-    Map<Integer, String> red = notices(s, Color.red);
+    var s = check(program, false).s();
+    var red = notices(s, Color.red);
     assertTrue(red.get(2).contains("Nope"), red.toString());
     assertEquals("Depends on I", red.get(3));
   }
 
   @Test
   void marksACompileTimeErrorInMagenta() throws Exception {
-    String program = GOOD.replace("attributes n : A -> String", "attributes n : A -> Missing");
-    CqlStatic s = check(program, true).s();
-    Map<Integer, String> magenta = notices(s, Color.magenta);
+    var program = GOOD.replace("attributes n : A -> String", "attributes n : A -> Missing");
+    var s = check(program, true).s();
+    var magenta = notices(s, Color.magenta);
     assertTrue(magenta.get(1).contains("Missing"), magenta.toString());
     assertTrue(notices(s, Color.red).isEmpty());
   }
 
   @Test
   void skipsWhatTheTypeCheckRejected() throws Exception {
-    String program = GOOD.replace("instance I = literal : S", "instance I = literal : Nope");
-    CqlStatic s = check(program, true).s();
+    var program = GOOD.replace("instance I = literal : S", "instance I = literal : Nope");
+    var s = check(program, true).s();
     assertTrue(notices(s, Color.magenta).isEmpty(), s.result.getNotices().toString());
     assertTrue(s.env.defs.schs.containsKey("S"));
   }
 
   @Test
   void runsACheckOfAQueryAtCompileTime() throws Exception {
-    String program =
+    var program =
         GOOD
             + """
             schema T = literal : Ty { entities B }
@@ -102,19 +102,19 @@ class CqlStaticTest {
             query Q = literal : S -> T { entity B -> { from a:A } }
             command q = check_query Q C D
             """;
-    CqlStatic s = check(program, true).s();
-    Pragma p = (Pragma) s.env.defs.get("q", Kind.PRAGMA);
+    var s = check(program, true).s();
+    var p = (Pragma) s.env.defs.get("q", Kind.PRAGMA);
     assertEquals("", p.toString());
   }
 
   @Test
   void triesAQuotientQueryAtCompileTime() throws Exception {
-    String program =
+    var program =
         GOOD
             + """
             instance Q = quotient_query I { entity A -> { from x:A y:A where x.n = y.n } }
             """;
-    CqlStatic s = check(program, true).s();
+    var s = check(program, true).s();
     assertEquals(Optional.empty(), s.exns.get("Q"));
   }
 
@@ -130,13 +130,13 @@ class CqlStaticTest {
 
   @Test
   void marksAWarningInOrangeOnTheLineOfItsDefinition() throws Exception {
-    CqlStatic s = check(CLASH, true).s();
-    List<String> warnings = s.env.get(Kind.SCHEMA_COLIMIT, "Q").warnings();
+    var s = check(CLASH, true).s();
+    var warnings = s.env.get(Kind.SCHEMA_COLIMIT, "Q").warnings();
     assertEquals(1, warnings.size());
     assertEquals(warnings, s.warnings.get("Q"));
     assertEquals(Set.of(4), notices(s, Color.orange).keySet());
     assertEquals(1, s.result.getNotices().size(), s.result.getNotices().toString());
-    StaticParserNotice notice = (StaticParserNotice) s.result.getNotices().get(0);
+    var notice = (StaticParserNotice) s.result.getNotices().get(0);
     assertEquals("Warning: " + warnings.get(0), notice.msg);
     assertEquals(ParserNotice.Level.WARNING, notice.getLevel());
     assertEquals(List.of(), s.warnings.get("A"));
@@ -146,8 +146,8 @@ class CqlStaticTest {
   void skipsTheNoticeOfAWarningWhoseTextIsGone() throws Exception {
     // The editor parses its text in the background, so the text can be shorter by the time the
     // notices are placed.
-    CqlStatic s = new CqlStatic(ExpTestHelpers.parse(CLASH));
-    RSyntaxTextArea area = new RSyntaxTextArea("");
+    var s = new CqlStatic(ExpTestHelpers.parse(CLASH));
+    var area = new RSyntaxTextArea("");
     s.typeCheck(area);
     s.validate(area);
     assertEquals(1, s.warnings.get("Q").size());
@@ -156,7 +156,7 @@ class CqlStaticTest {
 
   @Test
   void returnsItsResultAsTheParseResult() throws Exception {
-    Checked c = check(GOOD, false);
+    var c = check(GOOD, false);
     assertSame(c.s().result, c.s().parse(null, null));
     assertTrue(c.s().toString().startsWith("CqlStatic [result="), c.s().toString());
     assertEquals(List.of(), c.s().result.getNotices());

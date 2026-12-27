@@ -95,8 +95,8 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (sk() != null) {
       return skf.apply(sk());
     } else if (sym() != null) {
-      List<X> l = (new ArrayList<>(args.size()));
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : args) {
+      var l = (new ArrayList<X>(args.size()));
+      for (var x : args) {
         l.add(x.visit(varf, tyf, symf, fkf, attf, genf, skf));
       }
       return symf.apply(sym(), l);
@@ -242,7 +242,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (var != null) {
       return true;
     } else if (sym() != null) {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> t : args) {
+      for (var t : args) {
         if (!t.isTypeSide()) {
           return false;
         }
@@ -333,7 +333,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (var != null) {
       return false;
     } else if (args != null) {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> t : args) {
+      for (var t : args) {
         if (!t.isGround()) {
           return false;
         }
@@ -396,7 +396,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       ret = Chc.inLeft(ty());
     } else if (sym() != null) {
-      Pair<List<Ty>, Ty> t = syms.get(sym());
+      var t = syms.get(sym());
       if (t == null) {
         throw new RuntimeException(
             "In "
@@ -417,7 +417,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
                 + t.first.size());
       }
       for (int i = 0; i < t.first.size(); i++) {
-        Chc<Ty, En> u =
+        var u =
             args.get(i).type(ctxt, ctxe, tys, syms, java_tys_string, ens, atts, fks, gens, sks);
         if (!Chc.inLeft(t.first.get(i)).equals(u)) {
           throw new RuntimeException(
@@ -434,12 +434,12 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       ret = Chc.inLeft(t.second);
     } else if (att() != null) {
-      Pair<En, Ty> t = atts.get(att());
+      var t = atts.get(att());
       if (t == null) {
         throw new RuntimeException(
             "In " + this + ", " + att() + " is not an attribute. Available: " + atts.keySet());
       }
-      Chc<Ty, En> u = arg.type(ctxt, ctxe, tys, syms, java_tys_string, ens, atts, fks, gens, sks);
+      var u = arg.type(ctxt, ctxe, tys, syms, java_tys_string, ens, atts, fks, gens, sks);
       if (!Chc.inRight(t.first).equals(u)) {
 
         throw new RuntimeException(
@@ -455,7 +455,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       ret = Chc.inLeft(t.second);
     } else if (fk() != null) {
-      Chc<Ty, En> u = arg.type(ctxt, ctxe, tys, syms, java_tys_string, ens, atts, fks, gens, sks);
+      var u = arg.type(ctxt, ctxe, tys, syms, java_tys_string, ens, atts, fks, gens, sks);
       if (u.left) {
         throw new RuntimeException(
             "In "
@@ -466,7 +466,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
                 + u.toStringMash()
                 + " which is not an entity");
       }
-      Pair<En, En> t = fks.get(fk());
+      var t = fks.get(fk());
       if (t == null) {
         throw new RuntimeException(
             "In " + this + ", " + fk() + " is not a foreign key.  Possibilities: " + fks.keySet());
@@ -485,7 +485,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       ret = Chc.inRight(t.second);
     } else if (gen() != null) {
-      En en = gens.get(gen());
+      var en = gens.get(gen());
       if (en == null) {
         throw new RuntimeException(
             "In "
@@ -498,10 +498,10 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       }
       ret = Chc.inRight(en);
     } else if (sk() != null) {
-      Ty tye = sks.get(sk());
+      var tye = sks.get(sk());
       if (tye == null) {
         // System.out.println("** " + sks);
-        String xxx = sks.size() > 1024 ? " too big to print " : Util.sep(sks, ":", ", ");
+        var xxx = sks.size() > 1024 ? " too big to print " : Util.sep(sks, ":", ", ");
         throw new RuntimeException(
             "In "
                 + this
@@ -677,11 +677,11 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   static Map<String, String> sqlVars = new THashMap<>();
 
   public static synchronized String sqlVar(String var) {
-    String s = sqlVars.get(var);
+    var s = sqlVars.get(var);
     if (s != null) {
       return s;
     }
-    String w = "X" + sqlVar;
+    var w = "X" + sqlVar;
     sqlVars.put(var, w);
     sqlVar++;
     return w;
@@ -839,7 +839,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> Term<Ty, En, Sym, Fk, Att, Gen, Sk> Fks(
       List<Fk> fks, Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg) {
-    for (Fk fk : fks) {
+    for (var fk : fks) {
       arg = Fk(fk, arg);
     }
     return arg;
@@ -903,8 +903,8 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       return var;
     } else if (sym() != null) {
       String var = null;
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args) {
-        String var2 = arg.getOnlyVar();
+      for (var arg : args) {
+        var var2 = arg.getOnlyVar();
         if (var2 == null) {
           continue;
         }
@@ -935,7 +935,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (equalsH(head)) {
       return true;
     }
-    for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+    for (var arg : args()) {
       if (arg.contains(head)) {
         return true;
       }
@@ -947,7 +947,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (arg != null) {
       f.apply(arg);
     } else if (args != null) {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : args) {
+      for (var x : args) {
         f.apply(x);
       }
     }
@@ -974,18 +974,18 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = (new ArrayList<>(argSize()));
     forEachArg(
         (arg) -> {
-          Term<Ty, En, Sym, Fk, Att, Gen, Sk> x = arg.replaceHead(replacee, vars);
+          var x = arg.replaceHead(replacee, vars);
           args.add(x);
           return null;
         });
-    Term<Ty, En, Sym, Fk, Att, Gen, Sk> ret = replacee.get(Head.mkHead(this));
+    var ret = replacee.get(Head.mkHead(this));
     if (ret != null) {
       if (vars == null) {
         return make(ret, args);
       }
       Map<String, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> map = new THashMap<>(vars.size());
       int i = 0;
-      for (String var : vars) {
+      for (var var : vars) {
         map.put(var, args.get(i++));
       }
       return ret.subst(map);
@@ -1014,7 +1014,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = new ArrayList<>(argSize());
     forEachArg(
         (arg) -> {
-          Term<Ty, En, Sym, Fk, Att, Gen, Sk> x = arg.replaceHead(replacee, vars, replacer);
+          var x = arg.replaceHead(replacee, vars, replacer);
           args.add(x);
           return null;
         });
@@ -1025,7 +1025,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 
     Map<String, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> map = new THashMap<>(vars.size());
     int i = 0;
-    for (String var : vars) {
+    for (var var : vars) {
       map.put(var, args.get(i++));
     }
     return replacer.subst(map);
@@ -1059,19 +1059,17 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       return this;
     }
     if (var != null) {
-      Term<Ty, En, Sym, Fk, Att, Gen, Sk> z = map.get(var);
+      var z = map.get(var);
       if (z != null) {
         return z;
       }
       return this;
     }
-    List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args = (new ArrayList<>(args().size()));
-    for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : args()) {
-      Term<Ty, En, Sym, Fk, Att, Gen, Sk> z = x.subst(map);
-      args.add(z);
+    var args = (new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>(args().size()));
+    for (var x : args()) {     
+      args.add(x.subst(map));
     }
-    Term<Ty, En, Sym, Fk, Att, Gen, Sk> x = make(this, args);
-    return x;
+    return make(this, args);
   }
 
   public KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> toKB() {
@@ -1094,7 +1092,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (gen() != null) {
       gens.add(gen());
     } else {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+      for (var arg : args()) {
         arg.gens(gens);
       }
     }
@@ -1106,7 +1104,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (sk() != null) {
       sks.add(sk());
     } else {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+      for (var arg : args()) {
         arg.sks(sks);
       }
     }
@@ -1118,7 +1116,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (fk() != null) {
       fks.add(fk());
     } else {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+      for (var arg : args()) {
         arg.fks(fks);
       }
     }
@@ -1130,7 +1128,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (att() != null) {
       atts.add(att());
     } else {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+      for (var arg : args()) {
         arg.atts(atts);
       }
     }
@@ -1142,7 +1140,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (sym() != null) {
       syms.add(sym());
     } else {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+      for (var arg : args()) {
         arg.syms(syms);
       }
     }
@@ -1154,7 +1152,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (obj() != null) {
       objs.add(new Pair<>(obj(), ty()));
     } else {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : args()) {
+      for (var arg : args()) {
         arg.objs(objs);
       }
     }
@@ -1243,7 +1241,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
         return this;
       }
       List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l = new ArrayList<>(args.size());
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : args) {
+      for (var x : args) {
         l.add(x.replace(g));
       }
       return Term.Sym(sym(), l);
@@ -1337,9 +1335,9 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (l.isEmpty()) {
       return r;
     }
-    Integer x = l.get(0);
+    var x = l.get(0);
     List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> new_args = new ArrayList<>(getArgs().size());
-    Iterator<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> it = getArgs().iterator();
+    var it = getArgs().iterator();
     int i = 0;
     while (it.hasNext()) {
       KBExp a = it.next();
@@ -1357,7 +1355,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     int result = 1;
     result = prime * result + ((arg == null) ? 0 : arg.hashCode2());
     if (args != null) {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : args) {
+      for (var x : args) {
         result = prime * result + (x.hashCode2());
       }
     } // else {
@@ -1375,7 +1373,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (getClass() != x.getClass()) {
       return false;
     }
-    Term o = (Term) x;
+    var o = (Term) x;
 
     if (ty() != null) {
       return (o.ty() != null && ty().equals(o.ty()) && obj().equals(o.obj()));
@@ -1396,7 +1394,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
       if (!sym().equals(o.sym()) || args.size() != o.args.size()) {
         return false;
       }
-      Iterator<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> a = args.iterator();
+      var a = args.iterator();
       Iterator<Term> b = o.args.iterator();
       while (a.hasNext()) {
         if (!a.next().equals2(b.next())) {

@@ -170,8 +170,8 @@ class KBtoDPTest {
 
     @Test
     void answersEqualSidesWithoutSimplifyingOrAsking() {
-      AtomicInteger simplified = new AtomicInteger();
-      Recording kb = new Recording(theory());
+      var simplified = new AtomicInteger();
+      var kb = new Recording(theory());
       var dp =
           dp(
               JAVA,
@@ -188,7 +188,7 @@ class KBtoDPTest {
 
     @Test
     void answersSidesThatSimplifyAlikeWithoutAsking() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       var dp = dp(JAVA, t -> t == Y ? Z : t, kb, true);
       assertTrue(dp.eq(Map.of(), Y, Z));
       assertTrue(kb.asked.isEmpty());
@@ -196,7 +196,7 @@ class KBtoDPTest {
 
     @Test
     void asksTheProverAboutTheSimplifiedSidesInAnEmptyContext() {
-      Recording kb = new Recording(theory(), true);
+      var kb = new Recording(theory(), true);
       var dp = dp(NO_JAVA, t -> t == Y ? app("opaque", Y) : t, kb, true);
       assertTrue(dp.eq(null, Y, Z));
       assertEquals(List.of(question(app("opaque", Y), Z)), kb.asked);
@@ -205,14 +205,14 @@ class KBtoDPTest {
 
     @Test
     void reducesTypeSortedSidesWithJavascript() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       assertTrue(dp(JAVA, kb).eq(Map.of(), app("twice", str("ab")), str("abab")));
       assertTrue(kb.asked.isEmpty());
     }
 
     @Test
     void asksAgainWithoutJavascriptWhenTheProverSaysNo() {
-      Recording kb = new Recording(theory(), false, true);
+      var kb = new Recording(theory(), false, true);
       var lhs = app("opaque", app("twice", str("ab")));
       assertTrue(dp(JAVA, kb).eq(Map.of(), lhs, Y));
       assertEquals(List.of(question(app("opaque", str("abab")), Y), question(lhs, Y)), kb.asked);
@@ -221,7 +221,7 @@ class KBtoDPTest {
     /** Entity-sorted sides are not reduced, and the second question repeats the first. */
     @Test
     void asksTheSameEntitySortedQuestionTwice() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       Term<String, String, String, String, String, String, String> e = Term.Gen("e");
       Term<String, String, String, String, String, String, String> d = Term.Gen("d");
       assertFalse(dp(JAVA, kb).eq(Map.of(), e, d));
@@ -230,7 +230,7 @@ class KBtoDPTest {
 
     @Test
     void asksOnceWithoutJavaTypes() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       var lhs = app("opaque", app("twice", str("ab")));
       assertFalse(dp(NO_JAVA, kb).eq(Map.of(), lhs, Y));
       assertEquals(List.of(question(lhs, Y)), kb.asked);
@@ -244,7 +244,7 @@ class KBtoDPTest {
     void tellsTheProverAboutConstantsItDoesNotKnow() {
       var th = theory();
       th.syms.put(obj("ab"), new Pair<>(List.of(), Chc.inLeft(STR)));
-      Recording kb = new Recording(th);
+      var kb = new Recording(th);
       assertFalse(dp(NO_JAVA, kb).eq(Map.of(), app("opaque", str("ab")), str("cd")));
       assertEquals(List.of(obj("cd")), kb.added);
       assertEquals(new Pair<>(List.of(), Chc.inLeft(STR)), th.syms.get(obj("cd")));
@@ -253,7 +253,7 @@ class KBtoDPTest {
     /** The second question finds both constants already in the theory. */
     @Test
     void tellsItOnceWhenItAsksTwice() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       var lhs = app("opaque", app("twice", str("ab")));
       assertFalse(dp(JAVA, kb).eq(Map.of(), lhs, Y));
       assertEquals(2, kb.asked.size());
@@ -262,7 +262,7 @@ class KBtoDPTest {
 
     @Test
     void tellsAProverWithoutATheoryNothing() {
-      Recording kb = new Recording(null, true);
+      var kb = new Recording(null, true);
       assertTrue(dp(NO_JAVA, kb).eq(Map.of(), str("ab"), str("cd")));
       assertTrue(kb.added.isEmpty());
     }
@@ -270,12 +270,12 @@ class KBtoDPTest {
     /** Issue 69: a term without any java constant is rejected too. */
     @Test
     void rejectsEveryEquationItMustAskAboutWhenNotAllowed() {
-      Recording kb = new Recording(theory(), true);
+      var kb = new Recording(theory(), true);
       var dp = dp(NO_JAVA, t -> t == Y ? Z : t, kb, false);
       assertTrue(dp.eq(Map.of(), Y, Y));
       assertTrue(dp.eq(Map.of(), Y, Z));
       var opaque = app("opaque", Y);
-      String m =
+      var m =
           assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), opaque, Z)).getMessage();
       assertEquals("New lhs java object: " + opaque.toStringUnambig(), m);
       assertTrue(kb.asked.isEmpty());
@@ -287,7 +287,7 @@ class KBtoDPTest {
 
     @Test
     void namesTheProverItWraps() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       assertEquals(
           "Definitional simplification and reflexivity wrapping plus java of "
               + Recording.class.getName()
@@ -297,7 +297,7 @@ class KBtoDPTest {
 
     @Test
     void checksTrivialityWhenTheProverDoes() {
-      Recording kb = new Recording(theory());
+      var kb = new Recording(theory());
       var dp = dp(NO_JAVA, kb);
       assertFalse(dp.supportsTrivialityCheck());
       kb.trivialityCheck = true;

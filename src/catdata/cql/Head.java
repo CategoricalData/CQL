@@ -95,7 +95,7 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
           "|| " + fk + " " + att + " " + gen + " " + sk + " " + obj + " " + ty);
     }
     Head h = new Head<>(x, o);
-    Head h2 = cache.get(h);
+    var h2 = cache.get(h);
     if (h2 != null) {
       return h2;
     }
@@ -129,7 +129,7 @@ public class Head<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
   @SuppressWarnings("unchecked")
   public boolean equals2(Object x) {
-    Head<Ty, En, Sym, Fk, Att, Gen, Sk> o = (Head<Ty, En, Sym, Fk, Att, Gen, Sk>) x;
+    var o = (Head<Ty, En, Sym, Fk, Att, Gen, Sk>) x;
     if (!which.equals(o.which)) {
       return false;
     }

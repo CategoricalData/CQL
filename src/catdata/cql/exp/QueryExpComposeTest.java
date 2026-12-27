@@ -63,7 +63,7 @@ class QueryExpComposeTest {
 
     @Test
     void keepsAConstantOfTheSecondQuery() throws Exception {
-      String program =
+      var program =
           """
           query Q2 = literal : S -> S { entity A -> { from a:A attributes n -> x } }
           query C = [Id ; Q2]
@@ -78,7 +78,7 @@ class QueryExpComposeTest {
 
     @Test
     void substitutesTheFirstQueryIntoTheSecond() throws Exception {
-      String program =
+      var program =
           """
           query Q1 = literal : S -> S {
             entity A -> { from a:A s:String where a.n = s attributes n -> h(s) }
@@ -90,7 +90,7 @@ class QueryExpComposeTest {
 
     @Test
     void cannotComposeWithAnAggregateInTheSecondQuery() throws Exception {
-      String program =
+      var program =
           """
           query Q2 = literal : S -> S {
             entity A -> { from a:A attributes n -> from b:A return b.n aggregate x lambda u v. u }
@@ -102,7 +102,7 @@ class QueryExpComposeTest {
 
     @Test
     void cannotComposeWithAnAggregateInTheFirstQuery() throws Exception {
-      String program =
+      var program =
           """
           query Q1 = literal : S -> S {
             entity A -> { from a:A attributes n -> from b:A return b.n aggregate x lambda u v. u }
@@ -114,7 +114,7 @@ class QueryExpComposeTest {
 
     @Test
     void rejectsQueriesThatDoNotMeet() {
-      String program = BASE + "query QT = identity T\nquery C = [Id ; QT]\n";
+      var program = BASE + "query QT = identity T\nquery C = [Id ; QT]\n";
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(
@@ -126,12 +126,12 @@ class QueryExpComposeTest {
 
     @Test
     void isTypedFromTheFirstSourceToTheSecondTarget() throws Exception {
-      String program = BASE + "query C = [Id ; Id]\n";
+      var program = BASE + "query C = [Id ; Id]\n";
       QueryExpCompose e = ExpTestHelpers.exp(program, "C");
       assertEquals(
           new Pair<>(new SchExpVar("S"), new SchExpVar("S")),
           e.type(ExpTestHelpers.typing(program)));
-      CqlEnv env = ExpTestHelpers.run(program).env;
+      var env = ExpTestHelpers.run(program).env;
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
   }

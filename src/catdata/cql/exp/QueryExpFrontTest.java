@@ -53,7 +53,7 @@ class QueryExpFrontTest {
 
     @Test
     void selectsTheRowsOfThePremise() throws Exception {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = query("front C 0");
+      var q = query("front C 0");
       assertEquals(Set.of("Front"), q.ens.keySet());
       assertEquals(Map.of("a", "A"), q.ens.get("Front").gens);
       assertTrue(q.ens.get("Front").eqs.isEmpty());
@@ -63,7 +63,7 @@ class QueryExpFrontTest {
 
     @Test
     void addsTheConclusionAtTheBack() throws Exception {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = query("back C 0");
+      var q = query("back C 0");
       assertEquals(Map.of("a", "A", "b", "B"), q.ens.get("Front").gens);
       assertEquals(1, q.ens.get("Front").eqs.size());
     }
@@ -71,7 +71,7 @@ class QueryExpFrontTest {
     /** A constant of the typeside in a where clause reaches the anomaly at the end of conv. */
     @Test
     void cannotTranslateAConstantOfTheTypeside() throws Exception {
-      String program =
+      var program =
           BASE.replace(
                   "forall a:A -> exists b:B where b.k = a.n",
                   "forall a:A where a.n = x -> where a.m = a.n")
@@ -81,13 +81,13 @@ class QueryExpFrontTest {
 
     @Test
     void rejectsAnIndexPastTheLastConstraint() throws Exception {
-      String msg = ExpTestHelpers.error(BASE + "query Q = front C 1\n");
+      var msg = ExpTestHelpers.error(BASE + "query Q = front C 1\n");
       assertTrue(msg.contains("Expected a number between zero and 0"), msg);
     }
 
     @Test
     void rejectsASchemaWithForeignKeys() throws Exception {
-      String program =
+      var program =
           BASE
               + "constraints CF = literal : F { forall a:A -> where a = a }\nquery Q = front CF 0\n";
       assertTrue(

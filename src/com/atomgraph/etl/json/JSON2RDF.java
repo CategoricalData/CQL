@@ -54,11 +54,11 @@ public class JSON2RDF
     
     public static void main(String[] args) throws IOException
     {
-        JSON2RDF json2rdf = new JSON2RDF(System.in, System.out);
+        var json2rdf = new JSON2RDF(System.in, System.out);
 
         try
         {
-            CommandLine.ParseResult parseResult = new CommandLine(json2rdf).parseArgs(args);
+            var parseResult = new CommandLine(json2rdf).parseArgs(args);
             if (!CommandLine.printHelpIfRequested(parseResult)) json2rdf.convert();
         }
         catch (CommandLine.ParameterException ex)
@@ -78,9 +78,9 @@ public class JSON2RDF
     {
         if (jsonIn.available() == 0) throw new IllegalStateException("JSON input not provided");
         
-        try (Reader reader =  new BufferedReader(new InputStreamReader(jsonIn, inputCharset)))
+        try (var reader =  new BufferedReader(new InputStreamReader(jsonIn, inputCharset)))
         {
-            StreamRDF rdfStream = StreamRDFLib.writer(new BufferedWriter(new OutputStreamWriter(rdfOut, outputCharset)));
+            var rdfStream = StreamRDFLib.writer(new BufferedWriter(new OutputStreamWriter(rdfOut, outputCharset)));
             new JsonStreamRDFWriter(reader, rdfStream, baseURI.toString()).convert();
         }
     }

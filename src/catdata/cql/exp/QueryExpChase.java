@@ -34,8 +34,8 @@ public class QueryExpChase extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    Pair<SchExp, SchExp> p = Q.type(G);
-    SchExp q = C.type(G);
+    var p = Q.type(G);
+    var q = C.type(G);
     if (!p.first.equals(q)) {
       throw new RuntimeException(
           "Source of query,\n" + p.first + "\nis not that of constraints,\n" + q + "\n");
@@ -105,7 +105,7 @@ public class QueryExpChase extends QueryExp {
           .gens()
           .forEach(
               (t, u) -> {
-                String x = "v" + i[0];
+                var x = "v" + i[0];
                 i[0]++;
                 m1.put(t, x);
                 fr.put(x, Chc.inLeft(u));
@@ -114,7 +114,7 @@ public class QueryExpChase extends QueryExp {
           .sks()
           .forEach(
               (t, u) -> {
-                String x = "v" + i[0];
+                var x = "v" + i[0];
                 i[0]++;
                 m2.put(t, x);
                 fr.put(x, Chc.inRight(u));
@@ -126,7 +126,7 @@ public class QueryExpChase extends QueryExp {
 
       for (var att : q.dst.attsFrom(b.getKey())) {
 
-        Term<String, String, Sym, Fk, Att, String, String> kkk = q.atts.get(att).l;
+        var kkk = q.atts.get(att).l;
         // kkk = Query.freeze(kkk, Collections.emptyMap(), Collections.emptySet());
         b.getValue().type(kkk);
         // Transform jjj = ret.second;
@@ -161,7 +161,7 @@ public class QueryExpChase extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpChase other = (QueryExpChase) obj;
+    var other = (QueryExpChase) obj;
     return Objects.equals(C, other.C) && Objects.equals(Q, other.Q);
   }
 

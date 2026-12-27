@@ -28,7 +28,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
   public synchronized Set<Term<Ty, Void, Sym, Void, Void, Void, Void>> hom(List<Ty> ctx, Ty ty) {
     Map<String, Chc<Ty, Void>> ret = Util.mk();
     int i = 0;
-    for (Ty t : ctx) {
+    for (var t : ctx) {
       ret.put((t.toString() + (i++)), Chc.inLeft(t));
     }
     return makeModel(ret, 64).get(ty);
@@ -58,35 +58,35 @@ public class TypeSide<Ty, Sym> implements Semantics {
   public synchronized Map<Ty, Set<Term<Ty, Void, Sym, Void, Void, Void, Void>>> makeModel(
       Map<String, Chc<Ty, Void>> ctx, int inbound) {
     Map<Ty, Set<Term<Ty, Void, Sym, Void, Void, Void, Void>>> model = Util.mk();
-    for (Ty ty : collage().tys()) {
+    for (var ty : collage().tys()) {
       model.put(ty, (new THashSet<>()));
       if (this.model != null) {
         model.get(ty).addAll(this.model.get(ty));
       }
     }
-    for (String var : ctx.keySet()) {
+    for (var var : ctx.keySet()) {
       model.get(ctx.get(var).l).add(Term.Var(var));
     }
-    for (Ty ty : js.java_tys.keySet()) {
-      for (Object o : enumerate(js.java_tys.get(ty))) {
+    for (var ty : js.java_tys.keySet()) {
+      for (var o : enumerate(js.java_tys.get(ty))) {
         model.get(ty).add(Term.Obj(o, ty));
       }
     }
 
     for (int bound = 0; bound < inbound; bound++) {
       boolean changed = false;
-      for (Sym f : syms.keySet()) {
-        List<Ty> s = syms.get(f).first;
-        Ty t = syms.get(f).second;
+      for (var f : syms.keySet()) {
+        var s = syms.get(f).first;
+        var t = syms.get(f).second;
         List<Set<Term<Ty, Void, Sym, Void, Void, Void, Void>>> l = new ArrayList<>(s.size());
-        for (Ty ty : s) {
+        for (var ty : s) {
           l.add(model.get(ty));
         }
         List<List<Term<Ty, Void, Sym, Void, Void, Void, Void>>> r = Util.prod(l);
         outer:
-        for (List<Term<Ty, Void, Sym, Void, Void, Void, Void>> args : r) {
+        for (var args : r) {
           Term<Ty, Void, Sym, Void, Void, Void, Void> cand = Term.Sym(f, args);
-          for (Term<Ty, Void, Sym, Void, Void, Void, Void> other : model.get(t)) {
+          for (var other : model.get(t)) {
             if (semantics().eq(ctx, cand, other)) {
               continue outer;
             }
@@ -155,7 +155,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
     if (!term.isTypeSide()) {
       throw new RuntimeException(term + " is not a typeside term");
     }
-    Chc<Ty, En> t =
+    var t =
         term.type(
             ctx,
             Collections.emptyMap(),
@@ -248,13 +248,13 @@ public class TypeSide<Ty, Sym> implements Semantics {
 
   private synchronized void validate(boolean checkJava) {
     // check that each sym is in tys
-    for (Sym sym : syms.keySet()) {
-      Pair<List<Ty>, Ty> ty = syms.get(sym);
+    for (var sym : syms.keySet()) {
+      var ty = syms.get(sym);
       if (!tys.contains(ty.second)) {
         throw new RuntimeException(
             "On typeside symbol " + sym + ", the return type " + ty.second + " is not declared.");
       }
-      for (Ty t : ty.first) {
+      for (var t : ty.first) {
         if (!tys.contains(t)) {
           throw new RuntimeException(
               "On typeside symbol " + sym + ", the argument type " + t + " is not declared.");
@@ -262,13 +262,10 @@ public class TypeSide<Ty, Sym> implements Semantics {
       }
       // System.out.println(sym);
     }
-    for (Triple<
-            Map<String, Ty>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>>
+    for (var
         eq : eqs) {
       // check that the context is valid for each eq
-      Set<Ty> used_tys = (new THashSet<>(eq.first.values()));
+      var used_tys = (new THashSet<>(eq.first.values()));
       used_tys.removeAll(tys);
       if (!used_tys.isEmpty()) {
         throw new RuntimeException(
@@ -291,23 +288,23 @@ public class TypeSide<Ty, Sym> implements Semantics {
                 + rhs);
       }
     }
-    for (Ty k : js.java_parsers.keySet()) {
+    for (var k : js.java_parsers.keySet()) {
       if (!js.java_tys.containsKey(k)) {
         throw new RuntimeException(
             "There is a java parser for " + k + " but it is not declared as a java type");
       }
     }
-    for (Sym sym : js.java_fns.keySet()) {
+    for (var sym : js.java_fns.keySet()) {
       if (!syms.containsKey(sym)) {
         throw new RuntimeException("The java function " + sym + " is not a declared function");
       }
     }
-    for (Ty ty : js.java_tys.keySet()) {
-      String parser = js.java_parsers.get(ty);
+    for (var ty : js.java_tys.keySet()) {
+      var parser = js.java_parsers.get(ty);
       if (parser == null) {
         throw new RuntimeException("No constant parser for " + ty);
       }
-      String clazz = js.java_tys.get(ty);
+      var clazz = js.java_tys.get(ty);
       Util.load(clazz);
     }
     if (checkJava) {
@@ -317,10 +314,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
 
   private void validateJava() {
 
-    for (Triple<
-            Map<String, Ty>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>>
+    for (var
         eq : eqs) {
       Ty lhs = type(eq.first, eq.second);
 
@@ -344,8 +338,8 @@ public class TypeSide<Ty, Sym> implements Semantics {
       assertNoJava(eq.third);
     }
 
-    for (Sym sym : syms.keySet()) {
-      Pair<List<Ty>, Ty> t = syms.get(sym);
+    for (var sym : syms.keySet()) {
+      var t = syms.get(sym);
       if (allJava(t) || noJava(t)) {
 
       } else {
@@ -359,10 +353,10 @@ public class TypeSide<Ty, Sym> implements Semantics {
   }
 
   private boolean noJava(Pair<List<Ty>, Ty> t) {
-    List<Ty> l = (new LinkedList<>(t.first));
+    var l = (new LinkedList<>(t.first));
     l.add(t.second);
 
-    for (Ty ty : l) {
+    for (var ty : l) {
       if (js.java_tys.containsKey(ty)) {
         return false;
       }
@@ -372,10 +366,10 @@ public class TypeSide<Ty, Sym> implements Semantics {
   }
 
   private boolean allJava(Pair<List<Ty>, Ty> t) {
-    List<Ty> l = (new LinkedList<>(t.first));
+    var l = (new LinkedList<>(t.first));
     l.add(t.second);
 
-    for (Ty ty : l) {
+    for (var ty : l) {
       if (!js.java_tys.containsKey(ty)) {
         return false;
       }
@@ -391,13 +385,13 @@ public class TypeSide<Ty, Sym> implements Semantics {
       assertNoJava(t.arg);
       return;
     } else if (t.sym() != null) {
-      Pair<List<Ty>, Ty> x = syms.get(t.sym());
+      var x = syms.get(t.sym());
       if (!Collections.disjoint(x.first, js.java_tys.keySet())) {
         throw new RuntimeException("In " + t + ", functions with java types are not allowed ");
       } else if (js.java_tys.keySet().contains(x.second)) {
         throw new RuntimeException("In " + t + ", functions with java types are not allowed");
       }
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : t.args) {
+      for (var arg : t.args) {
         assertNoJava(arg);
       }
       return;
@@ -414,7 +408,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
               Term<Ty, Void, Sym, Void, Void, Void, Void>,
               Term<Ty, Void, Sym, Void, Void, Void, Void>>
           eq) {
-    String pre = eq.first.isEmpty() ? "" : "forall ";
+    var pre = eq.first.isEmpty() ? "" : "forall ";
     return pre + eq.first + ". " + eq.second + " = " + eq.third;
   }
 
@@ -518,7 +512,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
             };
 
         int j = 0;
-        for (@SuppressWarnings("unused") Eq<Ty, En, Sym, Fk, Att, Gen, Sk> i : ret) {
+        for (@SuppressWarnings("unused") var i : ret) {
           j++;
         }
         if (j != ret.size()) {
@@ -586,10 +580,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
     List<Sym> syms0 = Util.alphabetical(syms.keySet());
 
     List<String> eqs1 = new LinkedList<>();
-    for (Triple<
-            Map<String, Ty>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>>
+    for (var
         x : eqs) {
       if (x.first.isEmpty()) {
         eqs1.add(x.second + " = " + x.third);
@@ -608,8 +599,8 @@ public class TypeSide<Ty, Sym> implements Semantics {
     if (!syms0.isEmpty()) {
       toString += "\nfunctions";
       List<String> temp = new LinkedList<>();
-      for (Sym sym : syms0) {
-        Pair<List<Ty>, Ty> t = syms.get(sym);
+      for (var sym : syms0) {
+        var t = syms.get(sym);
         temp.add(sym + " : " + Util.sep(t.first, ", ") + " -> " + t.second);
       }
       toString += "\n\t" + Util.sep(temp, "\n\t");
@@ -647,7 +638,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
   }
 
   public boolean hasImplicitJavaEqs() {
-    for (Sym x : js.java_fns.keySet()) {
+    for (var x : js.java_fns.keySet()) {
       if (!syms.get(x).first.isEmpty()) {
         return true;
       }
@@ -656,16 +647,16 @@ public class TypeSide<Ty, Sym> implements Semantics {
   }
 
   public String toCheckerTpTp() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     if (!js.java_tys.isEmpty()) {
       Util.anomaly();
     }
-    for (Ty ty : tys) {
+    for (var ty : tys) {
       sb.append("tff(" + ty + "_type, type, " + ty + ": $tType).\n");
     }
-    for (Entry<Sym, Pair<List<Ty>, Ty>> o : syms.entrySet()) {
-      String b = o.getValue().second.toString();
-      String a = Util.sep(o.getValue().first, "*");
+    for (var o : syms.entrySet()) {
+      var b = o.getValue().second.toString();
+      var a = Util.sep(o.getValue().first, "*");
       if (o.getValue().first.isEmpty()) {
         sb.append("tff(" + o.getKey() + "_type, type, " + o.getKey() + ": " + b + ").\n");
       } else if (o.getValue().first.size() == 1) {
@@ -677,10 +668,7 @@ public class TypeSide<Ty, Sym> implements Semantics {
       }
     }
     int i = 0;
-    for (Triple<
-            Map<String, Ty>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>,
-            Term<Ty, Void, Sym, Void, Void, Void, Void>>
+    for (var
         eq : eqs) {
       if (!eq.first.isEmpty()) {
         Util.anomaly();

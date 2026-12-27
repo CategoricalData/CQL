@@ -29,7 +29,7 @@ public class Row<En2, X, T> {
     if (map != null) {
       return map;
     }
-    Row<En2, X, T> r = this;
+    var r = this;
     map = new THashMap<>();
     for (; ; ) {
       if (r.tail == null) {
@@ -76,8 +76,8 @@ public class Row<En2, X, T> {
   public static <X, En2, T> Row<En2, X, T> mkRow(
       List<String> order, Map<String, X> ctx, En2 en2, Map<String, T> ctx2, Map<String, T> ctx3) {
     Row<En2, X, T> r = new Row<>(en2);
-    for (String v : order) {
-      T t1 = ctx2.get(v);
+    for (var v : order) {
+      var t1 = ctx2.get(v);
       if (t1 == null) {
         t1 = ctx3.get(v);
       }

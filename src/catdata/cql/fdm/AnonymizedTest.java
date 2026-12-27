@@ -117,7 +117,7 @@ class AnonymizedTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
         String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.defs.insts.get("I");
@@ -155,7 +155,7 @@ class AnonymizedTest {
       var inst = instance(MIXED);
       var anon = new Anonymized<>(inst);
       var alg = anon.algebra();
-      Object k = value(anon, "k", "a1");
+      var k = value(anon, "k", "a1");
       assertInstanceOf(Integer.class, k);
       assertNotEquals(5, k);
       assertEquals(1.5, value(anon, "r", "a1"));
@@ -173,7 +173,7 @@ class AnonymizedTest {
       Term<String, String, Sym, Fk, Att, String, String> a1 = Term.Gen("a1");
       Term<String, String, Sym, Fk, Att, String, String> k = Term.Att(Att.Att("A", "k"), a1);
       assertTrue(dp.eq(null, k, Term.Obj(value(anon, "k", "a1"), "Int")));
-      Fk f = Fk.Fk("A", "f");
+      var f = Fk.Fk("A", "f");
       assertTrue(dp.eq(null, Term.Fk(f, a1), Term.Fk(f, Term.Gen("a2"))));
       RuntimeException e =
           assertThrows(
@@ -186,10 +186,10 @@ class AnonymizedTest {
     void delegatesTheRowsAndNamesOfTheAlgebra() throws Exception {
       var inst = instance(MIXED);
       var alg = new Anonymized<>(inst).algebra();
-      Object a1 = alg.gen("a1");
+      var a1 = alg.gen("a1");
       assertEquals(inst.schema(), alg.schema());
       assertEquals(alg.gen("b"), alg.fk(Fk.Fk("A", "f"), a1));
-      for (Object y : alg.talg().sks.keySet()) {
+      for (var y : alg.talg().sks.keySet()) {
         assertEquals(inst.algebra().printY("T", y), alg.printY("T", y));
         assertEquals(inst.algebra().reprT_prot(y), alg.reprT_prot(y));
       }
@@ -198,8 +198,8 @@ class AnonymizedTest {
     @Test
     void renamesEachStringAndIntegerConsistently() throws Exception {
       var anon = new Anonymized<>(instance(SQL));
-      Object a = value(anon, "n", "a");
-      Object b = value(anon, "n", "b");
+      var a = value(anon, "n", "a");
+      var b = value(anon, "n", "b");
       assertEquals(a, value(anon, "n", "c"));
       assertNotEquals(a, b);
       assertTrue(((Optional<?>) a).get().toString().startsWith("Str"), a.toString());
@@ -215,7 +215,7 @@ class AnonymizedTest {
       var inst = instance(SQL);
       var anon = new Anonymized<>(inst);
       var alg = anon.algebra();
-      Object a = alg.gen("a");
+      var a = alg.gen("a");
       assertEquals(inst.algebra().repr("A", a), alg.repr("A", a));
       assertEquals(inst.algebra().printX("A", a), alg.printX("A", a));
       assertEquals(inst.algebra().toStringProver(), alg.toStringProver());
@@ -232,7 +232,7 @@ class AnonymizedTest {
       var anon = new Anonymized<>(instance(STRINGS));
       Term<String, String, Sym, Fk, Att, String, String> n =
           Term.Att(Att.Att("A", "n"), Term.Gen("a"));
-      Object renamed = value(anon, "n", "a");
+      var renamed = value(anon, "n", "a");
       assertNotEquals("hello", renamed);
       assertTrue(anon.dp().eq(null, n, Term.Obj(renamed, "String")));
     }

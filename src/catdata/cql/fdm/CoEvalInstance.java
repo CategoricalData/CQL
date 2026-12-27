@@ -83,20 +83,20 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
             Util.map(
                 J.algebra().talg().sks,
                 (k, v) -> new Pair<>(Chc.<Triple<String, X, En2>, Y>inRight(k), v)));
-    for (En2 t : J.schema().ens) {
-      for (X j : J.algebra().en(t)) {
-        for (String v : Q.ens.get(t).gens.keySet()) {
-          En1 s = Q.ens.get(t).gens.get(v);
+    for (var t : J.schema().ens) {
+      for (var j : J.algebra().en(t)) {
+        for (var v : Q.ens.get(t).gens.keySet()) {
+          var s = Q.ens.get(t).gens.get(v);
           col.gens().put(new Triple<>(v, j, t), s);
         }
-        for (String v : Q.ens.get(t).sks.keySet()) {
-          Ty s = Q.ens.get(t).sks.get(v);
+        for (var v : Q.ens.get(t).sks.keySet()) {
+          var s = Q.ens.get(t).sks.get(v);
           col.sks().put(Chc.inLeft(new Triple<>(v, j, t)), s);
         }
       }
     }
     // System.out.println("zzzz2 " + col);
-    for (Pair<Term<Ty, Void, Sym, Void, Void, Void, Y>, Term<Ty, Void, Sym, Void, Void, Void, Y>>
+    for (var
         eq : J.algebra().talg().allEqs()) {
       Eq a =
           new Eq<>(
@@ -111,13 +111,11 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
       // Term.upTalg(eq.second.mapGenSk(Util.voidFn(), Chc::inRight))));
     }
     // col.validate();
-    for (En2 t : J.schema().ens) {
+    for (var t : J.schema().ens) {
       // col.validate();
       // System.out.println(t + "yyyy " + col);
-      for (X j : J.algebra().en(t)) {
-        for (Pair<
-                Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-                Term<Ty, En1, Sym, Fk1, Att1, String, String>>
+      for (var j : J.algebra().en(t)) {
+        for (var
             eq : Q.ens.get(t).eqs) {
           // System.out.println("frozen instance equation " + eq);
           Eq a =
@@ -134,23 +132,10 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
         // System.out.println("zzzz4 " + col);
         // col.validate();
 
-        for (Fk2 fk : J.schema().fksFrom(t)) {
-          Transform<
-                  Ty,
-                  En1,
-                  Sym,
-                  Fk1,
-                  Att1,
-                  String,
-                  String,
-                  String,
-                  String,
-                  ID,
-                  Chc<String, Pair<ID, Att1>>,
-                  ID,
-                  Chc<String, Pair<ID, Att1>>>
+        for (var fk : J.schema().fksFrom(t)) {
+          var
               fk0 = Q.fks.get(fk);
-          En2 tt = J.schema().fks.get(fk).second;
+          var tt = J.schema().fks.get(fk).second;
           // System.out.println("zzzz0 " + col);
           fk0.src()
               .gens()
@@ -225,9 +210,9 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
                     }
                   });
         }
-        for (Att2 att : J.schema().attsFrom(t)) {
+        for (var att : J.schema().attsFrom(t)) {
 
-          Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>> att1 =
+          var att1 =
               Q.atts.get(att);
           if (!att1.left) {
             throw new RuntimeException("Cannot co-eval with aggregation");
@@ -273,24 +258,7 @@ public class CoEvalInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X,
                 + "]";
 
     // col.validate();
-    Collection<
-            Pair<
-                Term<
-                    Ty,
-                    En1,
-                    Sym,
-                    Fk1,
-                    Att1,
-                    Triple<String, X, En2>,
-                    Chc<Triple<String, X, En2>, Y>>,
-                Term<
-                    Ty,
-                    En1,
-                    Sym,
-                    Fk1,
-                    Att1,
-                    Triple<String, X, En2>,
-                    Chc<Triple<String, X, En2>, Y>>>>
+    var
         z = col.eqsAsPairs();
     // System.out.println("zzzz " + col);
     // z.removeAll(J.schema().typeSide.collage().eqsAsPairs());

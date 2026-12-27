@@ -54,7 +54,7 @@ public class CommentExp extends Exp<Comment> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    CommentExp other = (CommentExp) obj;
+    var other = (CommentExp) obj;
     if (isM != other.isM) return false;
     if (s == null) {
       if (other.s != null) return false;

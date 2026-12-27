@@ -46,9 +46,9 @@ class PragmaExpToJdbcQueryTest {
   }
 
   private static int rows(String url, String view) throws Exception {
-    try (Connection c = DriverManager.getConnection(url);
-        Statement s = c.createStatement();
-        ResultSet r = s.executeQuery("SELECT COUNT(*) FROM \"" + view + "\"")) {
+    try (var c = DriverManager.getConnection(url);
+        var s = c.createStatement();
+        var r = s.executeQuery("SELECT COUNT(*) FROM \"" + view + "\"")) {
       r.next();
       return r.getInt(1);
     }
@@ -65,8 +65,8 @@ class PragmaExpToJdbcQueryTest {
 
     @Test
     void createsAViewPerTargetEntity() throws Exception {
-      String url = database();
-      String program =
+      var url = database();
+      var program =
           SCHEMA + "command E = export_jdbc_query Q \"" + url + "\" \"src_\" \"dst_\"\n";
       Pragma p = ExpTestHelpers.eval(program, "E", Kind.PRAGMA);
       assertTrue(p.toString().startsWith("export_jdbc_query "), p.toString());
@@ -76,8 +76,8 @@ class PragmaExpToJdbcQueryTest {
 
     @Test
     void readsAnEmptyUrlFromTheDefault() throws Exception {
-      String url = database();
-      String program =
+      var url = database();
+      var program =
           "options jdbc_default_string = \""
               + url
               + "\"\n"
@@ -89,7 +89,7 @@ class PragmaExpToJdbcQueryTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(SCHEMA).env;
+      var env = ExpTestHelpers.run(SCHEMA).env;
       assertThrows(IgnoreException.class, () -> exp.eval0(env, true));
     }
   }

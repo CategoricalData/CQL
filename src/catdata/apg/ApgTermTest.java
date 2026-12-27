@@ -103,7 +103,7 @@ class ApgTermTest {
       ApgTy<String> ty = ApgTy.ApgTyB("Bool");
       ApgTerm<String, String> inner = ApgTerm.ApgTermV(true, "Bool");
       ApgTerm<String, String> t = ApgTerm.ApgTermInj("left", inner, ty);
-      String s = t.toString();
+      var s = t.toString();
       assertTrue(s.contains("<"));
       assertTrue(s.contains(">"));
     }
@@ -130,7 +130,7 @@ class ApgTermTest {
     void substReplacesMatchingVar() {
       ApgTerm<String, String> varTerm = ApgTerm.ApgTermVar("x");
       ApgTerm<String, String> replacement = ApgTerm.ApgTermV(99, "Int");
-      ApgTerm<String, String> result = varTerm.subst("x", replacement);
+      var result = varTerm.subst("x", replacement);
       assertSame(replacement, result);
     }
 
@@ -138,21 +138,21 @@ class ApgTermTest {
     void substPreservesNonMatchingVar() {
       ApgTerm<String, String> varTerm = ApgTerm.ApgTermVar("y");
       ApgTerm<String, String> replacement = ApgTerm.ApgTermV(99, "Int");
-      ApgTerm<String, String> result = varTerm.subst("x", replacement);
+      var result = varTerm.subst("x", replacement);
       assertEquals("y", result.var);
     }
 
     @Test
     void renameChangesMatchingVar() {
       ApgTerm<String, String> varTerm = ApgTerm.ApgTermVar("x");
-      ApgTerm<String, String> result = varTerm.rename("x", "z");
+      var result = varTerm.rename("x", "z");
       assertEquals("z", result.var);
     }
 
     @Test
     void renamePreservesNonMatchingVar() {
       ApgTerm<String, String> varTerm = ApgTerm.ApgTermVar("y");
-      ApgTerm<String, String> result = varTerm.rename("x", "z");
+      var result = varTerm.rename("x", "z");
       assertSame(varTerm, result);
     }
   }
@@ -329,9 +329,9 @@ class ApgTermTest {
 
     @Test
     void bindsTheSubstitutedVariableAndFreesTheBinder() {
-      ApgTerm<String, String> r =
+      var r =
           caseOf("capture-x", body()).subst("capture-v", ApgTerm.ApgTermE("e"));
-      Pair<String, ApgTerm<String, String>> branch = r.cases.get("l");
+      var branch = r.cases.get("l");
       assertTrue(branch.first.startsWith("_gensym_"), branch.first);
       ApgTerm<String, String> z = ApgTerm.ApgTermVar(branch.first);
       assertSame(z, branch.second.fields.get("p").a);
@@ -344,9 +344,9 @@ class ApgTermTest {
 
     @Test
     void leavesABranchAloneThatBindsOrDoesNotMentionTheVariable() {
-      ApgTerm<String, String> shadow = caseOf("capture-v", body());
+      var shadow = caseOf("capture-v", body());
       assertSame(shadow, shadow.subst("capture-v", ApgTerm.ApgTermE("e")));
-      ApgTerm<String, String> other = caseOf("capture-x", ApgTerm.ApgTermVar("capture-x"));
+      var other = caseOf("capture-x", ApgTerm.ApgTermVar("capture-x"));
       assertSame(other, other.subst("capture-v", ApgTerm.ApgTermE("e")));
     }
   }

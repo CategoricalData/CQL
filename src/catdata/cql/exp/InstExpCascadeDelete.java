@@ -37,8 +37,8 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
 
   @Override
   public SchExp type(CqlTyping G) {
-    SchExp x = I.type(G);
-    TyExp xx = sch.type(G);
+    var x = I.type(G);
+    var xx = sch.type(G);
     if (!xx.equals(x.type(G))) {
       throw new RuntimeException("Typeside mismatch on cascade delete.");
     }
@@ -60,8 +60,8 @@ public class InstExpCascadeDelete<Gen, Sk, X, Y> extends InstExp<X, Y, X, Y> {
 
   @Override
   public Instance<String, String, Sym, Fk, Att, X, Y, X, Y> eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> sch0 = sch.eval(env, isC);
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
+    var sch0 = sch.eval(env, isC);
+    var i = I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }

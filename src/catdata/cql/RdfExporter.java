@@ -29,7 +29,7 @@ public class RdfExporter {
       Term<String, Void, Sym, Void, Void, Void, Y> term) {
     try {
       if (term.obj() != null) {
-        Object ooo = term.obj();
+        var ooo = term.obj();
         if (term.obj() instanceof Optional) {
           Optional<?> oo1 = (Optional) ooo;
           if (printer.containsKey(term.ty())) {
@@ -85,10 +85,10 @@ public class RdfExporter {
 
   public static <X, Y> Model xmlExportRdf(
       Instance<String, String, Sym, Fk, Att, String, String, X, Y> i) {
-    Model ret = ModelFactory.createDefaultModel();
-    Att s = Att.Att(("R"), "subject");
-    Att p = Att.Att(("R"), "predicate");
-    Att o = Att.Att(("R"), "object");
+    var ret = ModelFactory.createDefaultModel();
+    var s = Att.Att(("R"), "subject");
+    var p = Att.Att(("R"), "predicate");
+    var o = Att.Att(("R"), "object");
 
     if (!i.schema().ens.contains(("R"))
         || !i.schema().atts.containsKey(s)
@@ -98,10 +98,10 @@ public class RdfExporter {
     }
 
     Map<Y, Resource> blanks = new THashMap<>(i.algebra().talg().sks.size() * 2);
-    for (Y y : i.algebra().talg().sks.keySet()) {
+    for (var y : i.algebra().talg().sks.keySet()) {
       blanks.put(y, ResourceFactory.createResource());
     }
-    for (X x : i.algebra().en(("R"))) {
+    for (var x : i.algebra().en(("R"))) {
       Resource sX = skToNode(i.algebra().att(s, x), blanks);
       Property pX = skToNode0(i.algebra().att(p, x));
       RDFNode oX = skToNode1(i.algebra().att(o, x), blanks);
@@ -116,13 +116,13 @@ public class RdfExporter {
       int start,
       Map<String, Function<Object, String>> printer,
       Map<String, String> tym) {
-    Model ret = xmlExport1(i.schema(), tym);
+    var ret = xmlExport1(i.schema(), tym);
 
     Map<String, Map<X, Resource>> map = new THashMap<>();
-    for (String en : i.schema().ens) {
+    for (var en : i.schema().ens) {
       Map<X, Resource> m = new THashMap<>(i.algebra().size(en) * 2);
       int ii = 0;
-      for (X x : i.algebra().en(en)) {
+      for (var x : i.algebra().en(en)) {
         //	var r = ResourceFactory.createResource();
         var r = ResourceFactory.createResource("cql://entity/" + en + "/" + ii); 
         var p = ResourceFactory.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
@@ -133,10 +133,10 @@ public class RdfExporter {
       }
       map.put(en, m);
     }
-    for (String en : i.schema().ens) {
-      Map<X, Resource> m = map.get(en);
-      for (Att att : i.schema().attsFrom(en)) {
-        for (X x : i.algebra().en(en)) {
+    for (var en : i.schema().ens) {
+      var m = map.get(en);
+      for (var att : i.schema().attsFrom(en)) {
+        for (var x : i.algebra().en(en)) {
           var r = m.get(x);
           String str = valueConvert(printer, i.algebra().att(att, x));
           if (str == null) {
@@ -148,9 +148,9 @@ public class RdfExporter {
           m.put(x, r);
         }
       }
-      for (Fk fk : i.schema().fksFrom(en)) {
-        Map<X, Resource> n = map.get(i.schema().fks.get(fk).second);
-        for (X x : i.algebra().en(en)) {
+      for (var fk : i.schema().fksFrom(en)) {
+        var n = map.get(i.schema().fks.get(fk).second);
+        for (var x : i.algebra().en(en)) {
           var r = m.get(x);
           var p = ResourceFactory.createProperty("cql://foreign_key/" + fk.en + "/" + fk);
           var o = n.get(i.algebra().fk(fk, x));
@@ -164,16 +164,16 @@ public class RdfExporter {
   }
 
   public static Model xmlExport1(Schema<String, String, Sym, Fk, Att> s, Map<String, String> m) {
-    Model ret = ModelFactory.createDefaultModel();
+    var ret = ModelFactory.createDefaultModel();
 
-    for (String en : s.ens) {
+    for (var en : s.ens) {
       var r = ResourceFactory.createResource("cql://entity/" + en);
       var p = ResourceFactory.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
       var o = ResourceFactory.createResource("http://www.w3.org/2000/01/rdf-schema#Class");
 
       ret.add(r, p, o);
 
-      for (Att a : s.attsFrom(en)) {
+      for (var a : s.attsFrom(en)) {
         r = ResourceFactory.createResource("cql://attribute/" + a.en + "/" + a.str);
         p = ResourceFactory.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
         o = ResourceFactory.createResource("http://www.w3.org/1999/02/22-rdf-syntax-ns#Property");
@@ -187,7 +187,7 @@ public class RdfExporter {
         o = ResourceFactory.createResource(typeConvert(s.atts.get(a).second, m));
         ret.add(r, p, o);
       }
-      for (Fk a : s.fksFrom(en)) {
+      for (var a : s.fksFrom(en)) {
         r = ResourceFactory.createResource("cql://foreign_key/" + a.en + "/" + a.str);
         p = ResourceFactory.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
         o = ResourceFactory.createResource("http://www.w3.org/1999/02/22-rdf-syntax-ns#Property");

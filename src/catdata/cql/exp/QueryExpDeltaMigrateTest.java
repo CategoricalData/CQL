@@ -76,7 +76,7 @@ class QueryExpDeltaMigrateTest {
 
     @Test
     void doesNotSupportTargetForeignKeys() throws Exception {
-      String program =
+      var program =
           PROGRAM
               .replace(
                   "schema T = literal : Ty { entities B attributes m : B -> String }",
@@ -89,7 +89,7 @@ class QueryExpDeltaMigrateTest {
 
     @Test
     void rejectsAMappingIntoAnotherSchema() {
-      String program =
+      var program =
           PROGRAM.replace(
               "query DQ = delta F Q", "query Q2 = literal : T -> T { }\nquery DQ = delta F Q2");
       LineException e = assertThrows(LineException.class, () -> ExpTestHelpers.run(program));
@@ -103,7 +103,7 @@ class QueryExpDeltaMigrateTest {
     void turnsAMappingIntoAQuery() throws Exception {
       Mapping<String, String, Sym, Fk, Att, String, Fk, Att> f =
           ExpTestHelpers.eval(PROGRAM, "F", Kind.MAPPING);
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q =
+      var q =
           QueryExpDeltaMigrate.extracted(new CqlOptions(Map.of(), CqlOptions.initialOptions), f);
       assertEquals(Set.of("A1", "A2"), q.dst.ens);
       assertEquals(Set.of("A"), Set.copyOf(q.ens.get("A1").gens.values()));
@@ -118,7 +118,7 @@ class QueryExpDeltaMigrateTest {
 
     @Test
     void isTypedFromTheSourceOfTheMappingToTheTargetOfTheQuery() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new SchExp.SchExpVar("S2"), new SchExp.SchExpVar("T")), exp.type(g));
     }
 

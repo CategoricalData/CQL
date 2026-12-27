@@ -38,7 +38,7 @@ public class QueryExpFromEds extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpFromEds other = (QueryExpFromEds) obj;
+    var other = (QueryExpFromEds) obj;
     if (n != other.n) return false;
     if (eds == null) {
       if (other.eds != null) return false;
@@ -53,14 +53,14 @@ public class QueryExpFromEds extends QueryExp {
 
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
-    SchExp x = eds.type(G);
-    TyExp t = new TyExpSch(x);
+    var x = eds.type(G);
+    var t = new TyExpSch(x);
     List<String> e = new ArrayList<>(2);
     e.add(ED.FRONT);
     e.add(ED.BACK);
     List<Pair<String, Pair<String, String>>> f =
         Collections.singletonList(new Pair<>(ED.UNIT.str, new Pair<>(ED.BACK, ED.FRONT)));
-    SchExpRaw z =
+    var z =
         new SchExpRaw(
             t,
             Collections.emptyList(),
@@ -95,7 +95,7 @@ public class QueryExpFromEds extends QueryExp {
 
   @Override
   protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Constraints c = eds.eval(env, isC);
+    var c = eds.eval(env, isC);
     if (n >= c.eds.size()) {
       throw new RuntimeException("Not enough EDS: " + c.eds.size());
     }

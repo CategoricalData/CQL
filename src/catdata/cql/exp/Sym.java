@@ -13,12 +13,12 @@ public class Sym {
       new THashMap<>(1024 * 54, 1);
 
   public static synchronized Sym Sym(String str, Pair<List<String>, String> ty) {
-    Map<Pair<List<String>, String>, Sym> m = cache.get(str);
+    var m = cache.get(str);
     if (m == null) {
       m = new THashMap<>(16, 1);
       cache.put(str, m);
     }
-    Sym sym = m.get(ty);
+    var sym = m.get(ty);
     if (sym != null) {
       return sym;
     }

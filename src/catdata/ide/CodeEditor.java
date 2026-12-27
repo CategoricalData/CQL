@@ -94,7 +94,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     implements SearchListener {
 
   public String getClickedWord() {
-    String content = topArea.getText();
+    var content = topArea.getText();
     int caretPosition = topArea.getCaretPosition();
     try {
       if (content.isEmpty()) {
@@ -127,7 +127,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   }
 
   public void showGotoDialog2() {
-    String selected = getClickedWord().trim();
+    var selected = getClickedWord().trim();
     // synchronized (parsed_prog_lock) {
     if (parsed_prog != null) {
       int line = parsed_prog.getLine(selected);
@@ -143,32 +143,32 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   
 
   public void showGotoDialog() {
-    JPanel panel = new JPanel(new BorderLayout());
+    var panel = new JPanel(new BorderLayout());
 
-    JList<String> list = GuiUtil.makeList();
+    var list = GuiUtil.makeList();
 
-    DefaultListModel<String> model = foo();
+    var model = foo();
 
     list.setModel(model);
 
-    JTextField field = new JTextField();
+    var field = new JTextField();
 
     // field.setBorder(BorderFactory.createTitledBorder("Goto definition:"));
 
     panel.add(field, BorderLayout.NORTH);
     panel.add(new JScrollPane(list), BorderLayout.CENTER);
 
-    JDialog dialog = new JDialog((Dialog) null, "Goto Definition:", true);
+    var dialog = new JDialog((Dialog) null, "Goto Definition:", true);
 
-    JPanel bot = new JPanel(new GridLayout(1, 4));
-    JButton ok = new JButton("Goto");
-    JButton cancel = new JButton("Cancel");
+    var bot = new JPanel(new GridLayout(1, 4));
+    var ok = new JButton("Goto");
+    var cancel = new JButton("Cancel");
     bot.add(new JLabel(""));
     bot.add(new JLabel(""));
     bot.add(ok);
     bot.add(cancel);
 
-    Boolean[] canceled = new Boolean[1];
+    var canceled = new Boolean[1];
     canceled[0] = false;
     cancel.addActionListener(
         x -> {
@@ -200,7 +200,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
           public void keyPressed(KeyEvent e) {
             SwingUtilities.invokeLater(
                 () -> {
-                  DefaultListModel<String> model = foo();
+                  var model = foo();
                   list.setModel(model);
                 });
           }
@@ -233,7 +233,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
       return;
     }
 
-    String selected = list.getSelectedValue();
+    var selected = list.getSelectedValue();
     if (selected == null) {
       if (list.getModel().getSize() == 1) {
         selected = list.getModel().getElementAt(0);
@@ -279,7 +279,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     replaceDialog = new ReplaceDialog((Dialog) null, this);
 
     // This ties the properties of the two dialogs together (match case,
-    SearchContext context = findDialog.getSearchContext();
+    var context = findDialog.getSearchContext();
     replaceDialog.setSearchContext(context);
 
     tweak(findDialog); // indDialog.get
@@ -295,8 +295,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
             escListener,
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW);
-    KeyStroke ctrlW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK);
-    KeyStroke commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_DOWN_MASK);
+    var ctrlW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK);
+    var commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_DOWN_MASK);
     frame
         .getRootPane()
         .registerKeyboardAction(escListener, ctrlW, JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -359,10 +359,10 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
       w = w.substring(0, 2048);
       truncated = true;
     }
-    String lines[] = w.split("\\r?\\n");
-    StringBuffer sb = new StringBuffer();
+    var lines = w.split("\\r?\\n");
+    var sb = new StringBuffer();
     int i = 0;
-    for (String line : lines) {
+    for (var line : lines) {
       if (i++ == 40) {
         truncated = true;
         break;
@@ -386,7 +386,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
     @Override
     public String getToolTipText(List<ParserNotice> notices) {
-      StringBuilder sb = new StringBuilder("<html>");
+      var sb = new StringBuilder("<html>");
       if (notices.size() > 1) {
         sb.append("Error 1 of ");
         sb.append(Integer.toString(notices.size()));
@@ -407,7 +407,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     history.add(0);
     // last_keystroke = System.currentTimeMillis();
     // respArea.setWordWrap(true);
-    AbstractTokenMakerFactory atmf =
+    var atmf =
         (AbstractTokenMakerFactory) TokenMakerFactory.getDefaultInstance();
 
     atmf.putMapping(getATMFlhs(), getATMFrhs());
@@ -439,7 +439,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     setCaretPos(0);
     topArea.setAutoscrolls(true);
 
-    InputMap inputMap = topArea.getInputMap();
+    var inputMap = topArea.getInputMap();
 
     KeyStroke key2;
     key2 =
@@ -448,7 +448,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
             : KeyStroke.getKeyStroke(KeyEvent.VK_A, Event.CTRL_MASK);
     inputMap.put(key2, DefaultEditorKit.beginLineAction);
 
-    KeyStroke key = KeyStroke.getKeyStroke(KeyEvent.VK_E, Event.META_MASK);
+    var key = KeyStroke.getKeyStroke(KeyEvent.VK_E, Event.META_MASK);
     key2 = KeyStroke.getKeyStroke(KeyEvent.VK_E, Event.CTRL_MASK);
 
     inputMap.put(key, DefaultEditorKit.endLineAction);
@@ -560,19 +560,19 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
     doTemplates();
 
-    JMenuItem rtf = new JMenuItem("Copy as RTF");
+    var rtf = new JMenuItem("Copy as RTF");
     rtf.addActionListener(x -> topArea.copyAsStyledText());
     topArea.getPopupMenu().add(rtf, 0);
 
-    JMenuItem foldall = new JMenuItem("Fold All");
+    var foldall = new JMenuItem("Fold All");
     foldall.addActionListener(x -> foldAll(true));
     topArea.getPopupMenu().add(foldall, 0);
 
-    JMenuItem unfoldall = new JMenuItem("UnFold All");
+    var unfoldall = new JMenuItem("UnFold All");
     unfoldall.addActionListener(x -> foldAll(false));
     topArea.getPopupMenu().add(unfoldall, 0);
 
-    JMenuItem gotox = new JMenuItem("Goto Definition");
+    var gotox = new JMenuItem("Goto Definition");
     gotox.addActionListener(x -> showGotoDialog2());
     topArea.getPopupMenu().add(gotox, 0);
 
@@ -591,8 +591,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     jsp = new JScrollPane(getComp());
     jsp.setBorder(BorderFactory.createEmptyBorder());
 
-    JPanel q = new JPanel(new GridBagLayout());
-    GridBagConstraints gbc = new GridBagConstraints();
+    var q = new JPanel(new GridBagLayout());
+    var gbc = new GridBagConstraints();
     gbc.anchor = GridBagConstraints.WEST;
     gbc.fill = GridBagConstraints.HORIZONTAL;
     gbc.weightx = 1;
@@ -600,7 +600,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     gbc.weightx = 0;
     gbc.anchor = GridBagConstraints.CENTER;
     q.add(oLabel, gbc);
-    JCheckBox alphaBox = new JCheckBox("Sort");
+    var alphaBox = new JCheckBox("Sort");
     alphaBox.addActionListener(
         x -> outline_alphabetical(alphaBox.isSelected()));
     alphaBox.setHorizontalTextPosition(SwingConstants.LEFT);
@@ -642,7 +642,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     JSplitPane xx1 = new Split(.8, JSplitPane.VERTICAL_SPLIT);
     xx1.setDividerSize(6);
     xx1.setResizeWeight(.8);
-    JPanel cp = new JPanel(new BorderLayout());
+    var cp = new JPanel(new BorderLayout());
     cp.add(sp);
     cp.add(errorStrip, BorderLayout.LINE_END);
     cp.setBorder(BorderFactory.createEtchedBorder());
@@ -652,7 +652,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     JComponent newtop = xx1;
 
     if (enable_outline) {
-      JSplitPane xx2 = new Split(.33, JSplitPane.HORIZONTAL_SPLIT);
+      var xx2 = new Split(.33, JSplitPane.HORIZONTAL_SPLIT);
       xx2.setDividerSize(6);
       if (outline_on_left) {
         xx2.setResizeWeight(.33);
@@ -677,7 +677,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   // public final JComponent outline;
 
   private void situateNotElongated() {
-    JPanel cp = new JPanel(new BorderLayout());
+    var cp = new JPanel(new BorderLayout());
     cp.add(sp);
     cp.add(errorStrip, BorderLayout.LINE_END);
     cp.setBorder(BorderFactory.createEtchedBorder());
@@ -685,7 +685,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     JComponent newtop = cp;
 
     if (enable_outline) {
-      JSplitPane xx2 = new Split(.8, JSplitPane.HORIZONTAL_SPLIT);
+      var xx2 = new Split(.8, JSplitPane.HORIZONTAL_SPLIT);
       xx2.setDividerSize(6);
 
       if (outline_on_left) {
@@ -720,7 +720,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
         () -> {
           int i = topArea.getFoldManager().getFoldCount();
           for (int j = 0; j < i; j++) {
-            Fold fold = topArea.getFoldManager().getFold(j);
+            var fold = topArea.getFoldManager().getFold(j);
             fold.setCollapsed(b);
           }
           topArea.revalidate();
@@ -737,10 +737,10 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     if (size < 1) {
       return;
     }
-    Font font = new Font(topArea.getFont().getFontName(), topArea.getFont().getStyle(), size);
+    var font = new Font(topArea.getFont().getFontName(), topArea.getFont().getStyle(), size);
     topArea.setFont(font);
 
-    Font font2 =
+    var font2 =
         new Font(
             respArea2.area.getFont().getFontName(), respArea2.area.getFont().getStyle(), size + 1);
     respArea2.area.setFont(font2);
@@ -753,7 +753,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     if (replaceDialog.isVisible()) {
       replaceDialog.setVisible(false);
     }
-    GoToDialog dialog = new GoToDialog((Frame) null);
+    var dialog = new GoToDialog((Frame) null);
     dialog.setMaxLineNumberAllowed(topArea.getLineCount());
     dialog.setVisible(true);
     int line = dialog.getLineNumber();
@@ -779,7 +779,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     if (abortBecauseDirty()) {
       return;
     }
-    String program = e.getText();
+    var program = e.getText();
     topArea.setText(program);
     for (int i = 0; i < topArea.getParserCount(); i++) {
       topArea.forceReparsing(i);
@@ -799,15 +799,15 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     if (started) {
       return;
     }
-    String program = topArea.getText();
+    var program = topArea.getText();
 
-    Progg init = tryParse(program);
+    var init = tryParse(program);
     if (init == null) {
       return;
     }
 
     started = true;
-    Thread thread =
+    var thread =
         new Thread(
             () -> {
               long start;
@@ -815,16 +815,16 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
               try {
                 start = System.currentTimeMillis();
-                Env env = makeEnv(program, init);
+                var env = makeEnv(program, init);
                 middle = System.currentTimeMillis();
 
                 toDisplay =
                     "Computation finished, creating viewer... (max " + init.timeout() + " seconds)";
-                DateFormat format = DateFormat.getTimeInstance();
-                String foo2 = title;
+                var format = DateFormat.getTimeInstance();
+                var foo2 = title;
                 foo2 += " - " + format.format(new Date(start));
                 // foo2 += " - " + format.format(new Date(start));
-                String foo = foo2;
+                var foo = foo2;
                 long t = init.timeout() * 1000;
                 display = Util.timeout(() -> makeDisplay(foo, init, env, start, middle), t, "");
 
@@ -984,8 +984,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   @Override
   public void searchEvent(SearchEvent e) {
 
-    SearchEvent.Type type = e.getType();
-    SearchContext context = e.getSearchContext();
+    var type = e.getType();
+    var context = e.getSearchContext();
     SearchResult result = null;
 
     // topArea.mark
@@ -1036,7 +1036,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     topArea.clearParsers();
     List<PropertyChangeListener> l =
         new ArrayList<>(Arrays.asList(topArea.getPropertyChangeListeners()));
-    for (PropertyChangeListener x : l) {
+    for (var x : l) {
       topArea.removePropertyChangeListener(x);
     }
   }
@@ -1087,10 +1087,10 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   ///////////////////////////////////////////////////////////
 
   protected DefaultMutableTreeNode makeTree(List<String> set) {
-    DefaultMutableTreeNode root = new DefaultMutableTreeNode();
+    var root = new DefaultMutableTreeNode();
 
-    for (String k : set) {
-      DefaultMutableTreeNode n = new DefaultMutableTreeNode();
+    for (var k : set) {
+      var n = new DefaultMutableTreeNode();
       n.setUserObject(new TreeLabel(k, k));
       root.add(n);
     }
@@ -1100,11 +1100,11 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   public final JPanel p;
 
   private void setComp(List<String> set) {
-    TreePath t1 = tree.getSelectionPath();
+    var t1 = tree.getSelectionPath();
 
-    Enumeration<TreePath> p = tree.getExpandedDescendants(new TreePath(tree.getModel().getRoot()));
+    var p = tree.getExpandedDescendants(new TreePath(tree.getModel().getRoot()));
 
-    DefaultTreeModel zz = new DefaultTreeModel(makeTree(set));
+    var zz = new DefaultTreeModel(makeTree(set));
     SwingUtilities.invokeLater(
         () -> {
           tree.setModel(zz);
@@ -1114,7 +1114,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
           }
           while (p.hasMoreElements()) {
             try {
-              TreePath path = p.nextElement();
+              var path = p.nextElement();
               if (conv(path) != null) {
                 tree.expandPath(conv(path));
               }
@@ -1123,7 +1123,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
           }
 
           if (t1 != null) {
-            TreePath t2 = conv(t1);
+            var t2 = conv(t1);
             if (t2 != null) {
               tree.setSelectionPath(t2);
               tree.scrollPathToVisible(t2);
@@ -1133,19 +1133,19 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   }
 
   private TreePath conv(TreePath path) {
-    TreePath parent = path.getParentPath();
+    var parent = path.getParentPath();
     if (parent == null) {
       return new TreePath(tree.getModel().getRoot());
     }
-    TreePath rest = conv(parent);
-    DefaultMutableTreeNode last = (DefaultMutableTreeNode) rest.getLastPathComponent();
-    DefaultMutableTreeNode us = (DefaultMutableTreeNode) path.getLastPathComponent();
-    Enumeration<TreeNode> cs = last.children();
+    var rest = conv(parent);
+    var last = (DefaultMutableTreeNode) rest.getLastPathComponent();
+    var us = (DefaultMutableTreeNode) path.getLastPathComponent();
+    var cs = last.children();
     if (cs == null) {
       return null;
     }
     while (cs.hasMoreElements()) {
-      DefaultMutableTreeNode m = (DefaultMutableTreeNode) cs.nextElement();
+      var m = (DefaultMutableTreeNode) cs.nextElement();
       if (nodeEq(m, us)) {
         return rest.pathByAddingChild(m);
       }
@@ -1160,8 +1160,8 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     if (m.getChildCount() != n.getChildCount()) {
       return false;
     }
-    Enumeration<TreeNode> e1 = m.children();
-    Enumeration<TreeNode> e2 = m.children();
+    var e1 = m.children();
+    var e2 = m.children();
     if (e1 == null && e2 == null) {
       return true;
     }
@@ -1201,7 +1201,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   protected JTree tree;
 
   protected DefaultTreeCellRenderer makeRenderer() {
-    DefaultTreeCellRenderer renderer = new DefaultTreeCellRenderer();
+    var renderer = new DefaultTreeCellRenderer();
     renderer.setLeafIcon(null);
     renderer.setOpenIcon(null);
     renderer.setClosedIcon(null);
@@ -1224,15 +1224,15 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
 
           @Override
           public void mouseReleased(MouseEvent e) {
-            DefaultMutableTreeNode node =
+            var node =
                 (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
 
             if (node == null) {
               return;
             }
-            Object o = node.getUserObject();
+            var o = node.getUserObject();
             if (o instanceof CodeEditor.TreeLabel) {
-              TreeLabel l = (TreeLabel) o;
+              var l = (TreeLabel) o;
               if (parsed_prog != null) {
                 int line = parsed_prog.getLine(l.name);
                 if (line != -1) {
@@ -1254,9 +1254,9 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   protected void threadBody() {
     while (!isClosed && topArea != null) {
       try {
-        String s = topArea.getText();
+        var s = topArea.getText();
         if (!s.equals(parsed_prog_string)) {
-          Progg e = parse(s);
+          var e = parse(s);
           parsed_prog_string = s;
           parsed_prog = e;
           oLabel.setText("");
@@ -1302,7 +1302,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      TreeLabel other = (TreeLabel) obj;
+      var other = (TreeLabel) obj;
       if (!s.equals(other.s)) return false;
       return true;
     }
@@ -1313,7 +1313,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   }
 
   private void startThread() {
-    Thread t =
+    var t =
         new Thread(
             () -> threadBody());
     t.setDaemon(true);

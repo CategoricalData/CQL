@@ -92,7 +92,7 @@ class FdmTestHelpers {
 
   @SuppressWarnings({"unchecked", "rawtypes"})
   static Schema<String, String, String, String, String> singleEntitySchema() {
-    TypeSide<String, String> ts = emptyTypeSide();
+    var ts = emptyTypeSide();
     DP dp = ts.semantics();
     return new Schema<>(
         ts,
@@ -105,7 +105,7 @@ class FdmTestHelpers {
   }
 
   static Schema<String, String, String, String, String> schemaWithAtt() {
-    TypeSide<String, String> ts = simpleTypeSide();
+    var ts = simpleTypeSide();
     Map<String, Pair<String, String>> atts = new HashMap<>();
     atts.put("name", new Pair<>("E", "String"));
     DP<String, String, String, String, String, Void, Void> dp =
@@ -134,7 +134,7 @@ class FdmTestHelpers {
   }
 
   static Schema<String, String, String, String, String> schemaWithFk() {
-    TypeSide<String, String> ts = emptyTypeSide();
+    var ts = emptyTypeSide();
     Set<String> ens = new HashSet<>(Arrays.asList("A", "B"));
     Map<String, Pair<String, String>> fks = new HashMap<>();
     fks.put("f", new Pair<>("A", "B"));
@@ -157,7 +157,7 @@ class FdmTestHelpers {
   }
 
   static Schema<String, String, String, String, String> schemaWithAttAndFk() {
-    TypeSide<String, String> ts = simpleTypeSide();
+    var ts = simpleTypeSide();
     Set<String> ens = Collections.singleton("E");
     Map<String, Pair<String, String>> atts = new HashMap<>();
     atts.put("name", new Pair<>("E", "String"));
@@ -186,10 +186,10 @@ class FdmTestHelpers {
     Map<String, Collection<String>> ensMap = new HashMap<>();
     Map<String, Collection<String>> tysMap = new HashMap<>();
 
-    for (String en : schema.ens) {
+    for (var en : schema.ens) {
       ensMap.put(en, Collections.emptyList());
     }
-    for (String ty : schema.typeSide.tys) {
+    for (var ty : schema.typeSide.tys) {
       tysMap.put(ty, Collections.emptyList());
     }
 
@@ -210,7 +210,7 @@ class FdmTestHelpers {
 
   static Instance<String, String, String, String, String, String, String, String, String>
       singleElementInstance() {
-    Schema<String, String, String, String, String> schema = singleEntitySchema();
+    var schema = singleEntitySchema();
     Map<String, Collection<String>> ensMap = new HashMap<>();
     ensMap.put("E", Collections.singletonList("e1"));
     Map<String, Collection<String>> tysMap = new HashMap<>();
@@ -232,7 +232,7 @@ class FdmTestHelpers {
 
   static Instance<String, String, String, String, String, String, String, String, String>
       twoElementInstance() {
-    Schema<String, String, String, String, String> schema = singleEntitySchema();
+    var schema = singleEntitySchema();
     Map<String, Collection<String>> ensMap = new HashMap<>();
     ensMap.put("E", Arrays.asList("e1", "e2"));
     Map<String, Collection<String>> tysMap = new HashMap<>();
@@ -254,7 +254,7 @@ class FdmTestHelpers {
 
   static Instance<String, String, String, String, String, String, String, String, String>
       instanceWithAtt() {
-    Schema<String, String, String, String, String> schema = schemaWithAtt();
+    var schema = schemaWithAtt();
     Map<String, Collection<String>> ensMap = new HashMap<>();
     ensMap.put("E", Collections.singletonList("e1"));
     Map<String, Collection<String>> tysMap = new HashMap<>();
@@ -280,7 +280,7 @@ class FdmTestHelpers {
 
   static Instance<String, String, String, String, String, String, String, String, String>
       instanceWithFk() {
-    Schema<String, String, String, String, String> schema = schemaWithFk();
+    var schema = schemaWithFk();
     Map<String, Collection<String>> ensMap = new HashMap<>();
     ensMap.put("A", Collections.singletonList("a1"));
     ensMap.put("B", Collections.singletonList("b1"));
@@ -310,16 +310,16 @@ class FdmTestHelpers {
   static Mapping<String, String, String, String, String, String, String, String> identityMapping(
       Schema<String, String, String, String, String> schema) {
     Map<String, String> ens = new HashMap<>();
-    for (String en : schema.ens) {
+    for (var en : schema.ens) {
       ens.put(en, en);
     }
     Map<String, Pair<String, List<String>>> fks = new HashMap<>();
-    for (String fk : schema.fks.keySet()) {
+    for (var fk : schema.fks.keySet()) {
       fks.put(fk, new Pair<>(schema.fks.get(fk).first, Collections.singletonList(fk)));
     }
     Map<String, Triple<String, String, Term<String, String, String, String, String, Void, Void>>>
         atts = new HashMap<>();
-    for (String att : schema.atts.keySet()) {
+    for (var att : schema.atts.keySet()) {
       atts.put(att, new Triple<>("x", schema.atts.get(att).first, Term.Att(att, Term.Var("x"))));
     }
     return new Mapping<>(ens, atts, fks, schema, schema, false);

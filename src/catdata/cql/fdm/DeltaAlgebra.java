@@ -53,7 +53,7 @@ public class DeltaAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
       return t.subst(mm);
     } else if (e.sym() != null) {
       List<Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>> l = new ArrayList<>(e.args.size());
-      for (Term<Ty, En1, Sym, Fk1, Att1, Pair<En1, X>, Y> x : e.args) {
+      for (var x : e.args) {
         l.add(translate(x));
       }
       return Term.Sym(e.sym(), l);
@@ -75,9 +75,9 @@ public class DeltaAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
     if (en_cache.containsKey(en)) {
       return en_cache.get(en);
     }
-    Iterable<X> in = J.algebra().en(F.ens.get(en));
+    var in = J.algebra().en(F.ens.get(en));
     Collection<Pair<En1, X>> ret = new ArrayList<>(J.algebra().size(F.ens.get(en)));
-    for (X x : in) {
+    for (var x : in) {
       ret.add(new Pair<>(en, x));
     }
     en_cache.put(en, ret);
@@ -86,11 +86,11 @@ public class DeltaAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
 
   @Override
   public Pair<En1, X> fk(Fk1 fk1, Pair<En1, X> e) {
-    X x = e.second;
-    for (Fk2 fk2 : F.trans(Collections.singletonList(fk1))) {
+    var x = e.second;
+    for (var fk2 : F.trans(Collections.singletonList(fk1))) {
       x = J.algebra().fk(fk2, x);
     }
-    En1 en1 = F.src.fks.get(fk1).second;
+    var en1 = F.src.fks.get(fk1).second;
     return new Pair<>(en1, x);
   }
 
@@ -106,7 +106,7 @@ public class DeltaAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
 
   @Override
   public Term<Ty, Void, Sym, Void, Void, Void, Y> att(Att1 att, Pair<En1, X> e) {
-    Term<Ty, Void, Sym, Void, Void, Void, Y> ret = attY(F.atts.get(att).third, e);
+    var ret = attY(F.atts.get(att).third, e);
     return J.algebra().intoY(J.reprT(ret));
   }
 
@@ -118,7 +118,7 @@ public class DeltaAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y
       return J.algebra().att(term.att(), attX(term.arg.asArgForAtt().convert(), x.second));
     } else if (term.sym() != null) {
       List<Term<Ty, Void, Sym, Void, Void, Void, Y>> l = new ArrayList<>(term.args.size());
-      for (Term<Ty, En2, Sym, Fk2, Att2, Void, Void> xx : term.args) {
+      for (var xx : term.args) {
         l.add(attY(xx, x));
       }
       return Term.Sym(term.sym(), l);

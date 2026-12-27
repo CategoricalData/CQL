@@ -59,9 +59,9 @@ import org.fife.ui.rsyntaxtextarea.parser.ParserNotice;
 public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, CqlDisplay> {
 
   public void format() {
-    String input = topArea.getText();
+    var input = topArea.getText();
     try {
-      Program<Exp<?>> p = parse(input);
+      var p = parse(input);
       if (p == null) {
         return;
       }
@@ -79,12 +79,12 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
         }
       }
       // order does not contain enums or drops
-      StringBuilder sb = new StringBuilder();
+      var sb = new StringBuilder();
       if (!p.options.options.isEmpty()) {
         sb.append("options\n");
         sb.append(Util.sep(p.options.options, " = ", "\n"));
       }
-      for (String k : p.order) {
+      for (var k : p.order) {
         Exp<?> o = p.exps.get(k);
         if (o.kind().equals(Kind.COMMENT)) {
           sb.append("md { (* \"" + o + "\" *) }\n\n");
@@ -135,20 +135,20 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       if (last_env == null || last_prog == null) {
         respArea2.setText("Must compile before emitting documentation.");
       }
-      String html = CqlDoc.doc(last_env, last_prog);
+      var html = CqlDoc.doc(last_env, last_prog);
 
       // the browser reads the file after browse() returns, so it stays until Java ends
-      Path file = TemporaryFiles.file("catdata" + title, ".html", html);
+      var file = TemporaryFiles.file("catdata" + title, ".html", html);
 
-      JTabbedPane p = new JTabbedPane();
-      JEditorPane pane = new JEditorPane("text/html", html);
+      var p = new JTabbedPane();
+      var pane = new JEditorPane("text/html", html);
       pane.setEditable(false);
       pane.setCaretPosition(0);
       // p.addTab("Rendered", new JScrollPane(pane));
 
       p.addTab("HTML", new CodeTextPanel("", html));
-      JFrame f = new JFrame("HTML for " + title);
-      JPanel ret = new JPanel(new GridLayout(1, 1));
+      var f = new JFrame("HTML for " + title);
+      var ret = new JPanel(new GridLayout(1, 1));
       f.setContentPane(ret);
       ret.add(p);
       f.setSize(600, 800);
@@ -181,7 +181,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   @Override
   public synchronized void close() {
     super.close();
-    for (AutoCompletion ac : acs) {
+    for (var ac : acs) {
       ac.uninstall();
     }
   }
@@ -190,9 +190,9 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
   @Override
   protected synchronized void doTemplates() {
-    CompletionProvider provider = createCompletionProvider();
-    AutoCompletion ac = new AutoCompletion(provider);
-    KeyStroke key =
+    var provider = createCompletionProvider();
+    var ac = new AutoCompletion(provider);
+    var key =
         KeyStroke.getKeyStroke(
             KeyEvent.VK_SPACE, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
     ac.setTriggerKey(key);
@@ -204,7 +204,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   }
 
   private static CompletionProvider createCompletionProvider() {
-    DefaultCompletionProvider provider = new DefaultCompletionProvider();
+    var provider = new DefaultCompletionProvider();
 
     provider.addCompletion(
         new ShorthandCompletion(
@@ -327,7 +327,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   @Override
   protected CqlDisplay makeDisplay(
       String foo, Program<Exp<?>> init, CqlEnv env, long start, long middle) {
-    CqlDisplay ret = new CqlDisplay(foo, init, env, start, middle);
+    var ret = new CqlDisplay(foo, init, env, start, middle);
     if (env.exn != null) {
       GUI.topFrame.toFront();
     }
@@ -393,10 +393,10 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
             respAreaX.removeAll();
             respAreaX.add(respArea2);
-            StringBuffer sb = new StringBuffer();
+            var sb = new StringBuffer();
             Set<String> seen = new THashSet<>();
-            for (ParserNotice x : cqlStatic.result.getNotices()) {
-              String z = x.getMessage();
+            for (var x : cqlStatic.result.getNotices()) {
+              var z = x.getMessage();
               if (seen.contains(z) || z.startsWith("Timeout")) {
                 continue;
               }
@@ -444,7 +444,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       parsed_prog_string = s;
 
       try {
-        Program<Exp<?>> last_parsed_prog = parsed_prog;
+        var last_parsed_prog = parsed_prog;
         parsed_prog = parse(s);
         Object z;
 
@@ -486,7 +486,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
       } catch (ParseException exn) {
         try {
-          DefaultParserNotice notice =
+          var notice =
               new StaticParserNotice(cqlStatic, exn.getMessage(), exn.line, Color.red);
           cqlStatic.result.clearNotices();
           cqlStatic.result.addNotice(notice);
@@ -528,10 +528,10 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
   @Override
   protected DefaultMutableTreeNode makeTree(List<String> set) {
-    DefaultMutableTreeNode root = new DefaultMutableTreeNode();
-    CqlTyping G = cqlStatic.env.typing;
+    var root = new DefaultMutableTreeNode();
+    var G = cqlStatic.env.typing;
 
-    for (String k : set) {
+    for (var k : set) {
       Exp<?> e = cqlStatic.env.prog.exps.get(k);
       if (e == null) {
         return Util.anomaly();
@@ -539,9 +539,9 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
       if (e.kind().equals(Kind.COMMENT)) {
         continue;
       }
-      String k0 = k;
+      var k0 = k;
       if (G.prog.exps.containsKey(k)) {
-        Kind kk = G.prog.exps.get(k).kind();
+        var kk = G.prog.exps.get(k).kind();
         if (outline_types) {
           k0 = CqlDisplay.doLookup(outline_prefix_kind, k, kk, G);
         } else {
@@ -549,7 +549,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
         }
       }
 
-      DefaultMutableTreeNode n = new DefaultMutableTreeNode();
+      var n = new DefaultMutableTreeNode();
       n.setUserObject(new TreeLabel(k0, k));
       asTree(n, e);
       root.add(n);
@@ -559,9 +559,9 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
   private void asTree(DefaultMutableTreeNode root, Exp<?> e) {
     if (e instanceof Raw) {
-      Raw T = (Raw) e;
-      for (String k : T.raw().keySet()) {
-        List<InteriorLabel<Object>> v = T.raw().get(k);
+      var T = (Raw) e;
+      for (var k : T.raw().keySet()) {
+        var v = T.raw().get(k);
         add(root, v, k, t -> t);
       }
     }
@@ -569,10 +569,10 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
   private <X, Y, Z> void add(DefaultMutableTreeNode root, Collection<X> x, Y y, Function<X, Z> f) {
     if (x.size() > 0) {
-      DefaultMutableTreeNode n = new DefaultMutableTreeNode();
+      var n = new DefaultMutableTreeNode();
       n.setUserObject(y);
-      for (X t : Util.alphaMaybe(outline_alphabetical, x)) {
-        DefaultMutableTreeNode m = new DefaultMutableTreeNode();
+      for (var t : Util.alphaMaybe(outline_alphabetical, x)) {
+        var m = new DefaultMutableTreeNode();
         m.setUserObject(f.apply(t));
         if (t instanceof Exp) {
           asTree(m, (Exp<?>) t);
@@ -593,7 +593,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
 
     // synchronized (parsed_prog_lock) {
     if (parsed_prog != null) {
-      for (String s : Util.alphabetical(parsed_prog.keySet())) {
+      for (var s : Util.alphabetical(parsed_prog.keySet())) {
         if (Kind.COMMENT.toString() != parsed_prog.kind(s)) {
           model.addElement(s);
         }

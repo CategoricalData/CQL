@@ -63,7 +63,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (!(obj instanceof QueryExpCompose)) return false;
-    QueryExpFromCoSpan other = (QueryExpFromCoSpan) obj;
+    var other = (QueryExpFromCoSpan) obj;
     if (M1 == null) {
       if (other.M1 != null) return false;
     } else if (!M1.equals(other.M1)) return false;
@@ -94,8 +94,8 @@ public final class QueryExpFromCoSpan extends QueryExp {
   }
 
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    QueryExp a = new QueryExpDeltaCoEval(M1, Util.toList(options));
-    QueryExp b = new QueryExpDeltaEval(M2, Util.toList(options));
+    var a = new QueryExpDeltaCoEval(M1, Util.toList(options));
+    var b = new QueryExpDeltaEval(M2, Util.toList(options));
     return new QueryExpCompose(a, b, Util.toList(options)).eval(env, isC);
   }
 
@@ -133,7 +133,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
       Function<String, String> genf =
           u -> iso.get(en3).second.get(new Pair<>(lhsGen, u));
 
-      Term<Void, String, Void, Fk, Void, String, Void> z =
+      var z =
           rhs.gens().apply(p, rhs.src().gens().get(p));
       Term<Void, String, Void, Fk, Void, String, Void> xl = z.mapGen(genf);
       return xl.convert();
@@ -143,7 +143,7 @@ public final class QueryExpFromCoSpan extends QueryExp {
       Function<String, String> genf =
           u -> iso.get(en3).second.get(new Pair<>(lhsGen, u));
 
-      Term<String, String, Sym, Fk, Att, String, String> z =
+      var z =
           rhs.sks().apply(p, rhs.src().sks().get(p));
       Term<String, String, Sym, Fk, Att, String, String> xl = z.mapGenSk(Function.identity(), genf);
       return xl;

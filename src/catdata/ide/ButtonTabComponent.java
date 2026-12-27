@@ -91,7 +91,7 @@ class ButtonTabComponent extends JPanel {
       int i = pane.indexOfTabComponent(ButtonTabComponent.this);
       if (i != -1) {
         @SuppressWarnings("rawtypes")
-        CodeEditor c = ((CodeEditor) pane.getComponentAt(i));
+        var c = ((CodeEditor) pane.getComponentAt(i));
         if (c.abortBecauseDirty()) {
           return;
         }
@@ -108,7 +108,7 @@ class ButtonTabComponent extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
       super.paintComponent(g);
-      Graphics2D g2 = (Graphics2D) g.create();
+      var g2 = (Graphics2D) g.create();
       // shift the image for pressed buttons
       if (getModel().isPressed()) {
         g2.translate(1, 1);

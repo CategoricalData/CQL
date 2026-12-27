@@ -38,7 +38,7 @@ class DPTest {
   void checksNoTrivialityAndComputesNoNormalFormsByDefault() {
     assertTrue(SYNTACTIC.eq(Map.of(), A, A));
     assertFalse(SYNTACTIC.supportsTrivialityCheck());
-    String m = assertThrows(RuntimeException.class, () -> SYNTACTIC.nf(Map.of(), A)).getMessage();
+    var m = assertThrows(RuntimeException.class, () -> SYNTACTIC.nf(Map.of(), A)).getMessage();
     assertEquals("Anomaly: please report", m);
   }
 

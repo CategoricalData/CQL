@@ -27,7 +27,7 @@ class GraphTest {
 
   @Test
   void countsNodesAndEdges() {
-    Graph<String, String> g = parallel();
+    var g = parallel();
     assertEquals(Kind.GRAPH, g.kind());
     assertEquals(4, g.size());
     assertEquals(g.dmg.toString(), g.toString());
@@ -36,7 +36,7 @@ class GraphTest {
   @SuppressWarnings("unlikely-arg-type")
 @Test
   void comparesTheGraphs() {
-    Graph<String, String> g = parallel();
+    var g = parallel();
     assertEquals(g, parallel());
     assertEquals(g.hashCode(), parallel().hashCode());
     assertNotEquals(g, new Graph<>(dmg(Set.of("a", "b"), Map.of("f", new Pair<>("a", "b")))));

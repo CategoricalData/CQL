@@ -53,7 +53,7 @@ public final class PragmaExpJs extends PragmaExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpJs other = (PragmaExpJs) obj;
+    var other = (PragmaExpJs) obj;
 
     if (options == null) {
       if (other.options != null) return false;
@@ -79,7 +79,7 @@ public final class PragmaExpJs extends PragmaExp {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("exec_js {")
             .append(Util.sep(jss.stream().map(Util::quote).collect(Collectors.toList()), ""));

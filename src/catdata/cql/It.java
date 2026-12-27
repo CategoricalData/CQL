@@ -35,7 +35,7 @@ public class It implements Iterator<ID>, Serializable {
       if (getClass() != obj.getClass()) {
         return false;
       }
-      ID other = (ID) obj;
+      var other = (ID) obj;
 
       if (str == null) {
         if (other.str != null) return false;

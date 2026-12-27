@@ -76,8 +76,8 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
 
   @Override
   public synchronized Pragma eval0(CqlEnv env, boolean isC) {
-    String toGet = jdbcString;
-    CqlOptions op = new CqlOptions(options, env.defaults);
+    var toGet = jdbcString;
+    var op = new CqlOptions(options, env.defaults);
     if (jdbcString.trim().isEmpty()) {
       toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
     }
@@ -89,7 +89,7 @@ public class PragmaExpToJdbcInst<X, Y> extends PragmaExp {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("export_jdbc_instance ")
             .append(I)

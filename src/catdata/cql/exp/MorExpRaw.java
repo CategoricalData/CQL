@@ -50,11 +50,11 @@ public class MorExpRaw extends MorExp implements Raw {
     this.tys = new THashSet<>();
     this.syms = new THashSet<>();
 
-    for (Pair<LocStr, String> x : listA) {
+    for (var x : listA) {
       this.tys.add(new Pair<>(x.first.str, x.second));
       tyPos.put((x.first.str), x.first.loc);
     }
-    for (Pair<LocStr, Pair<List<Pair<String, String>>, RawTerm>> x : listB) {
+    for (var x : listB) {
       Pair<List<Pair<String, String>>, RawTerm> p = new Pair<>(x.second.first, x.second.second);
       this.syms.add(new Pair<>(x.first.str, p));
       //    symPos.put(Sym.Sym(x.first.str), x.first.loc);
@@ -67,15 +67,15 @@ public class MorExpRaw extends MorExp implements Raw {
     raw.put("types", new LinkedList<>());
     raw.put("functions", new LinkedList<>());
 
-    for (Pair<String, String> p : tys) {
+    for (var p : tys) {
       List<InteriorLabel<Object>> inner = new LinkedList<>();
       raw.put(p.first, inner);
-      String x = (p.first);
+      var x = (p.first);
       inner.add(
           new InteriorLabel<>("types", p, tyPos.get(x), xx -> xx.first + " -> " + xx.second)
               .conv());
     }
-    for (Pair<String, Pair<List<Pair<String, String>>, RawTerm>> p : syms) {
+    for (var p : syms) {
       List<InteriorLabel<Object>> inner = new LinkedList<>();
       raw.put(p.first, inner);
 
@@ -99,7 +99,7 @@ public class MorExpRaw extends MorExp implements Raw {
     Set<Pair<String, Kind>> ret = new THashSet<>();
     ret.addAll(src.deps());
     ret.addAll(dst.deps());
-    for (MorExp x : imports) {
+    for (var x : imports) {
       ret.addAll(x.deps());
     }
     return ret;
@@ -139,7 +139,7 @@ public class MorExpRaw extends MorExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MorExpRaw other = (MorExpRaw) obj;
+    var other = (MorExpRaw) obj;
     if (dst == null) {
       if (other.dst != null) return false;
     } else if (!dst.equals(other.dst)) return false;
@@ -188,8 +188,8 @@ public class MorExpRaw extends MorExp implements Raw {
 
   @Override
   public Mor<String, Sym, String, Sym> eval0(CqlEnv env, boolean isC) {
-    TypeSide<String, Sym> src0 = src.eval(env, isC);
-    TypeSide<String, Sym> dst0 = dst.eval(env, isC);
+    var src0 = src.eval(env, isC);
+    var dst0 = dst.eval(env, isC);
     // Collage<String, String, Sym, Fk, Att, String, String> dcol = new CCollage<>();
 
     Map<String, String> ens0 = new THashMap<>(tys.size());
@@ -197,8 +197,8 @@ public class MorExpRaw extends MorExp implements Raw {
     // Void, Void>>> syms0 = new THashMap<>(
     // syms.size());
 
-    for (MorExp k : imports) {
-      Mor<String, Sym, String, Sym> v = k.eval(env, isC); // env.defs.maps.get(k);
+    for (var k : imports) {
+      var v = k.eval(env, isC); // env.defs.maps.get(k);
       Util.putAllSafely(ens0, v.tys);
       // Util.putAllSafely(syms0, v.syms);
     }
@@ -207,7 +207,7 @@ public class MorExpRaw extends MorExp implements Raw {
         ens0,
         Util.toMapSafely(
             tys.stream().map(x -> new Pair<>((x.first), (x.second))).collect(Collectors.toList())));
-    for (String k : ens0.keySet()) {
+    for (var k : ens0.keySet()) {
       if (!dst0.tys.contains(ens0.get(k))) {
         throw new LocException(
             find("types", new Pair<>(k, ens0.get(k))),
@@ -223,7 +223,7 @@ public class MorExpRaw extends MorExp implements Raw {
       }
     }
 
-    for (Pair<String, Pair<List<Pair<String, String>>, RawTerm>> eq : syms) {
+    for (var eq : syms) {
       try {
         //  Chc<String, Void> et = Chc.inLeft(ens0.get(src0.syms.get(Sym.Sym(eq.first)).second));
         //  Triple<Map<String, Chc<String, Void>>, Term<String, Void, Sym, Void, Void, Void, Void>,

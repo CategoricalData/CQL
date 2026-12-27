@@ -40,7 +40,7 @@ class CqlDocTest {
 
   @BeforeAll
   static void emit() throws Exception {
-    CqlMultiDriver d = ExpTestHelpers.run(PROGRAM);
+    var d = ExpTestHelpers.run(PROGRAM);
     assertTrue(d.exn.isEmpty(), d.exn.toString());
     doc = CqlDoc.doc(d.env, d.env.prog);
   }
@@ -48,7 +48,7 @@ class CqlDocTest {
   @Test
   void printsEachDeclarationButTheComments() {
     assertTrue(doc.startsWith("<pre>\ntypeside Ty = literal"), doc);
-    for (String name :
+    for (var name :
         new String[] {
           "schema S",
           "instance I",
@@ -97,21 +97,21 @@ class CqlDocTest {
 
   @Test
   void printsOnlyTheTextOfADeclarationThatFailed() throws Exception {
-    CqlMultiDriver d =
+    var d =
         ExpTestHelpers.run(
             """
             typeside Ty = literal { types String }
             schema S = literal : Ty { entities A }
             instance J = literal : S { generators b : Nope }
             """);
-    String text = CqlDoc.doc(d.env, d.env.prog);
+    var text = CqlDoc.doc(d.env, d.env.prog);
     assertTrue(text.contains("<pre>\ninstance J = literal : S"), text);
     assertFalse(text.contains("<table"), text);
   }
 
   @Test
   void needsACompiledProgram() throws Exception {
-    CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+    var env = ExpTestHelpers.run(PROGRAM).env;
     RuntimeException e = assertThrows(RuntimeException.class, () -> CqlDoc.doc(null, env.prog));
     assertEquals("Must compile before using HTML output", e.getMessage());
     assertThrows(RuntimeException.class, () -> CqlDoc.doc(env, null));

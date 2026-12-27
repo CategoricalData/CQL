@@ -72,21 +72,21 @@ public abstract class KBFO<S, C, V> {
 
     @Override
     public void type(Map<C, Pair<List<S>, S>> Map, Map<V, S> cur) {
-      for (KBFO<S, C, V> e : es) {
+      for (var e : es) {
         e.type(Map, cur);
       }
     }
 
     @Override
     public void typeInf(Map<C, Pair<List<S>, S>> Map, Map<V, S> cur) {
-      for (KBFO<S, C, V> e : es) {
+      for (var e : es) {
         e.typeInf(Map, cur);
       }
     }
 
     @Override
     public String toString() {
-      String sep = isAnd ? " and " : " or ";
+      var sep = isAnd ? " and " : " or ";
       if (es.isEmpty() && isAnd) {
         return "true";
       }
@@ -249,9 +249,9 @@ public abstract class KBFO<S, C, V> {
     public void type(Map<C, Pair<List<S>, S>> Map, Map<V, S> cur) {
       Map<V, S> cur0 = new THashMap<>(cur);
 
-      for (Pair<V, S> vs : vars) {
-        V v = vs.first;
-        S s = vs.second;
+      for (var vs : vars) {
+        var v = vs.first;
+        var s = vs.second;
         if (s == null) {
           throw new RuntimeException("No sort for variable " + v);
         }
@@ -268,9 +268,9 @@ public abstract class KBFO<S, C, V> {
     public void typeInf(Map<C, Pair<List<S>, S>> Map, Map<V, S> cur) {
       Map<V, S> cur0 = new THashMap<>(cur);
 
-      for (Pair<V, S> vs : vars) {
-        V v = vs.first;
-        S s = vs.second; // for inference, can be null
+      for (var vs : vars) {
+        var v = vs.first;
+        var s = vs.second; // for inference, can be null
         if (cur0.containsKey(v)) {
           throw new RuntimeException("Shadowed variable: " + v);
         }
@@ -279,9 +279,9 @@ public abstract class KBFO<S, C, V> {
 
       e.type(Map, cur);
 
-      for (Pair<V, S> vs : vars) {
-        V v = vs.first;
-        S s = vs.second;
+      for (var vs : vars) {
+        var v = vs.first;
+        var s = vs.second;
 
         if (s != null) {
           continue;
@@ -301,7 +301,7 @@ public abstract class KBFO<S, C, V> {
     public String toString() {
       List<String> vars0 =
           vars.stream().map(x -> x.first + ":" + x.second).collect(Collectors.toList());
-      String pre = isForall ? "forall " : "exists ";
+      var pre = isForall ? "forall " : "exists ";
       return pre + Util.sep(vars0, ", ") + " . " + e;
     }
   }
@@ -362,11 +362,11 @@ public abstract class KBFO<S, C, V> {
             "Equality not at same sort, lhs is " + s0 + " and " + " rhs is " + s1);
       }
       if (s0 != null && s1 == null) {
-        V v = r.getVar(); // can't be in cur, otherwise wouldn't be null
+        var v = r.getVar(); // can't be in cur, otherwise wouldn't be null
         cur.put(v, s0);
       }
       if (s0 == null && s1 != null) {
-        V v = l.getVar(); // can't be in cur, otherwise wouldn't be null
+        var v = l.getVar(); // can't be in cur, otherwise wouldn't be null
         cur.put(v, s1);
       }
     }
@@ -381,21 +381,21 @@ public abstract class KBFO<S, C, V> {
     if (x.isVar()) {
       return cur.get(x.getVar());
     }
-    Pair<List<S>, S> p = Map.get(x.f());
+    var p = Map.get(x.f());
     if (p == null) {
       throw new RuntimeException("On " + x + ", missing symbol " + x.f() + " in Map " + Map);
     }
-    List<S> sorts = p.first;
+    var sorts = p.first;
     int i = 0;
-    for (KBExp<C, V> arg : x.getArgs()) {
+    for (var arg : x.getArgs()) {
       if (i >= sorts.size()) {
         throw new RuntimeException(
             "On " + x + ", too many arguments: " + i + " >= " + sorts.size());
       }
-      S s = sorts.get(i);
+      var s = sorts.get(i);
       if (arg.isVar()) {
-        V v = arg.getVar();
-        S s0 = cur.get(v);
+        var v = arg.getVar();
+        var s0 = cur.get(v);
         if (s0 == null) {
           cur.put(v, s);
         } else if (!s.equals(s0)) {

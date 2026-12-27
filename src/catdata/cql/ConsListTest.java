@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class ConsListTest {
 
   private static List<String> fresh(int n) {
-    String p = UUID.randomUUID().toString();
+    var p = UUID.randomUUID().toString();
     List<String> l = new ArrayList<>();
     for (int k = 0; k < n; k++) {
       l.add(p + k);
@@ -30,7 +30,7 @@ class ConsListTest {
 
   @Test
   void buildsOneConsListPerContent() {
-    List<String> l = fresh(2);
+    var l = fresh(2);
     ConsList<String> a = ConsList.new0(l, true);
     assertSame(a, ConsList.new0(new ArrayList<>(l), true));
     assertNotSame(a, ConsList.new0(fresh(2), true));
@@ -41,16 +41,16 @@ class ConsListTest {
 
   @Test
   void copiesTheListOnlyWhenAsked() {
-    List<String> l = fresh(2);
+    var l = fresh(2);
     assertNotSame(l, ConsList.new0(l, true).list);
-    List<String> m = fresh(2);
+    var m = fresh(2);
     assertSame(m, ConsList.new0(m, false).list);
   }
 
   /** Without a copy the cached list is the caller's, and the size is fixed at construction. */
   @Test
   void anUncopiedListFollowsTheCaller() {
-    List<String> m = fresh(1);
+    var m = fresh(1);
     ConsList<String> c = ConsList.new0(m, false);
     m.add("more");
     assertEquals(2, c.list.size());
@@ -59,9 +59,9 @@ class ConsListTest {
 
   @Test
   void concatenatesTwoOrThreeLists() {
-    List<String> a = fresh(1);
-    List<String> b = fresh(2);
-    List<String> c = fresh(1);
+    var a = fresh(1);
+    var b = fresh(2);
+    var c = fresh(1);
     List<String> ab = new ArrayList<>(a);
     ab.addAll(b);
     assertEquals(ab, ConsList.new0(a, b).list);
@@ -76,7 +76,7 @@ class ConsListTest {
 
   @Test
   void readsLikeAList() {
-    List<String> l = fresh(3);
+    var l = fresh(3);
     l.add(l.get(0));
     ConsList<String> c = ConsList.new0(l, true);
     assertEquals(4, c.size());
@@ -85,7 +85,7 @@ class ConsListTest {
     assertEquals(l.get(1), c.get(1));
     assertEquals(0, c.indexOf(l.get(0)));
     assertEquals(3, c.lastIndexOf(l.get(0)));
-    Iterator<String> it = c.iterator();
+    var it = c.iterator();
     assertEquals(l.get(0), it.next());
     assertEquals(l.subList(1, 3), c.subList(1, 3, true).list);
     assertEquals(l.toString(), c.toString());

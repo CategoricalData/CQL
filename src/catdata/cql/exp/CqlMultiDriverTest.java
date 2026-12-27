@@ -35,7 +35,7 @@ class CqlMultiDriverTest {
       """;
 
   private static CqlMultiDriver run(String program, CqlEnv last) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(ExpTestHelpers.parse(program), last);
+    var d = new CqlMultiDriver(ExpTestHelpers.parse(program), last);
     d.start();
     return d;
   }
@@ -46,15 +46,15 @@ class CqlMultiDriverTest {
     @TempDir Path dir;
 
     private Path file(String text) throws Exception {
-      Path p = Files.createTempFile(dir, "imported", ".cql");
+      var p = Files.createTempFile(dir, "imported", ".cql");
       Files.writeString(p, text);
       return p;
     }
 
     @Test
     void addsTheDefinitionsOfAnImportedFile() throws Exception {
-      Path p = file("typeside Ty = literal { types String }\n");
-      CqlMultiDriver d =
+      var p = file("typeside Ty = literal { types String }\n");
+      var d =
           run(
               "imports \"" + inCqlString(p) + "\"\ntypeside Ty2 = literal { types Integer }\n",
               null);
@@ -66,8 +66,8 @@ class CqlMultiDriverTest {
 
     @Test
     void allowsAProgramToUseAnImportedDefinition() throws Exception {
-      Path p = file("typeside Ty = literal { types String }\n");
-      CqlMultiDriver d =
+      var p = file("typeside Ty = literal { types String }\n");
+      var d =
           run("imports \"" + inCqlString(p) + "\"\nschema S = literal : Ty { entities A }\n", null);
       assertTrue(d.exn.isEmpty(), d.exn.toString());
       assertTrue(d.env.defs.schs.containsKey("S"));
@@ -75,11 +75,11 @@ class CqlMultiDriverTest {
 
     @Test
     void followsImportsOfImports() throws Exception {
-      Path inner = file("typeside Ty = literal { types String }\n");
-      Path outer =
+      var inner = file("typeside Ty = literal { types String }\n");
+      var outer =
           file(
               "imports \"" + inCqlString(inner) + "\"\ntypeside Ty2 = literal { types Integer }\n");
-      CqlMultiDriver d = run("imports \"" + inCqlString(outer) + "\"\n", null);
+      var d = run("imports \"" + inCqlString(outer) + "\"\n", null);
       assertTrue(d.exn.isEmpty(), d.exn.toString());
       assertEquals(List.of("Ty", "Ty2"), d.env.prog.order);
     }
@@ -87,22 +87,22 @@ class CqlMultiDriverTest {
     @Test
     void loadsABareFileNameFromTheProcessWorkingDirectory() throws Exception {
       Files.writeString(dir.resolve("bare-import.cql"), "typeside Ty = literal { types String }\n");
-      String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-      StringBuilder classPath = new StringBuilder();
-      for (String entry : System.getProperty("java.class.path").split(File.pathSeparator)) {
+      var executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+      var classPath = new StringBuilder();
+      for (var entry : System.getProperty("java.class.path").split(File.pathSeparator)) {
         if (classPath.length() > 0) {
           classPath.append(File.pathSeparator);
         }
         classPath.append(new File(entry).getAbsolutePath());
       }
-      Process process =
+      var process =
           new ProcessBuilder(
                   executable, "-cp", classPath.toString(), BareImportCheck.class.getName())
               .directory(dir.toFile())
               .redirectErrorStream(true)
               .start();
       try (var pp = process.getInputStream()) {
-      String output = new String(pp.readAllBytes(), StandardCharsets.UTF_8);
+      var output = new String(pp.readAllBytes(), StandardCharsets.UTF_8);
       assertTrue(process.waitFor(60, TimeUnit.SECONDS), "bare import check timed out");
       assertEquals(0, process.exitValue(), output); } catch (Exception ex) { ex.printStackTrace(); }
       
@@ -110,7 +110,7 @@ class CqlMultiDriverTest {
 
     @Test
     void rejectsAFileImportedMoreThanOnce() throws Exception {
-      Path p = file("typeside Ty = literal { types String }\n");
+      var p = file("typeside Ty = literal { types String }\n");
       RuntimeException e =
           assertThrows(
               RuntimeException.class,
@@ -123,17 +123,17 @@ class CqlMultiDriverTest {
 
     @Test
     void allowsImportsAfterADeclaration() throws Exception {
-      Path p =
+      var p =
           file(
               "typeside Imported = literal { types Integer }\n"
                   + "schema ImportedSchema = literal : Local { entities B }\n");
-      String source =
+      var source =
           "typeside Local = literal { types String }\n"
               + "imports \""
               + inCqlString(p)
               + "\"\n"
               + "schema S = literal : Imported { entities A }\n";
-      CqlMultiDriver d = run(source, null);
+      var d = run(source, null);
       assertTrue(d.exn.isEmpty(), d.exn.toString());
       assertEquals(List.of("Local", "Imported", "ImportedSchema", "S"), d.env.prog.order);
       assertTrue(d.env.defs.schs.containsKey("ImportedSchema"));
@@ -148,8 +148,8 @@ class CqlMultiDriverTest {
 
     @Test
     void rejectsConflictingDefinitionsAcrossImports() throws Exception {
-      Path first = file("typeside Ty = literal { types String }\n");
-      Path second = file("typeside Ty = literal { types Integer }\n");
+      var first = file("typeside Ty = literal { types String }\n");
+      var second = file("typeside Ty = literal { types Integer }\n");
       RuntimeException e =
           assertThrows(
               RuntimeException.class,
@@ -166,8 +166,8 @@ class CqlMultiDriverTest {
 
     @Test
     void detectsAnImportCycle() throws Exception {
-      Path first = file("");
-      Path second = file("");
+      var first = file("");
+      var second = file("");
       Files.writeString(first, "imports \"" + inCqlString(second) + "\"\n");
       Files.writeString(second, "imports \"" + inCqlString(first) + "\"\n");
       RuntimeException e =
@@ -178,15 +178,15 @@ class CqlMultiDriverTest {
 
     @Test
     void mergesANonConflictingOptionFromAnImport() throws Exception {
-      Path p = file("options timeout = 5\ntypeside Ty = literal { types String }\n");
-      CqlMultiDriver d = run("imports \"" + inCqlString(p) + "\"\n", null);
+      var p = file("options timeout = 5\ntypeside Ty = literal { types String }\n");
+      var d = run("imports \"" + inCqlString(p) + "\"\n", null);
       assertTrue(d.exn.isEmpty(), d.exn.toString());
       assertEquals(5L, d.env.defaults.get(CqlOption.timeout));
     }
 
     @Test
     void rejectsAConflictingDefinition() throws Exception {
-      Path p = file("typeside Ty = literal { types String }\n");
+      var p = file("typeside Ty = literal { types String }\n");
       RuntimeException e =
           assertThrows(
               RuntimeException.class,
@@ -208,7 +208,7 @@ class CqlMultiDriverTest {
 
     @Test
     void rejectsAConflictingOption() throws Exception {
-      Path p = file("options timeout = 5\ntypeside Ty = literal { types String }\n");
+      var p = file("options timeout = 5\ntypeside Ty = literal { types String }\n");
       RuntimeException e =
           assertThrows(
               RuntimeException.class,
@@ -227,7 +227,7 @@ class CqlMultiDriverTest {
 
     @Test
     void reportsAFileItCannotParse() throws Exception {
-      Path p = file("typeside Ty = literal {\n");
+      var p = file("typeside Ty = literal {\n");
       RuntimeException e =
           assertThrows(
               RuntimeException.class, () -> run("imports \"" + inCqlString(p) + "\"\n", null));
@@ -242,7 +242,7 @@ class CqlMultiDriverTest {
   public static final class BareImportCheck {
     public static void main(String[] args) {
       try {
-        CqlMultiDriver d = run("imports \"bare-import.cql\"\n", null);
+        var d = run("imports \"bare-import.cql\"\n", null);
         if (!d.exn.isEmpty()) {
           throw new AssertionError(d.exn.toString());
         }
@@ -262,8 +262,8 @@ class CqlMultiDriverTest {
 
     @Test
     void reusesTheValuesThatDidNotChange() throws Exception {
-      CqlMultiDriver first = run(PROGRAM, null);
-      CqlMultiDriver second = run(PROGRAM.replace("entities B", "entities B C"), first.env);
+      var first = run(PROGRAM, null);
+      var second = run(PROGRAM.replace("entities B", "entities B C"), first.env);
       assertSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
       assertNotSame(first.env.defs.schs.get("T"), second.env.defs.schs.get("T"));
       assertEquals(first.env.performance.get("S"), second.env.performance.get("S"));
@@ -271,33 +271,33 @@ class CqlMultiDriverTest {
 
     @Test
     void recomputesADefinitionWhoseDependencyChanged() throws Exception {
-      CqlMultiDriver first = run(PROGRAM, null);
-      CqlMultiDriver second =
+      var first = run(PROGRAM, null);
+      var second =
           run(PROGRAM.replace("types String", "types String Integer"), first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
 
     @Test
     void recomputesADefinitionThatAlwaysReloads() throws Exception {
-      String program =
+      var program =
           PROGRAM.replace("{ entities A }", "{ entities A options always_reload = true }");
-      CqlMultiDriver first = run(program, null);
-      CqlMultiDriver second = run(program, first.env);
+      var first = run(program, null);
+      var second = run(program, first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
       assertSame(first.env.defs.schs.get("T"), second.env.defs.schs.get("T"));
     }
 
     @Test
     void recomputesEverythingWhenTheOptionsChange() throws Exception {
-      CqlMultiDriver first = run(PROGRAM, null);
-      CqlMultiDriver second = run("options timeout = 7\n" + PROGRAM, first.env);
+      var first = run(PROGRAM, null);
+      var second = run("options timeout = 7\n" + PROGRAM, first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
 
     @Test
     void recomputesANewDefinition() throws Exception {
-      CqlMultiDriver first = run(PROGRAM, null);
-      CqlMultiDriver second = run(PROGRAM + "schema U = literal : Ty { entities C }\n", first.env);
+      var first = run(PROGRAM, null);
+      var second = run(PROGRAM + "schema U = literal : Ty { entities C }\n", first.env);
       assertTrue(second.env.defs.schs.containsKey("U"));
       assertSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
@@ -308,14 +308,14 @@ class CqlMultiDriverTest {
 
     @Test
     void namesTheDefinitionThatFailed() throws Exception {
-      CqlMultiDriver d = run(PROGRAM + "instance I = literal : S { generators a : Nope }\n", null);
+      var d = run(PROGRAM + "instance I = literal : S { generators a : Nope }\n", null);
       assertTrue(d.env.exn instanceof LineException, String.valueOf(d.env.exn));
       assertTrue(d.env.exn.getMessage().contains("Nope"), d.env.exn.getMessage());
     }
 
     @Test
     void recordsAnAbort() throws Exception {
-      CqlMultiDriver d = new CqlMultiDriver(ExpTestHelpers.parse(PROGRAM), null);
+      var d = new CqlMultiDriver(ExpTestHelpers.parse(PROGRAM), null);
       d.abort();
       assertEquals(
           "Execution interrupted while waiting.  If execution was not aborted manually, please"
@@ -325,8 +325,8 @@ class CqlMultiDriverTest {
 
     @Test
     void reportsItsMemoryAndQueues() throws Exception {
-      CqlMultiDriver d = run(PROGRAM, null);
-      String s = d.toString();
+      var d = run(PROGRAM, null);
+      var s = d.toString();
       assertTrue(s.startsWith("JVM Memory: "), s);
       assertTrue(s.endsWith("\nProcessing: \nTodo: "), s);
       assertEquals(Kind.SCHEMA, d.env.prog.exps.get("S").kind());

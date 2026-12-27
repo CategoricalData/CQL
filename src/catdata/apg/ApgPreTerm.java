@@ -27,8 +27,8 @@ public class ApgPreTerm {
       return "!" + deref + "(" + arg + ")";
     }
     if (cases != null) {
-      String s = "case " + arg + " where ";
-      for (Pair<String, Pair<String, ApgPreTerm>> w : cases) {
+      var s = "case " + arg + " where ";
+      for (var w : cases) {
         s += "\n" + w.first + " -> lambda " + w.second.first + ". " + w.second.second;
       }
       return s;
@@ -135,7 +135,7 @@ public class ApgPreTerm {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ApgPreTerm other = (ApgPreTerm) obj;
+    var other = (ApgPreTerm) obj;
     if (inj == null) {
       if (other.inj != null) return false;
     } else if (!inj.equals(other.inj)) return false;

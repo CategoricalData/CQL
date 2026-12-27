@@ -33,7 +33,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   public String sample(int size) {
     int en_i = 0;
     List<String> u = new LinkedList<>();
-    for (En en : Util.alphabetical(schema().ens)) {
+    for (var en : Util.alphabetical(schema().ens)) {
       if (algebra().size(en) == 0) {
         continue;
       }
@@ -41,13 +41,13 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
       List<String> h = new LinkedList<>();
       h.add(en.toString() + " (" + algebra().size(en) + " rows)");
       // h.add("========");
-      for (X x : algebra().en(en)) {
+      for (var x : algebra().en(en)) {
         List<String> l = new LinkedList<>();
         l.add("");
         l.add("ID: " + x);
 
         int att_i = 0;
-        for (Att att : schema().attsFrom(en)) {
+        for (var att : schema().attsFrom(en)) {
           l.add(att.toString() + ": " + algebra().att(att, x));
           att_i++;
           if (att_i > (2 * size)) {
@@ -112,11 +112,11 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
               }
             });
 
-    for (En en : schema().ens) {
-      for (X x : algebra().en(en)) {
+    for (var en : schema().ens) {
+      for (var x : algebra().en(en)) {
         Term<Ty, En, Sym, Fk, Att, Gen, Sk> q = algebra().repr(en, x).convert();
-        for (Fk fk : schema().fksFrom(en)) {
-          En en2 = schema().fks.get(fk).second;
+        for (var fk : schema().fksFrom(en)) {
+          var en2 = schema().fks.get(fk).second;
           Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs = Term.Fk(fk, q);
           Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs =
               algebra().repr(en2, algebra().fk(fk, x)).convert();
@@ -131,19 +131,19 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
             f.accept(lhs, rhs);
           }
         }
-        for (Att att : schema().attsFrom(en)) {
+        for (var att : schema().attsFrom(en)) {
           Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs = Term.Att(att, q);
-          Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs = algebra().reprT(algebra().att(att, x));
+          var rhs = algebra().reprT(algebra().att(att, x));
           if (!lhs.equals(rhs)) {
             f.accept(lhs, rhs);
           }
         }
       }
     }
-    for (Pair<Term<Ty, Void, Sym, Void, Void, Void, Y>, Term<Ty, Void, Sym, Void, Void, Void, Y>>
+    for (var
         eq : algebra().talg().allEqs()) {
-      Term<Ty, En, Sym, Fk, Att, Gen, Sk> a = algebra().reprT(eq.first);
-      Term<Ty, En, Sym, Fk, Att, Gen, Sk> b = algebra().reprT(eq.second);
+      var a = algebra().reprT(eq.first);
+      var b = algebra().reprT(eq.second);
       if (!a.equals(b)) {
         f.accept(a, b);
       }
@@ -151,7 +151,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
     sks()
         .entrySet(
             (k, v) -> {
-              Term<Ty, En, Sym, Fk, Att, Gen, Sk> a = algebra().reprT(algebra().sk(k));
+              var a = algebra().reprT(algebra().sk(k));
               Term<Ty, En, Sym, Fk, Att, Gen, Sk> b = Term.Sk(k);
               if (!a.equals(b)) {
                 f.accept(a, b);
@@ -180,7 +180,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   public final void validate() {
     validateNoTalg();
     if (requireConsistency() && !algebra().hasFreeTypeAlgebra()) {
-      RuntimeException ex =
+      var ex =
           new RuntimeException(
               "Not necessarily conservative over the typeside (type algebra has equations).  This isn't necessarily an error, but is unusual.  Set require_consistency=false to proceed.  Type algebra is\n\n"
                   + algebra().talg());
@@ -199,39 +199,39 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
   public final synchronized Term<Ty, En, Sym, Fk, Att, Gen, Sk> reprT(
       Term<Ty, Void, Sym, Void, Void, Void, Y> y) {
-    Term<Ty, En, Sym, Fk, Att, Gen, Sk> ret = algebra().reprT(y);
+    var ret = algebra().reprT(y);
     return ret;
   }
 
   private Map<Ty, Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> makeModel() {
     Map<Ty, Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> model = Util.mk();
-    for (Ty ty : schema().typeSide.tys) {
+    for (var ty : schema().typeSide.tys) {
       model.put(ty, new THashSet<>());
     }
-    for (Ty ty : schema().typeSide.js.java_tys.keySet()) {
-      for (Object o : TypeSide.enumerate(schema().typeSide.js.java_tys.get(ty))) {
+    for (var ty : schema().typeSide.js.java_tys.keySet()) {
+      for (var o : TypeSide.enumerate(schema().typeSide.js.java_tys.get(ty))) {
         model.get(ty).add(Term.Obj(o, ty));
       }
     }
-    for (Y y : algebra().talg().sks.keySet()) {
+    for (var y : algebra().talg().sks.keySet()) {
       model.get(algebra().talg().sks.get(y)).add(reprT(Term.Sk(y)));
     }
 
     for (; ; ) {
       // System.out.println(model);
       boolean changed = false;
-      for (Sym f : schema().typeSide.syms.keySet()) {
-        List<Ty> s = schema().typeSide.syms.get(f).first;
-        Ty t = schema().typeSide.syms.get(f).second;
+      for (var f : schema().typeSide.syms.keySet()) {
+        var s = schema().typeSide.syms.get(f).first;
+        var t = schema().typeSide.syms.get(f).second;
         List<Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> l = new ArrayList<>(s.size());
-        for (Ty ty : s) {
+        for (var ty : s) {
           l.add(model.get(ty));
         }
         List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> r = Util.prod(l);
         outer:
-        for (List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args : r) {
+        for (var args : r) {
           Term<Ty, En, Sym, Fk, Att, Gen, Sk> cand = Term.Sym(f, args);
-          for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> other : model.get(t)) {
+          for (var other : model.get(t)) {
             if (dp().eq(null, cand, other)) {
               continue outer;
             }
@@ -249,7 +249,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   }
 
   public Term<Ty, En, Sym, Fk, Att, Gen, Sk> talgNF(Term<Ty, En, Sym, Fk, Att, Gen, Sk> t) {
-    for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : getModel().get(type(t).l)) {
+    for (var x : getModel().get(type(t).l)) {
       if (dp().eq(null, t, x)) {
         return x;
       }
@@ -261,7 +261,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
   public static interface IMap<X, Y> {
     public default String sep(String x, String y, Function<Object, String> f) {
-      StringBuffer sb = new StringBuffer();
+      var sb = new StringBuffer();
       boolean[] first = new boolean[] {true};
       /*
        * if (size() > 8096) { return "too big to show"; }
@@ -356,8 +356,8 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
     eqs(
         (a, b) -> {
-          Chc<Ty, En> lhs = type(a);
-          Chc<Ty, En> rhs = type(b);
+          var lhs = type(a);
+          var rhs = type(b);
           if (!lhs.equals(rhs)) {
             throw new RuntimeException(
                 "In instance equation "
@@ -585,7 +585,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
   }
 
   public final String toString(String g, String w) {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     final List<String> eqs0 = new ArrayList<>(size());
     eqs(
         (a, b) -> eqs0.add("\n" + a.toString(true) + " = " + b.toString(true)));
@@ -659,8 +659,8 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
     eqs(
         (a, b) -> {
-          Chc<Ty, En> x = type(a);
-          Chc<Ty, En> y = type(b);
+          var x = type(a);
+          var y = type(b);
           if (!x.equals(y)) {
             Util.anomaly();
           }
@@ -693,7 +693,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
       return new Triple<>(unf, unfEq, ops);
     }
 
-    IntRef i = new IntRef(0);
+    var i = new IntRef(0);
 
     gens().entrySet((g, e) -> m1.put(g, new Pair<>(i.i++, e)));
     sks().entrySet((g, e) -> m2.put(g, new Pair<>(i.i++, e)));

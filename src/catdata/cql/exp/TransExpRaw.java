@@ -73,7 +73,7 @@ public final class TransExpRaw
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("literal : ")
             .append(src)
@@ -91,7 +91,7 @@ public final class TransExpRaw
     if (!gens.isEmpty()) {
       sb.append("\n\tgenerators");
 
-      for (Pair<String, RawTerm> x : Util.alphabetical(gens)) {
+      for (var x : Util.alphabetical(gens)) {
         temp.add(x.first + " -> " + x.second);
       }
 
@@ -101,7 +101,7 @@ public final class TransExpRaw
     if (!options.isEmpty()) {
       sb.append("\n\toptions");
       temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
 
@@ -128,7 +128,7 @@ public final class TransExpRaw
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TransExpRaw other = (TransExpRaw) obj;
+    var other = (TransExpRaw) obj;
     if (dst == null) {
       if (other.dst != null) return false;
     } else if (!dst.equals(other.dst)) return false;
@@ -165,7 +165,7 @@ public final class TransExpRaw
     // raw.put("imports", t);
 
     List<InteriorLabel<Object>> f = new LinkedList<>();
-    for (Pair<LocStr, RawTerm> p : gens) {
+    for (var p : gens) {
       f.add(
           new InteriorLabel<>(
                   "generators",
@@ -193,9 +193,9 @@ public final class TransExpRaw
           String,
           String>
       eval0(CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, String, String, String, String> src0 =
+    var src0 =
         src.eval(env, isC);
-    Instance<String, String, Sym, Fk, Att, String, String, String, String> dst0 =
+    var dst0 =
         dst.eval(env, isC);
     // Collage<String, String, String, String, String, Void, Void> scol = new
     // Collage<>(src0);
@@ -207,9 +207,9 @@ public final class TransExpRaw
       Util.anomaly();
     }
 
-    for (Pair<String, RawTerm> gen : gens) {
+    for (var gen : gens) {
       try {
-        RawTerm term = gen.second;
+        var term = gen.second;
         Map<String, Chc<String, String>> ctx = new THashMap<>();
 
         Chc<String, String> required;
@@ -223,7 +223,7 @@ public final class TransExpRaw
           throw new RuntimeException(gen.first + " is not a source generator/labelled null");
         }
 
-        Term<String, String, Sym, Fk, Att, String, String> term0 =
+        var term0 =
             RawTerm.infer1x(ctx, term, null, required, dcol, "", src0.schema().typeSide.js).second;
 
         if (required.left) {
@@ -238,7 +238,7 @@ public final class TransExpRaw
       }
     }
 
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
     LiteralTransform<
             String,
@@ -267,8 +267,8 @@ public final class TransExpRaw
   @Override
   public Pair<InstExp<String, String, String, String>, InstExp<String, String, String, String>>
       type(CqlTyping G) {
-    SchExp a = src.type(G);
-    SchExp b = dst.type(G);
+    var a = src.type(G);
+    var b = dst.type(G);
     if (!G.eq(a, b)) {
       throw new RuntimeException("Mismatched schemas:\n\n" + a + "\n\nand\n\n" + b);
     }

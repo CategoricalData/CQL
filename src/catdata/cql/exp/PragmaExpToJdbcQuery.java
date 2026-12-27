@@ -77,9 +77,9 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
     if (isC) {
       throw new IgnoreException();
     }
-    String toGet = jdbcString;
+    var toGet = jdbcString;
     // String driver = clazz;
-    CqlOptions op = new CqlOptions(options, env.defaults);
+    var op = new CqlOptions(options, env.defaults);
     //// if (clazz.trim().isEmpty()) {
     // driver = (String) op.getOrDefault(CqlOption.jdbc_default_class);
     // }
@@ -91,7 +91,7 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("export_jdbc_query ")
             .append(Q)
@@ -126,7 +126,7 @@ public class PragmaExpToJdbcQuery extends PragmaExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpToJdbcQuery other = (PragmaExpToJdbcQuery) obj;
+    var other = (PragmaExpToJdbcQuery) obj;
     if (Q == null) {
       if (other.Q != null) return false;
     } else if (!Q.equals(other.Q)) return false;

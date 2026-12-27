@@ -53,11 +53,11 @@ public final class SchExpDiff extends SchExp {
     Collection<String> ens = new HashSet<>(s.ens);
     ens.removeAll(t.ens);
     Map<Att, Pair<String, String>> atts = new HashMap<>(s.atts);
-    for (Att att : t.atts.keySet()) {
+    for (var att : t.atts.keySet()) {
       atts.remove(att);
     }
     Map<Fk, Pair<String, String>> fks = new HashMap<>(s.fks);
-    for (Fk fk : t.fks.keySet()) {
+    for (var fk : t.fks.keySet()) {
       fks.remove(fk);
     }
     return new Schema<>(
@@ -78,7 +78,7 @@ public final class SchExpDiff extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpDiff other = (SchExpDiff) obj;
+    var other = (SchExpDiff) obj;
     if (S == null) {
       if (other.S != null) return false;
     } else if (!S.equals(other.S)) return false;
@@ -100,8 +100,8 @@ public final class SchExpDiff extends SchExp {
 
   @Override
   public TyExp type(CqlTyping G) {
-    TyExp x = S.type(G);
-    TyExp y = T.type(G);
+    var x = S.type(G);
+    var y = T.type(G);
     if (!x.equals(y)) {
       throw new RuntimeException("Unequal type sides: " + this);
     }

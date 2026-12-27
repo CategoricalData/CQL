@@ -81,7 +81,7 @@ class ToJdbcPragmaQueryTest {
   @SuppressWarnings("unchecked")
   private static Query<String, String, Sym, Fk, Att, String, Fk, Att> query(String program)
       throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d.env.defs.qs.get("Q");
   }
@@ -100,18 +100,18 @@ class ToJdbcPragmaQueryTest {
    * (2, bye), and returns the program's error and the rows of the view d_X.
    */
   private static Pair<String, List<String>> export(String program, String db) throws Exception {
-    String url = "jdbc:h2:mem:" + db + ";DB_CLOSE_DELAY=-1";
-    try (Connection c = DriverManager.getConnection(url);
-        Statement s = c.createStatement()) {
+    var url = "jdbc:h2:mem:" + db + ";DB_CLOSE_DELAY=-1";
+    try (var c = DriverManager.getConnection(url);
+        var s = c.createStatement()) {
       s.execute("create table \"s_A\" (\"id\" varchar(64), \"n\" varchar(64))");
       s.execute("insert into \"s_A\" values ('1', 'hello'), ('2', 'bye')");
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser().parseProgram(program.replace("URL", url)), null);
       d.start();
       List<String> rows = new ArrayList<>();
       if (d.env.exn == null) {
-        try (ResultSet rs = s.executeQuery("select * from \"d_X\" order by \"id\"")) {
+        try (var rs = s.executeQuery("select * from \"d_X\" order by \"id\"")) {
           while (rs.next()) {
             rows.add(rs.getString(1) + " " + rs.getString(2));
           }
@@ -133,7 +133,7 @@ class ToJdbcPragmaQueryTest {
 
     @Test
     void joinsTheIdsOfEveryVariableAndFollowsForeignKeys() throws Exception {
-      List<String> v =
+      var v =
           views(
               SCHEMAS
                   + """
@@ -145,7 +145,7 @@ class ToJdbcPragmaQueryTest {
                   """);
       assertEquals(4, v.size());
       assertEquals("drop view if exists \"d_X\"", v.get(2));
-      String x = v.get(3);
+      var x = v.get(3);
       assertTrue(x.startsWith("create view \"d_X\" as   select concat(concat('(a=', "), x);
       assertTrue(x.contains("concat('(c=', concat(cast(c.\"id\" as varchar(64)), ')'))"), x);
       assertTrue(
@@ -173,7 +173,7 @@ class ToJdbcPragmaQueryTest {
     /** The command unnests the query first, which already refuses an aggregate. */
     @Test
     void refusesAnAggregate() throws Exception {
-      String program =
+      var program =
           "options allow_aggregation_unsafe = true\n"
               + SCHEMAS
               + """
@@ -199,18 +199,18 @@ class ToJdbcPragmaQueryTest {
 
     @Test
     void createsAViewOverTheSourceTables() throws Exception {
-      Pair<String, List<String>> r = export(EXPORT.replace("ATT", "m"), "jdbcquery_view");
+      var r = export(EXPORT.replace("ATT", "m"), "jdbcquery_view");
       assertEquals("", r.first);
       assertEquals(List.of("(a=1) hello", "(a=2) bye"), r.second);
     }
 
     @Test
     void reportsTheErrorOfTheDatabase() throws Exception {
-      String program = EXPORT.replace("ATT", "m").replace("URL", "jdbc:h2:mem:jdbcquery_empty");
-      CqlMultiDriver d =
+      var program = EXPORT.replace("ATT", "m").replace("URL", "jdbc:h2:mem:jdbcquery_empty");
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Table \"s_A\" not found"), msg);
       var p =
           new ToJdbcPragmaQuery<>(
@@ -221,7 +221,7 @@ class ToJdbcPragmaQueryTest {
     /** The check meant to reject this compares attributes with the name of the id column. */
     @Test
     void leavesAnAttributeNamedAsTheIdColumnToTheDatabase() throws Exception {
-      Pair<String, List<String>> r = export(EXPORT.replace("ATT", "id"), "jdbcquery_id");
+      var r = export(EXPORT.replace("ATT", "id"), "jdbcquery_id");
       assertTrue(r.first.contains("Duplicate column name \"id\""), r.first);
     }
   }

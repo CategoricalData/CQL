@@ -48,15 +48,15 @@ public final class CqlMultiDriver implements Callable<Unit> {
   }
 
   private void interruptAll() {
-    for (Thread t : threads) {
+    for (var t : threads) {
       t.interrupt();
     }
   }
 
   private static <X> Collection<Pair<String, Kind>> wrapDeps(
       String s, Exp<X> exp, Program<Exp<?>> prog) {
-    Collection<Pair<String, Kind>> ret = (new THashSet<>(exp.deps()));
-    for (String s0 : prog.order) {
+    var ret = (new THashSet<>(exp.deps()));
+    for (var s0 : prog.order) {
       if (s.equals(s0)) {
         break;
       }
@@ -94,7 +94,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
       env.uh = u;
     }
 
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     sb.append("JVM Memory: ");
     sb.append(u / (1024 * 1024));
     sb.append(" MB Used, ");
@@ -102,7 +102,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
     sb.append(" MB Free, ");
     sb.append(t / (1024 * 1024));
     sb.append(" MB Total\nProcessing: ");
-    for (String x : Util.alphabetical(processing)) {
+    for (var x : Util.alphabetical(processing)) {
       if (env.prog.exps.get(x).kind().equals(Kind.COMMENT)) {
         continue;
       }
@@ -110,7 +110,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
       sb.append(" ");
     }
     sb.append("\nTodo: ");
-    for (String x : Util.alphabetical(todo)) {
+    for (var x : Util.alphabetical(todo)) {
       if (env.prog.exps.get(x).kind().equals(Kind.COMMENT)) {
         continue;
       }
@@ -151,16 +151,16 @@ public final class CqlMultiDriver implements Callable<Unit> {
   int time = 0;
 
   public void makeGui() {
-    JPanel out = new JPanel(new BorderLayout());
-    JPanel ret = new JPanel(new GridLayout(1, 3));
+    var out = new JPanel(new BorderLayout());
+    var ret = new JPanel(new GridLayout(1, 3));
     out.add(ret, BorderLayout.CENTER);
-    JPanel bot = new JPanel(new BorderLayout(1, 3));
-    JButton stop = new JButton("Stop");
+    var bot = new JPanel(new BorderLayout(1, 3));
+    var stop = new JButton("Stop");
     stop.addActionListener(
         (ActionEvent e) -> abort());
-    JProgressBar spinner = new JProgressBar();
+    var spinner = new JProgressBar();
 
-    Timer timer =
+    var timer =
         new Timer(
             1000,
             e -> {
@@ -186,9 +186,9 @@ public final class CqlMultiDriver implements Callable<Unit> {
     JList<String> c = new JList<>(ccc);
     // JList<RuntimeException> x = new JList<>(new Vector<>(exn));
 
-    JScrollPane oo = new JScrollPane(o);
-    JScrollPane pp = new JScrollPane(p);
-    JScrollPane cc = new JScrollPane(c);
+    var oo = new JScrollPane(o);
+    var pp = new JScrollPane(p);
+    var cc = new JScrollPane(c);
     oo.setBorder(BorderFactory.createTitledBorder("Todo"));
     pp.setBorder(BorderFactory.createTitledBorder("Processing"));
     cc.setBorder(BorderFactory.createTitledBorder("Complete"));
@@ -255,7 +255,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
     if (env.uh < u) {
       env.uh = u;
     }
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     sb.append("JVM Memory: ");
     sb.append(u / (1024 * 1024));
     sb.append(" MB Used, ");
@@ -282,17 +282,17 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
   private void process() {
     for (int i = 0; i < numProcs; i++) {
-      Thread thr = new Thread(this::call);
+      var thr = new Thread(this::call);
       thr.setPriority(Thread.MIN_PRIORITY);
       threads.add(thr);
     }
-    for (Thread thr : threads) {
+    for (var thr : threads) {
       thr.start();
     }
     barrier();
 
     if (!exn.isEmpty()) {
-      for (RuntimeException t : exn) {
+      for (var t : exn) {
         if (!(t instanceof RuntimeInterruptedException)) {
           env.exn = t;
         }
@@ -313,12 +313,12 @@ public final class CqlMultiDriver implements Callable<Unit> {
       return;
     }
 
-    for (String n : env.prog.order) {
+    for (var n : env.prog.order) {
       if (
       /* (!last_env.defs.keySet().contains(n)) || */ changed(n)) {
         todo.add(n);
       } else {
-        Kind k = env.prog.exps.get(n).kind();
+        var k = env.prog.exps.get(n).kind();
         env.defs.put(n, k, last_env.defs.get(n, k));
         env.performance.put(n, last_env.performance.get(n));
         completed.add(n);
@@ -345,7 +345,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
       changed.put(n, true);
       return true;
     }
-    for (Pair<String, Kind> d : wrapDeps(n, prev, env.prog)) {
+    for (var d : wrapDeps(n, prev, env.prog)) {
       if (changed(d.first)) {
         changed.put(n, true);
         return true;
@@ -390,7 +390,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
           // System.out.println("Start " + n);
           update();
 
-          String nn = n;
+          var nn = n;
           SwingUtilities.invokeLater(
               () -> {
                 ppp.add(ppp.size(), nn);
@@ -421,7 +421,7 @@ public final class CqlMultiDriver implements Callable<Unit> {
           processing.remove(n);
           completed.add(n);
           update();
-          String nn = n;
+          var nn = n;
           SwingUtilities.invokeLater(
               () -> {
                 ppp.removeElement(nn);
@@ -454,8 +454,8 @@ public final class CqlMultiDriver implements Callable<Unit> {
 
   private String nextAvailable() {
     outer:
-    for (String s : todo) {
-      for (Pair<String, Kind> d : wrapDeps(s, env.prog.exps.get(s), env.prog)) {
+    for (var s : todo) {
+      for (var d : wrapDeps(s, env.prog.exps.get(s), env.prog)) {
         if (!completed.contains(d.first)) {
           continue outer;
         }

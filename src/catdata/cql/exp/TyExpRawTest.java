@@ -69,13 +69,13 @@ class TyExpRawTest {
 
     @Test
     void reportsTheEquationThatFailsToType() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace("plus(x, zero) = x", "nope(x) = x"));
+      var msg = ExpTestHelpers.error(PROGRAM.replace("plus(x, zero) = x", "nope(x) = x"));
       assertTrue(msg.contains("In equation x.nope = x, "), msg);
     }
 
     @Test
     void rejectsAVariableBoundTwice() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace("forall x. plus", "forall x, x. plus"));
+      var msg = ExpTestHelpers.error(PROGRAM.replace("forall x. plus", "forall x, x. plus"));
       assertTrue(msg.contains("Duplicate bound variable: x"), msg);
     }
   }
@@ -90,7 +90,7 @@ class TyExpRawTest {
      */
     @Test
     void printsEachSectionInAFormThatDoesNotParse() throws Exception {
-      String text = exp(LITERAL).toString();
+      var text = exp(LITERAL).toString();
       assertEquals(
           """
 				literal {
@@ -127,7 +127,7 @@ class TyExpRawTest {
 
     @Test
     void dependsOnItsImports() throws Exception {
-      TyExpRaw e = exp(LITERAL);
+      var e = exp(LITERAL);
       assertEquals(List.of(new Pair<>("Ty0", Kind.TYPESIDE)), new ArrayList<>(e.deps()));
       assertEquals(List.of(new TyExpVar("Ty0")), new ArrayList<>(e.imports()));
       assertEquals(Map.of("timeout", "5", "prover", "completion"), e.options());
@@ -139,7 +139,7 @@ class TyExpRawTest {
 
     @Test
     void indexesEachSectionForTheOutline() throws Exception {
-      Map<String, List<InteriorLabel<Object>>> raw = exp(LITERAL).raw();
+      var raw = exp(LITERAL).raw();
       assertEquals("Nat", raw.get("types").get(0).toString());
       assertTrue(
           Set.of("zero : Nat", "succ : Nat -> Nat", "plus : Nat,Nat -> Nat")
@@ -152,11 +152,11 @@ class TyExpRawTest {
 
     @Test
     void equalityComparesEveryPart() throws Exception {
-      TyExpRaw e = exp(LITERAL);
+      var e = exp(LITERAL);
       assertEquals(e, e);
       assertEquals(e, exp(LITERAL));
       assertEquals(e.hashCode(), exp(LITERAL).hashCode());
-      for (Pair<String, String> change :
+      for (var change :
           List.of(
               new Pair<>("imports Ty0", ""),
               new Pair<>("types Nat", "types Nat Int"),
@@ -175,7 +175,7 @@ class TyExpRawTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitorAndACoVisitor() throws Exception {
-      TyExpRaw e = exp(LITERAL);
+      var e = exp(LITERAL);
       TyExpVisitor<String, Unit, RuntimeException> v = mock(TyExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));

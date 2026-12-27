@@ -71,8 +71,8 @@ class QueryExpRawTest {
       String en,
       String att) {
     Set<String> ret = new TreeSet<>();
-    for (Object x : j.algebra().en(en)) {
-      Object v = j.algebra().att(Att.Att(en, att), x).obj();
+    for (var x : j.algebra().en(en)) {
+      var v = j.algebra().att(Att.Att(en, att), x).obj();
       ret.add(String.valueOf(((Optional<?>) v).orElse(null)));
     }
     return ret;
@@ -114,7 +114,7 @@ class QueryExpRawTest {
 
     @Test
     void takesTheBlocksOfItsImports() throws Exception {
-      String q =
+      var q =
           QUERY.replace("query Q =", "query Q0 =") + "query Q = literal : S -> T { imports Q0 }\n";
       var j = run(q);
       assertEquals(Set.of("a"), values(j, "E", "n"));
@@ -123,13 +123,13 @@ class QueryExpRawTest {
 
     @Test
     void allowsATypeInTheFromClause() throws Exception {
-      String q =
+      var q =
           SCHEMAS
               + block(
                   "E",
                   "from x:Emp v:Integer where x.salary = v attributes n -> x.name"
                       + " foreign_keys d -> { y -> x.worksIn }");
-      QueryExpRaw e = query(q);
+      var e = query(q);
       assertEquals(
           Set.of(new Pair<>("x", "Emp"), new Pair<>("v", "Integer")),
           Set.copyOf(blockOf(e, "E").gens));
@@ -138,7 +138,7 @@ class QueryExpRawTest {
 
     @Test
     void needsTheUnsafeOptionToAggregate() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               SCHEMAS
                   + block(
@@ -154,7 +154,7 @@ class QueryExpRawTest {
 
     @Test
     void rejectsATargetEntityTheTargetLacks() throws Exception {
-      String msg = ExpTestHelpers.error(SCHEMAS + block("Z", "from x:Emp"));
+      var msg = ExpTestHelpers.error(SCHEMAS + block("Z", "from x:Emp"));
       assertTrue(
           msg.contains(
               "In block for target entity Z, The proposed target entity Z does not actually appear"
@@ -164,7 +164,7 @@ class QueryExpRawTest {
 
     @Test
     void rejectsAFromVariableOfNoSourceEntity() throws Exception {
-      String msg = ExpTestHelpers.error(SCHEMAS + block("E", "from x:Nope"));
+      var msg = ExpTestHelpers.error(SCHEMAS + block("E", "from x:Nope"));
       assertTrue(
           msg.contains("From clause contains x:Nope, but Nope is not a source entity.  Available:"),
           msg);
@@ -172,7 +172,7 @@ class QueryExpRawTest {
 
     @Test
     void rejectsAnAttributeTheTargetLacks() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               SCHEMAS
                   + block(
@@ -184,7 +184,7 @@ class QueryExpRawTest {
 
     @Test
     void rejectsAForeignKeyTheTargetLacks() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               SCHEMAS
                   + block(
@@ -196,7 +196,7 @@ class QueryExpRawTest {
 
     @Test
     void rejectsAForeignKeyToAVariableTheTargetBlockLacks() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               SCHEMAS
                   + block(
@@ -222,7 +222,7 @@ class QueryExpRawTest {
 
     @Test
     void dependsOnBothSchemasAndTheImports() throws Exception {
-      QueryExpRaw e =
+      var e =
           query(
               SCHEMAS
                   + "query Q0 = literal : S -> T { }\nquery Q = literal : S -> T { imports Q0 }\n");
@@ -237,23 +237,23 @@ class QueryExpRawTest {
 
     @Test
     void isTypedByItsSchemas() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(QUERY);
+      var g = ExpTestHelpers.typing(QUERY);
       assertEquals(new Pair<>(new SchExpVar("S"), new SchExpVar("T")), query(QUERY).type(g));
       assertEquals(new Pair<>(new SchExpVar("S"), new SchExpVar("T")), g.defs.qs.get("Q"));
     }
 
     @Test
     void keepsItsOptions() throws Exception {
-      QueryExpRaw e = query(QUERY.replace("\n}\n", "\noptions timeout = 5 }\n"));
+      var e = query(QUERY.replace("\n}\n", "\noptions timeout = 5 }\n"));
       assertEquals("5", e.options().get("timeout"));
       assertTrue(e.allowedOptions().containsAll(ExpTestHelpers.BASE_OPTIONS));
     }
 
     @Test
     void indexesItsBlocksForTheOutline() throws Exception {
-      QueryExpRaw e = query(QUERY);
+      var e = query(QUERY);
       assertEquals(Set.of("D", "E"), e.raw().keySet());
-      Block b = blockOf(e, "E");
+      var b = blockOf(e, "E");
       assertEquals(Set.of("from", "where", "attributes", "foreign_keys"), b.raw().keySet());
       assertEquals("x : Emp", b.raw().get("from").get(0).toString());
       assertEquals("x.salary = \"1\"", b.raw().get("where").get(0).toString());
@@ -262,8 +262,8 @@ class QueryExpRawTest {
 
     @Test
     void printsItsBlocksAndOptions() throws Exception {
-      QueryExpRaw e = query(QUERY.replace("\n}\n", "\noptions timeout = 5 }\n"));
-      String s = e.toString();
+      var e = query(QUERY.replace("\n}\n", "\noptions timeout = 5 }\n"));
+      var s = e.toString();
       assertTrue(s.startsWith("literal : S -> T {"), s);
       assertTrue(
           s.contains("\nentity E -> { \n\tfrom \n\t\tx : Emp\n\twhere\n\t\tx.salary = \"1\""), s);
@@ -273,7 +273,7 @@ class QueryExpRawTest {
 
     @Test
     void printsItsImports() throws Exception {
-      QueryExpRaw e =
+      var e =
           query(
               SCHEMAS
                   + "query Q0 = literal : S -> T { }\nquery Q = literal : S -> T { imports Q0 }\n");
@@ -282,8 +282,8 @@ class QueryExpRawTest {
 
     @Test
     void printsABlockInTheViewerFormat() throws Exception {
-      Block b = blockOf(query(QUERY.replace("} }\n}", "} options timeout = 5 }\n}")), "E");
-      String s = b.toString2();
+      var b = blockOf(query(QUERY.replace("} }\n}", "} options timeout = 5 }\n}")), "E");
+      var s = b.toString2();
       assertTrue(s.startsWith("\t\t\t\t\tfrom x : Emp\n\t\t\t\twhere\tx.salary = \"1\""), s);
       assertTrue(s.contains("\n\t\t\t\tattributes\tn -> x.name"), s);
       assertTrue(s.contains("\n\t\t\t\tforeign_keys\td -> {{y -> x.worksIn options }}"), s);
@@ -293,8 +293,8 @@ class QueryExpRawTest {
 
     @Test
     void equalityComparesEveryPart() throws Exception {
-      QueryExpRaw a = query(QUERY);
-      QueryExpRaw b = query(QUERY);
+      var a = query(QUERY);
+      var b = query(QUERY);
       assertEquals(a, a);
       assertEquals(a, b);
       assertEquals(a.hashCode(), b.hashCode());
@@ -308,14 +308,14 @@ class QueryExpRawTest {
 
     @Test
     void equalityComparesImports() throws Exception {
-      String base = SCHEMAS + "query Q0 = literal : S -> T { }\n";
-      QueryExpRaw plain = query(base + "query Q = literal : S -> T { }\n");
+      var base = SCHEMAS + "query Q0 = literal : S -> T { }\n";
+      var plain = query(base + "query Q = literal : S -> T { }\n");
       assertNotEquals(plain, query(base + "query Q = literal : S -> T { imports Q0 }\n"));
     }
 
     @Test
     void blocksCompareEveryClause() throws Exception {
-      Block b = blockOf(query(QUERY), "E");
+      var b = blockOf(query(QUERY), "E");
       assertEquals(b, b);
       assertEquals(b, blockOf(query(QUERY), "E"));
       assertEquals(b.hashCode(), blockOf(query(QUERY), "E").hashCode());
@@ -336,7 +336,7 @@ class QueryExpRawTest {
 
     @Test
     void blocksAndTranslationsAreInertExpressions() throws Exception {
-      Block b = blockOf(query(QUERY), "E");
+      var b = blockOf(query(QUERY), "E");
       assertEquals(Unit.unit, b.type(new CqlTyping()));
       assertNull(b.kind());
       assertNull(b.eval0(null, false));
@@ -348,7 +348,7 @@ class QueryExpRawTest {
       b.map(seen::add);
       assertEquals(List.of(b), seen);
 
-      Trans t = b.fks.iterator().next().second;
+      var t = b.fks.iterator().next().second;
       assertEquals(Unit.unit, t.type(new CqlTyping()));
       assertNull(t.kind());
       assertNull(t.eval0(null, false));
@@ -364,7 +364,7 @@ class QueryExpRawTest {
 
     @Test
     void translationsCompareTheirGeneratorsAndOptions() throws Exception {
-      Trans t = blockOf(query(QUERY), "E").fks.iterator().next().second;
+      var t = blockOf(query(QUERY), "E").fks.iterator().next().second;
       assertEquals(t, t);
       assertEquals(t, blockOf(query(QUERY), "E").fks.iterator().next().second);
       assertEquals(
@@ -397,12 +397,12 @@ class QueryExpRawTest {
 
     @Test
     void aggregatesCompareEveryPart() throws Exception {
-      RawTerm x = new RawTerm("x");
-      RawTerm y = new RawTerm("y");
+      var x = new RawTerm("x");
+      var y = new RawTerm("y");
       List<Pair<String, String>> gens = List.of(new Pair<>("z", "Emp"));
       List<Pair<RawTerm, RawTerm>> eqs = List.of(new Pair<>(x, y));
       Pair<String, String> ctx = new Pair<>("a", "b");
-      PreAgg p = new PreAgg(gens, eqs, x, ctx, y, x);
+      var p = new PreAgg(gens, eqs, x, ctx, y, x);
       assertEquals(p, p);
       assertEquals(p, new PreAgg(gens, eqs, x, ctx, y, x));
       assertEquals(p.hashCode(), new PreAgg(gens, eqs, x, ctx, y, x).hashCode());
@@ -414,7 +414,7 @@ class QueryExpRawTest {
       assertNotEquals(p, new PreAgg(gens, eqs, x, ctx, y, y));
       assertNotEquals(p, null);
       assertNotEquals(p, "aggregate");
-      PreAgg none = new PreAgg(null, null, null, null, null, null);
+      var none = new PreAgg(null, null, null, null, null, null);
       assertEquals(none, new PreAgg(null, null, null, null, null, null));
       assertEquals(none.hashCode(), new PreAgg(null, null, null, null, null, null).hashCode());
       assertNotEquals(none, p);
@@ -430,7 +430,7 @@ class QueryExpRawTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
-      QueryExpRaw e = query(QUERY);
+      var e = query(QUERY);
       QueryExpVisitor<String, Unit, RuntimeException> v = mock(QueryExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));
@@ -438,7 +438,7 @@ class QueryExpRawTest {
 
     @Test
     void mapsOverItsSchemas() throws Exception {
-      QueryExpRaw e = query(QUERY);
+      var e = query(QUERY);
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new SchExpVar("S"), new SchExpVar("T")), seen);
@@ -468,7 +468,7 @@ class QueryExpRawTest {
     /** Commutativity alone does not make plus associative, so the query fails. */
     @Test
     void rejectsAnEquationThatNeedsAssociativity() throws Exception {
-      String msg = ExpTestHelpers.error(program("", "plus(plus(a, b), c)", "plus(a, plus(b, c))"));
+      var msg = ExpTestHelpers.error(program("", "plus(plus(a, b), c)", "plus(a, plus(b, c))"));
       assertTrue(
           msg.contains(
               "transforms to ((a plus b) plus c) = (a plus (b plus c)), which is not provable"),
@@ -482,7 +482,7 @@ class QueryExpRawTest {
     /** {@code plus(a, b) = plus(b, a)} is an instance of an axiom, so the query passes. */
     @Test
     void acceptsAnInstanceOfCommutativityGivenARightUnit() throws Exception {
-      CqlMultiDriver d =
+      var d =
           ExpTestHelpers.run(program("forall x. plus(x, a) = x", "plus(a, b)", "plus(b, a)"));
       assertNull(d.env.exn);
     }

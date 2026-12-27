@@ -58,7 +58,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpRaw other = (EdsExpRaw) obj;
+    var other = (EdsExpRaw) obj;
     if (eds == null) {
       if (other.eds != null) return false;
     } else if (!eds.equals(other.eds)) return false;
@@ -77,7 +77,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   @Override
   public Collection<Pair<String, Kind>> deps() {
     Set<Pair<String, Kind>> ret = new THashSet<>(schema.deps());
-    for (EdsExp x : imports) {
+    for (var x : imports) {
       ret.addAll(x.deps());
     }
     return ret;
@@ -86,7 +86,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     schema.map(f);
-    for (EdExpRaw e : eds) {
+    for (var e : eds) {
       e.map(f);
     }
   }
@@ -117,7 +117,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
     // raw.put("imports", InteriorLabel.imports("imports", imports));
 
     List<InteriorLabel<Object>> f = new LinkedList<>();
-    for (Pair<Integer, EdExpRaw> p : eds) {
+    for (var p : eds) {
       f.add(new InteriorLabel<>("constraints", p.second, p.first, x -> "...").conv());
     }
     raw.put("constraints", f);
@@ -143,7 +143,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     sb.append("literal : " + schema + " {\n");
 
     if (!imports.isEmpty()) {
@@ -166,14 +166,14 @@ public class EdsExpRaw extends EdsExp implements Raw {
 
   @Override
   public synchronized Constraints eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> sch = schema.eval(env, isC);
+    var sch = schema.eval(env, isC);
 
     List<ED> l = new LinkedList<>();
-    for (EdsExp k : imports) {
-      Constraints v = k.eval(env, isC);
+    for (var k : imports) {
+      var v = k.eval(env, isC);
       l.addAll(v.eds);
     }
-    for (EdExpRaw e : eds) {
+    for (var e : eds) {
       l.add(e.eval(sch, new CqlOptions(options, env.defaults)));
     }
 
@@ -183,7 +183,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
   @Override
   public SchExp type(CqlTyping G) {
     schema.type(G);
-    for (EdsExp k : imports) {
+    for (var k : imports) {
       k.type(G);
     }
     return schema;
@@ -207,13 +207,13 @@ public class EdsExpRaw extends EdsExp implements Raw {
 
     @Override
     public String toString() {
-      final StringBuilder sb = new StringBuilder();
+      final var sb = new StringBuilder();
       sb.append("");
 
       if (!As.isEmpty()) {
         sb.append("\tforall");
         List<String> temp = new LinkedList<>();
-        for (Pair<String, String> p : Util.alphabetical(As)) {
+        for (var p : Util.alphabetical(As)) {
           temp.add(p.first + ":" + p.second);
         }
 
@@ -222,7 +222,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       if (!Awh.isEmpty()) {
         sb.append("\twhere");
         List<String> temp = new LinkedList<>();
-        for (Pair<RawTerm, RawTerm> p : Util.alphabetical(Awh)) {
+        for (var p : Util.alphabetical(Awh)) {
           temp.add(p.first + " = " + p.second);
         }
 
@@ -235,7 +235,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
           sb.append(" unique");
         }
         List<String> temp = new LinkedList<>();
-        for (Pair<String, String> p : Util.alphabetical(Es)) {
+        for (var p : Util.alphabetical(Es)) {
           temp.add(p.first + ":" + p.second);
         }
 
@@ -244,7 +244,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       if (!Ewh.isEmpty()) {
         sb.append("\twhere");
         List<String> temp = new LinkedList<>();
-        for (Pair<RawTerm, RawTerm> p : Util.alphabetical(Ewh)) {
+        for (var p : Util.alphabetical(Ewh)) {
           temp.add(p.first + " = " + p.second);
         }
 
@@ -280,7 +280,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      EdExpRaw other = (EdExpRaw) obj;
+      var other = (EdExpRaw) obj;
       if (As == null) {
         if (other.As != null) return false;
       } else if (!As.equals(other.As)) return false;
@@ -328,7 +328,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       this.isUnique = isUnique;
 
       List<InteriorLabel<Object>> f = new LinkedList<>();
-      for (Pair<LocStr, String> p : as) {
+      for (var p : as) {
         f.add(
             new InteriorLabel<>(
                     "forall",
@@ -340,16 +340,16 @@ public class EdsExpRaw extends EdsExp implements Raw {
       raw.put("forall", f);
 
       f = new LinkedList<>();
-      for (Pair<Integer, Pair<RawTerm, RawTerm>> p : list) {
+      for (var p : list) {
         f.add(
             new InteriorLabel<>("where", p.second, p.first, x -> x.first + " = " + x.second)
                 .conv());
       }
       raw.put("where", f);
 
-      String ex = isUnique ? "exists unique" : "exists";
+      var ex = isUnique ? "exists unique" : "exists";
       f = new LinkedList<>();
-      for (Pair<LocStr, String> p : es) {
+      for (var p : es) {
         f.add(
             new InteriorLabel<>(
                     ex,
@@ -361,7 +361,7 @@ public class EdsExpRaw extends EdsExp implements Raw {
       raw.put(ex, f);
 
       f = new LinkedList<>();
-      for (Pair<Integer, Pair<RawTerm, RawTerm>> p : list2) {
+      for (var p : list2) {
         f.add(
             new InteriorLabel<>("where ", p.second, p.first, x -> x.first + " = " + x.second)
                 .conv());
@@ -370,23 +370,13 @@ public class EdsExpRaw extends EdsExp implements Raw {
     }
 
     public ED eval(Schema<String, String, Sym, Fk, Att> sch, CqlOptions ops) {
-      Pair<
-              Map<String, Chc<String, String>>,
-              Set<
-                  Pair<
-                      Term<String, String, Sym, Fk, Att, Void, Void>,
-                      Term<String, String, Sym, Fk, Att, Void, Void>>>>
+      var
           x = eval1(sch, As, Awh);
 
-      Pair<
-              Map<String, Chc<String, String>>,
-              Set<
-                  Pair<
-                      Term<String, String, Sym, Fk, Att, Void, Void>,
-                      Term<String, String, Sym, Fk, Att, Void, Void>>>>
+      var
           y = eval1(sch, Util.append(As, Es), Ewh);
 
-      for (String k : x.first.keySet()) {
+      for (var k : x.first.keySet()) {
         y.first.remove(k);
       }
       return new ED(x.first, y.first, x.second, y.second, isUnique, ops);
@@ -412,10 +402,10 @@ public class EdsExpRaw extends EdsExp implements Raw {
 
       Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(sch.collage());
 
-      for (Pair<String, String> p : As) {
-        String gen = p.first;
-        String ty = p.second;
-        String tt = (ty);
+      for (var p : As) {
+        var gen = p.first;
+        var ty = p.second;
+        var tt = (ty);
         if (col.getEns().contains((ty))) {
           As0.put((gen), Chc.inRight((ty)));
           As1.put(gen, Chc.inRight((ty)));
@@ -433,11 +423,8 @@ public class EdsExpRaw extends EdsExp implements Raw {
         }
       }
 
-      for (Pair<RawTerm, RawTerm> eq : Awh) {
-        Triple<
-                Map<String, Chc<String, String>>,
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>
+      for (var eq : Awh) {
+        var
             eq0 =
                 RawTerm.infer1x(As1, eq.first, eq.second, null, col.convert(), "", sch.typeSide.js)
                     .first3();

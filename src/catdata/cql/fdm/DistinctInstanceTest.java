@@ -98,7 +98,7 @@ class DistinctInstanceTest {
   @SuppressWarnings("unchecked")
   private static Instance<String, String, Sym, Fk, Att, String, String, Object, Object> run(
       String program, String name) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     assertNull(d.env.exn);
     return d.env.defs.insts.get(name);
@@ -173,7 +173,7 @@ class DistinctInstanceTest {
     void wrapsTheAlgebraOfTheInstance() throws Exception {
       var i = run(PROGRAM, "I").algebra();
       var alg = run(PROGRAM, "D").algebra();
-      Object b2 = alg.gen("b2");
+      var b2 = alg.gen("b2");
       assertEquals(i.att(M, i.gen("b2")).toString(), alg.att(M, b2).toString());
       assertEquals(i.sk("s").toString(), alg.sk("s").toString());
       assertEquals(i.repr("B", i.gen("b2")), alg.repr("B", b2));
@@ -184,7 +184,7 @@ class DistinctInstanceTest {
       assertEquals(i.hasNulls(), alg.hasNulls());
       assertEquals(i.hasFreeTypeAlgebra(), alg.hasFreeTypeAlgebra());
       assertEquals(i.talg().sks, alg.talg().sks);
-      Object s = alg.talg().sks.keySet().iterator().next();
+      var s = alg.talg().sks.keySet().iterator().next();
       assertEquals(i.printY("String", s), alg.printY("String", s));
       assertEquals(i.reprT_prot(s), alg.reprT_prot(s));
     }
@@ -193,8 +193,8 @@ class DistinctInstanceTest {
     @Test
     void namesTheNullOfARowByItsRepresentative() throws Exception {
       var alg = run(PROGRAM.replace(" b2.m = s }", " }").replace(" s : String", ""), "D").algebra();
-      Object b2 = alg.gen("b2");
-      Object y = alg.talg().sks.keySet().iterator().next();
+      var b2 = alg.gen("b2");
+      var y = alg.talg().sks.keySet().iterator().next();
       assertEquals(Chc.inRight(new Pair<>(b2, M)), alg.reprT_prot(y));
     }
   }

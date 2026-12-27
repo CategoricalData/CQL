@@ -79,7 +79,7 @@ class QueryExpDeltaCoEvalTest {
   private static String n(Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i) {
     Instance<String, String, Sym, Fk, Att, ?, ?, Object, ?> j =
         (Instance<String, String, Sym, Fk, Att, ?, ?, Object, ?>) i;
-    Object row = j.algebra().en("A").iterator().next();
+    var row = j.algebra().en("A").iterator().next();
     return j.algebra().att(Att.Att("A", "n"), row).toString();
   }
 
@@ -88,7 +88,7 @@ class QueryExpDeltaCoEvalTest {
 
     @Test
     void makesOneBlockPerTargetEntity() throws Exception {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = query(PROGRAM);
+      var q = query(PROGRAM);
       assertEquals(Set.of("X", "Y"), q.ens.keySet());
       assertEquals(Map.of("gen1000", "A"), q.ens.get("X").gens);
       assertEquals(Map.of("gen1000", "B"), q.ens.get("Y").gens);
@@ -99,17 +99,17 @@ class QueryExpDeltaCoEvalTest {
 
     @Test
     void readsEachAttributeFromItsPreimageOrAFreshVariable() throws Exception {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = query(PROGRAM);
+      var q = query(PROGRAM);
       Term<String, String, Sym, Fk, Att, String, String> gen = Term.Gen("gen1000");
       assertEquals(Chc.inLeft(Term.Att(Att.Att("A", "n"), gen)), q.atts.get(Att.Att("X", "p")));
       assertEquals(Chc.inLeft(Term.Att(Att.Att("B", "m"), gen)), q.atts.get(Att.Att("Y", "q")));
-      String sk = q.ens.get("X").sks.keySet().iterator().next();
+      var sk = q.ens.get("X").sks.keySet().iterator().next();
       assertEquals(Chc.inLeft(Term.Sk(sk)), q.atts.get(Att.Att("X", "r")));
     }
 
     @Test
     void mapsEachForeignKeyThroughItsPreimage() throws Exception {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = query(PROGRAM);
+      var q = query(PROGRAM);
       assertEquals(
           Term.Fk(Fk.Fk("A", "f"), Term.Gen("gen1000")),
           q.fks.get(Fk.Fk("X", "g")).gens().apply("gen1000", "B"));
@@ -118,16 +118,16 @@ class QueryExpDeltaCoEvalTest {
     /** No term over the X block equals p, so p is a fresh variable that the where clause binds. */
     @Test
     void constrainsAFreshVariableByTheEquationsOfTheDelta() throws Exception {
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> q = query(FUNCTION);
+      var q = query(FUNCTION);
       assertEquals(2, q.ens.get("X").sks.size());
       assertEquals(1, q.ens.get("X").eqs.size());
-      String eq = q.ens.get("X").eqs.iterator().next().toString();
+      var eq = q.ens.get("X").eqs.iterator().next().toString();
       assertTrue(eq.matches("\\(gen1000\\.n, h\\(sk\\d\\)\\)"), eq);
     }
 
     @Test
     void coevaluatesToTheDeltaOfTheMapping() throws Exception {
-      for (String program : List.of(PROGRAM, FUNCTION)) {
+      for (var program : List.of(PROGRAM, FUNCTION)) {
         Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> k = instance(program, "K");
         Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> l = instance(program, "L");
         assertEquals(l.algebra().size("A"), k.algebra().size("A"));
@@ -141,11 +141,11 @@ class QueryExpDeltaCoEvalTest {
     /** The option is parsed as a boolean but read as an integer, so no value is accepted. */
     @Test
     void rejectsEveryValueOfTheMaximumTermSize() throws Exception {
-      String option = "query Q = toCoQuery F { options toCoQuery_max_term_size = ";
-      String integer =
+      var option = "query Q = toCoQuery F { options toCoQuery_max_term_size = ";
+      var integer =
           ExpTestHelpers.error(PROGRAM.replace("query Q = toCoQuery F", option + "1 }"));
       assertTrue(integer.contains("neither true nor false: 1"), integer);
-      String bool =
+      var bool =
           ExpTestHelpers.error(PROGRAM.replace("query Q = toCoQuery F", option + "true }"));
       assertTrue(
           bool.contains("java.lang.Boolean cannot be cast to class java.lang.Integer"), bool);
@@ -153,7 +153,7 @@ class QueryExpDeltaCoEvalTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      var env = ExpTestHelpers.run(PROGRAM).env;
       QueryExpDeltaCoEval e = ExpTestHelpers.exp(PROGRAM, "Q");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -182,7 +182,7 @@ class QueryExpDeltaCoEvalTest {
       List<Exp<?>> seen = new ArrayList<>();
       exp.map(seen::add);
       assertEquals(List.of(exp, new MapExpVar("F")), seen);
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new SchExpVar("C"), new SchExpVar("D")), exp.type(g));
     }
 
@@ -193,7 +193,7 @@ class QueryExpDeltaCoEvalTest {
       assertEquals(exp.hashCode(), exp("F", List.of()).hashCode());
       assertNotEquals(exp, exp("G", List.of()));
       assertNotEquals(exp, exp("F", List.of(new Pair<>("timeout", "5"))));
-      QueryExpDeltaCoEval none = new QueryExpDeltaCoEval(null, List.of());
+      var none = new QueryExpDeltaCoEval(null, List.of());
       assertEquals(none, new QueryExpDeltaCoEval(null, List.of()));
       assertEquals(none.hashCode(), new QueryExpDeltaCoEval(null, List.of()).hashCode());
       assertNotEquals(none, exp);

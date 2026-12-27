@@ -45,14 +45,14 @@ class TalgSimplifierTest {
 
     /** The message of the error that the program stops with, or null when it runs. */
     private String error(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.exn == null ? null : d.env.exn.getMessage();
     }
 
     private Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> instance(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.defs.insts.get("I");
@@ -69,7 +69,7 @@ class TalgSimplifierTest {
 
     @Test
     void reportsTwoValuesForOneAttribute() throws Exception {
-      String msg =
+      var msg =
           error(
               """
               typeside Ty = sql
@@ -93,7 +93,7 @@ class TalgSimplifierTest {
 
     @Test
     void reportsDecimalsOfDifferentValues() throws Exception {
-      String msg =
+      var msg =
           error(
               DECIMALS
                   + "instance I = literal : S { generators a : A equations a.d = \"1.0\" a.d = \"2.0\" }\n");
@@ -106,7 +106,7 @@ class TalgSimplifierTest {
      */
     @Test
     void failsOnDecimalsOfEqualValueAndDifferentScale() throws Exception {
-      String msg =
+      var msg =
           error(
               DECIMALS
                   + "instance I = literal : S { generators a : A equations a.d = \"1.0\" a.d = \"1.00\" }\n");
@@ -119,7 +119,7 @@ class TalgSimplifierTest {
     /** Over sql the decimals are optionals, so the simplifier reports them as different. */
     @Test
     void reportsSqlDecimalsOfDifferentScale() throws Exception {
-      String msg =
+      var msg =
           error(
               """
               typeside Ty = sql
@@ -154,7 +154,7 @@ class TalgSimplifierTest {
             Instance<String, String, Sym, Fk, Att, String, String, Integer, Object>,
             TalgSimplifier<String, String, Sym, Fk, Att, String, String, Integer, Object>>
         simplifier(int reduce) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser()
                   .parseProgram(
@@ -217,7 +217,7 @@ class TalgSimplifierTest {
     void unflattensATermOfTheTypeAlgebra() throws Exception {
       var p = simplifier();
       var t = p.second;
-      Integer a = p.first.algebra().gen("a");
+      var a = p.first.algebra().gen("a");
       Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>> s =
           Term.Sk(Chc.inLeft("s"));
       assertEquals("f(s)", t.unflatten(Term.Sym(F, List.of(s))).toString());

@@ -31,7 +31,7 @@ public class CqlStatic extends AbstractParser {
     Set<String> done = new TreeSet<>(exns.keySet());
     Set<String> added = new THashSet<>(exns.size());
 
-    for (String n : env.prog.order) {
+    for (var n : env.prog.order) {
       if (exns.containsKey(n)) {
         continue;
       }
@@ -46,7 +46,7 @@ public class CqlStatic extends AbstractParser {
                   try {
                     boolean ok = true;
                     for (Object o : exp.deps()) {
-                      Pair<String, Kind> z = (Pair<String, Kind>) o;
+                      var z = (Pair<String, Kind>) o;
                       if (null == env.get(z.second, z.first)) {
                         ok = false;
                         break;
@@ -85,16 +85,16 @@ public class CqlStatic extends AbstractParser {
             n, Optional.of(ex.getMessage() == null ? "Null pointer exception." : ex.getMessage()));
       }
 
-      for (String k : exns.keySet()) {
-        Optional<String> text = exns.get(k);
+      for (var k : exns.keySet()) {
+        var text = exns.get(k);
         if (text.isEmpty() || done.contains(k)) {
           continue;
         }
         try {
           int z = area.getLineOfOffset(env.prog.lines.get(k).first);
           z = Integer.min(z, area.getLineCount());
-          String w = text.get();
-          StaticParserNotice p = new StaticParserNotice(this, w, z, Color.magenta);
+          var w = text.get();
+          var p = new StaticParserNotice(this, w, z, Color.magenta);
           if (!added.contains(p.getMessage())) {
             result.addNotice(p);
             added.add(p.getMessage());
@@ -103,7 +103,7 @@ public class CqlStatic extends AbstractParser {
           ex.printStackTrace();
         }
       }
-      for (String w : warnings.getOrDefault(n, List.of())) {
+      for (var w : warnings.getOrDefault(n, List.of())) {
         addWarning(area, n, w);
       }
     }
@@ -116,7 +116,7 @@ public class CqlStatic extends AbstractParser {
   private void addWarning(RSyntaxTextArea area, String n, String warning) {
     try {
       int line = area.getLineOfOffset(env.prog.lines.get(n).first);
-      StaticParserNotice p =
+      var p =
           new StaticParserNotice(
               this, "Warning: " + warning, Integer.min(line, area.getLineCount()), Color.orange);
       p.setLevel(ParserNotice.Level.WARNING);
@@ -128,10 +128,10 @@ public class CqlStatic extends AbstractParser {
 
   public void typeCheck(RSyntaxTextArea area) {
     env.typing = new CqlTyping(env.prog);
-    for (String n : env.prog.order) {
+    for (var n : env.prog.order) {
       try {
         Exp<?> exp = env.prog.exps.get(n);
-        Chc<String, Object> o = exp.type0(env.typing, exns);
+        var o = exp.type0(env.typing, exns);
         if (o.left) {
           exns.put(n, Optional.of(o.l));
           continue;
@@ -146,7 +146,7 @@ public class CqlStatic extends AbstractParser {
             n, Optional.of(ex.getMessage() == null ? "Null pointer exception" : ex.getMessage()));
       }
     }
-    for (String k : exns.keySet()) {
+    for (var k : exns.keySet()) {
       try {
         int z = area.getLineOfOffset(env.prog.lines.get(k).first);
         z = Integer.min(z, area.getLineCount());

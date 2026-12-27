@@ -56,7 +56,7 @@ class MonoidalFreeDPTest {
       Term<String, Void, Sym, Void, Void, Void, Void> r,
       String... vars) {
     Map<String, Chc<String, Void>> ctx = new LinkedHashMap<>();
-    for (String x : vars) {
+    for (var x : vars) {
       ctx.put(x, Chc.inLeft(N));
     }
     return new Eq<>(ctx, l, r);
@@ -67,7 +67,7 @@ class MonoidalFreeDPTest {
       Eq<String, Void, Sym, Void, Void, Void, Void>... eqs) {
     Collage<String, Void, Sym, Void, Void, Void, Void> col = new CCollage<>();
     col.tys().add(N);
-    for (Sym f : List.of(ZERO, S, PLUS)) {
+    for (var f : List.of(ZERO, S, PLUS)) {
       col.syms().put(f, f.ty);
     }
     col.eqs().addAll(List.of(eqs));
@@ -120,14 +120,14 @@ class MonoidalFreeDPTest {
      */
     @Test
     void lookUnderAUnarySymbolOnlyInTheTheoryCheck() {
-      Term<String, Void, Sym, Void, Void, Void, Void> t = s(plus(v("x"), v("x")));
+      var t = s(plus(v("x"), v("x")));
       assertTrue(MonoidalFreeDP.ok(t));
       assertFalse(MonoidalFreeDP.ok(kb(t)));
       var col = collage(eq(t, v("x"), "x"));
       assertTrue(MonoidalFreeDP.ok(col));
       assertFalse(MonoidalFreeDP.ok(col.toKB()));
       var th = col.toKB();
-      String m = assertThrows(RuntimeException.class, () -> new MonoidalFreeDP<>(th)).getMessage();
+      var m = assertThrows(RuntimeException.class, () -> new MonoidalFreeDP<>(th)).getMessage();
       assertTrue(m.startsWith("Not monoidal: "), m);
     }
   }
@@ -147,7 +147,7 @@ class MonoidalFreeDPTest {
       var dp = involution();
       assertTrue(dp.eq(Map.of(), kb(plus(s(s(zero())), zero())), kb(plus(zero(), zero()))));
       assertFalse(dp.eq(Map.of(), kb(plus(s(zero()), zero())), kb(plus(zero(), zero()))));
-      Sym times = Sym.Sym("times", new Pair<>(List.of(N, N), N));
+      var times = Sym.Sym("times", new Pair<>(List.of(N, N), N));
       assertFalse(
           dp.eq(Map.of(), kb(Term.Sym(times, List.of(zero(), zero()))), kb(plus(zero(), zero()))));
     }
@@ -193,7 +193,7 @@ class MonoidalFreeDPTest {
       var dp = involution();
       assertFalse(dp.supportsTrivialityCheck());
       assertFalse(dp.toString().isEmpty());
-      KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> th =
+      var th =
           collage(eq(s(s(v("x"))), v("x"), "x")).toKB();
       assertTrue(th.syms.containsKey(Head.SymHead(PLUS)));
     }

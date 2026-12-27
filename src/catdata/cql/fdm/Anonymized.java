@@ -82,7 +82,7 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     @Override
     public TAlg<Ty, Sym, Y> talg0() {
       TAlg<Ty, Sym, Y> col = new TAlg<>(I.algebra().talg().sks, new LinkedList<>());
-      for (Pair<Term<Ty, Void, Sym, Void, Void, Void, Y>, Term<Ty, Void, Sym, Void, Void, Void, Y>>
+      for (var
           eq : I.algebra().talg().allEqs()) {
         col.eqsNoDefns().add(new Pair<>(iso1(eq.first), iso1(eq.second)));
       }
@@ -165,7 +165,7 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   private Object iso2(Object obj, Ty ty) {
     if (I.schema().typeSide.js.java_tys.containsKey(ty)) {
-      String ty2 = I.schema().typeSide.js.java_tys.get(ty);
+      var ty2 = I.schema().typeSide.js.java_tys.get(ty);
       if (ty2.equals("java.lang.String")) {
         return iso_string_2.get(obj);
       } else if (ty2.equals("java.lang.Integer")) {
@@ -201,8 +201,8 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   // TODO cql note this can fail at runtime
   public Anonymized(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> i) {
     I = i;
-    for (Att att : i.schema().atts.keySet()) {
-      for (Pair<X, Term<Ty, Void, Sym, Void, Void, Void, Y>> p : i.algebra().attAsSet(att)) {
+    for (var att : i.schema().atts.keySet()) {
+      for (var p : i.algebra().attAsSet(att)) {
         iso1(p.second);
       }
     }

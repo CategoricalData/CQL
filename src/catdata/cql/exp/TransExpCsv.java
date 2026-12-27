@@ -49,7 +49,7 @@ public class TransExpCsv<X1, Y1, X2, Y2>
 
   @Override
   public String toString() {
-    StringBuilder sb =
+    var sb =
         new StringBuilder()
             .append("import_csv ")
             .append(src)
@@ -86,13 +86,13 @@ public class TransExpCsv<X1, Y1, X2, Y2>
   protected void processEn(
       String en, Schema<String, String, Sym, Fk, Att> sch, Map<String, List<String[]>> h, String q)
       throws Exception {
-    for (String[] row : h.get(en)) {
+    for (var row : h.get(en)) {
       if (row.length != 2) {
         throw new RuntimeException(
             "On " + en + ", encountered a row of length != 2: " + Arrays.toString(row));
       }
-      String gen = row[0];
-      String gen2 = row[1];
+      var gen = row[0];
+      var gen2 = row[1];
       if (gen == null) {
         throw new RuntimeException("Encountered a NULL generator in column 1 of " + en);
       }

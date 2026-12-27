@@ -118,7 +118,7 @@ class RawTermTest {
 
     @Test
     void equalityComparesHeadArgumentsAndAnnotation() {
-      RawTerm a = new RawTerm("1", "Integer");
+      var a = new RawTerm("1", "Integer");
       assertEquals(a, a);
       assertEquals(a, new RawTerm("1", "Integer"));
       assertEquals(a.hashCode(), new RawTerm("1", "Integer").hashCode());
@@ -137,7 +137,7 @@ class RawTermTest {
 
     @Test
     void packsAPathForwardAndBackward() {
-      RawTerm p = t("g", t("f", X));
+      var p = t("g", t("f", X));
       assertEquals(List.of("x", "f", "g"), p.forwardPack());
       assertEquals(List.of("g", "f", "x"), p.backwardPack());
       assertEquals(List.of("plus", "x"), t("plus", X, new RawTerm("y")).backwardPack());
@@ -146,7 +146,7 @@ class RawTermTest {
 
     @Test
     void findsANodeByIndex() {
-      RawTerm p = t("plus", X, t("f", new RawTerm("y")));
+      var p = t("plus", X, t("f", new RawTerm("y")));
       assertEquals("plus", p.byIndex());
       assertEquals("f", p.byIndex(1));
       assertEquals("y", p.byIndex(1, 0));
@@ -155,7 +155,7 @@ class RawTermTest {
 
     @Test
     void appendsAVariableToTheInnermostTerm() {
-      RawTerm p = t("g", t("f", new RawTerm("x", new ArrayList<>())));
+      var p = t("g", t("f", new RawTerm("x", new ArrayList<>())));
       assertSame(p, p.append("v"));
       assertEquals("v.x.f.g", p.toString());
     }
@@ -172,15 +172,15 @@ class RawTermTest {
 
     @Test
     void foldsABinaryOperatorToTheLeft() {
-      RawTerm y = new RawTerm("y");
-      RawTerm z = new RawTerm("z");
+      var y = new RawTerm("y");
+      var z = new RawTerm("z");
       assertEquals("plus(plus(x, y), z)", RawTerm.foldl1(List.of(X, y, z), "plus").toString());
       assertSame(X, RawTerm.foldl(X, List.of(), "plus"));
     }
 
     @Test
     void filtersOutUnaryHeads() {
-      RawTerm p = t("plus", t("iso", X), new RawTerm("y"));
+      var p = t("plus", t("iso", X), new RawTerm("y"));
       assertEquals("plus(x, y)", p.filter(Set.of("iso")).toString());
       RuntimeException e = assertThrows(RuntimeException.class, () -> p.filter(Set.of("plus")));
       assertEquals("Warehousing pattern isomorphism name collision", e.getMessage());
@@ -231,8 +231,8 @@ class RawTermTest {
 
     private String inferError(Map<String, Chc<String, String>> vars, RawTerm l, RawTerm r)
         throws Exception {
-      Collage<String, String, Sym, Fk, Att, String, String> col = col();
-      CqlJs<String, Sym> js = js();
+      var col = col();
+      var js = js();
       return assertThrows(
               RuntimeException.class, () -> RawTerm.infer1x(vars, l, r, null, col, "pre: ", js))
           .getMessage();
@@ -264,7 +264,7 @@ class RawTermTest {
 
     @Test
     void reportsAnUndefinedSymbolWithTheClosestOnes() throws Exception {
-      String msg = inferError(Map.of("x", Chc.inRight("A")), t("zz", X), X);
+      var msg = inferError(Map.of("x", Chc.inRight("A")), t("zz", X), X);
       assertTrue(msg.startsWith("pre: Cannot infer a well-sorted term for x.zz.\n"), msg);
       assertTrue(msg.contains("Undefined (or not java-parseable) symbol: zz."), msg);
       assertTrue(msg.contains("\nAvailable symbols:\n\t"), msg);
@@ -272,7 +272,7 @@ class RawTermTest {
 
     @Test
     void reportsAnUndefinedRightHandSide() throws Exception {
-      String msg = inferError(Map.of("x", Chc.inRight("A")), t("n", X), new RawTerm("zz"));
+      var msg = inferError(Map.of("x", Chc.inRight("A")), t("n", X), new RawTerm("zz"));
       assertTrue(msg.startsWith("pre: Cannot infer a well-sorted term for zz.\n"), msg);
       assertTrue(msg.contains("Undefined (or not java-parseable) symbol: zz\n"), msg);
       assertTrue(msg.endsWith("Expected type: String"), msg);
@@ -280,7 +280,7 @@ class RawTermTest {
 
     @Test
     void infersTheRightHandSideAgainstTheSortOfTheLeft() throws Exception {
-      String msg = inferError(Map.of("x", Chc.inRight("A")), t("n", X), t("m", X));
+      var msg = inferError(Map.of("x", Chc.inRight("A")), t("n", X), t("m", X));
       assertEquals("pre: Cannot infer a well-sorted term for x.m.\nExpected type: String", msg);
     }
 
@@ -288,16 +288,16 @@ class RawTermTest {
     void reportsAnAmbiguousTerm() throws Exception {
       Map<String, Chc<String, String>> vars = new HashMap<>();
       vars.put("x", null);
-      String msg = inferError(vars, t("n", X), t("n", X));
+      var msg = inferError(vars, t("n", X), t("n", X));
       assertTrue(msg.startsWith("pre: Cannot infer a unique well-sorted term for x.n = x.n"), msg);
       assertTrue(msg.contains("\nCandidates:\n\n"), msg);
     }
 
     @Test
     void reportsAnExpectedSortThatDoesNotMatch() throws Exception {
-      Collage<String, String, Sym, Fk, Att, String, String> col = col();
-      CqlJs<String, Sym> js = js();
-      String msg =
+      var col = col();
+      var js = js();
+      var msg =
           assertThrows(
                   RuntimeException.class,
                   () ->
@@ -315,13 +315,13 @@ class RawTermTest {
 
     @Test
     void reportsAnAnnotationThatIsNotAType() throws Exception {
-      String msg = inferError(Map.of(), new RawTerm("1", "Nope"), new RawTerm("1", "Nope"));
+      var msg = inferError(Map.of(), new RawTerm("1", "Nope"), new RawTerm("1", "Nope"));
       assertTrue(msg.startsWith("pre: Annotation Nope is not a type ("), msg);
     }
 
     @Test
     void reportsTooManyArguments() throws Exception {
-      String msg =
+      var msg =
           inferError(Map.of(), t("f", new RawTerm("a"), new RawTerm("b")), new RawTerm("a"));
       assertTrue(
           msg.startsWith(
@@ -332,10 +332,7 @@ class RawTermTest {
 
     @Test
     void infersAnEquationInADeclaredContext() throws Exception {
-      Triple<
-              Map<String, Chc<String, String>>,
-              Term<String, String, Sym, Fk, Att, String, String>,
-              Term<String, String, Sym, Fk, Att, String, String>>
+      var
           r =
               RawTerm.infer2(
                   List.of(new Pair<>("x", "A"), new Pair<>("s", "String")),
@@ -356,8 +353,8 @@ class RawTermTest {
 
     @Test
     void rejectsABadContext() throws Exception {
-      Collage<String, String, Sym, Fk, Att, String, String> col = col();
-      CqlJs<String, Sym> js = js();
+      var col = col();
+      var js = js();
       assertEquals(
           "Duplicate variable x in context (x, A), (x, A)",
           assertThrows(
@@ -383,7 +380,7 @@ class RawTermTest {
 
     @Test
     void findsTheHeadOfAPrecedenceSymbol() throws Exception {
-      Collage<String, String, Sym, Fk, Att, String, String> col = col();
+      var col = col();
       assertEquals("f", RawTerm.toHeadNoPrim("f", col).toString());
       assertEquals("g", RawTerm.toHeadNoPrim("g", col).toString());
       assertEquals("m", RawTerm.toHeadNoPrim("m", col).toString());
@@ -396,13 +393,13 @@ class RawTermTest {
     /** Attributes of two entities with one name count once, so n is not ambiguous. */
     @Test
     void picksOneOfTwoAttributesWithTheSameName() throws Exception {
-      Collage<String, String, Sym, Fk, Att, String, String> col = col();
+      var col = col();
       assertEquals("n", RawTerm.toHeadNoPrim("n", col).toString());
     }
 
     @Test
     void rejectsAPrecedenceSymbolOfTwoKinds() throws Exception {
-      Collage<String, String, Sym, Fk, Att, String, String> col = col();
+      var col = col();
       col.atts().put(Att.Att("B", "f"), new Pair<>("B", "String"));
       RuntimeException amb =
           assertThrows(RuntimeException.class, () -> RawTerm.toHeadNoPrim("f", col));

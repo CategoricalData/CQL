@@ -266,18 +266,18 @@ public class CqlTokenMaker extends AbstractTokenMaker {
 
   @Override
   public synchronized TokenMap getWordsToHighlight() {
-    TokenMap tokenMap = new TokenMap();
+    var tokenMap = new TokenMap();
 
-    for (Kind x : Kind.values()) {
+    for (var x : Kind.values()) {
       tokenMap.put(x.toString(), Token.RESERVED_WORD);
     }
-    for (String x : ICqlParser.res) {
+    for (var x : ICqlParser.res) {
       tokenMap.put(x, Token.RESERVED_WORD_2);
     }
-    for (String x : ICqlParser.opts) {
+    for (var x : ICqlParser.opts) {
       tokenMap.put(x, Token.FUNCTION);
     }
-    for (String x : ICqlParser.ops) {
+    for (var x : ICqlParser.ops) {
       tokenMap.put(x, Token.OPERATOR);
     }
 

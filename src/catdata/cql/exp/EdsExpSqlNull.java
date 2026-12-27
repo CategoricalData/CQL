@@ -53,17 +53,17 @@ public final class EdsExpSqlNull extends EdsExp {
 
   @Override
   public synchronized Constraints eval0(CqlEnv env, boolean isC) {
-    TypeSide<String, Sym> ts = parent.eval(env, isC);
-    CqlOptions op = new CqlOptions(options(), env.defaults);
+    var ts = parent.eval(env, isC);
+    var op = new CqlOptions(options(), env.defaults);
 
     return makeEds(Schema.terminal(SqlTypeSide2.FOR_TY.make(ts, op)), op);
   }
 
   public static Constraints makeEds(Schema<String, String, Sym, Fk, Att> schT, CqlOptions op) {
     LinkedList<ED> ret = new LinkedList<>();
-    String x = ("x");
-    String y = ("y");
-    String z = ("z");
+    var x = ("x");
+    var y = ("y");
+    var z = ("z");
     Term<String, String, Sym, Fk, Att, Void, Void> t = SqlTypeSide.t.convert();
     Term<String, String, Sym, Fk, Att, Void, Void> f = SqlTypeSide.f.convert();
 
@@ -90,7 +90,7 @@ public final class EdsExpSqlNull extends EdsExp {
     lxz.add(Term.Var(x));
     lxz.add(Term.Var(z));
 
-    for (String ty : schT.typeSide.tys) {
+    for (var ty : schT.typeSide.tys) {
       if (ty.equals("Boolean")) {
         continue;
         //we're axiomatizing Boolean, and so strange things happen when
@@ -166,7 +166,7 @@ public final class EdsExpSqlNull extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpSqlNull other = (EdsExpSqlNull) obj;
+    var other = (EdsExpSqlNull) obj;
     if (parent == null) {
       if (other.parent != null) return false;
     } else if (!parent.equals(other.parent)) return false;

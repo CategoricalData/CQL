@@ -89,7 +89,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
     Map<String, Collection<String>> ens0 = Collections.synchronizedMap(new THashMap<>(2));
 
@@ -100,9 +100,9 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
     Map<Null<?>, Term<String, String, Sym, Fk, Att, String, Null<?>>> extraRepr = null;
 
-    Model model = RDFDataMgr.loadModel(jdbcString);
+    var model = RDFDataMgr.loadModel(jdbcString);
 
-    String rstr = (String) ops.getOrDefault(CqlOption.jena_reasoner);
+    var rstr = (String) ops.getOrDefault(CqlOption.jena_reasoner);
     Reasoner reasoner;
     if (rstr.equals("getOWLReasoner")) {
       reasoner = ReasonerRegistry.getOWLReasoner();
@@ -126,10 +126,10 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     }
     if (reasoner != null) {
       reasoner = reasoner.bindSchema(model);
-      InfModel model2 = ModelFactory.createInfModel(reasoner, model);
+      var model2 = ModelFactory.createInfModel(reasoner, model);
       var validity = model2.validate();
       if (!validity.isValid()) {
-        StringBuffer sb = new StringBuffer("Conflicts: ");
+        var sb = new StringBuffer("Conflicts: ");
         for (Iterator<?> i = validity.getReports(); i.hasNext(); ) {
           sb.append(i.toString());
           sb.append("\n");
@@ -140,7 +140,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     }
 
     // list the statements in the Model
-    StmtIterator iter = model.listStatements();
+    var iter = model.listStatements();
 
     Map<String, Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>>> atts0 =
         Collections.synchronizedMap(new THashMap<>((int) model.size(), 2));
@@ -151,10 +151,10 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     int i = 0;
     var ll = new ArrayList<String>((int) model.size());
     while (iter.hasNext()) {
-      Statement stmt = iter.nextStatement(); // get next statement
-      Resource subject = stmt.getSubject(); // get the subject
-      Property predicate = stmt.getPredicate(); // get the predicate
-      RDFNode object = stmt.getObject(); // get the object
+      var stmt = iter.nextStatement(); // get next statement
+      var subject = stmt.getSubject(); // get the subject
+      var predicate = stmt.getPredicate(); // get the predicate
+      var object = stmt.getObject(); // get the object
       Map<Att, Term<String, Void, Sym, Void, Void, Void, Null<?>>> map =
           Collections.synchronizedMap(new THashMap<>(3, 2));
 
@@ -202,7 +202,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     l.add(new Pair<>("object", new Pair<>("R", ("Dom"))));
     ensX.add("R");
 
-    Schema<String, String, Sym, Fk, Att> sch =
+    var sch =
         new SchExpRaw(
                 ty,
                 Collections.emptyList(),
@@ -241,7 +241,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("import_rdf_all ")
             .append(Util.quote(jdbcString) + " : " + ty + " ");
@@ -293,7 +293,7 @@ public class InstExpRdfAll extends InstExp<String, Null<?>, String, Null<?>> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpRdfAll other = (InstExpRdfAll) obj;
+    var other = (InstExpRdfAll) obj;
     return Objects.equals(jdbcString, other.jdbcString)
         && Objects.equals(options, other.options)
         && Objects.equals(ty, other.ty);

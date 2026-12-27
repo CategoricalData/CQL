@@ -45,7 +45,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
       @Override
       public void entrySet(BiConsumer<? super Pair<En, X>, ? super En> f) {
-        for (En en : I.schema().ens) {
+        for (var en : I.schema().ens) {
           xs.get(en).forEach(z -> f.accept(new Pair<>(en, z), en));
         }
       }
@@ -53,7 +53,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       @Override
       public int size() {
         int i = 0;
-        for (En en : I.schema().ens) {
+        for (var en : I.schema().ens) {
           i += xs.get(en).size();
         }
         return i;
@@ -112,11 +112,11 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> boolean core0(
       Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions ops) {
-    Iterable<Pair<En, X>> j = I.algebra().allXs0();
+    var j = I.algebra().allXs0();
     Pair<En, X>[] r = Iterators.toArray(j.iterator(), Pair.class);
     ArrayList<Pair<En, X>> p = Lists.newArrayList(r);
 
-    for (Set<Pair<En, X>> s : Util.powerSet(p)) {
+    for (var s : Util.powerSet(p)) {
       if (s.size() == I.size()) {
         continue;
       }
@@ -141,7 +141,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
               Transform<Ty, En, Sym, Fk, Att, Gen, Sk, Pair<En, X>, Sk, X, Y, Pair<En, X>, Y>,
               SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>>
           subs(Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I, CqlOptions ops) {
-    Iterable<Pair<En, X>> j = I.algebra().allXs0();
+    var j = I.algebra().allXs0();
     Pair<En, X>[] r = Iterators.toArray(j.iterator(), Pair.class);
     ArrayList<Pair<En, X>> p = Lists.newArrayList(r);
 
@@ -155,7 +155,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           }
         });
 
-    for (Set<Pair<En, X>> s : z) {
+    for (var s : z) {
       //			System.out.println("trying " + Util.sep(s, " "));
       try {
         var i = new SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>(s, I, ops);
@@ -176,7 +176,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   public SubInstance(
       Set<Pair<En, X>> xs0, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I0, CqlOptions ops) {
     xs = Util.newSetsFor(I0.schema().ens);
-    for (Pair<En, X> x : xs0) {
+    for (var x : xs0) {
       xs.get(x.first).add(x.second);
     }
 
@@ -234,7 +234,7 @@ public class SubInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           throw new RuntimeException("Cannot answer a non-ground equation");
         }
 
-        Chc<Ty, En> x = type(rhs);
+        var x = type(rhs);
         if (x.left) {
           return I.dp().eq(null, conv(lhs), conv(rhs));
         }

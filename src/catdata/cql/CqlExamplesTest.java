@@ -42,8 +42,8 @@ class CqlExamplesTest {
             CqlTester::doSelfTestSilent);
 
     if (!failures.isEmpty()) {
-      StringBuilder sb = new StringBuilder("CQL example failures:\n");
-      for (Map.Entry<String, Throwable> entry : failures.entrySet()) {
+      var sb = new StringBuilder("CQL example failures:\n");
+      for (var entry : failures.entrySet()) {
         sb.append("  - ")
             .append(entry.getKey())
             .append(": ")
@@ -56,11 +56,11 @@ class CqlExamplesTest {
 
   @Test
   void parserShouldLoadAllExamples() {
-    for (Example e : Examples.getExamples(Language.CQL)) {
+    for (var e : Examples.getExamples(Language.CQL)) {
       if (SKIP.contains(e.getName())) continue;
 
       try {
-        Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(e.getText());
+        var prog = CqlParserFactory.getParser().parseProgram(e.getText());
         assertTrue(
             prog.exps.size() > 0,
             "Example '" + e.getName() + "' should have at least one expression");
@@ -78,18 +78,18 @@ class CqlExamplesTest {
   @Test
   @Tag("integration")
   void examplesWithFilesWriteNoneIntoTheWorkingDirectory() {
-    Set<Path> before = filesOfTheWorkingDirectory();
+    var before = filesOfTheWorkingDirectory();
     Map<String, String> failures = new TreeMap<>();
     Set<Path> created =
         CqlTester.deleteFilesCreatedDuring(
             () -> {
-              for (String name : List.of("CSV", "JSON", "XML", "RDF Jena")) {
-                Throwable t = run(name);
+              for (var name : List.of("CSV", "JSON", "XML", "RDF Jena")) {
+                var t = run(name);
                 if (t != null) {
                   failures.put(name, String.valueOf(t.getMessage()));
                 }
               }
-              Set<Path> after = filesOfTheWorkingDirectory();
+              var after = filesOfTheWorkingDirectory();
               after.removeAll(before);
               return after;
             });
@@ -98,7 +98,7 @@ class CqlExamplesTest {
   }
 
   private static Set<Path> filesOfTheWorkingDirectory() {
-    try (Stream<Path> s = Files.list(Path.of(""))) {
+    try (var s = Files.list(Path.of(""))) {
       return s.filter(Files::isRegularFile).collect(Collectors.toCollection(HashSet::new));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -113,8 +113,8 @@ class CqlExamplesTest {
             .findFirst()
             .orElseThrow(() -> new AssertionError(name + " example not found"));
     try {
-      Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(example.getText());
-      CqlMultiDriver driver = new CqlMultiDriver(prog, null);
+      var prog = CqlParserFactory.getParser().parseProgram(example.getText());
+      var driver = new CqlMultiDriver(prog, null);
       driver.start(); // blocks
       return driver.env.exn;
     } catch (Throwable t) {

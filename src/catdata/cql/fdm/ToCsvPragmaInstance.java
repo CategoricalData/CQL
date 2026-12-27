@@ -34,8 +34,8 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
   private final CqlOptions op;
 
   public static CSVFormat getFormat(CqlOptions op) {
-    String format0 = "Default";
-    CSVFormat format = CSVFormat.valueOf(format0);
+    var format0 = "Default";
+    var format = CSVFormat.valueOf(format0);
 
     format = format.withDelimiter((Character) op.getOrDefault(CqlOption.csv_field_delim_char));
     format = format.withQuote((Character) op.getOrDefault(CqlOption.csv_quote_char));
@@ -72,11 +72,11 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
     } else if (term.sym() != null && term.args.isEmpty()) {
       return term.toString();
     } else if (term.sk() != null && emit_nulls) {
-      String ret = nulls.get(term.sk());
+      var ret = nulls.get(term.sk());
       if (ret != null) {
         return ret;
       }
-      String x = "?" + nulls.size();
+      var x = "?" + nulls.size();
       nulls.put(term.sk(), x);
       return x;
     }
@@ -84,7 +84,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
   }
 
   private void delete() {
-    File file = new File(fil);
+    var file = new File(fil);
     if (!file.exists()) {
       if (file.mkdirs()) {
         return;
@@ -101,11 +101,11 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
       throw new RuntimeException("Cannot create directory: " + file);
     }
     if (file.isDirectory()) {
-      File[] files = file.listFiles();
+      var files = file.listFiles();
       if (files == null) {
         throw new RuntimeException("Anomaly: please report");
       }
-      for (File f : files) {
+      for (var f : files) {
         if (f.isDirectory()) {
           throw new RuntimeException("Cannot delete directory: " + f);
         }
@@ -121,15 +121,15 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
     try {
       Map<En, String> ens = new THashMap<>();
 
-      String idCol = (String) op.getOrDefault(CqlOption.id_column_name);
+      var idCol = (String) op.getOrDefault(CqlOption.id_column_name);
       int startId = (int) op.getOrDefault(CqlOption.start_ids_at);
       boolean csv_emit_ids = (boolean) op.getOrDefault(CqlOption.emit_ids);
-      String order = (String) op.getOrDefault(CqlOption.csv_row_sort_order);
+      var order = (String) op.getOrDefault(CqlOption.csv_row_sort_order);
       boolean emit_nulls = (boolean) op.getOrDefault(CqlOption.emit_nulls);
 
-      for (En en : I.schema().ens) {
-        StringBuffer sb = new StringBuffer();
-        CSVPrinter printer = new CSVPrinter(sb, getFormat(op));
+      for (var en : I.schema().ens) {
+        var sb = new StringBuffer();
+        var printer = new CSVPrinter(sb, getFormat(op));
 
         List<String> header = new LinkedList<>();
         if (!csv_emit_ids && idCol.equals(idCol)) {
@@ -137,25 +137,25 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
         } else {
           header.add(idCol);
         }
-        for (Fk fk : Util.alphabetical(I.schema().fksFrom(en))) {
+        for (var fk : Util.alphabetical(I.schema().fksFrom(en))) {
           header.add(fk.toString());
         }
-        for (Att att : (I.schema().attsFrom(en))) {
+        for (var att : (I.schema().attsFrom(en))) {
           header.add(att.toString());
         }
         printer.printRecord(header);
-        Pair<TObjectIntMap<X>, TIntObjectMap<X>> J = I.algebra().intifyX(startId);
+        var J = I.algebra().intifyX(startId);
 
-        Iterable<X> xs = I.algebra().en(en);
+        var xs = I.algebra().en(en);
         if (!order.trim().isBlank()) {
           List<X> vs0 = new LinkedList<>();
           for (var x : xs) {
             vs0.add(x);
           }
-          String[] xx = order.split("\\,");
+          var xx = order.split("\\,");
           List<catdata.cql.exp.Att> xxx = new LinkedList<>();
-          for (String x : xx) {
-            String[] yy = x.split("\\.");
+          for (var x : xx) {
+            var yy = x.split("\\.");
             if (yy[0].trim().equals(en.toString())) {
               xxx.add(catdata.cql.exp.Att.Att(en.toString(), yy[1]));
             }
@@ -163,9 +163,9 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
 
           Comparator<X> comp =
               (X o1, X o2) -> {
-		  for (catdata.cql.exp.Att att1 : xxx) {
-		    String u1 = I.algebra().att((Att) att1, o1).toString();
-		    String u2 = I.algebra().att((Att) att1, o2).toString();
+		  for (var att1 : xxx) {
+		    var u1 = I.algebra().att((Att) att1, o1).toString();
+		    var u2 = I.algebra().att((Att) att1, o2).toString();
 		    int i = u1.compareTo(u2);
 		    if (i < 0 || i > 0) {
 		      return i;
@@ -178,7 +178,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
           xs = vs0;
         }
         Map<Y, String> nulls = new HashMap<>();
-        for (X x : xs) {
+        for (var x : xs) {
           List<String> row = new LinkedList<>();
 
           if (!csv_emit_ids && idCol.equals(idCol)) {
@@ -186,10 +186,10 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
           } else {
             row.add(Integer.toString(J.first.get(x)));
           }
-          for (Fk fk : Util.alphabetical(I.schema().fksFrom(en))) {
+          for (var fk : Util.alphabetical(I.schema().fksFrom(en))) {
             row.add(Integer.toString(J.first.get(I.algebra().fk(fk, x))));
           }
-          for (Att att : (I.schema().attsFrom(en))) {
+          for (var att : (I.schema().attsFrom(en))) {
             row.add(print(I.algebra().att(att, x), nulls, emit_nulls));
           }
           printer.printRecord(row);
@@ -199,8 +199,8 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
       }
 
       delete();
-      String ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
-      for (En en : ens.keySet()) {
+      var ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
+      for (var en : ens.keySet()) {
         if (I.algebra().size(en) > 0) {
           var out =
               new OutputStreamWriter(

@@ -44,7 +44,7 @@ public class SchExpFront extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpFront other = (SchExpFront) obj;
+    var other = (SchExpFront) obj;
     if (eds == null) {
       if (other.eds != null) return false;
     } else if (!eds.equals(other.eds)) return false;
@@ -87,13 +87,13 @@ public class SchExpFront extends SchExp {
     Collection<String> ens = Collections.singleton("Front");
     Map<Att, Pair<String, String>> atts = new THashMap<>();
 
-    for (Entry<String, Chc<String, String>> x : ed.As.entrySet()) {
-      String v = x.getKey();
+    for (var x : ed.As.entrySet()) {
+      var v = x.getKey();
       if (x.getValue().left) {
         continue;
       }
-      for (Att att : eds0.schema.attsFrom(x.getValue().r)) {
-        String s = v + "_" + att.str;
+      for (var att : eds0.schema.attsFrom(x.getValue().r)) {
+        var s = v + "_" + att.str;
         atts.put(Att.Att("Front", s), new Pair<>("Front", eds0.schema.atts.get(att).second));
       }
     }

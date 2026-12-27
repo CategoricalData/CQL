@@ -83,8 +83,8 @@ public final class InstExpSigma<Gen, Sk, X, Y>
 
   @Override
   public synchronized SchExp type(CqlTyping G) {
-    SchExp t0 = I.type(G);
-    Pair<SchExp, SchExp> t1 = F.type(G);
+    var t0 = I.type(G);
+    var t1 = F.type(G);
 
     if (!G.eq(t1.first, t0)) {
       throw new RuntimeException(
@@ -107,9 +107,9 @@ public final class InstExpSigma<Gen, Sk, X, Y>
   @Override
   public synchronized SigmaInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y>
       eval0(CqlEnv env, boolean isC) {
-    Mapping<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> F =
+    var F =
         this.F.eval(env, isC);
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I = this.I.eval(env, isC);
+    var I = this.I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }

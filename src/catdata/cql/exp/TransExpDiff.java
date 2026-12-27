@@ -70,20 +70,20 @@ public final class TransExpDiff<Gen, Sk, X, Y, Gen1, Gen2, Sk1, Sk2, X1, X2>
 
   @Override
   public Pair<InstExp<X1, Y, X1, Y>, InstExp<X2, Y, X2, Y>> type(CqlTyping G) {
-    InstExp<Gen1, Sk1, X1, Y> src = h.type(G).first;
-    InstExp<Gen2, Sk2, X2, Y> dst = h.type(G).second;
+    var src = h.type(G).first;
+    var dst = h.type(G).second;
     InstExpDiff<Gen1, Sk1, X1, Y, X, Gen, Sk> l = new InstExpDiff<>(src, I);
     InstExpDiff<Gen2, Sk2, X2, Y, X, Gen, Sk> r = new InstExpDiff<>(dst, I);
-    InstExp<X1, Y, X1, Y> ll = l;
-    InstExp<X2, Y, X2, Y> rr = r;
+    var ll = l;
+    var rr = r;
     return new Pair<>(ll, rr);
   }
 
   @Override
   public Transform<String, String, Sym, Fk, Att, X1, Y, X2, Y, X1, Y, X2, Y> eval0(
       CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = I.eval(env, isC);
-    Transform<String, String, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, Y, X2, Y> H =
+    var i = I.eval(env, isC);
+    var H =
         h.eval(env, isC);
     if (isC) {
       throw new IgnoreException();

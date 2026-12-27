@@ -51,20 +51,20 @@ public class ToCsvPragmaTransform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1
 
   @Override
   public void execute() {
-    StringBuffer sb = new StringBuffer();
-    try (CSVPrinter printer = new CSVPrinter(sb, ToCsvPragmaInstance.getFormat(options1))) {
+    var sb = new StringBuffer();
+    try (var printer = new CSVPrinter(sb, ToCsvPragmaInstance.getFormat(options1))) {
 
       int srcId = (int) options1.getOrDefault(CqlOption.start_ids_at);
       int dstId = (int) options2.getOrDefault(CqlOption.start_ids_at);
 
-      Pair<TObjectIntMap<X1>, TIntObjectMap<X1>> a = h.src().algebra().intifyX(srcId);
-      Pair<TObjectIntMap<X2>, TIntObjectMap<X2>> b = h.dst().algebra().intifyX(dstId);
+      var a = h.src().algebra().intifyX(srcId);
+      var b = h.dst().algebra().intifyX(dstId);
 
-      for (En en : h.src().schema().ens) {
-        for (X1 x1 : h.src().algebra().en(en)) {
+      for (var en : h.src().schema().ens) {
+        for (var x1 : h.src().algebra().en(en)) {
           List<String> row = new LinkedList<>();
           row.add(Integer.toString(a.first.get(x1)));
-          X2 x2 = h.repr(en, x1);
+          var x2 = h.repr(en, x1);
           row.add(Integer.toString(b.first.get(x2)));
           printer.printRecord(row);
         }
@@ -75,7 +75,7 @@ public class ToCsvPragmaTransform<Ty, En, Sym, Att, Fk, Gen1, Sk1, Gen2, Sk2, X1
       if (!file.createNewFile()) {
         throw new RuntimeException("Could not create new file: " + file);
       }
-      FileWriter out = new FileWriter(file);
+      var out = new FileWriter(file);
       out.write(sb.toString());
       out.close();
     } catch (IOException e) {

@@ -70,13 +70,13 @@ public final class PragmaExpToCsvInst<X, Y> extends PragmaExp {
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions op = new CqlOptions(options, env.defaults);
+    var op = new CqlOptions(options, env.defaults);
     return new ToCsvPragmaInstance<>(inst.eval(env, false), file, op);
   }
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("export_csv_instance ")
             .append(inst)

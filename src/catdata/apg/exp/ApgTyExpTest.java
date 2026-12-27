@@ -29,89 +29,89 @@ class ApgTyExpTest {
 
     @Test
     void constructorSetsVar() {
-      ApgTyExpVar v = new ApgTyExpVar("myVar");
+      var v = new ApgTyExpVar("myVar");
       assertEquals("myVar", v.var);
     }
 
     @Test
     void kindReturnsApgTypeside() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertEquals(Kind.APG_typeside, v.kind());
     }
 
     @Test
     void isVarReturnsTrue() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertTrue(v.isVar());
     }
 
     @Test
     void toStringReturnsVar() {
-      ApgTyExpVar v = new ApgTyExpVar("myTypeside");
+      var v = new ApgTyExpVar("myTypeside");
       assertEquals("myTypeside", v.toString());
     }
 
     @Test
     void depsReturnsSingletonWithCorrectKind() {
-      ApgTyExpVar v = new ApgTyExpVar("ts1");
-      Collection<Pair<String, Kind>> deps = v.deps();
+      var v = new ApgTyExpVar("ts1");
+      var deps = v.deps();
       assertEquals(1, deps.size());
-      Pair<String, Kind> dep = deps.iterator().next();
+      var dep = deps.iterator().next();
       assertEquals("ts1", dep.first);
       assertEquals(Kind.APG_typeside, dep.second);
     }
 
     @Test
     void equalsSameVar() {
-      ApgTyExpVar v1 = new ApgTyExpVar("x");
-      ApgTyExpVar v2 = new ApgTyExpVar("x");
+      var v1 = new ApgTyExpVar("x");
+      var v2 = new ApgTyExpVar("x");
       assertEquals(v1, v2);
       assertEquals(v1.hashCode(), v2.hashCode());
     }
 
     @Test
     void notEqualsDifferentVar() {
-      ApgTyExpVar v1 = new ApgTyExpVar("x");
-      ApgTyExpVar v2 = new ApgTyExpVar("y");
+      var v1 = new ApgTyExpVar("x");
+      var v2 = new ApgTyExpVar("y");
       assertNotEquals(v1, v2);
     }
 
     @Test
     void equalsReflexive() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertEquals(v, v);
     }
 
     @Test
     void notEqualsNull() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertNotEquals(null, v);
     }
 
     @Test
     void notEqualsDifferentType() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertNotEquals("x", v);
     }
 
     @Test
     void typeReturnsUnitWhenDefined() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       typing.defs.apgts.put("x", Unit.unit);
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertEquals(Unit.unit, v.type(typing));
     }
 
     @Test
     void typeThrowsWhenUndefined() {
-      CqlTyping typing = new CqlTyping();
-      ApgTyExpVar v = new ApgTyExpVar("missing");
+      var typing = new CqlTyping();
+      var v = new ApgTyExpVar("missing");
       assertThrows(RuntimeException.class, () -> v.type(typing));
     }
 
     @Test
     void acceptDelegatesToVisitor() throws Exception {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgTyExp.ApgTyExpVisitor.class);
@@ -121,7 +121,7 @@ class ApgTyExpTest {
 
     @Test
     void coAcceptDelegatesToCoVisitor() throws Exception {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpCoVisitor<String, Void, RuntimeException> coVisitor =
           mock(ApgTyExp.ApgTyExpCoVisitor.class);
@@ -131,7 +131,7 @@ class ApgTyExpTest {
 
     @Test
     void varMethodCreatesNewVar() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       var newVar = v.Var("y");
       assertNotNull(newVar);
       assertTrue(newVar instanceof ApgTyExpVar);
@@ -140,7 +140,7 @@ class ApgTyExpTest {
 
     @Test
     void optionsReturnsEmptyMap() {
-      ApgTyExpVar v = new ApgTyExpVar("x");
+      var v = new ApgTyExpVar("x");
       assertTrue(v.options().isEmpty());
     }
   }
@@ -161,7 +161,7 @@ class ApgTyExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       assertNotNull(raw.imports);
       assertNotNull(raw.types);
       assertNotNull(raw.udfs);
@@ -172,7 +172,7 @@ class ApgTyExpTest {
 
     @Test
     void constructorWithTypes() {
-      ApgTyExpRaw raw = createRawWithType("Int", "java.lang.Integer", "parseInt");
+      var raw = createRawWithType("Int", "java.lang.Integer", "parseInt");
       assertEquals(1, raw.types.size());
       assertTrue(raw.types.containsKey("Int"));
       assertEquals("java.lang.Integer", raw.types.get("Int").first);
@@ -180,68 +180,68 @@ class ApgTyExpTest {
 
     @Test
     void kindReturnsApgTypeside() {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       assertEquals(Kind.APG_typeside, raw.kind());
     }
 
     @Test
     void depsEmptyWhenNoImports() {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       assertTrue(raw.deps().isEmpty());
     }
 
     @Test
     void depsIncludesImportDeps() {
-      ApgTyExpVar importVar = new ApgTyExpVar("imported");
-      ApgTyExpRaw raw =
+      var importVar = new ApgTyExpVar("imported");
+      var raw =
           new ApgTyExpRaw(List.of(importVar), Collections.emptyList(), Collections.emptyList());
-      Collection<Pair<String, Kind>> deps = raw.deps();
+      var deps = raw.deps();
       assertEquals(1, deps.size());
       assertEquals("imported", deps.iterator().next().first);
     }
 
     @Test
     void equalsSameContent() {
-      ApgTyExpRaw r1 = createEmptyRaw();
-      ApgTyExpRaw r2 = createEmptyRaw();
+      var r1 = createEmptyRaw();
+      var r2 = createEmptyRaw();
       assertEquals(r1, r2);
       assertEquals(r1.hashCode(), r2.hashCode());
     }
 
     @Test
     void notEqualsDifferentTypes() {
-      ApgTyExpRaw r1 = createEmptyRaw();
-      ApgTyExpRaw r2 = createRawWithType("Int", "java.lang.Integer", "parseInt");
+      var r1 = createEmptyRaw();
+      var r2 = createRawWithType("Int", "java.lang.Integer", "parseInt");
       assertNotEquals(r1, r2);
     }
 
     @Test
     void equalsReflexive() {
-      ApgTyExpRaw r = createEmptyRaw();
+      var r = createEmptyRaw();
       assertEquals(r, r);
     }
 
     @Test
     void notEqualsNull() {
-      ApgTyExpRaw r = createEmptyRaw();
+      var r = createEmptyRaw();
       assertNotEquals(null, r);
     }
 
     @Test
     void toStringContainsLiteral() {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       assertTrue(raw.toString().contains("literal"));
     }
 
     @Test
     void rawReturnsNonNullMap() {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       assertNotNull(raw.raw());
     }
 
     @Test
     void acceptDelegatesToVisitor() throws Exception {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgTyExp.ApgTyExpVisitor.class);
@@ -251,7 +251,7 @@ class ApgTyExpTest {
 
     @Test
     void coAcceptDelegatesToCoVisitor() throws Exception {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       @SuppressWarnings("unchecked")
       ApgTyExp.ApgTyExpCoVisitor<String, Void, RuntimeException> coVisitor =
           mock(ApgTyExp.ApgTyExpCoVisitor.class);
@@ -261,22 +261,22 @@ class ApgTyExpTest {
 
     @Test
     void isVarReturnsFalse() {
-      ApgTyExpRaw raw = createEmptyRaw();
+      var raw = createEmptyRaw();
       assertFalse(raw.isVar());
     }
   }
 
   @Test
   void baseTypeReturnsUnit() {
-    ApgTyExpVar v = new ApgTyExpVar("x");
-    CqlTyping typing = new CqlTyping();
+    var v = new ApgTyExpVar("x");
+    var typing = new CqlTyping();
     typing.defs.apgts.put("x", Unit.unit);
     assertEquals(Unit.unit, v.type(typing));
   }
 
   @Test
   void refusesAClassThatDoesNotExist() throws Exception {
-    String msg =
+    var msg =
         ApgExpTestHelpers.runError(
             "apg_typeside X = literal { types Foo -> \"no.such.Clazz\" \"x => x\" }\n");
     assertTrue(msg.contains("Class not found: no.such.Clazz"), msg);

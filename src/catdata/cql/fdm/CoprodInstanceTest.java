@@ -110,7 +110,7 @@ class CoprodInstanceTest {
     private CoprodInstance<String, String, Sym, Fk, Att, String, String, Object, Object> coproduct()
         throws Exception {
       if (k == null) {
-        CqlMultiDriver d =
+        var d =
             new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
         d.start();
         Object o = d.env.defs.insts.get("K");
@@ -178,7 +178,7 @@ class CoprodInstanceTest {
       for (var arg : List.of(n("I", "a"), s)) {
         assertFalse(c.dp().eq(null, isNull(arg), bool(false)), arg.toString());
         assertFalse(c.dp().eq(null, isNull(arg), bool(true)), arg.toString());
-        Object head = c.rewriteIsNull(isNull(arg)).sym();
+        var head = c.rewriteIsNull(isNull(arg)).sym();
         assertInstanceOf(Term.class, head);
         assertEquals("false", head.toString());
       }
@@ -267,7 +267,7 @@ class CoprodInstanceTest {
     @Test
     void printsAndNamesItsValuesByTheirInstances() throws Exception {
       var alg = k().algebra();
-      for (Object a : alg.en("A")) {
+      for (var a : alg.en("A")) {
         assertEquals("a", alg.printX("A", a));
       }
       var j = driver().env.defs.insts.get("J").algebra();
@@ -286,7 +286,7 @@ class CoprodInstanceTest {
     void refusesToChangeItsGeneratorsOrNulls() throws Exception {
       var k = k();
       Pair<String, String> p = new Pair<>("I", "a");
-      for (Runnable r :
+      for (var r :
           List.<Runnable>of(
               () -> k.gens().remove(p),
               () -> k.gens().put(p, "A"),

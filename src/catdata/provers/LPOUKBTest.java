@@ -31,7 +31,7 @@ class LPOUKBTest {
 
   @SuppressWarnings("unchecked")
   private DP<String, Void, Sym, Void, Void, Void, Void> dp(String options) throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(
             CqlParserFactory.getParser()
                 .parseProgram(
@@ -110,7 +110,7 @@ class LPOUKBTest {
     @SuppressWarnings("unchecked")
     private DP<String, Void, Sym, Void, Void, Void, Void> dp(String equations, String options)
         throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser()
                   .parseProgram(
@@ -158,7 +158,7 @@ class LPOUKBTest {
   class UnarySymbols {
 
     private CqlMultiDriver run(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
@@ -171,7 +171,7 @@ class LPOUKBTest {
      */
     @Test
     void keepsACriticalPairThatIsNotAnInstanceOfAnEquation() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               options prover = completion
@@ -194,7 +194,7 @@ class LPOUKBTest {
     @Test
     @SuppressWarnings("unchecked")
     void cannotSayTwoTermsDifferWhileAnEquationHasAVariableOnOneSide() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal { types N constants c1 : N functions u1 u2 : N -> N
@@ -204,7 +204,7 @@ class LPOUKBTest {
       assertNull(d.env.exn);
       typeside = d.env.defs.tys.get("Ty");
       var dp = typeside.semantics();
-      Term<String, Void, Sym, Void, Void, Void, Void> c1 = c("c1");
+      var c1 = c("c1");
       assertTrue(dp.eq(Map.of(), u("u2", u("u2", u("u1", c1))), u("u2", u("u1", c1))));
       RuntimeException e =
           assertThrows(

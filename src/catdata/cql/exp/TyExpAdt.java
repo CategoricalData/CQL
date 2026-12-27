@@ -95,7 +95,7 @@ public final class TyExpAdt extends TyExp implements Raw {
 
     @Override
     public String toString() {
-      StringBuffer sb = new StringBuffer();
+      var sb = new StringBuffer();
       sb.append("schema S = literal : empty {\n");
       sb.append("\tentities\n\t\tE T L V\n");
       sb.append("\tforeign_keys\n");
@@ -106,21 +106,21 @@ public final class TyExpAdt extends TyExp implements Raw {
       sb.append("\tpath_equations\n");
       sb.append("\t\tE.labelOf.typeOf = E.valueOf.typeOf\n}\n\n");
       sb.append("instance G = literal : S {\n\tgenerators\n");
-      for (String t : arrs.keySet()) {
-        for (String x : arrs.get(t)) {
+      for (var t : arrs.keySet()) {
+        for (var x : arrs.get(t)) {
           sb.append("\t\t");
           sb.append(quote(x));
           sb.append(" : V\n");
         }
       }
-      for (String x : arrs.keySet()) {
+      for (var x : arrs.keySet()) {
         sb.append("\t\t");
         sb.append(quote(x));
         sb.append(" : T\n");
       }
       sb.append("\tequations\n");
-      for (String t : arrs.keySet()) {
-        for (String x : arrs.get(t)) {
+      for (var t : arrs.keySet()) {
+        for (var x : arrs.get(t)) {
           sb.append("\t\t");
           sb.append(quote(x));
           sb.append(".typeOf = " + quote(t));
@@ -138,27 +138,27 @@ public final class TyExpAdt extends TyExp implements Raw {
         List<Triple<String, String, Boolean>> types) {
       arrs.put("0", Collections.emptySet());
       arrs.put("1", Collections.singleton("tt"));
-      for (String x : base) {
+      for (var x : base) {
         arrs.put(x, new THashSet<>());
       }
-      for (Pair<String, String> x : consts) {
+      for (var x : consts) {
         arrs.get(x.second).add(x.first);
       }
-      for (Triple<String, String, Boolean> x : types) {
+      for (var x : types) {
         Set<String> set = new THashSet<>();
         if (x.third) {
           arrs.put("(" + x.first + " * " + x.second + ")", set);
-          for (String a : arrs.get(x.first)) {
-            for (String b : arrs.get(x.second)) {
+          for (var a : arrs.get(x.first)) {
+            for (var b : arrs.get(x.second)) {
               set.add("(" + a + ", " + b + ")");
             }
           }
         } else {
           arrs.put("(" + x.first + " + " + x.second + ")", set);
-          for (String a : arrs.get(x.first)) {
+          for (var a : arrs.get(x.first)) {
             set.add("inl_" + x.second + " " + a);
           }
-          for (String b : arrs.get(x.second)) {
+          for (var b : arrs.get(x.second)) {
             set.add("inr_" + x.first + " " + b);
           }
         }
@@ -202,7 +202,7 @@ public final class TyExpAdt extends TyExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TyExpAdt other = (TyExpAdt) obj;
+    var other = (TyExpAdt) obj;
     if (base == null) {
       if (other.base != null) return false;
     } else if (!base.equals(other.base)) return false;

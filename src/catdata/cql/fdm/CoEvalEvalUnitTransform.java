@@ -137,8 +137,8 @@ public class CoEvalEvalUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2,
 
     gens =
         (gen, en2) -> {
-          X x = I.algebra().gen(gen);
-          List<String> l = K.order(en2);
+          var x = I.algebra().gen(gen);
+          var l = K.order(en2);
           Map<
                   String,
                   Chc<
@@ -152,7 +152,7 @@ public class CoEvalEvalUnitTransform<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2,
                           Triple<String, X, En2>,
                           Chc<Triple<String, X, En2>, Y>>>>
               tuple = new THashMap<>(l.size());
-          for (String v : l) {
+          for (var v : l) {
             if (Q.ens.get(en2).gens.containsKey(v)) {
               tuple.put(v, Chc.inLeft(J.algebra().gen(new Triple<>(v, x, en2))));
             } else {

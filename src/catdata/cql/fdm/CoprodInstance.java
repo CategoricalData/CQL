@@ -46,7 +46,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
               Term<Ty, En, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>,
               Term<Ty, En, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>>
           f) {
-    for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x : insts.entrySet()) {
+    for (var x : insts.entrySet()) {
       x.getValue()
           .eqs(
               (a, b) ->
@@ -85,8 +85,8 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     eqs(
         (a, b) -> {
-          Chc<Ty, En> x = type(a);
-          Chc<Ty, En> y = type(b);
+          var x = type(a);
+          var y = type(b);
           if (!x.equals(y)) {
             Util.anomaly();
           }
@@ -144,8 +144,8 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     this.uj = uj;
     this.rc = rc;
 
-    for (String x : insts0.keySet()) {
-      Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> i = insts0.get(x);
+    for (var x : insts0.keySet()) {
+      var i = insts0.get(x);
       if (!i.schema().equals(sch)) {
         Util.anomaly();
       }
@@ -158,7 +158,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     //    Util.anomaly();
 
     isSql = false;
-    for (Sym sym : sch.typeSide.syms.keySet()) {
+    for (var sym : sch.typeSide.syms.keySet()) {
       if (sym.toString().equals("isNull")) {
         isSql = true;
       }
@@ -193,7 +193,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
       @Override
       public void entrySet(BiConsumer<? super Pair<String, Gen>, ? super En> f) {
-        for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x : insts.entrySet()) {
+        for (var x : insts.entrySet()) {
           x.getValue().gens().forEach((p, q) -> f.accept(new Pair<>(x.getKey(), p), q));
         }
       }
@@ -201,7 +201,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       @Override
       public int size() {
         int ret = 0;
-        for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x : insts.entrySet()) {
+        for (var x : insts.entrySet()) {
           ret += x.getValue().gens().size();
         }
         return ret;
@@ -235,7 +235,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
       @Override
       public void entrySet(BiConsumer<? super Pair<String, Sk>, ? super Ty> f) {
-        for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x : insts.entrySet()) {
+        for (var x : insts.entrySet()) {
           x.getValue().sks().forEach((p, q) -> f.accept(new Pair<>(x.getKey(), p), q));
         }
       }
@@ -243,7 +243,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       @Override
       public int size() {
         int ret = 0;
-        for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x : insts.entrySet()) {
+        for (var x : insts.entrySet()) {
           ret += x.getValue().sks().size();
         }
         return ret;
@@ -300,7 +300,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         }
         //				var ty = ((catdata.cql.exp.Sym)rhs.sym()).ty;
         if (l.get(0).sk() != null) {
-          Pair<String, Object> sk = (Pair<String, Object>) l.get(0).sk();
+          var sk = (Pair<String, Object>) l.get(0).sk();
           var w = insts.get(sk.first);
           //	System.out.println("1into y on " + rhs);
 
@@ -319,7 +319,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 		  return Term.Sym(SqlTypeSide.f, Collections.EMPTY_LIST);
         } else if (l.get(0).att() != null) {
 
-          Pair<String, X> sk = algebra().intoX(l.get(0).arg);
+          var sk = algebra().intoX(l.get(0).arg);
           var w = insts.get(sk.first);
 
           boolean xx =
@@ -443,7 +443,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                   @Override
                   public synchronized Iterator<Pair<String, X>> iterator() {
                     Iterator<Pair<String, X>> ret = Collections.emptyIterator();
-                    for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x :
+                    for (var x :
                         insts.entrySet()) {
                       ret =
                           Iterators.concat(
@@ -458,7 +458,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
                   @Override
                   public int size() {
                     int ret = 0;
-                    for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x :
+                    for (var x :
                         insts.entrySet()) {
                       ret += x.getValue().algebra().size(en);
                     }
@@ -551,22 +551,10 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
             if (talg != null) {
               return talg.talg.out;
             }
-            Algebra<
-                    Ty,
-                    En,
-                    Sym,
-                    Fk,
-                    Att,
-                    Pair<String, Gen>,
-                    Pair<String, Sk>,
-                    Pair<String, X>,
-                    Chc<Pair<String, Sk>, Pair<Pair<String, X>, Att>>>
+            var
                 This = this;
 
-            Iterator<
-                    Pair<
-                        Term<Ty, En, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>,
-                        Term<Ty, En, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>>>
+            var
                 w = CoprodInstance.this.collage().eqsAsPairs().iterator();
 
             Map<Pair<String, Sk>, Ty> m = Instance.imapToMapNoScan(sks());
@@ -608,7 +596,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           @Override
           public int size(En en) {
             int ret = 0;
-            for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> i :
+            for (var i :
                 insts.entrySet()) {
               ret += i.getValue().algebra().size(en);
             }
@@ -623,7 +611,7 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
           @Override
           public boolean hasNulls() {
-            for (Entry<String, Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>> x :
+            for (var x :
                 insts.entrySet()) {
               if (x.getValue().algebra().hasNulls()) {
                 return true;

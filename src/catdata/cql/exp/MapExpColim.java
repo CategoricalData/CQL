@@ -55,7 +55,7 @@ public class MapExpColim extends MapExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpColim other = (MapExpColim) obj;
+    var other = (MapExpColim) obj;
     if (exp == null) {
       if (other.exp != null) return false;
     } else if (!exp.equals(other.exp)) return false;
@@ -68,8 +68,8 @@ public class MapExpColim extends MapExp {
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
     try {
-      SchExp dst = new SchExpColim(exp);
-      SchExp src = exp.getNode(node, G);
+      var dst = new SchExpColim(exp);
+      var src = exp.getNode(node, G);
       return new Pair<>(src, dst);
     } catch (Exception ex) {
       ex.printStackTrace();
@@ -79,7 +79,7 @@ public class MapExpColim extends MapExp {
 
   @Override
   public Mapping<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Map<String, Mapping<String, String, Sym, Fk, Att, String, Fk, Att>> z =
+    var z =
         exp.eval(env, isC).mappingsStr;
     if (!z.containsKey(node)) {
       throw new RuntimeException("No mapping for " + node + " given.");

@@ -25,7 +25,7 @@ class RowTest {
   }
 
   private static Row<String, Integer, String> multiRow() {
-    Row<String, Integer, String> r = emptyRow();
+    var r = emptyRow();
     r = new Row<>(r, "a", 1, "entity", "typeA");
     r = new Row<>(r, "b", 2, "entity", "typeB");
     return r;
@@ -42,7 +42,7 @@ class RowTest {
 
     @Test
     void fullConstructorSetsFields() {
-      Row<String, Integer, String> tail = emptyRow();
+      var tail = emptyRow();
       Row<String, Integer, String> row = new Row<>(tail, "col", 42, "entity", "type");
       assertEquals("entity", row.en2());
       assertEquals("type", row.t);
@@ -51,7 +51,7 @@ class RowTest {
 
     @Test
     void constructorRejectsNullVariable() {
-      Row<String, Integer, String> tail = emptyRow();
+      var tail = emptyRow();
       assertThrows(RuntimeException.class, () -> new Row<>(tail, null, 1, "entity", "type"));
     }
   }
@@ -66,7 +66,7 @@ class RowTest {
 
     @Test
     void getSearchesThroughTail() {
-      Row<String, Integer, String> row = multiRow();
+      var row = multiRow();
       assertEquals(1, row.get("a"));
       assertEquals(2, row.get("b"));
     }
@@ -87,14 +87,14 @@ class RowTest {
 
     @Test
     void singleRowReturnsOneEntry() {
-      Map<String, Integer> map = singleRow().asMap();
+      var map = singleRow().asMap();
       assertEquals(1, map.size());
       assertEquals(1, map.get("a"));
     }
 
     @Test
     void multiRowReturnsAllEntries() {
-      Map<String, Integer> map = multiRow().asMap();
+      var map = multiRow().asMap();
       assertEquals(2, map.size());
       assertEquals(1, map.get("a"));
       assertEquals(2, map.get("b"));
@@ -102,9 +102,9 @@ class RowTest {
 
     @Test
     void asMapReturnsCachedInstance() {
-      Row<String, Integer, String> row = multiRow();
-      Map<String, Integer> first = row.asMap();
-      Map<String, Integer> second = row.asMap();
+      var row = multiRow();
+      var first = row.asMap();
+      var second = row.asMap();
       assertTrue(first == second);
     }
   }
@@ -188,14 +188,14 @@ class RowTest {
 
     @Test
     void multiRowToStringShowsAllPairs() {
-      String str = multiRow().toString();
+      var str = multiRow().toString();
       assertTrue(str.contains("(a=1)"));
       assertTrue(str.contains("(b=2)"));
     }
 
     @Test
     void toStringWithFunctionAppliesTransform() {
-      String str = singleRow().toString((x,t) -> "[" + x + "]:" + t);
+      var str = singleRow().toString((x,t) -> "[" + x + "]:" + t);
       assertTrue(str.contains("[1]"));
     }
   }
@@ -234,7 +234,7 @@ class RowTest {
 
     @Test
     void equalToSelf() {
-      Row<String, Integer, String> row = singleRow();
+      var row = singleRow();
       assertEquals(row, row);
     }
 

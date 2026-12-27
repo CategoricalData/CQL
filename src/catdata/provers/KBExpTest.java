@@ -73,7 +73,7 @@ class KBExpTest {
   @Test
   void typesATermOrSaysWhyNot() {
     assertEquals("T", kb(app(F, List.of(X))).type(syms(), Map.of("x", "T")));
-    Sym h = Sym.Sym("h", new Pair<>(List.of(), "T"));
+    var h = Sym.Sym("h", new Pair<>(List.of(), "T"));
     RuntimeException e =
         assertThrows(RuntimeException.class, () -> kb(app(h, List.of())).type(syms(), Map.of()));
     assertTrue(e.getMessage().startsWith("Missing symbol h in ctx "), e.getMessage());

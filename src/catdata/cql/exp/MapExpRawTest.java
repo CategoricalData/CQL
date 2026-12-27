@@ -67,7 +67,7 @@ class MapExpRawTest {
 
     @Test
     void takesTheMappingsOfItsImports() throws Exception {
-      String program =
+      var program =
           SCHEMAS
               + "mapping F0 = literal : S -> T { "
               + BODY
@@ -123,20 +123,20 @@ class MapExpRawTest {
 
     @Test
     void readsAnAttributeAsOneOfItsBlocksEntity() throws Exception {
-      String msg = ExpTestHelpers.error(mapping("entity C -> E attributes n -> lambda x. x.m"));
+      var msg = ExpTestHelpers.error(mapping("entity C -> E attributes n -> lambda x. x.m"));
       assertTrue(msg.contains("in mapping for (C, n), (C, n) is not a source attribute."), msg);
     }
 
     @Test
     void rejectsATypeTheTargetTypesideLacks() throws Exception {
-      String program =
+      var program =
           SCHEMAS
               + """
               typeside Ty2 = literal { types Int }
               schema T2 = literal : Ty2 { entities B attributes k : B -> Int }
               mapping F = literal : S -> T2 { entity A -> B attributes n -> lambda x. x.k entity C -> B }
               """;
-      String msg = ExpTestHelpers.error(program);
+      var msg = ExpTestHelpers.error(program);
       assertTrue(msg.contains("type String does not exist in target typeside."), msg);
     }
   }
@@ -147,7 +147,7 @@ class MapExpRawTest {
     @Test
     void printsItsSections() throws Exception {
       MapExpRaw f = ExpTestHelpers.exp(mapping(BODY), "F");
-      String s = f.toString();
+      var s = f.toString();
       assertTrue(s.startsWith("literal : S -> T {\n"), s);
       assertTrue(s.contains("A -> B"), s);
       assertTrue(s.contains("f -> g.h"), s);
@@ -190,7 +190,7 @@ class MapExpRawTest {
     @Test
     void isTypedByItsSchemas() throws Exception {
       MapExpRaw f = ExpTestHelpers.exp(mapping(BODY), "F");
-      CqlTyping g = ExpTestHelpers.typing(mapping(BODY));
+      var g = ExpTestHelpers.typing(mapping(BODY));
       assertEquals(new Pair<>(new SchExpVar("S"), new SchExpVar("T")), f.type(g));
       List<Exp<?>> seen = new ArrayList<>();
       f.map(seen::add);

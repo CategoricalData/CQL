@@ -71,7 +71,7 @@ class InstExpColimTest {
 
     @Test
     void rejectsANodeOnAnotherSchema() throws Exception {
-      String program = PROGRAM.replace("v -> J", "v -> (empty : T)");
+      var program = PROGRAM.replace("v -> J", "v -> (empty : T)");
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(
@@ -81,19 +81,19 @@ class InstExpColimTest {
 
     @Test
     void failsOnAnEdgeWithoutATransform() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace(" edges e -> t", ""));
+      var msg = ExpTestHelpers.error(PROGRAM.replace(" edges e -> t", ""));
       assertTrue(msg.contains("\"catdata.cql.Transform.src()\""), msg);
     }
 
     @Test
     void failsOnANodeWithoutAnInstance() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace(" v -> J", ""));
+      var msg = ExpTestHelpers.error(PROGRAM.replace(" v -> J", ""));
       assertTrue(msg.contains("the entity for generator (v, b) is not defined."), msg);
     }
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      var env = ExpTestHelpers.run(PROGRAM).env;
       InstExpColim<?, ?, ?, ?> e = exp(COLIMIT);
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -111,7 +111,7 @@ class InstExpColimTest {
 
     @Test
     void acceptsTransformsBetweenTheInstancesOfTheirNodes() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(statically(COLIMIT));
+      var g = ExpTestHelpers.typing(statically(COLIMIT));
       assertEquals(new SchExpVar("S"), exp(COLIMIT).type(g));
     }
 
@@ -124,7 +124,7 @@ class InstExpColimTest {
 
     @Test
     void rejectsATransformIntoAnotherInstance() {
-      String colimit = "transform t2 = identity I\n" + COLIMIT.replace("e -> t", "e -> t2");
+      var colimit = "transform t2 = identity I\n" + COLIMIT.replace("e -> t", "e -> t2");
       assertTrue(typingError(colimit).contains("On e, its target is I but should be J"));
     }
 
@@ -142,7 +142,7 @@ class InstExpColimTest {
 
     @Test
     void cannotBeSetOnTheColimitItself() {
-      String program = PROGRAM.replace("e -> t }", "e -> t options static_typing = true }");
+      var program = PROGRAM.replace("e -> t }", "e -> t options static_typing = true }");
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(e.getMessage().contains("Option not allowed: static_typing."), e.getMessage());
@@ -190,7 +190,7 @@ class InstExpColimTest {
 
     @Test
     void indexesTheNodesAndEdgesForTheOutline() throws Exception {
-      Map<String, List<InteriorLabel<Object>>> raw = exp(COLIMIT).raw();
+      var raw = exp(COLIMIT).raw();
       assertEquals(Set.of("nodes", "edges"), raw.keySet());
       assertEquals("u -> I", raw.get("nodes").get(0).toString());
       assertEquals("e -> t", raw.get("edges").get(0).toString());
@@ -202,7 +202,7 @@ class InstExpColimTest {
       assertEquals(e, e);
       assertEquals(e, exp(COLIMIT));
       assertEquals(e.hashCode(), exp(COLIMIT).hashCode());
-      for (Pair<String, String> change :
+      for (var change :
           List.of(
               new Pair<>("colimit G", "colimit H"),
               new Pair<>("G S", "G T"),

@@ -38,7 +38,7 @@ class CqlExamplesTest {
     examples.add(example("Bravo", "schema B = literal : ty {}"));
     examples.add(example("Alpha", "schema A = literal : ty {}"));
 
-    String html = CqlExamples.renderIndex(examples);
+    var html = CqlExamples.renderIndex(examples);
 
     assertTrue(html.contains("href=\"Alpha.html\""), "index should link to Alpha");
     assertTrue(html.contains("href=\"Bravo.html\""), "index should link to Bravo");
@@ -50,9 +50,9 @@ class CqlExamplesTest {
   @Test
   void renderExamplePageShowsStrippedSourceAndTitle() {
     // The '<' must be HTML-escaped by CqlInACan.strip so it renders literally in the <pre> block.
-    Example ex = example("Demo", "-- a < b\nschema S = literal : ty {}");
+    var ex = example("Demo", "-- a < b\nschema S = literal : ty {}");
 
-    String html = CqlExamples.renderExamplePage(ex, false);
+    var html = CqlExamples.renderExamplePage(ex, false);
 
     assertTrue(html.contains("<h1>example Demo</h1>"), "page should carry the example title");
     assertTrue(html.contains("a &lt; b"), "source angle brackets should be escaped");
@@ -61,10 +61,10 @@ class CqlExamplesTest {
 
   @Test
   void examplesToDocumentExcludesNonRunnableExamples() {
-    Collection<Example> docs = CqlExamples.examplesToDocument();
+    var docs = CqlExamples.examplesToDocument();
 
     assertFalse(docs.isEmpty(), "there should be runnable examples to document");
-    for (Example ex : docs) {
+    for (var ex : docs) {
       assertFalse(
           CqlTester.NON_RUNNABLE.contains(ex.getName()),
           "skipped example should not be documented: " + ex.getName());
@@ -74,14 +74,14 @@ class CqlExamplesTest {
   @Test
   @Tag("integration")
   void runningARealExampleRendersItsExecutedOutput() {
-    Example employees = findExample("Employees");
-    String html = CqlExamples.renderExamplePage(employees, true);
+    var employees = findExample("Employees");
+    var html = CqlExamples.renderExamplePage(employees, true);
     assertTrue(
         html.contains("<h3>instance "), "executed output should include at least one instance");
   }
 
   private static Example findExample(String name) {
-    for (Example e : Examples.getExamples(Language.CQL)) {
+    for (var e : Examples.getExamples(Language.CQL)) {
       if (e.getName().equals(name)) {
         return e;
       }

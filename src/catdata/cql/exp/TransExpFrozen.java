@@ -52,7 +52,7 @@ public class TransExpFrozen
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TransExpFrozen other = (TransExpFrozen) obj;
+    var other = (TransExpFrozen) obj;
     if (Q == null) {
       if (other.Q != null) return false;
     } else if (!Q.equals(other.Q)) return false;
@@ -112,7 +112,7 @@ public class TransExpFrozen
           ID,
           Chc<String, Pair<ID, Att>>>
       eval0(CqlEnv env, boolean isC) {
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> q = Q.eval(env, isC);
+    var q = Q.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
@@ -127,13 +127,9 @@ public class TransExpFrozen
     }
 
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(q.dst.collage());
-    CqlJs<String, Sym> js = q.src.typeSide.js;
+    var js = q.src.typeSide.js;
 
-    Quad<
-            Map<String, Chc<String, String>>,
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Chc<String, String>>
+    var
         result = RawTerm.infer1x(Map, term, term, expected, col, "", js);
 
     if (expected.left) {

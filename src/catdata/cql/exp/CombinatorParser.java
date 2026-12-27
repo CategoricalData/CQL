@@ -104,7 +104,7 @@ public class CombinatorParser implements ICqlParser {
 
   private static String[] xxx() {
     List<String> ret = new LinkedList<>();
-    for (Kind x : Kind.values()) {
+    for (var x : Kind.values()) {
       ret.add(x.toString());
     }
     return ret.toArray(new String[0]);
@@ -175,8 +175,8 @@ public class CombinatorParser implements ICqlParser {
                 (Parsers.tuple(token("."), ident).map(x -> x.b)).many1())
             .map(
                 x -> {
-                  RawTerm r = new RawTerm(x.a, Collections.emptyList());
-                  for (String s : x.b) {
+                  var r = new RawTerm(x.a, Collections.emptyList());
+                  for (var s : x.b) {
                     r = new RawTerm(s, Collections.singletonList(r));
                   }
                   return r;
@@ -426,7 +426,7 @@ public class CombinatorParser implements ICqlParser {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private static void pragmaExp() {
-    Parser<Pair<List<String>, List<catdata.Pair<String, String>>>> p =
+    var p =
         Parsers.tuple(ident.many(), options).between(token("{"), token("}"));
 
     Parser<List<catdata.Pair<String, catdata.Pair<String, String>>>> java_typs =
@@ -744,7 +744,7 @@ public class CombinatorParser implements ICqlParser {
 
   public static Parser<Links<String, String>> links() {
 
-    Parser<List<catdata.Pair<String, Quad<String, String, String, String>>>> enLinks =
+    var enLinks =
         Parsers.tuple(
                 ident.followedBy(token(":")),
                 ident.followedBy(token(".")),
@@ -756,7 +756,7 @@ public class CombinatorParser implements ICqlParser {
 
     Parser<Pair<RawTerm, RawTerm>> www = Parsers.tuple(term().followedBy(token("=")), term());
 
-    Parser<List<catdata.Pair<String, Quad<String, catdata.Pair<String, String>, RawTerm, RawTerm>>>>
+    var
         colLinks =
             Parsers.tuple(
                     ident.followedBy(token(":")).followedBy(token("forall")),
@@ -771,7 +771,7 @@ public class CombinatorParser implements ICqlParser {
                             z.a, new Quad<>(z.b, new catdata.Pair<>(z.c, z.d), z.e.a, z.e.b)))
                 .many();
 
-    Parser<List<catdata.Pair<String, EdExpRaw>>> rowLinks =
+    var rowLinks =
         Parsers.tuple(ident.followedBy(token(":")), edExpRaw())
             .map(x -> new catdata.Pair<String, EdExpRaw>(x.a, x.b))
             .many();
@@ -1058,8 +1058,8 @@ public class CombinatorParser implements ICqlParser {
                 return Collections.emptyList();
               }
               List<catdata.Pair<LocStr, X>> ret = new ArrayList<>(x.size());
-              for (Pair<List<LocStr>, Pair<Token, X>> y : x) {
-                for (LocStr z : y.a) {
+              for (var y : x) {
+                for (var z : y.a) {
                   ret.add(new catdata.Pair<>(z, y.b.b));
                 }
               }
@@ -1076,8 +1076,8 @@ public class CombinatorParser implements ICqlParser {
                 return Collections.emptyList();
               }
               List<catdata.Pair<String, X>> ret = new ArrayList<>(x.size());
-              for (Pair<List<String>, Pair<Token, X>> y : x) {
-                for (String z : y.a) {
+              for (var y : x) {
+                for (var z : y.a) {
                   ret.add(new catdata.Pair<>(z, y.b.b));
                 }
               }
@@ -1096,8 +1096,8 @@ public class CombinatorParser implements ICqlParser {
                 return Collections.emptyList();
               }
               List<catdata.Pair<catdata.Pair<String, LocStr>, X>> ret = new ArrayList<>(x.size());
-              for (Pair<List<Pair<String, LocStr>>, Pair<Token, X>> y : x) {
-                for (Pair<String, LocStr> z : y.a) {
+              for (var y : x) {
+                for (var z : y.a) {
                   ret.add(new catdata.Pair<>(new catdata.Pair<>(z.a, z.b), y.b.b));
                 }
               }
@@ -1120,8 +1120,8 @@ public class CombinatorParser implements ICqlParser {
               }
               List<catdata.Pair<LocStr, catdata.Pair<String, String>>> ret =
                   new ArrayList<>(x.b.size());
-              for (Tuple5<List<LocStr>, Token, String, Token, String> a : x.b) {
-                for (LocStr b : a.a) {
+              for (var a : x.b) {
+                for (var b : a.a) {
                   ret.add(new catdata.Pair<>(b, new catdata.Pair<>(a.c, a.e)));
                 }
               }
@@ -1145,15 +1145,7 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(token("{"), env(ident, "->"), options, token("}"))
             .map(x -> new catdata.Pair<>(x.b, x.c));
 
-    Parser<
-            Pair<
-                List<
-                    catdata.Pair<
-                        LocStr,
-                        catdata.Pair<
-                            List<catdata.Pair<LocStr, String>>,
-                            List<catdata.Pair<String, String>>>>>,
-                List<catdata.Pair<String, String>>>>
+    var
         qs =
             Parsers.tuple(env(b, "->"), options)
                 .between(token("{"), token("}"))
@@ -1167,7 +1159,7 @@ public class CombinatorParser implements ICqlParser {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private static Parser<TransExpCsv> transExpCsv() {
-    Parser<Pair<List<catdata.Pair<LocStr, String>>, List<catdata.Pair<String, String>>>> qs =
+    var qs =
         Parsers.tuple(env(ident, "->"), options).between(token("{"), token("}"));
 
     Parser<TransExpCsv> ret =
@@ -1185,7 +1177,7 @@ public class CombinatorParser implements ICqlParser {
     Parser<Pair<InstExp, InstExp>> st =
         Parsers.tuple(inst_ref.lazy(), token("->"), inst_ref.lazy()).map(x -> new Pair(x.a, x.c));
 
-    Parser<Pair<List<catdata.Pair<LocStr, String>>, List<catdata.Pair<String, String>>>> qs =
+    var qs =
         Parsers.tuple(env(ident, "->"), options).between(token("{"), token("}"));
 
     Parser<TransExpJdbc> ret =
@@ -1207,8 +1199,8 @@ public class CombinatorParser implements ICqlParser {
               }
               List<catdata.Pair<LocStr, catdata.Pair<List<String>, String>>> ret =
                   new ArrayList<>(x.b.size());
-              for (Tuple3<List<LocStr>, Token, String> a : x.b) {
-                for (LocStr b : a.a) {
+              for (var a : x.b) {
+                for (var b : a.a) {
                   ret.add(new catdata.Pair<>(b, new catdata.Pair<>(Collections.emptyList(), a.c)));
                 }
               }
@@ -1228,8 +1220,8 @@ public class CombinatorParser implements ICqlParser {
               }
               List<catdata.Pair<LocStr, catdata.Pair<List<String>, String>>> ret =
                   new ArrayList<>(x.b.size());
-              for (Tuple5<List<LocStr>, Token, List<String>, Token, String> a : x.b) {
-                for (LocStr b : a.a) {
+              for (var a : x.b) {
+                for (var b : a.a) {
                   ret.add(new catdata.Pair<>(b, new catdata.Pair<>(a.c, a.e)));
                 }
               }
@@ -1260,7 +1252,7 @@ public class CombinatorParser implements ICqlParser {
         java_typs.map(
             x -> {
               List<catdata.Pair<LocStr, String>> ret = new ArrayList<>(x.b.size());
-              for (Tuple3<LocStr, Token, String> p : x.b) {
+              for (var p : x.b) {
                 ret.add(new catdata.Pair<>(p.a, p.c));
               }
               return ret;
@@ -1272,13 +1264,13 @@ public class CombinatorParser implements ICqlParser {
         java_consts.map(
             x -> {
               List<catdata.Pair<LocStr, String>> ret = new ArrayList<>(x.b.size());
-              for (Tuple3<LocStr, Token, String> p : x.b) {
+              for (var p : x.b) {
                 ret.add(new catdata.Pair<>(p.a, p.c));
               }
               return ret;
             });
 
-    Parser<List<String>> lll = ident.sepBy(token(",")).followedBy(token("->"));
+    var lll = ident.sepBy(token(",")).followedBy(token("->"));
     Parser<List<String>> jjj = Parsers.constant(Collections.emptyList());
     Parser<List<String>> uuu = Parsers.longer(lll, jjj);
 
@@ -1291,13 +1283,13 @@ public class CombinatorParser implements ICqlParser {
             x -> {
               List<catdata.Pair<LocStr, Triple<List<String>, String, String>>> ret =
                   new ArrayList<>(x.b.size());
-              for (Tuple5<LocStr, List<String>, String, Token, String> p : x.b) {
+              for (var p : x.b) {
                 ret.add(new catdata.Pair<>(p.a, new Triple<>(p.b, p.c, p.e)));
               }
               return ret;
             });
 
-    Parser<List<TyExp>> ly =
+    var ly =
         Parsers.tuple(token("imports"), ty_ref.lazy().many()).map(x -> x.b).optional();
 
     Parser<
@@ -1390,8 +1382,8 @@ public class CombinatorParser implements ICqlParser {
             x -> {
               List<catdata.Pair<LocStr, catdata.Pair<String, String>>> ret =
                   new ArrayList<>(x.b.size());
-              for (Tuple5<List<LocStr>, Token, String, Token, String> a : x.b) {
-                for (LocStr b : a.a) {
+              for (var a : x.b) {
+                for (var b : a.a) {
                   ret.add(new catdata.Pair<>(b, new catdata.Pair<>(a.c, a.e)));
                 }
               }
@@ -1407,8 +1399,8 @@ public class CombinatorParser implements ICqlParser {
             x -> {
               List<catdata.Pair<LocStr, catdata.Pair<String, String>>> ret =
                   new ArrayList<>(x.b.size());
-              for (Tuple5<List<LocStr>, Token, String, Token, String> a : x.b) {
-                for (LocStr b : a.a) {
+              for (var a : x.b) {
+                for (var b : a.a) {
                   ret.add(new catdata.Pair<>(b, new catdata.Pair<>(a.c, a.e)));
                 }
               }
@@ -1577,8 +1569,8 @@ public class CombinatorParser implements ICqlParser {
         Parsers.tuple(l, ppp)
             .map(
                 x -> {
-                  TyExp ty = x.a.d;
-                  List<LocStr> nodes = x.a.b;
+                  var ty = x.a.d;
+                  var nodes = x.a.b;
                   if (x.b == null) Util.anomaly();
 
                   return new ColimSchExpPseudo(
@@ -1666,20 +1658,15 @@ public class CombinatorParser implements ICqlParser {
             token(":"),
             ty_ref.lazy());
 
-    Parser<
-            Tuple4<
-                List<catdata.Pair<Integer, Quad<String, String, String, String>>>,
-                List<catdata.Pair<Integer, catdata.Pair<List<String>, List<String>>>>,
-                List<catdata.Pair<Integer, Quad<String, String, RawTerm, RawTerm>>>,
-                List<catdata.Pair<String, String>>>>
+    var
         ppp = Parsers.tuple(token("{"), pa, token("}")).map(x -> x.b).optional();
 
     Parser<ColimSchExpQuotient> ret =
         Parsers.tuple(l, ppp)
             .map(
                 x -> {
-                  TyExp ty = x.a.d;
-                  List<LocStr> nodes = x.a.b;
+                  var ty = x.a.d;
+                  var nodes = x.a.b;
 
                   if (x.b == null) {
                     return new ColimSchExpQuotient(
@@ -1781,10 +1768,10 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static Parser<EdExpRaw> edExpRaw() {
-    Parser<List<catdata.Pair<LocStr, String>>> as =
+    var as =
         Parsers.tuple(token("forall"), env(ident, ":")).map(x -> x.b).optional();
 
-    Parser<catdata.Pair<List<catdata.Pair<LocStr, String>>, Boolean>> es =
+    var es =
         Parsers.tuple(token("exists"), token("unique").optional(), env(ident, ":"))
             .map(x -> new catdata.Pair<>(x.c, x.b != null))
             .optional();
@@ -1795,7 +1782,7 @@ public class CombinatorParser implements ICqlParser {
                 Parsers.tuple(term(), token("="), term()).map(x -> new catdata.Pair<>(x.a, x.c)))
             .map(x -> new catdata.Pair<>(x.a, x.b));
 
-    Parser<List<catdata.Pair<Integer, catdata.Pair<RawTerm, RawTerm>>>> eqs =
+    var eqs =
         Parsers.tuple(token("where"), eq.many()).map(x -> x.b).optional();
 
     Parser<EdExpRaw> ret =
@@ -1838,7 +1825,7 @@ public class CombinatorParser implements ICqlParser {
 
     Parser<catdata.Pair<String, String>> p =
         Parsers.tuple(ident, ident).map(z -> new catdata.Pair<>(z.a, z.b));
-    Parser<List<catdata.Pair<LocStr, catdata.Pair<String, String>>>> values =
+    var values =
         Parsers.tuple(token("types"), env(p, "->")).map(x -> x.b).optional();
 
     Parser<
@@ -2099,7 +2086,7 @@ public class CombinatorParser implements ICqlParser {
                 x -> {
                   List<catdata.Pair<Integer, catdata.Pair<RawTerm, RawTerm>>> ret =
                       new ArrayList<>(x.b.d.size());
-                  for (Pair<RawTerm, RawTerm> y : x.b.d) {
+                  for (var y : x.b.d) {
                     ret.add(
                         new catdata.Pair<>(
                             x.a,
@@ -2152,7 +2139,7 @@ public class CombinatorParser implements ICqlParser {
     Parser<catdata.Pair<RawTerm, RawTerm>> eq =
         Parsers.tuple(term(), token("="), term()).map(x -> new catdata.Pair<>(x.a, x.c));
 
-    Parser<List<catdata.Pair<RawTerm, RawTerm>>> wh =
+    var wh =
         Parsers.tuple(token("where"), eq.many()).map(x -> x.b).optional();
 
     Parser<RawTerm> w = Parsers.tuple(token("return"), term(), token("aggregate")).map(x -> x.b);
@@ -2380,7 +2367,7 @@ public class CombinatorParser implements ICqlParser {
             .map(
                 x -> {
                   List<catdata.Pair<String, String>> on = new ArrayList<>(x.c.size());
-                  for (Tuple3<String, Token, String> e : x.c) {
+                  for (var e : x.c) {
                     on.add(new catdata.Pair<>(e.a, e.c));
                   }
                   return new QueryExpForeignKeys.Key(x.a.a, x.a.c, x.a.e, on);
@@ -2544,7 +2531,7 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static Parser<InstExpJdbc> instExpJdbc() {
-    Parser<Pair<List<catdata.Pair<LocStr, String>>, List<catdata.Pair<String, String>>>> qs =
+    var qs =
         Parsers.tuple(env(ident, "->"), options).between(token("{"), token("}"));
 
     Parser<InstExpJdbc> ret =
@@ -2622,7 +2609,7 @@ public class CombinatorParser implements ICqlParser {
   // TODO: cql reverse order on arguments env
   private static Parser<MapExpRaw> mapExpRaw() {
 
-    Parser<List<String>> p1 = ident.sepBy1(token("."));
+    var p1 = ident.sepBy1(token("."));
     Parser<List<String>> p2 = token("identity").map(x -> Collections.emptyList());
 
     Parser<List<catdata.Pair<LocStr, List<String>>>> fks =
@@ -2641,7 +2628,7 @@ public class CombinatorParser implements ICqlParser {
             .sepBy1(token("."))
             .map(
                 x -> {
-                  RawTerm term = RawTerm.fold(x, "_x");
+                  var term = RawTerm.fold(x, "_x");
                   return new Tuple5<>(null, "_x", new Pair<>(null, null), null, term);
                 });
 
@@ -2859,7 +2846,7 @@ public class CombinatorParser implements ICqlParser {
     Parser<ImportClause> importClause =
         Parsers.tuple(token("imports"), Parsers.INDEX, ident.many())
             .map(x -> new ImportClause(x.c, x.b));
-    Parser<List<ImportClause>> leadingImports = importClause.many();
+    var leadingImports = importClause.many();
 
     @SuppressWarnings("unchecked")
     Parser<Quad<String, Integer, ? extends Exp<?>, Integer>> p =
@@ -2888,19 +2875,19 @@ public class CombinatorParser implements ICqlParser {
             x -> {
               List<Quad<String, Integer, Exp<?>, Integer>> decls = new LinkedList<>();
               List<Program.ImportSpec> imports = new LinkedList<>();
-              for (ImportClause clause : x.a) {
-                for (String path : clause.files) {
+              for (var clause : x.a) {
+                for (var path : clause.files) {
                   imports.add(new Program.ImportSpec(path, 0, clause.sourceOffset));
                 }
               }
-              for (Object item : x.c) {
+              for (var item : x.c) {
                 if (item instanceof ImportClause clause) {
-                  for (String path : clause.files) {
+                  for (var path : clause.files) {
                     imports.add(new Program.ImportSpec(path, decls.size(), clause.sourceOffset));
                   }
                 } else {
                   @SuppressWarnings("unchecked")
-                  Quad<String, Integer, Exp<?>, Integer> decl =
+                  var decl =
                       (Quad<String, Integer, Exp<?>, Integer>) item;
                   decls.add(decl);
                 }
@@ -3006,7 +2993,7 @@ public class CombinatorParser implements ICqlParser {
 
   static Parser<Kind> kind() {
     Parser<Kind> p = Parsers.fail("Not a kind");
-    for (Kind k : Kind.values()) {
+    for (var k : Kind.values()) {
       if (!k.equals(Kind.COMMENT)) {
         p = Parsers.or(p, token(k.toString().toLowerCase()).map(x -> k));
       }

@@ -35,7 +35,7 @@ public class QueryExpSpanify extends QueryExp {
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
     rel.type(G);
-    TyExp t = InstExpRdfAll.makeSch(new TyExpSch(rel)).type(G);
+    var t = InstExpRdfAll.makeSch(new TyExpSch(rel)).type(G);
 
     return new Pair<>(new SchExpRdf(t), new SchExpSpan(rel));
   }
@@ -64,10 +64,10 @@ public class QueryExpSpanify extends QueryExp {
     if (isCompileTime) {
       throw new IgnoreException();
     }
-    CqlOptions ops = env.defaults;
-    Schema<String, String, Sym, Fk, Att> src =
+    var ops = env.defaults;
+    var src =
         InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
-    Schema<String, String, Sym, Fk, Att> relOlog = rel.eval(env, isCompileTime);
+    var relOlog = rel.eval(env, isCompileTime);
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(src.typeSide.collage());
     if (!relOlog.eqs.isEmpty()) {
       throw new RuntimeException("RelOlog equations not supported yet");
@@ -91,10 +91,10 @@ public class QueryExpSpanify extends QueryExp {
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 =
         new THashMap<>();
 
-    Att subatt = Att.Att(("R"), "subject");
-    Att predatt = Att.Att(("R"), "predicate");
-    Att obatt = Att.Att(("R"), "object");
-    for (String en : relOlog.ens) {
+    var subatt = Att.Att(("R"), "subject");
+    var predatt = Att.Att(("R"), "predicate");
+    var obatt = Att.Att(("R"), "object");
+    for (var en : relOlog.ens) {
       col.getEns().add(en);
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       eqs.add(
@@ -110,8 +110,8 @@ public class QueryExpSpanify extends QueryExp {
       atts.put(Att.Att(en, "subject"), Chc.inLeft(Term.Att(subatt, Term.Gen(("c")))));
       col.atts().put(Att.Att(en, "subject"), new Pair<>(en, ("Dom")));
     }
-    for (Entry<Fk, Pair<String, String>> fk : relOlog.fks.entrySet()) {
-      String en = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
+    for (var fk : relOlog.fks.entrySet()) {
+      var en = (fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second);
       col.getEns().add(en);
       col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, fk.getValue().first));
       col.fks().put(Fk.Fk(en, "object"), new Pair<>(en, fk.getValue().second));
@@ -151,8 +151,8 @@ public class QueryExpSpanify extends QueryExp {
       fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
       fks2.put(Fk.Fk(en, "object"), Collections.emptyMap());
     }
-    for (Entry<Att, Pair<String, String>> att : relOlog.atts.entrySet()) {
-      String en = (att.getKey().str + "_" + att.getValue().first);
+    for (var att : relOlog.atts.entrySet()) {
+      var en = (att.getKey().str + "_" + att.getValue().first);
       col.getEns().add(en);
       col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, att.getValue().first));
       col.atts().put(Att.Att(en, "object"), new Pair<>(en, att.getValue().second));
@@ -201,7 +201,7 @@ public class QueryExpSpanify extends QueryExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    QueryExpSpanify other = (QueryExpSpanify) obj;
+    var other = (QueryExpSpanify) obj;
     if (rel == null) {
       if (other.rel != null) return false;
     } else if (!rel.equals(other.rel)) return false;

@@ -33,10 +33,10 @@ public class InstExpColim<Gen, Sk, X, Y>
   public void mapSubExps(Consumer<Exp<?>> f) {
     schema.map(f);
     shape.map(f);
-    for (InstExp<Gen, Sk, X, Y> x : nodes.values()) {
+    for (var x : nodes.values()) {
       x.map(f);
     }
-    for (TransExp<Gen, Sk, Gen, Sk, X, Y, X, Y> x : edges.values()) {
+    for (var x : edges.values()) {
       x.map(f);
     }
   }
@@ -85,7 +85,7 @@ public class InstExpColim<Gen, Sk, X, Y>
     this.options = Util.toMapSafely(options);
 
     List<InteriorLabel<Object>> f = new TreeList<>();
-    for (Pair<LocStr, InstExp<Gen, Sk, X, Y>> p : nodes) {
+    for (var p : nodes) {
       f.add(
           new InteriorLabel<>(
                   "nodes",
@@ -97,7 +97,7 @@ public class InstExpColim<Gen, Sk, X, Y>
     raw.put("nodes", f);
 
     f = new LinkedList<>();
-    for (Pair<LocStr, TransExp<Gen, Sk, Gen, Sk, X, Y, X, Y>> p : edges) {
+    for (var p : edges) {
       f.add(
           new InteriorLabel<>(
                   "edges",
@@ -147,7 +147,7 @@ public class InstExpColim<Gen, Sk, X, Y>
 
   @Override
   public String toString() {
-    StringBuilder sb =
+    var sb =
         new StringBuilder()
             .append("colimit ")
             .append(shape)
@@ -179,10 +179,10 @@ public class InstExpColim<Gen, Sk, X, Y>
     Map<String, Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y>> edges0 =
         Util.mk();
 
-    for (String n : nodes.keySet()) {
+    for (var n : nodes.keySet()) {
       nodes0.put(n, nodes.get(n).eval(env, isC));
     }
-    for (String e : edges.keySet()) {
+    for (var e : edges.keySet()) {
       edges0.put(e, edges.get(e).eval(env, isC));
     }
 
@@ -200,7 +200,7 @@ public class InstExpColim<Gen, Sk, X, Y>
 
   @Override
   public SchExp type(CqlTyping G) {
-    for (String n : nodes.keySet()) {
+    for (var n : nodes.keySet()) {
       if (!G.eq(nodes.get(n).type(G), schema)) {
         throw new RuntimeException(
             "The instance for "
@@ -216,11 +216,11 @@ public class InstExpColim<Gen, Sk, X, Y>
       return schema;
     }
 
-    DMG<String, String> g = shape.resolve(G.prog).dmg;
+    var g = shape.resolve(G.prog).dmg;
 
-    for (String e : g.edges.keySet()) {
-      InstExp<Gen, Sk, X, Y> reqdSrc = nodes.get(g.edges.get(e).first);
-      InstExp<Gen, Sk, X, Y> reqdDst = nodes.get(g.edges.get(e).second);
+    for (var e : g.edges.keySet()) {
+      var reqdSrc = nodes.get(g.edges.get(e).first);
+      var reqdDst = nodes.get(g.edges.get(e).second);
 
       InstExp<Gen, Sk, X, Y> givenSrc = edges.get(e).type(G).first,
           givenDst = edges.get(e).type(G).second;
@@ -242,10 +242,10 @@ public class InstExpColim<Gen, Sk, X, Y>
     Collection<Pair<String, Kind>> ret = new THashSet<>();
     ret.addAll(schema.deps());
     ret.addAll(shape.deps());
-    for (InstExp<Gen, Sk, X, Y> p : nodes.values()) {
+    for (var p : nodes.values()) {
       ret.addAll(p.deps());
     }
-    for (TransExp<Gen, Sk, Gen, Sk, X, Y, X, Y> p : edges.values()) {
+    for (var p : edges.values()) {
       ret.addAll(p.deps());
     }
     return ret;

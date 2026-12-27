@@ -67,7 +67,7 @@ public final class TyExpSqlNull extends TyExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TyExpSqlNull other = (TyExpSqlNull) obj;
+    var other = (TyExpSqlNull) obj;
     if (parent == null) {
       if (other.parent != null) return false;
     } else if (!parent.equals(other.parent)) return false;

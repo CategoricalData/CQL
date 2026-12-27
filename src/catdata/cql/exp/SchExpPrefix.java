@@ -52,18 +52,18 @@ public final class SchExpPrefix extends SchExp {
 
   @Override
   public Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> old = sch.eval(env, isC);
+    var old = sch.eval(env, isC);
 
     Set<String> ens = new THashSet<>(old.ens.size() * 2);
     Map<Att, Pair<String, String>> atts = new THashMap<>(old.atts.size(), 2);
     Map<Fk, Pair<String, String>> fks = new THashMap<>(old.fks.size(), 2);
-    for (String en : old.ens) {
-      String en2 = (dom + en);
+    for (var en : old.ens) {
+      var en2 = (dom + en);
       ens.add(en2);
-      for (Att att : old.attsFrom(en)) {
+      for (var att : old.attsFrom(en)) {
         atts.put(Att.Att(en2, att.str), new Pair<>(en2, old.atts.get(att).second));
       }
-      for (Fk fk : old.fksFrom(en)) {
+      for (var fk : old.fksFrom(en)) {
         fks.put(Fk.Fk(en2, fk.str), new Pair<>(en2, (dom + old.fks.get(fk).second)));
       }
     }
@@ -74,10 +74,7 @@ public final class SchExpPrefix extends SchExp {
                 Term<String, String, Sym, Fk, Att, Void, Void>,
                 Term<String, String, Sym, Fk, Att, Void, Void>>>
         eqs = new ArrayList<>(old.eqs.size());
-    for (Triple<
-            Pair<String, String>,
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : old.eqs) {
       Term<String, String, Sym, Fk, Att, Void, Void> a =
           eq.second.map(
@@ -115,7 +112,7 @@ public final class SchExpPrefix extends SchExp {
 
             if (ctx != null) {
               ctx2 = new THashMap<>(ctx.size(), 2);
-              for (Entry<String, Chc<String, String>> k : ctx.entrySet()) {
+              for (var k : ctx.entrySet()) {
                 ctx.put(
                     k.getKey(),
                     k.getValue().left
@@ -161,7 +158,7 @@ public final class SchExpPrefix extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpPrefix other = (SchExpPrefix) obj;
+    var other = (SchExpPrefix) obj;
     if (dom == null) {
       if (other.dom != null) return false;
     } else if (!dom.equals(other.dom)) return false;

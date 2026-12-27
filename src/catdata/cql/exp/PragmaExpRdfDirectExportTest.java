@@ -56,17 +56,17 @@ class PragmaExpRdfDirectExportTest {
     /** The output is the size of the model; the file's text it reads first is overwritten. */
     @Test
     void writesTheInstanceAsRdfXml() throws Exception {
-      Path file = dir.resolve("out.xml");
+      var file = dir.resolve("out.xml");
       Pragma p = ExpTestHelpers.eval(program(file), "c", Kind.PRAGMA);
       assertTrue(p.toString().startsWith("Size "), p.toString());
-      String xml = Files.readString(file);
+      var xml = Files.readString(file);
       assertTrue(xml.contains("rdf:RDF"), xml);
     }
 
     @Test
     void needsTheTripleSchema() throws Exception {
-      Path file = dir.resolve("out.xml");
-      String program =
+      var file = dir.resolve("out.xml");
+      var program =
           """
           typeside Ty = literal { types String }
           schema S = literal : Ty { entities A }
@@ -80,14 +80,14 @@ class PragmaExpRdfDirectExportTest {
 
     @Test
     void reportsAFileItCannotWrite() throws Exception {
-      Path file = Path.of("/nonexistent/dir/out.xml");
+      var file = Path.of("/nonexistent/dir/out.xml");
       Pragma p = ExpTestHelpers.eval(program(file), "c", Kind.PRAGMA);
       assertTrue(p.toString().startsWith(file + "\n\n"), p.toString());
     }
 
     @Test
     void isSkippedAtCompileTime() throws Exception {
-      CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
+      var env = new CqlEnv(ExpTestHelpers.parse(""));
       PragmaExpRdfDirectExport<?, ?> e = exp("f", List.of());
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -113,7 +113,7 @@ class PragmaExpRdfDirectExportTest {
       List<Exp<?>> seen = new ArrayList<>();
       e.map(seen::add);
       assertEquals(List.of(e, new InstExpVar("I")), seen);
-      CqlTyping g = ExpTestHelpers.typing(program(Path.of("f")).replace("command c", "command d"));
+      var g = ExpTestHelpers.typing(program(Path.of("f")).replace("command c", "command d"));
       assertEquals(Unit.unit, e.type(g));
     }
 
@@ -131,7 +131,7 @@ class PragmaExpRdfDirectExportTest {
           exp("f", List.of()),
           new PragmaExpRdfDirectExport(
               new InstExpVar("I"), "f", List.of(), List.of(new Pair<>("T", new Pair<>("c", "f")))));
-      PragmaExpRdfDirectExport none = new PragmaExpRdfDirectExport(null, null, List.of(), null);
+      var none = new PragmaExpRdfDirectExport(null, null, List.of(), null);
       assertEquals(none, new PragmaExpRdfDirectExport(null, null, List.of(), null));
       assertEquals(
           none.hashCode(), new PragmaExpRdfDirectExport(null, null, List.of(), null).hashCode());

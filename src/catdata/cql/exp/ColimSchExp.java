@@ -29,7 +29,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
   @Override
   public Exp<ColimitSchema<String>> Var(String v) {
-    Exp<ColimitSchema<String>> ret = new ColimSchExpVar(v);
+    var ret = new ColimSchExpVar(v);
     return ret;
   }
 
@@ -116,7 +116,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ColimSchExpVar other = (ColimSchExpVar) obj;
+      var other = (ColimSchExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -132,7 +132,7 @@ public abstract class ColimSchExp extends Exp<ColimitSchema<String>> {
 
     @Override
     public Set<String> type(CqlTyping G) {
-      Set<String> v = G.defs.scs.get(var);
+      var v = G.defs.scs.get(var);
       Util.assertNotNull(v);
       return v;
     }

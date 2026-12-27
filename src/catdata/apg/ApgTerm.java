@@ -165,13 +165,13 @@ public class ApgTerm<L, E> {
     result = prime * result + ((head == null) ? 0 : head.hashCode());
     result = prime * result + ((args == null) ? 0 : args.hashCode());
     if (fields != null) {
-      for (Entry<String, ApgTerm<L, E>> z : fields.entrySet()) {
+      for (var z : fields.entrySet()) {
         result = prime * result + (z.getValue().hashCode2());
         result = prime * result + (z.getKey().hashCode());
       }
     }
     if (cases != null) {
-      for (Entry<String, Pair<String, ApgTerm<L, E>>> z : cases.entrySet()) {
+      for (var z : cases.entrySet()) {
         result = prime * result + (z.getKey().hashCode());
         result = prime * result + (z.getValue().second.hashCode2());
         result = prime * result + (z.getValue().first.hashCode());
@@ -186,7 +186,7 @@ public class ApgTerm<L, E> {
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
     @SuppressWarnings("unchecked")
-    ApgTerm<L, E> other = (ApgTerm<L, E>) obj;
+    var other = (ApgTerm<L, E>) obj;
     if (e == null) {
       if (other.e != null) return false;
     } else if (!e.equals(other.e)) return false;
@@ -224,7 +224,7 @@ public class ApgTerm<L, E> {
       if (!fields.keySet().equals(other.fields.keySet())) {
         return false;
       }
-      for (Entry<String, ApgTerm<L, E>> f : fields.entrySet()) {
+      for (var f : fields.entrySet()) {
         if (!other.fields.get(f.getKey()).equals2(f.getValue())) {
           return false;
         }
@@ -237,7 +237,7 @@ public class ApgTerm<L, E> {
       if (!cases.keySet().equals(other.cases.keySet())) {
         return false;
       }
-      for (Entry<String, Pair<String, ApgTerm<L, E>>> f : cases.entrySet()) {
+      for (var f : cases.entrySet()) {
         if (!other.cases.get(f.getKey()).first.equals(f.getValue().first)) {
           return false;
         }
@@ -345,15 +345,15 @@ public class ApgTerm<L, E> {
     }
     if (cases != null) {
       Map<String, Pair<String, ApgTerm<L, E>>> match = new THashMap<>();
-      for (Entry<String, Pair<String, ApgTerm<L, E>>> x : cases.entrySet()) {
-        String k = x.getKey();
-        Pair<String, ApgTerm<L, E>> p = x.getValue();
+      for (var x : cases.entrySet()) {
+        var k = x.getKey();
+        var p = x.getValue();
 
         if (p.first.equals(from)) {
 
         } else {
           if (p.second.isFree(from)) {
-            String z = findNext();
+            var z = findNext();
             p = new Pair<>(z, p.second.rename(from, z).subst(from, to));
           } else {
             p = new Pair<>(p.first, p.second.subst(from, to));
@@ -380,7 +380,7 @@ public class ApgTerm<L, E> {
       return a.isFree(v);
     }
     if (fields != null) {
-      for (Entry<String, ApgTerm<L, E>> x : fields.entrySet()) {
+      for (var x : fields.entrySet()) {
         if (x.getValue().isFree(v)) {
           return true;
         }
@@ -388,7 +388,7 @@ public class ApgTerm<L, E> {
       return false;
     }
     if (args != null) {
-      for (ApgTerm<L, E> x : args) {
+      for (var x : args) {
         if (x.isFree(v)) {
           return true;
         }
@@ -400,7 +400,7 @@ public class ApgTerm<L, E> {
       return var.equals(v);
     }
     if (cases != null) {
-      for (Entry<String, Pair<String, ApgTerm<L, E>>> x : cases.entrySet()) {
+      for (var x : cases.entrySet()) {
         if (x.getValue().first.equals(v)) {
           continue;
         }

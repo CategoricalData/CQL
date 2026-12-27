@@ -86,7 +86,7 @@ public final class TransExpSigmaDeltaUnit<Gen, Sk, X, Y>
               Pair<String, Integer>,
               Chc<Sk, Pair<Integer, Att>>>>
       type(CqlTyping G) {
-    SchExp x = I.type(G);
+    var x = I.type(G);
     if (!G.eq(x, F.type(G).first)) {
       throw new RuntimeException(
           "In " + this + ", mapping domain is " + F.type(G).first + " but instance schema is " + x);

@@ -108,16 +108,16 @@ class JsonExporterTest {
     @Test
     void describesEveryEntityAttributeAndForeignKey() {
       Map<String, JsonObjectBuilder> builders = new HashMap<>();
-      JsonObject o =
+      var o =
           JsonExporter.jsonExport0(SCHEMA, Map.of(VARCHAR, "xsd:string"), builders).build();
       assertEquals(Set.of("cql://entityD", "cql://entityE"), o.keySet());
       assertEquals(Set.of("D", "E"), builders.keySet());
-      JsonObject e = o.getJsonObject("cql://entityE");
+      var e = o.getJsonObject("cql://entityE");
       assertEquals(Set.of("cql://atributeE/n", "cql://foreign_key/f"), e.keySet());
-      JsonObject n = e.getJsonObject("cql://atributeE/n");
+      var n = e.getJsonObject("cql://atributeE/n");
       assertEquals("cql://entity/E", n.getString("rdfs:domain"));
       assertEquals("xsd:string", n.getString("rdfs:range"));
-      JsonObject f = e.getJsonObject("cql://foreign_key/f");
+      var f = e.getJsonObject("cql://foreign_key/f");
       assertEquals("cql://entity/E", f.getString("rdfs:domain"));
       assertEquals("cql://entity/D", f.getString("rdfs:range"));
       assertEquals(0, o.getJsonObject("cql://entityD").size());
@@ -125,8 +125,8 @@ class JsonExporterTest {
 
     @Test
     void givesAnUnmappedTypeTheRangeString() {
-      JsonObject o = JsonExporter.jsonExport0(SCHEMA, Map.of(), new HashMap<>()).build();
-      JsonObject n = o.getJsonObject("cql://entityE").getJsonObject("cql://atributeE/n");
+      var o = JsonExporter.jsonExport0(SCHEMA, Map.of(), new HashMap<>()).build();
+      var n = o.getJsonObject("cql://entityE").getJsonObject("cql://atributeE/n");
       assertEquals("string", n.getString("rdfs:range"));
     }
   }
@@ -137,18 +137,18 @@ class JsonExporterTest {
     @Test
     void writesEveryRowUnderItsNumber() {
       var i = instance();
-      JsonObject o = parse(JsonExporter.jsonExport(i, 10, PRINTER, Map.of()));
+      var o = parse(JsonExporter.jsonExport(i, 10, PRINTER, Map.of()));
       assertEquals(Set.of("cql://entityD", "cql://entityE", "D", "E"), o.keySet());
-      Pair<TObjectIntMap<Integer>, TIntObjectMap<Integer>> ids = i.algebra().intifyX(10);
+      var ids = i.algebra().intifyX(10);
       int d = ids.first.get(i.algebra().gen("d"));
       int e1 = ids.first.get(i.algebra().gen("e1"));
       int e2 = ids.first.get(i.algebra().gen("e2"));
       assertEquals(Set.of(10, 11, 12), Set.of(d, e1, e2));
       assertEquals(Set.of("http://cql/" + d), o.getJsonObject("D").keySet());
       assertEquals(0, o.getJsonObject("D").getJsonObject("http://cql/" + d).size());
-      JsonObject rows = o.getJsonObject("E");
+      var rows = o.getJsonObject("E");
       assertEquals(Set.of("http://cql/" + e1, "http://cql/" + e2), rows.keySet());
-      JsonObject r1 = rows.getJsonObject("http://cql/" + e1);
+      var r1 = rows.getJsonObject("http://cql/" + e1);
       assertEquals("ann", r1.getString("http://cql/n"));
       assertEquals(d, r1.getInt("http://cql/f"));
       assertEquals(d, rows.getJsonObject("http://cql/" + e2).getInt("http://cql/f"));
@@ -158,17 +158,17 @@ class JsonExporterTest {
     @Test
     void writesALabelledNullAsTheStringNull() {
       var i = instance();
-      JsonObject o = parse(JsonExporter.jsonExport(i, 0, PRINTER, Map.of()));
+      var o = parse(JsonExporter.jsonExport(i, 0, PRINTER, Map.of()));
       int e2 = i.algebra().intifyX(0).first.get(i.algebra().gen("e2"));
-      JsonObject row = o.getJsonObject("E").getJsonObject("http://cql/" + e2);
+      var row = o.getJsonObject("E").getJsonObject("http://cql/" + e2);
       assertEquals("null", row.getString("http://cql/n"));
     }
 
     @Test
     void writesTheSchemaPartWithTheGivenRanges() {
-      JsonObject o =
+      var o =
           parse(JsonExporter.jsonExport(instance(), 0, PRINTER, Map.of(VARCHAR, "xsd:string")));
-      JsonObject n = o.getJsonObject("cql://entityE").getJsonObject("cql://atributeE/n");
+      var n = o.getJsonObject("cql://entityE").getJsonObject("cql://atributeE/n");
       assertEquals("xsd:string", n.getString("rdfs:range"));
     }
 

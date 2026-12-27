@@ -66,15 +66,15 @@ class CqlCmdLineTest {
   @TempDir Path dir;
 
   private String write(String name, String text) throws IOException {
-    Path p = dir.resolve(name);
+    var p = dir.resolve(name);
     Files.writeString(p, text);
     return p.toString();
   }
 
   /** Runs a program as the IDE does and returns its query Q. */
   static Query<?, ?, ?, ?, ?, ?, ?, ?> query(String program) throws ParseException {
-    Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(program);
-    CqlMultiDriver d = new CqlMultiDriver(prog, null);
+    var prog = CqlParserFactory.getParser().parseProgram(program);
+    var d = new CqlMultiDriver(prog, null);
     d.start();
     return (Query<?, ?, ?, ?, ?, ?, ?, ?>) d.env.defs.get("Q", Kind.QUERY);
   }
@@ -89,8 +89,8 @@ class CqlCmdLineTest {
 
     @Test
     void printsEveryQueryAsInserts() throws IOException {
-      String path = write("prog.cql", PROGRAM);
-      String out = stdout(() -> CqlCmdLine.main(path));
+      var path = write("prog.cql", PROGRAM);
+      var out = stdout(() -> CqlCmdLine.main(path));
       assertTrue(out.startsWith("query Q = INSERT INTO R "), out);
       assertTrue(out.contains("from E as e"), out);
       assertTrue(out.trim().endsWith(";"), out);
@@ -99,22 +99,22 @@ class CqlCmdLineTest {
     /** Issue 60: the error is set on the driver's environment, not the one checked. */
     @Test
     void reportsAFailedDefinitionAsHavingNoResult() throws IOException {
-      String path = write("broken.cql", BROKEN);
+      var path = write("broken.cql", BROKEN);
       assertEquals("schema S = no result for S", stdout(() -> CqlCmdLine.main(path)).trim());
     }
 
     @Test
     void reportsAMissingFile() {
-      String path = dir.resolve("missing.cql").toString();
-      String out = stdout(() -> stderr(() -> CqlCmdLine.main(path)));
-      String message =
+      var path = dir.resolve("missing.cql").toString();
+      var out = stdout(() -> stderr(() -> CqlCmdLine.main(path)));
+      var message =
           assertThrows(FileNotFoundException.class, () -> new FileInputStream(path)).getMessage();
       assertEquals("ERROR " + message, out.trim());
     }
 
     @Test
     void printsTheStackTraceWithoutAnArgument() {
-      String err = stderr(CqlCmdLine::main);
+      var err = stderr(CqlCmdLine::main);
       assertTrue(err.startsWith("java.lang.ArrayIndexOutOfBoundsException"), err);
     }
   }

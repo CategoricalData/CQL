@@ -127,7 +127,7 @@ public abstract class EdsExp extends Exp<Constraints> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      EdsExpLit other = (EdsExpLit) obj;
+      var other = (EdsExpLit) obj;
       return c.equals(other.c);
     }
 
@@ -180,7 +180,7 @@ public abstract class EdsExp extends Exp<Constraints> {
 
     @Override
     public synchronized Constraints eval0(CqlEnv env, boolean isC) {
-      Constraints ret = env.defs.eds.get(var);
+      var ret = env.defs.eds.get(var);
       if (ret == null) {
         Util.anomaly();
       }
@@ -197,7 +197,7 @@ public abstract class EdsExp extends Exp<Constraints> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      EdsExpVar other = (EdsExpVar) obj;
+      var other = (EdsExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -251,7 +251,7 @@ public abstract class EdsExp extends Exp<Constraints> {
 
     @Override
     public synchronized Constraints eval0(CqlEnv env, boolean isC) {
-      Schema<String, String, Sym, Fk, Att> ret = sch.eval(env, isC);
+      var ret = sch.eval(env, isC);
       return new Constraints(env.defaults, ret);
     }
 
@@ -265,7 +265,7 @@ public abstract class EdsExp extends Exp<Constraints> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      EdsExpSch other = (EdsExpSch) obj;
+      var other = (EdsExpSch) obj;
       return sch.equals(other.sch);
     }
 

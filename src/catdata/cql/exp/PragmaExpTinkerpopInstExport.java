@@ -58,7 +58,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpTinkerpopInstExport other = (PragmaExpTinkerpopInstExport) obj;
+    var other = (PragmaExpTinkerpopInstExport) obj;
 
     if (options == null) {
       if (other.options != null) return false;
@@ -83,17 +83,17 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
           return;
         }
 
-        CqlOptions ops = new CqlOptions(options, env.defaults);
-        Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> i = jss.eval(env, isC);
-        Pair<TObjectIntMap<X>, TIntObjectMap<X>> m = i.algebra().intifyX(0);
-        String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
-        StringBuffer sb = new StringBuffer(gname);
+        var ops = new CqlOptions(options, env.defaults);
+        var i = jss.eval(env, isC);
+        var m = i.algebra().intifyX(0);
+        var gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
+        var sb = new StringBuffer(gname);
 
-        for (String en : i.schema().ens) {
-          for (X x : i.algebra().en(en)) {
+        for (var en : i.schema().ens) {
+          for (var x : i.algebra().en(en)) {
             sb.append(".addV('" + en + "')");
-            for (Att att : i.schema().attsFrom(en)) {
-              String xxx = termToString(i.algebra().att(att, x));
+            for (var att : i.schema().attsFrom(en)) {
+              var xxx = termToString(i.algebra().att(att, x));
               if (xxx != null) {
                 sb.append(".property('" + att.str + "','" + xxx + "')");
               }
@@ -101,10 +101,10 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
             sb.append(".as('" + m.first.get(x) + "')");
           }
         }
-        for (String en : i.schema().ens) {
-          for (X x : i.algebra().en(en)) {
+        for (var en : i.schema().ens) {
+          for (var x : i.algebra().en(en)) {
             int a = m.first.get(x);
-            for (Fk fk : i.schema().fksFrom(en)) {
+            for (var fk : i.schema().fksFrom(en)) {
               sb.append(".addE('" + fk + "')");
               sb.append(".from('" + a + "')");
               sb.append(".to('" + m.first.get(i.algebra().fk(fk, x)) + "')");
@@ -137,7 +137,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
     if (t.sk() != null) {
       return null;
     } else if (t.obj() instanceof Optional) {
-      Optional o = (Optional) t.obj();
+      var o = (Optional) t.obj();
       if (o.isEmpty()) {
         return "";
       }
@@ -155,7 +155,7 @@ public final class PragmaExpTinkerpopInstExport<Gen, Sk, X, Y> extends PragmaExp
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder().append("export_tinkerop_instance " + jss + " {");
+    final var sb = new StringBuilder().append("export_tinkerop_instance " + jss + " {");
 
     if (!options.isEmpty()) {
       sb.append("\n\toptions").append(Util.sep(options, "\n\t\t", " = "));

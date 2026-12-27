@@ -82,17 +82,17 @@ public class EdsExpInfer extends EdsExp {
         throw new RuntimeException("Not a target entity, " + q.third);
       }
       dsts.add(q.third);
-      Pair<String, String> sAtt = s.schema.atts.get(Att.Att(q.first, q.second));
+      var sAtt = s.schema.atts.get(Att.Att(q.first, q.second));
       if (sAtt == null) {
         throw new RuntimeException("Not a source attribute, " + q.second);
       }
-      Pair<String, String> tAtt = t.schema.atts.get(Att.Att(q.third, q.fourth));
+      var tAtt = t.schema.atts.get(Att.Att(q.third, q.fourth));
       if (tAtt == null) {
         throw new RuntimeException("Not a target attribute, " + q.fourth);
       }
     }
     // query exp chase
-    for (String en : srcs) {
+    for (var en : srcs) {
       List<Pair<LocStr, String>> gens = new LinkedList<>();
       gens.add(new Pair<>(new LocStr(0, en), en));
 
@@ -113,7 +113,7 @@ public class EdsExpInfer extends EdsExp {
 
       srcQs.add(r);
     }
-    for (String en : dsts) {
+    for (var en : dsts) {
       List<Pair<LocStr, String>> gens = new LinkedList<>();
       gens.add(new Pair<>(new LocStr(0, en), en));
 
@@ -135,8 +135,8 @@ public class EdsExpInfer extends EdsExp {
       dstQs.add(r);
     }
 
-    for (Query<String, String, Sym, Fk, Att, String, Fk, Att> q : srcQs) {
-      for (Query<String, String, Sym, Fk, Att, String, Fk, Att> p : dstQs) {
+    for (var q : srcQs) {
+      for (var p : dstQs) {
         Map<String, Chc<String, String>> as = new HashMap<>();
         Map<String, Chc<String, String>> es = new HashMap<>();
         Set<
@@ -249,7 +249,7 @@ public class EdsExpInfer extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpInfer other = (EdsExpInfer) obj;
+    var other = (EdsExpInfer) obj;
     return Objects.equals(S, other.S)
         && Objects.equals(ST, other.ST)
         && Objects.equals(T, other.T)

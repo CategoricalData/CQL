@@ -204,7 +204,7 @@ class ColimitInstanceTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -234,7 +234,7 @@ class ColimitInstanceTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> c()
         throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       assertEquals("", error(d));
       return d.env.defs.insts.get("C");
     }
@@ -244,7 +244,7 @@ class ColimitInstanceTest {
       var alg = c().algebra();
       assertEquals(1, alg.size("A"));
       assertEquals(1, alg.size("B"));
-      Object a = alg.en("A").iterator().next();
+      var a = alg.en("A").iterator().next();
       assertEquals("(n1, 0)", alg.printX("A", a));
       assertEquals("(n1, 0).f", alg.printX("B", alg.fk(Fk.Fk("A", "f"), a)));
     }
@@ -253,7 +253,7 @@ class ColimitInstanceTest {
     void printsItsNullsByTheirNodes() throws Exception {
       var alg = c().algebra();
       List<String> printed = new ArrayList<>();
-      for (Object y : alg.talg().sks.keySet()) {
+      for (var y : alg.talg().sks.keySet()) {
         printed.add(alg.printY("String", y).toString());
       }
       assertTrue(printed.stream().anyMatch(p -> p.startsWith("(n")), printed.toString());

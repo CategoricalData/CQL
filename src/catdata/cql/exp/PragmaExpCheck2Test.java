@@ -54,7 +54,7 @@ class PragmaExpCheck2Test {
   /** A stand-in for E that prints the given line. */
   private static String prover(String line) throws Exception {
     assumeFalse(OS.WINDOWS.isCurrentOs(), "the stand-in prover is a POSIX shell script");
-    Path p = Files.createTempFile(dir, "eprover", ".sh");
+    var p = Files.createTempFile(dir, "eprover", ".sh");
     Files.writeString(p, "#!/bin/sh\necho '" + line + "'\n");
     Files.setPosixFilePermissions(p, PosixFilePermissions.fromString("rwx------"));
     return "e_path = \"" + p + "\"";
@@ -82,25 +82,25 @@ class PragmaExpCheck2Test {
 
     @Test
     void failsWhenAConstraintDoesNotFollow() throws Exception {
-      String msg = ExpTestHelpers.error(program(prover("# No proof found!"), D));
+      var msg = ExpTestHelpers.error(program(prover("# No proof found!"), D));
       assertTrue(msg.contains("Failed: "), msg);
     }
 
     @Test
     void failsWhenTheProverRunsOut() throws Exception {
-      String msg = ExpTestHelpers.error(program(prover("# Failure: resource limit"), D));
+      var msg = ExpTestHelpers.error(program(prover("# Failure: resource limit"), D));
       assertTrue(msg.contains("Out of resources"), msg);
     }
 
     @Test
     void failsWhenTheProverSaysNothing() throws Exception {
-      String msg = ExpTestHelpers.error(program(prover("hello"), D));
+      var msg = ExpTestHelpers.error(program(prover("hello"), D));
       assertTrue(msg.contains("0Internal theorem prover anomaly."), msg);
     }
 
     @Test
     void needsTheProver() throws Exception {
-      String msg = ExpTestHelpers.error(program("e_path = \"/nonexistent/eprover\"", D));
+      var msg = ExpTestHelpers.error(program("e_path = \"/nonexistent/eprover\"", D));
       assertTrue(msg.contains("File does not exist: /nonexistent/eprover"), msg);
     }
 
@@ -110,7 +110,7 @@ class PragmaExpCheck2Test {
      */
     @Test
     void addsTheSchemaEquationsToTheSourceConstraints() throws Exception {
-      CqlMultiDriver d = ExpTestHelpers.run(program(prover("# Proof found!"), D));
+      var d = ExpTestHelpers.run(program(prover("# Proof found!"), D));
       Constraints c = ExpTestHelpers.value(d, "C", Kind.CONSTRAINTS);
       assertEquals(1, c.eds.size());
       assertTrue(c.toString().contains("v.f = v.g"), c.toString());
@@ -118,7 +118,7 @@ class PragmaExpCheck2Test {
 
     @Test
     void cannotValidateAggregation() throws Exception {
-      String program =
+      var program =
           "options allow_aggregation_unsafe = true num_threads = 1 "
               + prover("# Proof found!")
               + "\n"
@@ -137,7 +137,7 @@ class PragmaExpCheck2Test {
               }
               command q = check_query Q C D
               """;
-      String msg = ExpTestHelpers.error(program);
+      var msg = ExpTestHelpers.error(program);
       assertTrue(msg.contains("Cannot validate aggregation"), msg);
     }
   }
@@ -150,19 +150,19 @@ class PragmaExpCheck2Test {
 
     @Test
     void isTypedWhenTheSchemasMatch() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(program("", D));
+      var g = ExpTestHelpers.typing(program("", D));
       assertEquals(Unit.unit, exp.type(g));
     }
 
     @Test
     void rejectsConstraintsOnOtherSchemas() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(program("", D));
-      PragmaExpCheck2 swapped =
+      var g = ExpTestHelpers.typing(program("", D));
+      var swapped =
           new PragmaExpCheck2(new QueryExpVar("Q"), new EdsExpVar("D"), new EdsExpVar("D"));
       assertEquals(
           "Source of query: S does not match constraint schema T",
           assertThrows(RuntimeException.class, () -> swapped.type(g)).getMessage());
-      PragmaExpCheck2 target =
+      var target =
           new PragmaExpCheck2(new QueryExpVar("Q"), new EdsExpVar("C"), new EdsExpVar("C"));
       assertEquals(
           "Target of query: T does not match constraint schema S",
@@ -209,7 +209,7 @@ class PragmaExpCheck2Test {
           exp, new PragmaExpCheck2(new QueryExpVar("Q"), new EdsExpVar("X"), new EdsExpVar("D")));
       assertNotEquals(
           exp, new PragmaExpCheck2(new QueryExpVar("Q"), new EdsExpVar("C"), new EdsExpVar("X")));
-      PragmaExpCheck2 none = new PragmaExpCheck2(null, null, null);
+      var none = new PragmaExpCheck2(null, null, null);
       assertEquals(none, new PragmaExpCheck2(null, null, null));
       assertEquals(none.hashCode(), new PragmaExpCheck2(null, null, null).hashCode());
       assertNotEquals(none, exp);

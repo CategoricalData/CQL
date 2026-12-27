@@ -41,7 +41,7 @@ class ApgOpsTest {
 
   private ApgInstance<String, String> singleElementInstance(
       String label, String elemKey, int value) {
-    ApgSchema<String> schema = singleLabelSchema(label);
+    var schema = singleLabelSchema(label);
     Map<String, Pair<String, ApgTerm<String, String>>> es = new HashMap<>();
     es.put(elemKey, new Pair<>(label, ApgTerm.ApgTermV(value, "Int")));
     return new ApgInstance<>(schema, es);
@@ -52,7 +52,7 @@ class ApgOpsTest {
 
     @Test
     void idReturnsIdentityTransform() {
-      ApgInstance<String, String> inst = singleElementInstance("person", "e1", 42);
+      var inst = singleElementInstance("person", "e1", 42);
       ApgTransform<String, String, String, String> id = ApgOps.id(inst);
       assertNotNull(id);
       assertEquals(inst, id.src);
@@ -61,14 +61,14 @@ class ApgOpsTest {
 
     @Test
     void idMapsLabelsToSelf() {
-      ApgInstance<String, String> inst = singleElementInstance("person", "e1", 42);
+      var inst = singleElementInstance("person", "e1", 42);
       ApgTransform<String, String, String, String> id = ApgOps.id(inst);
       assertEquals("person", id.lMap.get("person"));
     }
 
     @Test
     void idMapsElementsToSelf() {
-      ApgInstance<String, String> inst = singleElementInstance("person", "e1", 42);
+      var inst = singleElementInstance("person", "e1", 42);
       ApgTransform<String, String, String, String> id = ApgOps.id(inst);
       assertEquals("e1", id.eMap.get("e1"));
     }
@@ -79,7 +79,7 @@ class ApgOpsTest {
 
     @Test
     void composeTwoIdentities() {
-      ApgInstance<String, String> inst = singleElementInstance("person", "e1", 42);
+      var inst = singleElementInstance("person", "e1", 42);
       ApgTransform<String, String, String, String> id = ApgOps.id(inst);
       ApgTransform<String, String, String, String> composed = ApgOps.compose(id, id);
       assertEquals("person", composed.lMap.get("person"));
@@ -88,7 +88,7 @@ class ApgOpsTest {
 
     @Test
     void composeProducesCorrectMaps() {
-      ApgSchema<String> schema = singleLabelSchema("person");
+      var schema = singleLabelSchema("person");
       Map<String, Pair<String, ApgTerm<String, String>>> es1 = new HashMap<>();
       es1.put("a", new Pair<>("person", ApgTerm.ApgTermV(1, "Int")));
       ApgInstance<String, String> inst1 = new ApgInstance<>(schema, es1);
@@ -128,7 +128,7 @@ class ApgOpsTest {
 
     @Test
     void initialSchemaReturnsEmptyInstance() {
-      ApgSchema<String> schema = singleLabelSchema("person");
+      var schema = singleLabelSchema("person");
       ApgInstance<String, Void> init = ApgOps.initial(schema);
       assertNotNull(init);
       assertTrue(init.Es.isEmpty());
@@ -136,7 +136,7 @@ class ApgOpsTest {
 
     @Test
     void initialTransformFromEmptyToInstance() {
-      ApgInstance<String, String> inst = singleElementInstance("person", "e1", 42);
+      var inst = singleElementInstance("person", "e1", 42);
       ApgTransform<String, Void, String, String> t = ApgOps.initial(inst);
       assertNotNull(t);
       assertTrue(t.src.Es.isEmpty());
@@ -149,21 +149,21 @@ class ApgOpsTest {
 
     @Test
     void terminalSchemaHasSingleLabel() {
-      ApgSchema<Unit> ts = ApgOps.terminalSchema(emptyTs);
+      var ts = ApgOps.terminalSchema(emptyTs);
       assertEquals(1, ts.size());
       assertTrue(ts.containsKey(Unit.unit));
     }
 
     @Test
     void terminalInstanceHasSingleElement() {
-      ApgInstance<Unit, Unit> term = ApgOps.terminal(emptyTs);
+      var term = ApgOps.terminal(emptyTs);
       assertEquals(1, term.Es.size());
       assertTrue(term.Es.containsKey(Unit.unit));
     }
 
     @Test
     void terminalTransformMapsAllToUnit() {
-      ApgInstance<String, String> inst = singleElementInstance("person", "e1", 42);
+      var inst = singleElementInstance("person", "e1", 42);
       ApgTransform<String, String, Unit, Unit> t = ApgOps.terminal(inst);
       assertEquals(Unit.unit, t.lMap.get("person"));
       assertEquals(Unit.unit, t.eMap.get("e1"));
@@ -175,9 +175,9 @@ class ApgOpsTest {
 
     @Test
     void coproductOfEmptyInstances() {
-      ApgSchema<String> schema = singleLabelSchema("person");
-      ApgInstance<String, String> empty1 = emptyInstance(schema);
-      ApgInstance<String, String> empty2 = emptyInstance(schema);
+      var schema = singleLabelSchema("person");
+      var empty1 = emptyInstance(schema);
+      var empty2 = emptyInstance(schema);
       ApgInstance<Chc<String, String>, Chc<String, String>> coprod =
           ApgOps.coproduct(empty1, empty2);
       assertNotNull(coprod);
@@ -186,8 +186,8 @@ class ApgOpsTest {
 
     @Test
     void coproductCombinesElements() {
-      ApgInstance<String, String> inst1 = singleElementInstance("person", "e1", 1);
-      ApgInstance<String, String> inst2 = singleElementInstance("person", "e2", 2);
+      var inst1 = singleElementInstance("person", "e1", 1);
+      var inst2 = singleElementInstance("person", "e2", 2);
       ApgInstance<Chc<String, String>, Chc<String, String>> coprod = ApgOps.coproduct(inst1, inst2);
       assertEquals(2, coprod.Es.size());
       assertTrue(coprod.Es.containsKey(Chc.inLeft("e1")));
@@ -196,8 +196,8 @@ class ApgOpsTest {
 
     @Test
     void inlMapsToLeft() {
-      ApgInstance<String, String> inst1 = singleElementInstance("person", "e1", 1);
-      ApgInstance<String, String> inst2 = singleElementInstance("person", "e2", 2);
+      var inst1 = singleElementInstance("person", "e1", 1);
+      var inst2 = singleElementInstance("person", "e2", 2);
       ApgTransform<String, String, Chc<String, String>, Chc<String, String>> inl =
           ApgOps.inl(inst1, inst2);
       assertEquals(Chc.inLeft("person"), inl.lMap.get("person"));
@@ -206,8 +206,8 @@ class ApgOpsTest {
 
     @Test
     void inrMapsToRight() {
-      ApgInstance<String, String> inst1 = singleElementInstance("person", "e1", 1);
-      ApgInstance<String, String> inst2 = singleElementInstance("person", "e2", 2);
+      var inst1 = singleElementInstance("person", "e1", 1);
+      var inst2 = singleElementInstance("person", "e2", 2);
       ApgTransform<String, String, Chc<String, String>, Chc<String, String>> inr =
           ApgOps.inr(inst1, inst2);
       assertEquals(Chc.inRight("person"), inr.lMap.get("person"));
@@ -220,9 +220,9 @@ class ApgOpsTest {
 
     @Test
     void productOfEmptyInstances() {
-      ApgSchema<String> schema = singleLabelSchema("person");
-      ApgInstance<String, String> empty1 = emptyInstance(schema);
-      ApgInstance<String, String> empty2 = emptyInstance(schema);
+      var schema = singleLabelSchema("person");
+      var empty1 = emptyInstance(schema);
+      var empty2 = emptyInstance(schema);
       ApgInstance<Pair<String, String>, Pair<String, String>> prod = ApgOps.product(empty1, empty2);
       assertNotNull(prod);
       assertTrue(prod.Es.isEmpty());
@@ -230,8 +230,8 @@ class ApgOpsTest {
 
     @Test
     void productCombinesElements() {
-      ApgInstance<String, String> inst1 = singleElementInstance("person", "e1", 1);
-      ApgInstance<String, String> inst2 = singleElementInstance("person", "e2", 2);
+      var inst1 = singleElementInstance("person", "e1", 1);
+      var inst2 = singleElementInstance("person", "e2", 2);
       ApgInstance<Pair<String, String>, Pair<String, String>> prod = ApgOps.product(inst1, inst2);
       assertEquals(1, prod.Es.size());
       assertTrue(prod.Es.containsKey(new Pair<>("e1", "e2")));
@@ -239,8 +239,8 @@ class ApgOpsTest {
 
     @Test
     void fstProjectsToFirst() {
-      ApgInstance<String, String> inst1 = singleElementInstance("person", "e1", 1);
-      ApgInstance<String, String> inst2 = singleElementInstance("person", "e2", 2);
+      var inst1 = singleElementInstance("person", "e1", 1);
+      var inst2 = singleElementInstance("person", "e2", 2);
       ApgTransform<Pair<String, String>, Pair<String, String>, String, String> fst =
           ApgOps.fst(inst1, inst2);
       assertEquals("person", fst.lMap.get(new Pair<>("person", "person")));
@@ -249,8 +249,8 @@ class ApgOpsTest {
 
     @Test
     void sndProjectsToSecond() {
-      ApgInstance<String, String> inst1 = singleElementInstance("person", "e1", 1);
-      ApgInstance<String, String> inst2 = singleElementInstance("person", "e2", 2);
+      var inst1 = singleElementInstance("person", "e1", 1);
+      var inst2 = singleElementInstance("person", "e2", 2);
       ApgTransform<Pair<String, String>, Pair<String, String>, String, String> snd =
           ApgOps.snd(inst1, inst2);
       assertEquals("person", snd.lMap.get(new Pair<>("person", "person")));
@@ -270,15 +270,15 @@ class ApgOpsTest {
 
     @Test
     void terminalSchemaHasOneLabel() {
-      ApgSchema<Unit> schema = ApgOps.terminalSchema(emptyTs);
+      var schema = ApgOps.terminalSchema(emptyTs);
       assertEquals(1, schema.size());
       assertTrue(schema.containsKey(Unit.unit));
     }
 
     @Test
     void coproductSchemaUnifiesLabels() {
-      ApgSchema<String> s1 = singleLabelSchema("a");
-      ApgSchema<String> s2 = singleLabelSchema("b");
+      var s1 = singleLabelSchema("a");
+      var s2 = singleLabelSchema("b");
       ApgSchema<Chc<String, String>> coprod = ApgOps.coproductSchema(s1, s2);
       assertEquals(2, coprod.size());
       assertTrue(coprod.containsKey(Chc.inLeft("a")));
@@ -287,8 +287,8 @@ class ApgOpsTest {
 
     @Test
     void productSchemaCrossesLabels() {
-      ApgSchema<String> s1 = singleLabelSchema("a");
-      ApgSchema<String> s2 = singleLabelSchema("b");
+      var s1 = singleLabelSchema("a");
+      var s2 = singleLabelSchema("b");
       ApgSchema<Pair<String, String>> prod = ApgOps.productSchema(s1, s2);
       assertEquals(1, prod.size());
       assertTrue(prod.containsKey(new Pair<>("a", "b")));

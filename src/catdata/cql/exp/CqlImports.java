@@ -48,8 +48,8 @@ final class CqlImports {
       for (int boundary = 0; boundary <= originalOrder.size(); boundary++) {
         while (nextImport < imports.size()
             && imports.get(nextImport).declarationIndex <= boundary) {
-          ImportSpec spec = imports.get(nextImport++);
-          Program<Exp<?>> imported = load(spec.file);
+          var spec = imports.get(nextImport++);
+          var imported = load(spec.file);
           merge(program, imported, spec);
           resolvedOrder.addAll(imported.order);
         }
@@ -107,9 +107,9 @@ final class CqlImports {
     }
 
     private static void merge(Program<Exp<?>> program, Program<Exp<?>> imported, ImportSpec spec) {
-      String rawPath = spec.file;
+      var rawPath = spec.file;
       try {
-        for (Map.Entry<CqlOption, Object> option : imported.options.options.entrySet()) {
+        for (var option : imported.options.options.entrySet()) {
           if (program.options.options.containsKey(option.getKey())
               && !Objects.equals(program.options.options.get(option.getKey()), option.getValue())) {
             throw new RuntimeException(
@@ -117,7 +117,7 @@ final class CqlImports {
           }
           program.options.options.putIfAbsent(option.getKey(), option.getValue());
         }
-        for (String name : imported.order) {
+        for (var name : imported.order) {
           if (program.exps.containsKey(name)) {
             throw new RuntimeException("Imported definition already exists: " + name);
           }

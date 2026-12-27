@@ -49,8 +49,8 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     if (m[x][y] || m[y][x]) {
       return false;
     }
-    for (Fk fk : path) {
-      En en2 = schema().fks.get(fk).second;
+    for (var fk : path) {
+      var en2 = schema().fks.get(fk).second;
       x = conv(en2, I.algebra().fk(fk, deconv(en, x)));
       y = conv(en2, I.algebra().fk(fk, deconv(en, y)));
       en = en2;
@@ -75,7 +75,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         return false;
       }
     }
-    for (Att att : schema().attsFrom(en)) {
+    for (var att : schema().attsFrom(en)) {
       var a = I.algebra().att(att, deconv(en, x));
       var b = I.algebra().att(att, deconv(en, y));
 
@@ -103,7 +103,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     I = I0;
     Map<En, List<List<Fk>>> paths = new THashMap<>();
 
-    for (En en : I.schema().ens) {
+    for (var en : I.schema().ens) {
       ufs.put(en, new UnionFind<>(I.algebra().size(en), I.algebra().en(en)));
       int num = I.algebra().size(en);
       distinguished.put(en, new boolean[num][num]);
@@ -116,9 +116,9 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       boolean[] changed = new boolean[] {false};
       // System.out.println("round start");
 
-      for (En en : I.schema().ens) {
-        for (List<Fk> path : paths.get(en)) {
-          En en2 = path.isEmpty() ? en : schema().fks.get(path.get(0)).first;
+      for (var en : I.schema().ens) {
+        for (var path : paths.get(en)) {
+          var en2 = path.isEmpty() ? en : schema().fks.get(path.get(0)).first;
           boolean[][] d = distinguished.get(en2);
           for (int x = 0; x < d.length; x++) {
             for (int y = x; y < d.length; y++) {
@@ -136,14 +136,14 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         break;
       }
       Map<En, List<List<Fk>>> paths0 = new THashMap<>();
-      for (En en : I.schema().ens) {
+      for (var en : I.schema().ens) {
         paths0.put(en, new LinkedList<>());
       }
-      for (En en : I.schema().ens) {
-        List<List<Fk>> it = paths.get(en);
-        for (List<Fk> path : it) {
-          for (Fk fk : I.schema().fksFrom(en)) {
-            En en2 = schema().fks.get(fk).second;
+      for (var en : I.schema().ens) {
+        var it = paths.get(en);
+        for (var path : it) {
+          for (var fk : I.schema().fksFrom(en)) {
+            var en2 = schema().fks.get(fk).second;
             paths0.get(en2).add(ListUtils.union(path, Collections.singletonList(fk)));
             // TODO: not consider equivalent paths?
           }
@@ -153,10 +153,10 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       paths = paths0;
     }
 
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       boolean[][] d = distinguished.get(en);
       //      System.out.println(Arrays.deepToString(d));
-      UnionFind<X> uf = ufs.get(en);
+      var uf = ufs.get(en);
       for (int x = 0; x < d.length; x++) {
         for (int y = x; y < d.length; y++) {
           if (x == y) {
@@ -208,7 +208,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   public synchronized void eqs(
       BiConsumer<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> f) {
     I.eqs(f);
-    for (Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> eq : eqs) {
+    for (var eq : eqs) {
       f.accept(eq.first, eq.second);
     }
   }
@@ -236,7 +236,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           throw new RuntimeException("Cannot answer a non-ground equation");
         }
 
-        Chc<Ty, En> x = I.type(rhs);
+        var x = I.type(rhs);
         if (x.left) {
           return I.dp().eq(null, lhs, rhs);
         }
@@ -330,12 +330,12 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     @Override
     public Chc<Sk, Pair<X, Att>> reprT_prot(Y y) {
-      Chc<Sk, Pair<X, Att>> x = I.algebra().reprT_prot(y);
+      var x = I.algebra().reprT_prot(y);
       if (x.left) {
         return x;
       }
-      Pair<X, Att> p = x.r;
-      En en = schema().atts.get(p.second).first;
+      var p = x.r;
+      var en = schema().atts.get(p.second).first;
       return Chc.inRightNC(new Pair<>(ufs.get(en).find(p.first), p.second));
     }
 

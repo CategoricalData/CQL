@@ -28,7 +28,7 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
     Process proc;
     BufferedReader reader;
 
-    File f = new File(exePath);
+    var f = new File(exePath);
     if (!f.exists()) {
       throw new RuntimeException("File does not exist: " + exePath);
     }
@@ -41,7 +41,7 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
       reader = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
       String line;
-      StringBuffer sb = new StringBuffer();
+      var sb = new StringBuffer();
 
       while ((line = reader.readLine()) != null) {
         sb.append(line);
@@ -97,7 +97,7 @@ public class EProver<T, C, V> extends DPKB<T, C, V> {
     Process proc;
     BufferedReader reader;
 
-    File f = new File(exePath);
+    var f = new File(exePath);
     if (!f.exists()) {
       throw new RuntimeException("File does not exist: " + exePath);
     }

@@ -52,7 +52,7 @@ public final class InstExpEmpty extends InstExp<Void, Void, Void, Void> {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    InstExpEmpty other = (InstExpEmpty) obj;
+    var other = (InstExpEmpty) obj;
     return schema.equals(other.schema);
   }
 

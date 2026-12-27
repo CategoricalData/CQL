@@ -28,9 +28,9 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
       throw new RuntimeException("Not monoidal: " + th);
     }
     KBTheory<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> local = new KBTheory<>(th);
-    Iterator<Head<Ty, En, Sym, Fk, Att, Gen, Sk>> it = local.syms.keySet().iterator();
+    var it = local.syms.keySet().iterator();
     while (it.hasNext()) {
-      Head<Ty, En, Sym, Fk, Att, Gen, Sk> h = it.next();
+      var h = it.next();
       if (local.syms.get(h).first.size() > 1) {
         it.remove();
       }
@@ -43,10 +43,7 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> boolean ok(
       KBTheory<Chc<Ty, En>, Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> th) {
-    for (Triple<
-            Map<String, Chc<Ty, En>>,
-            KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>,
-            KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>>
+    for (var
         eq : th.eqs) {
       if (!ok(eq.second) || !ok(eq.third) || eq.first.size() > 1) {
         return false;
@@ -57,7 +54,7 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> boolean ok(
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col) {
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : col.eqs()) {
+    for (var eq : col.eqs()) {
       if (!ok(eq.lhs) || !ok(eq.rhs) || eq.ctx.size() > 1) {
         return false;
       }
@@ -76,7 +73,7 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (e.args().size() > 1) {
       return false;
     }
-    for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : e.args()) {
+    for (var x : e.args()) {
       if (ok(x)) {
         return true;
       }
@@ -108,8 +105,8 @@ public class MonoidalFreeDP<Ty, En, Sym, Fk, Att, Gen, Sk>
       if (!lhs.f().equals(rhs.f())) {
         return false;
       }
-      Iterator<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> it = lhs.getArgs().iterator();
-      Iterator<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> jt = rhs.getArgs().iterator();
+      var it = lhs.getArgs().iterator();
+      var jt = rhs.getArgs().iterator();
       while (it.hasNext()) {
         if (!eq(ctx, it.next(), jt.next())) {
           return false;

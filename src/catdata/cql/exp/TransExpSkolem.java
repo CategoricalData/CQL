@@ -51,7 +51,7 @@ public class TransExpSkolem<Gen, Sk, X, Y>
   protected Transform<
           String, String, Sym, Fk, Att, Gen, Pair<X, Att>, Gen, Sk, X, Pair<X, Att>, X, Y>
       eval0(CqlEnv env, boolean isCompileTime) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isCompileTime);
+    var ii = I.eval(env, isCompileTime);
 
     return new SkolemInstance<>(ii).trans;
   }
@@ -76,7 +76,7 @@ public class TransExpSkolem<Gen, Sk, X, Y>
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TransExpSkolem other = (TransExpSkolem) obj;
+    var other = (TransExpSkolem) obj;
     return Objects.equals(I, other.I);
   }
 }

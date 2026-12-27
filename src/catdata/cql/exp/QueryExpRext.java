@@ -109,10 +109,10 @@ public final class QueryExpRext extends QueryExp {
 
   public synchronized Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
       CqlEnv env, boolean isC) {
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> q1 = Q1.eval(env, isC);
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> q2 = Q2.eval(env, isC);
+    var q1 = Q1.eval(env, isC);
+    var q2 = Q2.eval(env, isC);
 
     if (isC) {
       throw new IgnoreException();
@@ -150,13 +150,13 @@ public final class QueryExpRext extends QueryExp {
     Map<String, TObjectIntMap> j2 = new HashMap<>();
 
     int i = iii;
-    for (String cen : qAC.dst.ens) {
+    for (var cen : qAC.dst.ens) {
       Frozen aInst = qAC.ens.get(cen);
       // System.out.println(aInst);
       // aInst.validateMore();
       // System.out.println(" - ");
       //			System.out.println(qAB);
-      EvalInstance bInst = new EvalInstance(qAB, aInst, ops);
+      var bInst = new EvalInstance(qAB, aInst, ops);
 
       LinkedHashMap<String, Chc<String, String>> m = new LinkedHashMap<>();
 
@@ -191,7 +191,7 @@ public final class QueryExpRext extends QueryExp {
 
       // System.out.println(bInst);
 
-      for (Att batt : qAC.dst.attsFrom(cen)) {
+      for (var batt : qAC.dst.attsFrom(cen)) {
 
         var t = qAC.att(batt);
 
@@ -236,9 +236,9 @@ public final class QueryExpRext extends QueryExp {
       }
     }
 
-    for (Entry<Fk, Pair<String, String>> bfk : qAC.dst.fks.entrySet()) {
+    for (var bfk : qAC.dst.fks.entrySet()) {
       Transform t = qAC.fks.get(bfk.getKey());
-      EvalTransform h = new EvalTransform(qAB, t, ops);
+      var h = new EvalTransform(qAB, t, ops);
 
       Map<String, Term<String, String, Sym, Fk, Att, String, String>> n = new HashMap<>();
       Map<String, Term<Void, String, Void, Fk, Void, String, Void>> m = new HashMap<>();
@@ -257,7 +257,7 @@ public final class QueryExpRext extends QueryExp {
               (g, e) -> {
                 // chc vs string
                 Integer jjj = j2.get(bfk.getValue().second).get(g);
-                Term jhj = h.reprT(g);
+                var jhj = h.reprT(g);
                 Term hh =
                     jhj.mapGenSk(
                         k -> "gen" + Integer.toString(j.get(bfk.getValue().first).get(k)),

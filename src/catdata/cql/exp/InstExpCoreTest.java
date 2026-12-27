@@ -35,7 +35,7 @@ class InstExpCoreTest {
 
   private static Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> core(String equations)
       throws Exception {
-    String program =
+    var program =
         SCHEMA
             + "instance I = literal : S { generators a b : A s t : String equations "
             + equations
@@ -71,8 +71,8 @@ class InstExpCoreTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      String program = SCHEMA + "instance I = literal : S { generators a : A }\n";
-      CqlEnv env = ExpTestHelpers.run(program).env;
+      var program = SCHEMA + "instance I = literal : S { generators a : A }\n";
+      var env = ExpTestHelpers.run(program).env;
       assertThrows(IgnoreException.class, () -> exp("I").eval0(env, true));
     }
   }
@@ -87,9 +87,9 @@ class InstExpCoreTest {
 
     @Test
     void isTypedAndDependsAsItsInstance() throws Exception {
-      String program = SCHEMA + "instance I = literal : S { generators a : A }\n";
+      var program = SCHEMA + "instance I = literal : S { generators a : A }\n";
       InstExpCore<?, ?, ?, ?> e = exp("I");
-      CqlTyping g = ExpTestHelpers.typing(program);
+      var g = ExpTestHelpers.typing(program);
       assertEquals(new SchExpVar("S"), e.type(g));
       assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(e.direct(g)));
       assertEquals(List.of(new Pair<>("I", Kind.INSTANCE)), new ArrayList<>(e.deps()));

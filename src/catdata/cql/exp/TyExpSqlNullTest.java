@@ -31,14 +31,14 @@ class TyExpSqlNullTest {
 
     @Test
     void refusesATypesideWithJavaTypes() throws Exception {
-      String msg = ExpTestHelpers.error("typeside Ty = sql\ntypeside T = sqlNull Ty\n");
+      var msg = ExpTestHelpers.error("typeside Ty = sql\ntypeside T = sqlNull Ty\n");
       assertTrue(msg.contains("Cannot nullify java typesides"), msg);
     }
 
     /** The constant named in the message, true or false, depends on the order of a hash map. */
     @Test
     void failsOnATypesideWithoutBooleans() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error("typeside Ty = literal { types String }\ntypeside T = sqlNull Ty\n");
       assertTrue(msg.contains(", not a declared type: Boolean"), msg);
     }
@@ -69,7 +69,7 @@ class TyExpSqlNullTest {
       assertEquals(exp, new TyExpSqlNull(new TyExpVar("Ty")));
       assertEquals(exp.hashCode(), new TyExpSqlNull(new TyExpVar("Ty")).hashCode());
       assertNotEquals(exp, new TyExpSqlNull(new TyExpVar("Ty2")));
-      TyExpSqlNull none = new TyExpSqlNull(null);
+      var none = new TyExpSqlNull(null);
       assertEquals(none, new TyExpSqlNull(null));
       assertEquals(none.hashCode(), new TyExpSqlNull(null).hashCode());
       assertNotEquals(none, exp);
@@ -86,7 +86,7 @@ class TyExpSqlNullTest {
       when(v.visit(Unit.unit, exp)).thenReturn("visited");
       assertEquals("visited", exp.accept(Unit.unit, v));
       TyExpCoVisitor<Unit, Unit, RuntimeException> cv = mock(TyExpCoVisitor.class);
-      TyExpSql sql = new TyExpSql();
+      var sql = new TyExpSql();
       when(cv.visitTyExpSql(Unit.unit, Unit.unit)).thenReturn(sql);
       assertEquals(sql, exp.coaccept(Unit.unit, cv, Unit.unit));
     }

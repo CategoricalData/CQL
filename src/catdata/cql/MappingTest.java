@@ -256,7 +256,7 @@ class MappingTest {
 
     @Test
     void keepsTheMapsItIsGiven() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m = f();
+      var m = f();
       assertEquals(Map.of(EMP, PERSON, DEPT, DIVISION), m.ens);
       assertEquals(new Pair<>(PERSON, List.of(MEMBER_OF, PART_OF)), m.fks.get(WORKS_IN));
       assertEquals(new Triple<>("v", PERSON, att(PNAME, v("v"))), m.atts.get(NAME));
@@ -352,7 +352,7 @@ class MappingTest {
     @Test
     void rejectsAnAttributeImageOfTheWrongType() {
       // v.memberOf is a Team, not a Varchar.
-      String msg = failure(fBuilder().attribute(NAME, PERSON, fk(MEMBER_OF, v("v"))), Fixtures.MID);
+      var msg = failure(fBuilder().attribute(NAME, PERSON, fk(MEMBER_OF, v("v"))), Fixtures.MID);
       assertTrue(msg.startsWith("source attribute name goes to target observation "), msg);
       assertTrue(msg.endsWith(", which has type Team, not Varchar as expected"), msg);
     }
@@ -417,7 +417,7 @@ class MappingTest {
       RuntimeException e =
           assertThrows(
               RuntimeException.class, () -> withManages().build(Fixtures.SRC_EQ, Fixtures.MID));
-      String msg = e.getMessage();
+      var msg = e.getMessage();
       assertTrue(msg.startsWith("Source schema equation e.worksIn = e.manages translates to"), msg);
       assertTrue(
           msg.contains("translates to e.memberOf.partOf = e.leads, which is not provable"), msg);
@@ -494,7 +494,7 @@ class MappingTest {
     @Test
     void translationIsFunctorial() {
       // G(F(t)) = (F;G)(t) for a term that uses a foreign key and an attribute.
-      Term<String, String, Sym, Fk, Att, Void, Void> t = att(LABEL, fk(WORKS_IN, v("e")));
+      var t = att(LABEL, fk(WORKS_IN, v("e")));
       assertEquals(Mapping.compose(f(), g()).trans(t), g().trans(f().trans(t)));
       assertEquals(att(SECOND, v("e")), g().trans(f().trans(t)));
     }
@@ -505,7 +505,7 @@ class MappingTest {
 
     @Test
     void isComputedOnce() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m = f();
+      var m = f();
       assertSame(m.semantics(), m.semantics());
     }
 
@@ -563,7 +563,7 @@ class MappingTest {
     @Test
     void substitutesThroughFunctionSymbolsAndConstants() {
       // FLAGS -> MID with active -> isNull(v.pname) and code -> "k", then G.
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> flags =
+      var flags =
           new Builder()
               .entity(EMP, PERSON)
               .attribute(ACTIVE, PERSON, Term.Sym(IS_NULL, List.of(att(PNAME, v("v")))))
@@ -729,7 +729,7 @@ class MappingTest {
 
     @Test
     void isComputedOnce() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m = f();
+      var m = f();
       assertSame(m.collage(), m.collage());
     }
 
@@ -750,7 +750,7 @@ class MappingTest {
 
     @Test
     void rendersEachSourceEntityWithItsForeignKeysAndAttributes() {
-      String s = f().toString();
+      var s = f().toString();
       assertTrue(s.startsWith("entity\n\t"), s);
       assertTrue(s.contains("entity\n\tEmployee -> Person"), s);
       assertTrue(s.contains("foreign_keys\n\tworksIn -> memberOf.partOf"), s);
@@ -767,7 +767,7 @@ class MappingTest {
 
     @Test
     void isComputedOnce() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m = f();
+      var m = f();
       assertSame(m.toString(), m.toString());
     }
   }
@@ -784,7 +784,7 @@ class MappingTest {
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void isReflexiveAndRejectsNullAndForeignTypes() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m = f();
+      var m = f();
       assertTrue(m.equals(m));
       assertFalse(m.equals(null));
       assertFalse(m.equals("not a mapping"));
@@ -797,7 +797,7 @@ class MappingTest {
 
     @Test
     void distinguishesOnTheForeignKeys() {
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> viaLeads =
+      var viaLeads =
           fBuilder().foreignKey(WORKS_IN, PERSON, LEADS).build(Fixtures.SRC, Fixtures.MID);
       assertNotEquals(f(), viaLeads);
     }
@@ -805,9 +805,9 @@ class MappingTest {
     @Test
     void distinguishesOnTheEntities() {
       // An entity with no attributes, so the attribute lambdas (compared first) agree.
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> toPerson =
+      var toPerson =
           new Builder().entity(LONELY, PERSON).build(Fixtures.LONE, Fixtures.MID);
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> toTeam =
+      var toTeam =
           new Builder().entity(LONELY, TEAM).build(Fixtures.LONE, Fixtures.MID);
       assertNotEquals(toPerson, toTeam);
     }
@@ -830,7 +830,7 @@ class MappingTest {
     @Test
     void doesNotDependOnTheMapping() {
       // Two different mappings into the same target render the same TPTP.
-      Mapping<String, String, Sym, Fk, Att, String, Fk, Att> viaLeads =
+      var viaLeads =
           fBuilder().foreignKey(WORKS_IN, PERSON, LEADS).build(Fixtures.SRC, Fixtures.MID);
       assertNotEquals(f(), viaLeads);
       assertEquals(f().toTptp(), viaLeads.toTptp());
@@ -940,7 +940,7 @@ class MappingTest {
      */
     private Mapping<String, String, String, String, String, String, String, String> mapping(
         Term<String, String, String, String, String, Void, Void> constant) {
-      TypeSide<String, String> ts = typeSide();
+      var ts = typeSide();
       Term<String, String, String, String, String, Void, Void> x = Term.Var("x");
       Term<String, String, String, String, String, Void, Void> y = Term.Var("y");
       Term<String, String, String, String, String, Void, Void> xa = Term.Att("a", x);
@@ -981,7 +981,7 @@ class MappingTest {
 
     @Test
     void declaresTheTypesideTheTargetTheTranslationAndTheSourceEquations() {
-      String coq = mapping(Term.Obj("k", STR)).toCoq();
+      var coq = mapping(Term.Obj("k", STR)).toCoq();
       List<String> lines =
           Arrays.stream(coq.split("\n")).filter(l -> !l.isEmpty()).collect(Collectors.toList());
       assertEquals(
@@ -1006,7 +1006,7 @@ class MappingTest {
 
     @Test
     void failsOnAConstantWithNoAlphanumericCharacters() {
-      Mapping<String, String, String, String, String, String, String, String> m =
+      var m =
           mapping(Term.Obj("!", STR));
       assertThrows(StringIndexOutOfBoundsException.class, m::toCoq);
     }

@@ -80,7 +80,7 @@ class SaturatedInstanceTest {
     /** The entity of a row is found from one listing of the rows, however often it is asked. */
     @Test
     void gensListsTheRowsOnce() {
-      AtomicInteger listings = new AtomicInteger();
+      var listings = new AtomicInteger();
       var alg =
           new ImportAlgebra<>(
               FdmTestHelpers.singleEntitySchema(),
@@ -168,7 +168,7 @@ class SaturatedInstanceTest {
   class OfAnAlgebra {
 
     private CqlMultiDriver run(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
@@ -177,7 +177,7 @@ class SaturatedInstanceTest {
     /** a has the value hello for n and b none, so b's n is a labelled null. */
     @Test
     void readsTheValuesAndNullsOfTheRows() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = sql
@@ -191,9 +191,9 @@ class SaturatedInstanceTest {
           d.env.defs.insts.get("I");
       var alg = i.algebra();
       assertEquals(2, alg.size("A"));
-      Att n = Att.Att("A", "n");
+      var n = Att.Att("A", "n");
       assertEquals("hello", alg.att(n, alg.gen("a")).toString());
-      Object y = alg.talg().sks.keySet().iterator().next();
+      var y = alg.talg().sks.keySet().iterator().next();
       assertEquals("b.n", alg.printY("Varchar", y).toString());
       assertTrue(alg.hasFreeTypeAlgebraOnJava());
       assertTrue(alg.hasFreeTypeAlgebra());
@@ -204,7 +204,7 @@ class SaturatedInstanceTest {
 
     @Test
     void checksThePathEquationsOfTheSchema() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = sql
@@ -213,7 +213,7 @@ class SaturatedInstanceTest {
               instance I = literal : S { generators a : A c1 c2 : B
                 equations a.f = c1 a.g = c2 options interpret_as_algebra = true }
               """);
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(
           msg.contains("Algebra does not satisfy equation forall v. v.f = v.g on ID a"), msg);
     }

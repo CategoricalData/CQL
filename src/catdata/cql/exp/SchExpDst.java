@@ -43,7 +43,7 @@ public class SchExpDst extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpDst other = (SchExpDst) obj;
+    var other = (SchExpDst) obj;
     return exp.equals(other.exp);
   }
 

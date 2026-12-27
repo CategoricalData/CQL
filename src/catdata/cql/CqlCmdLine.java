@@ -25,11 +25,11 @@ class CqlCmdLine {
   public static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> String queryToSql(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q) {
     // use "char" for mysql, "varchar" for H2
-    Map<En2, String> Q =
+    var Q =
         ToJdbcPragmaQuery.toSQLViews("", "", "ID", "varchar", "", q.unnest(), 255).second; // must
     // unnest
-    String ret = "";
-    for (En2 en2 : q.dst.ens) {
+    var ret = "";
+    for (var en2 : q.dst.ens) {
       ret += "INSERT INTO " + en2 + " " + Q.get(en2);
       ret += ";\n\n";
     }
@@ -38,11 +38,11 @@ class CqlCmdLine {
 
   private static String openCan(String can) {
     try (var fr = new FileReader(new File(can))) {
-      String s = Util.readFile(fr);
-      Program<Exp<?>> program = CqlParserFactory.getParser().parseProgram(s);
-      CqlEnv env = new CqlEnv(program);
+      var s = Util.readFile(fr);
+      var program = CqlParserFactory.getParser().parseProgram(s);
+      var env = new CqlEnv(program);
       env.typing = new CqlTyping(program, false);
-      CqlMultiDriver d = new CqlMultiDriver(program, env);
+      var d = new CqlMultiDriver(program, env);
 
       d.start();
 
@@ -53,8 +53,8 @@ class CqlCmdLine {
 
       env = d.env;
 
-      String html = "";
-      for (String n : program.order) {
+      var html = "";
+      for (var n : program.order) {
         Exp<?> exp = program.exps.get(n);
         Object val = env.get(exp.kind(), n);
         if (val == null) {

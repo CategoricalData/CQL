@@ -71,7 +71,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
             .map(x -> new Block(x.second, x.first, x.second.star))
             .collect(Collectors.toSet());
 
-    for (Pair<LocStr, PreBlock> p : list) {
+    for (var p : list) {
       List<InteriorLabel<Object>> f = new TreeList<>();
       if (p.second.star) {
         throw new RuntimeException("Cannot use *");
@@ -96,7 +96,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
 
   @Override
   public SchExp type(CqlTyping G) {
-    for (Block b : queries) {
+    for (var b : queries) {
       if (!b.atts.isEmpty()) {
         throw new RuntimeException("From should not have attributes");
       }
@@ -106,7 +106,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
       if (b.gens.size() != 2) {
         throw new RuntimeException("From should have two variables");
       }
-      for (Pair<String, String> s : b.gens) {
+      for (var s : b.gens) {
         if (!s.second.equals(b.en)) {
           throw new RuntimeException(
               "From clause should match (the written down) entity of " + b.en);
@@ -121,12 +121,12 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
   public synchronized Instance<
           String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>
       eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> sss = I.type(env.typing).eval(env, isC);
+    var sss = I.type(env.typing).eval(env, isC);
     Set<String> ensX = new THashSet<>();
-    for (Block b : queries) {
+    for (var b : queries) {
       ensX.add(b.en);
     }
-    Schema<String, String, Sym, Void, Void> dst = sss.discretize(ensX);
+    var dst = sss.discretize(ensX);
     Map<
             String,
             Triple<
@@ -136,11 +136,11 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
         ens = new THashMap<>();
     Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols = new THashMap<>();
 
-    for (Block b : queries) {
+    for (var b : queries) {
       QueryExpRaw.processBlock(b.options, env, sss, ens, cols, b);
     }
 
-    CqlOptions op = new CqlOptions(options, env.defaults);
+    var op = new CqlOptions(options, env.defaults);
     if (isC) {
       throw new IgnoreException();
     }
@@ -155,7 +155,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
             dst,
             op);
 
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I0 = I.eval(env, isC);
+    var I0 = I.eval(env, isC);
     if (queries.isEmpty()) {
       return (Instance<String, String, Sym, Fk, Att, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att>>>)
           I0;
@@ -180,7 +180,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
                 Term<String, String, Sym, Fk, Att, Gen, Sk>>>
         eqs0 = new LinkedList<>();
 
-    CqlOptions strat = new CqlOptions(options, env.defaults);
+    var strat = new CqlOptions(options, env.defaults);
 
     I0.eqs(
         (a, b) -> {
@@ -190,15 +190,15 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
     J.gens()
         .keySet(
             (p) -> {
-              Map<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>> m = p.asMap();
+              var m = p.asMap();
 
               List<String> vs = new TreeList<>(m.keySet());
-              String v1 = vs.get(0);
-              String v2 = vs.get(1);
-              Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>> x1 = p.get(v1);
-              Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>> x2 = p.get(v2);
-              Term<Void, String, Void, Fk, Void, Gen, Void> t1 = I0.algebra().repr(p.en2(), x1.l);
-              Term<Void, String, Void, Fk, Void, Gen, Void> t2 = I0.algebra().repr(p.en2(), x2.l);
+              var v1 = vs.get(0);
+              var v2 = vs.get(1);
+              var x1 = p.get(v1);
+              var x2 = p.get(v2);
+              var t1 = I0.algebra().repr(p.en2(), x1.l);
+              var t2 = I0.algebra().repr(p.en2(), x2.l);
               if (!t1.equals(t2)) {
                 eqs0.add(new Pair<>(t1.convert(), t2.convert()));
                 col.eqs().add(new Eq<>(null, t1.convert(), t2.convert()));
@@ -235,7 +235,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
     List<String> temp = new LinkedList<>();
 
     if (!queries.isEmpty()) {
-      for (Block x : queries) {
+      for (var x : queries) {
         temp.add(x.toString());
       }
       toString += "\n\t\t" + Util.sep(temp, "\n\n\t\t") + "\n";
@@ -244,7 +244,7 @@ public class InstExpQueryQuotient<Gen, Sk, X, Y>
     if (!options.isEmpty()) {
       toString += "\toptions";
       temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
 

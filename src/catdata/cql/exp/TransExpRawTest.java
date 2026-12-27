@@ -59,20 +59,20 @@ class TransExpRawTest {
     /** The grammar accepts imports, but evaluation fails whenever there is one. */
     @Test
     void cannotImportATransform() throws Exception {
-      String msg = ExpTestHelpers.error(BASE + "transform t = literal : I -> J { imports t0 }\n");
+      var msg = ExpTestHelpers.error(BASE + "transform t = literal : I -> J { imports t0 }\n");
       assertTrue(msg.contains("Anomaly: please report"), msg);
     }
 
     @Test
     void rejectsANameThatIsNotInTheSource() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM.replace("s -> x }", "s -> x z -> b }"));
+      var msg = ExpTestHelpers.error(PROGRAM.replace("s -> x }", "s -> x z -> b }"));
       assertTrue(
           msg.contains("In transform for z, z is not a source generator/labelled null"), msg);
     }
 
     @Test
     void rejectsInstancesOfDifferentSchemas() {
-      String program = BASE + "instance K = empty : T\ntransform t = literal : I -> K { }\n";
+      var program = BASE + "instance K = empty : T\ntransform t = literal : I -> K { }\n";
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(e.getMessage().contains("Mismatched schemas:\n\nS\n\nand\n\nT"), e.getMessage());
@@ -80,7 +80,7 @@ class TransExpRawTest {
 
     @Test
     void isTypedByItsInstances() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new Pair<>(new InstExpVar("I"), new InstExpVar("J")), exp(LITERAL).type(g));
     }
   }
@@ -103,7 +103,7 @@ class TransExpRawTest {
 
     @Test
     void dependsOnItsInstancesAndImports() throws Exception {
-      TransExpRaw e = exp(FULL);
+      var e = exp(FULL);
       assertEquals(
           Set.of(
               new Pair<>("I", Kind.INSTANCE),
@@ -124,11 +124,11 @@ class TransExpRawTest {
 
     @Test
     void equalityComparesEveryPart() throws Exception {
-      TransExpRaw e = exp(FULL);
+      var e = exp(FULL);
       assertEquals(e, e);
       assertEquals(e, exp(FULL));
       assertEquals(e.hashCode(), exp(FULL).hashCode());
-      for (Pair<String, String> change :
+      for (var change :
           List.of(
               new Pair<>(": I ->", ": J ->"),
               new Pair<>("-> J {", "-> I {"),
@@ -144,7 +144,7 @@ class TransExpRawTest {
     @Test
     @SuppressWarnings("unchecked")
     void acceptsAVisitor() throws Exception {
-      TransExpRaw e = exp(LITERAL);
+      var e = exp(LITERAL);
       TransExpVisitor<String, Unit, RuntimeException> v = mock(TransExpVisitor.class);
       when(v.visit(Unit.unit, e)).thenReturn("visited");
       assertEquals("visited", e.accept(Unit.unit, v));

@@ -52,11 +52,11 @@ public class ApgOps {
 
   public static <L, E> ApgTransform<L, E, Unit, Unit> terminal(ApgInstance<L, E> G) {
     Map<L, Unit> lMap = new THashMap<>();
-    for (L l : G.Ls.keySet()) {
+    for (var l : G.Ls.keySet()) {
       lMap.put(l, Unit.unit);
     }
     Map<E, Unit> eMap = new THashMap<>();
-    for (E e : G.Es.keySet()) {
+    for (var e : G.Es.keySet()) {
       eMap.put(e, Unit.unit);
     }
     return new ApgTransform<>(G, terminal(G.Ls.typeside), lMap, eMap);
@@ -139,12 +139,12 @@ public class ApgOps {
     }
 
     Map<Chc<E1, E2>, Pair<Chc<L1, L2>, ApgTerm<Chc<L1, L2>, Chc<E1, E2>>>> es = new THashMap<>();
-    for (Entry<E1, Pair<L1, ApgTerm<L1, E1>>> e1 : G1.Es.entrySet()) {
+    for (var e1 : G1.Es.entrySet()) {
       es.put(
           Chc.inLeft(e1.getKey()),
           new Pair<>(Chc.inLeft(e1.getValue().first), inlX(e1.getValue().second)));
     }
-    for (Entry<E2, Pair<L2, ApgTerm<L2, E2>>> e2 : G2.Es.entrySet()) {
+    for (var e2 : G2.Es.entrySet()) {
       es.put(
           Chc.inRight(e2.getKey()),
           new Pair<>(Chc.inRight(e2.getValue().first), inrX(e2.getValue().second)));
@@ -184,9 +184,9 @@ public class ApgOps {
     if (!h.dst.equals(j.dst)) {
       return Util.anomaly();
     }
-    ApgInstance<L, E> G = h.dst;
-    ApgInstance<L1, E1> G1 = h.src;
-    ApgInstance<L2, E2> G2 = j.src;
+    var G = h.dst;
+    var G1 = h.src;
+    var G2 = j.src;
     ApgInstance<Chc<L1, L2>, Chc<E1, E2>> X = coproduct(G1, G2);
     return new ApgTransform<>(
         X,
@@ -205,8 +205,8 @@ public class ApgOps {
     Map<Pair<E1, E2>, Pair<Pair<L1, L2>, ApgTerm<Pair<L1, L2>, Pair<E1, E2>>>> es =
         new THashMap<>();
 
-    for (Entry<E1, Pair<L1, ApgTerm<L1, E1>>> l1 : G1.Es.entrySet()) {
-      for (Entry<E2, Pair<L2, ApgTerm<L2, E2>>> l2 : G2.Es.entrySet()) {
+    for (var l1 : G1.Es.entrySet()) {
+      for (var l2 : G2.Es.entrySet()) {
         Map<String, ApgTerm<Pair<L1, L2>, Pair<E1, E2>>> m = new THashMap<>(4);
         m.put("left", l_tensor(l1.getValue().second, l2.getKey(), l2.getValue().first).convert());
         m.put("right", r_tensor(l2.getValue().second, l1.getKey(), l1.getValue().first).convert());
@@ -251,9 +251,9 @@ public class ApgOps {
     if (!h.src.equals(j.src)) {
       return Util.anomaly();
     }
-    ApgInstance<L, E> G = h.src;
-    ApgInstance<L1, E1> G1 = h.dst;
-    ApgInstance<L2, E2> G2 = j.dst;
+    var G = h.src;
+    var G1 = h.dst;
+    var G2 = j.dst;
     ApgInstance<Pair<L1, L2>, Pair<E1, E2>> X = product(G1, G2);
     return new ApgTransform<>(
         G,
@@ -342,7 +342,7 @@ public class ApgOps {
     if (t1.value != null) {
       return t1.convert();
     } else if (t1.e != null) {
-      L1 l = h.src.Es.get(t1.e).first;
+      var l = h.src.Es.get(t1.e).first;
       if (h.lMap.get(l).equals(k.lMap.get(l))) {
         if (h.eMap.get(t1.e).equals(k.eMap.get(t1.e))) {
           return ApgTerm.ApgTermInj("element", t1, t1.cases_t);
@@ -369,13 +369,13 @@ public class ApgOps {
     Map<L1, ApgTy<L1>> Ls = new THashMap<>();
     Map<E1, Pair<L1, ApgTerm<L1, E1>>> Es = new THashMap<>();
 
-    for (Entry<L1, ApgTy<L1>> l1 : h.src.Ls.entrySet()) {
+    for (var l1 : h.src.Ls.entrySet()) {
       if (h.lMap.get(l1.getKey()).equals(k.lMap.get(l1.getKey()))) {
         Ls.put(l1.getKey(), filter(l1.getValue(), h, k));
       }
     }
-    for (Entry<E1, Pair<L1, ApgTerm<L1, E1>>> e1 : h.src.Es.entrySet()) {
-      L1 l1 = e1.getValue().first;
+    for (var e1 : h.src.Es.entrySet()) {
+      var l1 = e1.getValue().first;
       if (!h.lMap.get(l1).equals(k.lMap.get(l1))) {
         continue;
       }
@@ -417,23 +417,23 @@ public class ApgOps {
     if (!h.src.equals(k.src) || !h.dst.equals(k.dst)) {
       Util.anomaly();
     }
-    for (Entry<L, L> l : h.lMap.entrySet()) {
+    for (var l : h.lMap.entrySet()) {
       if (!l.getKey().equals(l.getValue())) {
         Util.anomaly();
       }
     }
-    for (Entry<L, L> l : k.lMap.entrySet()) {
+    for (var l : k.lMap.entrySet()) {
       if (!l.getKey().equals(l.getValue())) {
         Util.anomaly();
       }
     }
 
     UnionFind<E2> uf = new UnionFind<>(h.dst.Es.size(), h.dst.Es.keySet());
-    for (E1 e1 : h.src.Es.keySet()) {
-      E2 e2h = h.eMap.get(e1);
-      E2 e2k = k.eMap.get(e1);
-      L lh = h.dst.Es.get(e2h).first;
-      L lk = k.dst.Es.get(e2k).first;
+    for (var e1 : h.src.Es.keySet()) {
+      var e2h = h.eMap.get(e1);
+      var e2k = k.eMap.get(e1);
+      var lh = h.dst.Es.get(e2h).first;
+      var lk = k.dst.Es.get(e2k).first;
       if (!lh.equals(lk)) {
         throw new RuntimeException(
             "Cannot co-equalize: "
@@ -449,15 +449,15 @@ public class ApgOps {
       }
       uf.union(e2h, e2k);
     }
-    Map<E2, Set<E2>> m = uf.toMap();
+    var m = uf.toMap();
 
     Map<Set<E2>, Pair<L, ApgTerm<L, Set<E2>>>> Es = new THashMap<>();
-    for (E2 e2 : h.dst.Es.keySet()) {
+    for (var e2 : h.dst.Es.keySet()) {
       if (!uf.find(e2).equals(e2)) {
         continue;
       }
-      Pair<L, ApgTerm<L, E2>> lh = h.dst.Es.get(e2);
-      Pair<L, ApgTerm<L, E2>> lk = k.dst.Es.get(e2);
+      var lh = h.dst.Es.get(e2);
+      var lk = k.dst.Es.get(e2);
       if (!lh.first.equals(lk.first)) {
         Util.anomaly();
       }
@@ -493,8 +493,8 @@ public class ApgOps {
     }
     ApgInstance<L, Set<E2>> X = coequalize(h, k);
     Map<E2, Set<E2>> eMap = new THashMap<>();
-    for (E2 e1 : h.dst.Es.keySet()) {
-      for (Set<E2> eqc : X.Es.keySet()) {
+    for (var e1 : h.dst.Es.keySet()) {
+      for (var eqc : X.Es.keySet()) {
         if (eqc.contains(e1)) {
           eMap.put(e1, eqc);
           break;
@@ -513,7 +513,7 @@ public class ApgOps {
     }
     ApgInstance<L, Set<E2>> X = coequalize(h, k);
     Map<Set<E2>, E> eMap = new THashMap<>();
-    for (Set<E2> eqc : X.Es.keySet()) {
+    for (var eqc : X.Es.keySet()) {
       eMap.put(eqc, w.eMap.get(Util.get0X(eqc)));
     }
     return new ApgTransform<>(X, w.dst, Util.id(X.Ls.keySet()), eMap);
@@ -524,10 +524,10 @@ public class ApgOps {
       return Util.anomaly();
     }
     Map<Chc<L1, L2>, ApgTy<Chc<L1, L2>>> ls = new THashMap<>();
-    for (Entry<L1, ApgTy<L1>> l1 : x.entrySet()) {
+    for (var l1 : x.entrySet()) {
       ls.put(Chc.inLeft(l1.getKey()), inl(l1.getValue()));
     }
-    for (Entry<L2, ApgTy<L2>> l2 : y.entrySet()) {
+    for (var l2 : y.entrySet()) {
       ls.put(Chc.inRight(l2.getKey()), inr(l2.getValue()));
     }
 
@@ -544,8 +544,8 @@ public class ApgOps {
     }
     Map<Pair<L1, L2>, ApgTy<Pair<L1, L2>>> ls = new THashMap<>();
 
-    for (Entry<L1, ApgTy<L1>> l1 : x.entrySet()) {
-      for (Entry<L2, ApgTy<L2>> l2 : y.entrySet()) {
+    for (var l1 : x.entrySet()) {
+      for (var l2 : y.entrySet()) {
         Map<String, ApgTy<Pair<L1, L2>>> m = new THashMap<>(4);
         m.put("left", l_tensor(l1.getValue(), l2.getKey()));
         m.put("right", r_tensor(l1.getKey(), l2.getValue()));

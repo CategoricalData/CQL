@@ -18,7 +18,7 @@ class ApgPreTermTest {
 
     @Test
     void strFactorySetsString() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermStr("hello");
+      var t = ApgPreTerm.ApgPreTermStr("hello");
       assertEquals("hello", t.str);
       assertNull(t.fields);
       assertNull(t.inj);
@@ -27,7 +27,7 @@ class ApgPreTermTest {
 
     @Test
     void strToString() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermStr("hello");
+      var t = ApgPreTerm.ApgPreTermStr("hello");
       assertEquals("hello", t.toString());
     }
   }
@@ -41,7 +41,7 @@ class ApgPreTermTest {
           List.of(
               new Pair<>("a", ApgPreTerm.ApgPreTermStr("x")),
               new Pair<>("b", ApgPreTerm.ApgPreTermStr("y")));
-      ApgPreTerm t = ApgPreTerm.ApgPreTermTuple(fields);
+      var t = ApgPreTerm.ApgPreTermTuple(fields);
       assertNotNull(t.fields);
       assertEquals(2, t.fields.size());
       assertNull(t.str);
@@ -53,7 +53,7 @@ class ApgPreTermTest {
           List.of(
               new Pair<>("a", ApgPreTerm.ApgPreTermStr("x")),
               new Pair<>("b", ApgPreTerm.ApgPreTermStr("y")));
-      ApgPreTerm t = ApgPreTerm.ApgPreTermTuple(fields);
+      var t = ApgPreTerm.ApgPreTermTuple(fields);
       assertTrue(t.toString().contains(","));
     }
   }
@@ -63,16 +63,16 @@ class ApgPreTermTest {
 
     @Test
     void injFactorySetsFields() {
-      ApgPreTerm inner = ApgPreTerm.ApgPreTermStr("val");
-      ApgPreTerm t = ApgPreTerm.ApgPreTermInj("tag", inner);
+      var inner = ApgPreTerm.ApgPreTermStr("val");
+      var t = ApgPreTerm.ApgPreTermInj("tag", inner);
       assertEquals("tag", t.inj);
       assertEquals(inner, t.arg);
     }
 
     @Test
     void injToStringContainsAngleBrackets() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermInj("tag", ApgPreTerm.ApgPreTermStr("v"));
-      String s = t.toString();
+      var t = ApgPreTerm.ApgPreTermInj("tag", ApgPreTerm.ApgPreTermStr("v"));
+      var s = t.toString();
       assertTrue(s.contains("<"));
       assertTrue(s.contains(">"));
     }
@@ -84,7 +84,7 @@ class ApgPreTermTest {
     @Test
     void baseFactorySetsStringAndType() {
       ApgTy<Object> ty = ApgTy.ApgTyB("Int");
-      ApgPreTerm t = ApgPreTerm.ApgPreTermBase("42", ty);
+      var t = ApgPreTerm.ApgPreTermBase("42", ty);
       assertEquals("42", t.str);
       assertEquals(ty, t.ty);
     }
@@ -92,7 +92,7 @@ class ApgPreTermTest {
     @Test
     void baseToStringContainsAtSign() {
       ApgTy<Object> ty = ApgTy.ApgTyB("Int");
-      ApgPreTerm t = ApgPreTerm.ApgPreTermBase("42", ty);
+      var t = ApgPreTerm.ApgPreTermBase("42", ty);
       assertTrue(t.toString().contains("@"));
     }
   }
@@ -102,15 +102,15 @@ class ApgPreTermTest {
 
     @Test
     void projFactorySetsFields() {
-      ApgPreTerm inner = ApgPreTerm.ApgPreTermStr("x");
-      ApgPreTerm t = ApgPreTerm.ApgPreTermProj("name", inner);
+      var inner = ApgPreTerm.ApgPreTermStr("x");
+      var t = ApgPreTerm.ApgPreTermProj("name", inner);
       assertEquals("name", t.proj);
       assertEquals(inner, t.arg);
     }
 
     @Test
     void projToStringContainsDot() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermProj("name", ApgPreTerm.ApgPreTermStr("x"));
+      var t = ApgPreTerm.ApgPreTermProj("name", ApgPreTerm.ApgPreTermStr("x"));
       assertTrue(t.toString().contains("."));
     }
   }
@@ -120,15 +120,15 @@ class ApgPreTermTest {
 
     @Test
     void derefFactorySetsFields() {
-      ApgPreTerm inner = ApgPreTerm.ApgPreTermStr("x");
-      ApgPreTerm t = ApgPreTerm.ApgPreTermDeref("ref", inner);
+      var inner = ApgPreTerm.ApgPreTermStr("x");
+      var t = ApgPreTerm.ApgPreTermDeref("ref", inner);
       assertEquals("ref", t.deref);
       assertEquals(inner, t.arg);
     }
 
     @Test
     void derefToStringContainsBang() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermDeref("ref", ApgPreTerm.ApgPreTermStr("x"));
+      var t = ApgPreTerm.ApgPreTermDeref("ref", ApgPreTerm.ApgPreTermStr("x"));
       assertTrue(t.toString().contains("!"));
     }
   }
@@ -139,15 +139,15 @@ class ApgPreTermTest {
     @Test
     void appFactorySetsFields() {
       List<ApgPreTerm> args = List.of(ApgPreTerm.ApgPreTermStr("a"), ApgPreTerm.ApgPreTermStr("b"));
-      ApgPreTerm t = ApgPreTerm.ApgPreTermApp("fn", args);
+      var t = ApgPreTerm.ApgPreTermApp("fn", args);
       assertEquals("fn", t.head);
       assertEquals(2, t.args.size());
     }
 
     @Test
     void appToStringContainsParens() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermApp("fn", List.of(ApgPreTerm.ApgPreTermStr("a")));
-      String s = t.toString();
+      var t = ApgPreTerm.ApgPreTermApp("fn", List.of(ApgPreTerm.ApgPreTermStr("a")));
+      var s = t.toString();
       assertTrue(s.contains("("));
       assertTrue(s.contains(")"));
     }
@@ -158,34 +158,34 @@ class ApgPreTermTest {
 
     @Test
     void equalsSameStr() {
-      ApgPreTerm t1 = ApgPreTerm.ApgPreTermStr("hello");
-      ApgPreTerm t2 = ApgPreTerm.ApgPreTermStr("hello");
+      var t1 = ApgPreTerm.ApgPreTermStr("hello");
+      var t2 = ApgPreTerm.ApgPreTermStr("hello");
       assertEquals(t1, t2);
     }
 
     @Test
     void notEqualsDifferentStr() {
-      ApgPreTerm t1 = ApgPreTerm.ApgPreTermStr("hello");
-      ApgPreTerm t2 = ApgPreTerm.ApgPreTermStr("world");
+      var t1 = ApgPreTerm.ApgPreTermStr("hello");
+      var t2 = ApgPreTerm.ApgPreTermStr("world");
       assertNotEquals(t1, t2);
     }
 
     @Test
     void equalsReflexive() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermStr("x");
+      var t = ApgPreTerm.ApgPreTermStr("x");
       assertEquals(t, t);
     }
 
     @Test
     void notEqualsNull() {
-      ApgPreTerm t = ApgPreTerm.ApgPreTermStr("x");
+      var t = ApgPreTerm.ApgPreTermStr("x");
       assertNotEquals(null, t);
     }
 
     @Test
     void hashCodeConsistent() {
-      ApgPreTerm t1 = ApgPreTerm.ApgPreTermStr("hello");
-      ApgPreTerm t2 = ApgPreTerm.ApgPreTermStr("hello");
+      var t1 = ApgPreTerm.ApgPreTermStr("hello");
+      var t2 = ApgPreTerm.ApgPreTermStr("hello");
       assertEquals(t1.hashCode(), t2.hashCode());
     }
   }

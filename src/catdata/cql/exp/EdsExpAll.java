@@ -62,7 +62,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       l.add(new HashSet<>());
       return l;
     }
-    En en = ens.get(0);
+    var en = ens.get(0);
 
     Set<Set<Pair<En, Boolean>>> ret = new HashSet<>();
 
@@ -149,17 +149,17 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
 
       List<ED> tru = new LinkedList<>();
 
-      for (Set<UPair<Term<String, String, Sym, Fk, Att, Void, Void>>> awh :
+      for (var awh :
           Util.powerSet2(allEqs1)) {
 
-        for (Set<UPair<Term<String, String, Sym, Fk, Att, Void, Void>>> ewh :
+        for (var ewh :
             Util.powerSet2(allEqs2)) {
 
           if (ewh.isEmpty()) {
             continue;
           }
 
-          ED ed = new ED(as, es, bar(awh), bar(ewh), false, env.defaults);
+          var ed = new ED(as, es, bar(awh), bar(ewh), false, env.defaults);
 
           // if (tauto(ed, i.schema(), env, isC)) {
           // continue;
@@ -210,7 +210,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       }
     }
 
-    for (String en : i.schema().ens) {
+    for (var en : i.schema().ens) {
       var cands = Util.powerSet(i.schema().attsFrom(en));
       cands.remove(Collections.emptySet());
       cands.remove(new HashSet<>(i.schema().attsFrom(en)));
@@ -225,7 +225,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
                     Term<String, String, Sym, Fk, Att, Void, Void>,
                     Term<String, String, Sym, Fk, Att, Void, Void>>>
             awh = new HashSet<>();
-        for (Att att : cand) {
+        for (var att : cand) {
           awh.add(new Pair<>(Term.Att(att, Term.Var("x")), Term.Att(att, Term.Var("y"))));
         }
         Set<
@@ -235,7 +235,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
             ewh = new HashSet<>();
         ewh.add(new Pair<>(Term.Var("x"), Term.Var("y")));
 
-        ED ed = new ED(as, es, awh, ewh, false, env.defaults); //
+        var ed = new ED(as, es, awh, ewh, false, env.defaults); //
 
         if (new Constraints(i.schema(), Collections.singletonList(ed), env.defaults)
             .triggers(i, env.defaults)
@@ -369,10 +369,10 @@ private boolean tauto(
 
     Set<UPair<Term<String, String, Sym, Fk, Att, Void, Void>>> ret = new HashSet<>();
 
-    for (String en1 : as.keySet()) {
-      for (Att att1 : schema.attsFrom(en1)) {
-        for (String en2 : as.keySet()) {
-          for (Att att2 : schema.attsFrom(en2)) {
+    for (var en1 : as.keySet()) {
+      for (var att1 : schema.attsFrom(en1)) {
+        for (var en2 : as.keySet()) {
+          for (var att2 : schema.attsFrom(en2)) {
             if (att1.equals(att2)) {
               continue;
             }
@@ -417,7 +417,7 @@ private boolean tauto(
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpAll other = (EdsExpAll) obj;
+    var other = (EdsExpAll) obj;
     return Objects.equals(I, other.I) && Objects.equals(T, other.T);
   }
 }

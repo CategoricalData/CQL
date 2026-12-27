@@ -39,19 +39,19 @@ public class ED {
       String x,
       boolean preamble,
       KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, X, Y>, String> kb) {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     if (preamble) {
       sb.append(kb.tptp_preamble());
       sb.append("\n");
     }
     sb.append(this.tptp(x, KBTheory.j++, kb));
     sb.append("\n");
-    String tptp = sb.toString();
+    var tptp = sb.toString();
     return tptp;
   }
 
   public <Gen, Sk> String tptpXSorted(Schema<String, String, Sym, Fk, Att> sch) {
-    StringBuffer sb = new StringBuffer("");
+    var sb = new StringBuffer("");
     List<String> w = new LinkedList<>();
     if (!As.isEmpty()) {
       sb.append("(! [");
@@ -63,16 +63,14 @@ public class ED {
               x -> x.left ? x.l : Schema.conv(x.r),
               x -> Term.sqlVar((String) x)));
       sb.append("] : ");
-      for (String v : As.keySet()) {
+      for (var v : As.keySet()) {
         if (!As.get(v).left) {
           w.add(conv(As.get(v)) + "(" + Term.sqlVar(v) + ")");
         }
       }
     }
     List<String> l1 = new LinkedList<>();
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : Awh) {
       Term<String, String, Sym, Fk, Att, Gen, Sk> l =
           eq.first.mapGenSk(Util.voidFn(), Util.voidFn());
@@ -97,16 +95,14 @@ public class ED {
               x -> x.left ? x.l : Schema.conv(x.r),
               x -> Term.sqlVar((String) x)));
       sb.append("] : ");
-      for (String v : Es.keySet()) {
+      for (var v : Es.keySet()) {
         if (!Es.get(v).left) {
           u.add(conv(Es.get(v)) + "(" + Term.sqlVar(v) + ")");
         }
       }
     }
     List<String> l2 = new LinkedList<>();
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : Ewh) {
       Term<String, String, Sym, Fk, Att, Gen, Sk> l =
           eq.first.mapGenSk(Util.voidFn(), Util.voidFn());
@@ -130,20 +126,18 @@ public class ED {
 
   public <Gen, Sk> String tptpX(
       KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, Gen, Sk>, String> th) {
-    StringBuffer sb = new StringBuffer("");
+    var sb = new StringBuffer("");
     List<String> w = new LinkedList<>();
     if (!As.isEmpty()) {
       sb.append("(! [");
       sb.append(Util.sep(As.keySet().stream().map(th::convertV).collect(Collectors.toList()), ","));
       sb.append("] : ");
-      for (String v : As.keySet()) {
+      for (var v : As.keySet()) {
         w.add(th.convertT(As.get(v)) + "(" + th.convertV(v) + ")");
       }
     }
     List<String> l1 = new LinkedList<>();
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : Awh) {
       Term<String, String, Sym, Fk, Att, Gen, Sk> l =
           eq.first.mapGenSk(Util.voidFn(), Util.voidFn());
@@ -162,14 +156,12 @@ public class ED {
       sb.append("? [");
       sb.append(Util.sep(Es.keySet().stream().map(th::convertV).collect(Collectors.toList()), ","));
       sb.append("] : ");
-      for (String v : Es.keySet()) {
+      for (var v : Es.keySet()) {
         u.add(th.convertT(Es.get(v)) + "(" + th.convertV(v) + ")");
       }
     }
     List<String> l2 = new LinkedList<>();
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : Ewh) {
       Term<String, String, Sym, Fk, Att, Gen, Sk> l =
           eq.first.mapGenSk(Util.voidFn(), Util.voidFn());
@@ -229,23 +221,21 @@ public class ED {
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(sch.collage());
 
     Set<
-            Pair<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>>
+    Pair<
+        Term<String, String, Sym, Fk, Att, String, String>,
+        Term<String, String, Sym, Fk, Att, String, String>>>
         eqs0 = (new THashSet<>());
 
-    for (Entry<String, Chc<String, String>> p : As.entrySet()) {
-      String gen = p.getKey();
-      Chc<String, String> ty = p.getValue();
+    for (var p : As.entrySet()) {
+      var gen = p.getKey();
+      var ty = p.getValue();
       if (ty.left) {
         col.sks().put(gen, ty.l);
       } else {
         col.gens().put(gen, ty.r);
       }
     }
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq0 : Awh) {
       eqs0.add(new Pair<>(freeze(eq0.first), freeze(eq0.second)));
       col.eqs().add(new Eq<>(null, freeze(eq0.first), freeze(eq0.second)));
@@ -278,23 +268,21 @@ public class ED {
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(sch.collage());
 
     Set<
-            Pair<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>>
+    Pair<
+        Term<String, String, Sym, Fk, Att, String, String>,
+        Term<String, String, Sym, Fk, Att, String, String>>>
         eqs0 = (new THashSet<>());
 
-    for (Entry<String, Chc<String, String>> p : As.entrySet()) {
-      String gen = p.getKey();
-      Chc<String, String> ty = p.getValue();
+    for (var p : As.entrySet()) {
+      var gen = p.getKey();
+      var ty = p.getValue();
       if (ty.left) {
         col.sks().put(gen, ty.l);
       } else {
         col.gens().put(gen, ty.r);
       }
     }
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq0 : Awh) {
       eqs0.add(new Pair<>(freeze(eq0.first), freeze(eq0.second)));
       col.eqs().add(new Eq<>(null, freeze(eq0.first), freeze(eq0.second)));
@@ -325,42 +313,37 @@ public class ED {
       back(Schema<String, String, Sym, Fk, Att> sch) {
     Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>();
 
-    Set<
-            Pair<
+    var
+        eqs0 = (new THashSet< Pair<
                 Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>>
-        eqs0 = (new THashSet<>());
+                Term<String, String, Sym, Fk, Att, String, String>>>());
 
-    for (Entry<String, Chc<String, String>> p : As.entrySet()) {
-      String gen = p.getKey();
-      Chc<String, String> ty = p.getValue();
+    for (var p : As.entrySet()) {
+      var gen = p.getKey();
+      var ty = p.getValue();
       if (ty.left) {
         col.sks().put(gen, ty.l);
       } else {
         col.gens().put(gen, ty.r);
       }
     }
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq0 : Awh) {
       eqs0.add(new Pair<>(freeze(eq0.first), freeze(eq0.second)));
       col.eqs().add(new Eq<>(null, freeze(eq0.first), freeze(eq0.second)));
     }
-    for (Entry<String, Chc<String, String>> p : Es.entrySet()) {
-      String gen = p.getKey();
+    for (var p : Es.entrySet()) {
+      var gen = p.getKey();
       if (p.getValue().left) {
-        String ty = p.getValue().l;
+        var ty = p.getValue().l;
         col.sks().put(gen, ty);
       } else {
-        String ty = p.getValue().r;
+        var ty = p.getValue().r;
         col.gens().put(gen, ty);
       }
     }
 
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         eq0 : Ewh) {
       eqs0.add(new Pair<>(freeze(eq0.first), freeze(eq0.second)));
       col.eqs().add(new Eq<>(null, freeze(eq0.first), freeze(eq0.second)));
@@ -373,7 +356,8 @@ public class ED {
     LiteralInstance<
             String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
         x =
-            new LiteralInstance<>(
+            new LiteralInstance<
+            String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>(
                 sch,
                 col.gens(),
                 col.sks(),
@@ -438,12 +422,12 @@ public class ED {
   @Override
   public String toString() {
 
-    String toString = "";
+    var toString = "";
 
     if (!As.isEmpty()) {
       toString += "\tforall";
       List<String> temp = new LinkedList<>();
-      for (Entry<String, Chc<String, String>> p : As.entrySet()) {
+      for (var p : As.entrySet()) {
         temp.add(p.getKey() + ":" + p.getValue().toStringMash());
       }
 
@@ -452,9 +436,7 @@ public class ED {
     if (!Awh.isEmpty()) {
       toString += "\twhere";
       List<String> temp = new LinkedList<>();
-      for (Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      for (var
           p : Awh) {
         temp.add(p.first + " = " + p.second);
       }
@@ -468,7 +450,7 @@ public class ED {
         toString += " unique";
       }
       List<String> temp = new LinkedList<>();
-      for (Entry<String, Chc<String, String>> p : Es.entrySet()) {
+      for (var p : Es.entrySet()) {
         temp.add(p.getKey() + ":" + p.getValue().toStringMash());
       }
 
@@ -477,9 +459,7 @@ public class ED {
     if (!Ewh.isEmpty()) {
       toString += "\twhere";
       List<String> temp = new LinkedList<>();
-      for (Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      for (var
           p : Ewh) {
         temp.add(p.first + " = " + p.second);
       }
@@ -511,15 +491,15 @@ public class ED {
       Term<String, String, Sym, Fk, Att, Void, Void> t) {
     Term<String, String, Sym, Fk, Att, String, String> ret =
         t.mapGenSk(Util.voidFn(), Util.voidFn());
-    Map<String, Term<String, String, Sym, Fk, Att, String, String>> m = (new THashMap<>());
-    for (String v : As.keySet()) {
+    var m = (new THashMap<String, Term<String, String, Sym, Fk, Att, String, String>>());
+    for (var v : As.keySet()) {
       if (As.get(v).left) {
         m.put(v, Term.Sk(v));
       } else {
         m.put(v, Term.Gen(v));
       }
     }
-    for (String v : Es.keySet()) {
+    for (var v : Es.keySet()) {
       if (Es.get(v).left) {
         m.put(v, Term.Sk(v));
       } else {
@@ -535,11 +515,9 @@ public class ED {
                   Term<String, String, Sym, Fk, Att, Void, Void>,
                   Term<String, String, Sym, Fk, Att, Void, Void>>>
           eqs) {
-    Collection<Eq<String, String, Sym, Fk, Att, String, String>> ret =
-        (new ArrayList<>(eqs.size()));
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    var ret =
+        (new ArrayList<Eq<String, String, Sym, Fk, Att, String, String>>(eqs.size()));
+    for (var
         eq : eqs) {
       ret.add(new Eq<>(null, freeze(eq.first), freeze(eq.second)));
     }
@@ -572,7 +550,7 @@ public class ED {
       return Term.Att(r.att(), unfreeze(prefix, r.arg));
     } else if (r.sym() != null) {
       List<Term<Ty, En, Sym, Fk, Att, Void, Void>> l = new ArrayList<>(r.args.size());
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> x : r.args) {
+      for (var x : r.args) {
         l.add(unfreeze(prefix, x));
       }
       return Term.Sym(r.sym(), l);
@@ -650,10 +628,7 @@ public class ED {
     }
 
     for (; ; ) {
-      Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, Void, Void>,
-                  Term<String, String, Sym, Fk, Att, Void, Void>>>
+      var
           z2 = simplify(Es, Ewh);
       if (z2 == null) {
         break;
@@ -661,10 +636,7 @@ public class ED {
       Ewh = z2;
     }
     for (; ; ) {
-      Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, Void, Void>,
-                  Term<String, String, Sym, Fk, Att, Void, Void>>>
+      var
           z2 = simplify2(Es, Ewh);
       if (z2 == null) {
         break;
@@ -682,7 +654,7 @@ public class ED {
     Map<String, Term<Void, String, Void, Fk, Void, String, Void>> Map1 = new THashMap<>();
     Map<String, Term<String, String, Sym, Fk, Att, String, String>> Map2 = new THashMap<>();
 
-    for (String v : As.keySet()) {
+    for (var v : As.keySet()) {
       if (As.get(v).left) {
         Map2.put(v, Term.Sk(v));
       } else {
@@ -728,27 +700,11 @@ public class ED {
                 Void,
                 Void>>
         m = Collections.singletonMap(var, t);
-    for (Pair<
-            Term<
-                String,
-                String,
-                catdata.cql.exp.Sym,
-                catdata.cql.exp.Fk,
-                catdata.cql.exp.Att,
-                Void,
-                Void>,
-            Term<
-                String,
-                String,
-                catdata.cql.exp.Sym,
-                catdata.cql.exp.Fk,
-                catdata.cql.exp.Att,
-                Void,
-                Void>>
+    for (var
         eq : wh) {
-      Term<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, Void, Void>
+      var
           a = eq.first.subst(m);
-      Term<String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, Void, Void>
+      var
           b = eq.second.subst(m);
       if (!a.equals(b)) {
         ret.add(new Pair<>(a, b));
@@ -768,15 +724,10 @@ public class ED {
                       Term<String, String, Sym, Fk, Att, Void, Void>,
                       Term<String, String, Sym, Fk, Att, Void, Void>>>
               in) {
-    Iterator<
-            Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>>
+    var
         it = in.iterator();
     while (it.hasNext()) {
-      Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      var
           eq = it.next();
       if (eq.second.var != null
           && !eq.first.getVars().contains(eq.second.var)
@@ -792,9 +743,7 @@ public class ED {
         Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> m =
             Collections.singletonMap(eq.second.var, eq.first);
 
-        for (Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>
+        for (var
             eq2 : in) {
           set.add(new Pair<>(eq2.first.subst(m), eq2.second.subst(m)));
         }
@@ -813,9 +762,7 @@ public class ED {
         Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> m =
             Collections.singletonMap(eq.first.var, eq.second);
 
-        for (Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>
+        for (var
             eq2 : in) {
           set.add(new Pair<>(eq2.first.subst(m), eq2.second.subst(m)));
         }
@@ -836,19 +783,14 @@ public class ED {
                       Term<String, String, Sym, Fk, Att, Void, Void>,
                       Term<String, String, Sym, Fk, Att, Void, Void>>>
               in) {
-    Iterator<
-            Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>>
+    var
         it = in.iterator();
     outer:
     while (it.hasNext()) {
-      Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      var
           eq = it.next();
       if (eq.second.var != null && Es.containsKey(eq.second.var)) {
-        for (String v : eq.first.vars()) {
+        for (var v : eq.first.vars()) {
           if (Es.containsKey(v)) {
             continue outer;
           }
@@ -857,7 +799,7 @@ public class ED {
         // System.out.println("HIT " + eq.second.var);
         it.remove();
         // System.out.println("before " + AsEs.size());
-        Chc<String, String> b = AsEs.remove(eq.second.var);
+        var b = AsEs.remove(eq.second.var);
         // System.out.println("after " + AsEs.size());
         if (b == null) {
           Util.anomaly();
@@ -867,9 +809,7 @@ public class ED {
                     Term<String, String, Sym, Fk, Att, Void, Void>,
                     Term<String, String, Sym, Fk, Att, Void, Void>>>
             set = new THashSet<>();
-        for (Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>
+        for (var
             eq2 : in) {
           Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> m =
               Collections.singletonMap(eq.second.var, eq.first);
@@ -878,7 +818,7 @@ public class ED {
         return set;
       }
       if (eq.first.var != null && Es.containsKey(eq.first.var)) {
-        for (String v : eq.second.vars()) {
+        for (var v : eq.second.vars()) {
           if (Es.containsKey(v)) {
             continue outer;
           }
@@ -887,7 +827,7 @@ public class ED {
         // System.out.println("HIT " + eq.second.var);
         it.remove();
         // System.out.println("before " + AsEs.size());
-        Chc<String, String> b = AsEs.remove(eq.first.var);
+        var b = AsEs.remove(eq.first.var);
         // System.out.println("after " + AsEs.size());
         if (b == null) {
           Util.anomaly();
@@ -897,9 +837,7 @@ public class ED {
                     Term<String, String, Sym, Fk, Att, Void, Void>,
                     Term<String, String, Sym, Fk, Att, Void, Void>>>
             set = new THashSet<>();
-        for (Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>
+        for (var
             eq2 : in) {
           Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> m =
               Collections.singletonMap(eq.first.var, eq.second);
@@ -912,28 +850,12 @@ public class ED {
   }
 
   public void validate(Schema<String, String, Sym, Fk, Att> sch) {
-    for (Pair<
-            Term<
-                String,
-                String,
-                catdata.cql.exp.Sym,
-                catdata.cql.exp.Fk,
-                catdata.cql.exp.Att,
-                Void,
-                Void>,
-            Term<
-                String,
-                String,
-                catdata.cql.exp.Sym,
-                catdata.cql.exp.Fk,
-                catdata.cql.exp.Att,
-                Void,
-                Void>>
+    for (var
         x : Awh) {
 
       Map<String, String> m = new THashMap<>();
       Map<String, String> n = new THashMap<>();
-      for (Entry<String, Chc<String, String>> v : As.entrySet()) {
+      for (var v : As.entrySet()) {
         if (v.getValue().left) {
           m.put(v.getKey(), v.getValue().l);
         } else {
@@ -992,7 +914,7 @@ public class ED {
     Map<String, Term<Void, String, Void, Fk, Void, String, Void>> Map1 = new THashMap<>(As.size());
     Map<String, Term<String, String, Sym, Fk, Att, String, String>> Map2 = new THashMap<>();
 
-    for (String v : As.keySet()) {
+    for (var v : As.keySet()) {
       if (As.get(v).left) {
         Map2.put(v, Term.Sk(v));
       } else {
@@ -1025,7 +947,7 @@ public class ED {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ED other = (ED) obj;
+    var other = (ED) obj;
     if (As == null) {
       if (other.As != null) return false;
     } else if (!As.equals(other.As)) return false;
@@ -1095,20 +1017,20 @@ public class ED {
   }
 
   public String toSql(Schema<String, String, Sym, Fk, Att> sch) {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     for (var x : Util.alphabetical(Es.entrySet())) {
       if (x.getValue().left) {
         continue;
       }
       var y = x.getValue().r;
 
-      String lhs =
+      var lhs =
           "\n\tFROM "
               + Util.sep(
                   Util.alphabetical(As.entrySet()),
                   ",\n\t\t",
                   kv -> kv.getValue().r + " AS [" + kv.getKey() + "]");
-      String lhs2 =
+      var lhs2 =
           Awh.isEmpty()
               ? ""
               : ("\tWHERE "
@@ -1117,7 +1039,7 @@ public class ED {
                       " and\n\t\t",
                       j -> toSql(j.first) + "=" + toSql(j.second)));
 
-      String s = "\n\tSELECT ";
+      var s = "\n\tSELECT ";
 
       List<Pair<Att, String>> lx = new LinkedList<>();
       for (var eq : Util.alphabetical(Ewh)) {
@@ -1129,7 +1051,7 @@ public class ED {
           lx.add(new Pair<>(eq.first.att(), eq.second + " AS [" + eq.first.att() + "]"));
         }
       }
-      for (Att att : sch.attsFrom(y)) {
+      for (var att : sch.attsFrom(y)) {
         if (Util.lookupNull(lx, att) == null) lx.add(new Pair<>(att, "NULL AS [" + att + "]"));
       }
       lx.sort(Util.AlphabeticalComparator);

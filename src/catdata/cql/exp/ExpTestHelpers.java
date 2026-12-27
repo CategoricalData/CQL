@@ -56,8 +56,8 @@ public final class ExpTestHelpers {
    * call where it was stuck.
    */
   public static CqlMultiDriver run(String program) throws ParseException {
-    CqlMultiDriver d = new CqlMultiDriver(parse(program), null);
-    Thread watchdog =
+    var d = new CqlMultiDriver(parse(program), null);
+    var watchdog =
         new Thread(
             () -> {
               try {
@@ -95,7 +95,7 @@ public
     if (!d.exn.toString().contains("Timeout after")) {
       return "";
     }
-    String recorded = SLOW_RUNS.get(d);
+    var recorded = SLOW_RUNS.get(d);
     return recorded != null
         ? "\nThreads 20 s into the run:\n" + recorded
         : "\nThreads at the timeout:\n" + threads();
@@ -103,12 +103,12 @@ public
 
   /** The stacks of the threads that run CQL, TinkerPop or Netty code, other than this one. */
   private static String threads() {
-    StringBuilder sb = new StringBuilder();
-    for (ThreadInfo t : ManagementFactory.getThreadMXBean().dumpAllThreads(true, true)) {
+    var sb = new StringBuilder();
+    for (var t : ManagementFactory.getThreadMXBean().dumpAllThreads(true, true)) {
       if (t.getThreadId() == Thread.currentThread().getId()) {
         continue;
       }
-      StackTraceElement[] stack = t.getStackTrace();
+      var stack = t.getStackTrace();
       boolean relevant =
           Arrays.stream(stack)
               .map(StackTraceElement::getClassName)
@@ -158,10 +158,10 @@ public
    * program can connect to its URL after the setup connection closes.
    */
   static synchronized String h2(String... statements) throws SQLException {
-    String url = "jdbc:h2:mem:exp_test_" + databases++ + ";DB_CLOSE_DELAY=-1";
-    try (Connection conn = DriverManager.getConnection(url);
-        Statement stmt = conn.createStatement()) {
-      for (String s : statements) {
+    var url = "jdbc:h2:mem:exp_test_" + databases++ + ";DB_CLOSE_DELAY=-1";
+    try (var conn = DriverManager.getConnection(url);
+        var stmt = conn.createStatement()) {
+      for (var s : statements) {
         stmt.execute(s);
       }
     }

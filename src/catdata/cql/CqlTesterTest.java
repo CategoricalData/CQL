@@ -43,10 +43,10 @@ class CqlTesterTest {
     if (!Files.exists(base)) {
       return;
     }
-    try (Stream<Path> s = Files.walk(base)) {
+    try (var s = Files.walk(base)) {
       s.forEach(p -> p.toFile().setWritable(true));
     }
-    try (Stream<Path> s = Files.walk(base)) {
+    try (var s = Files.walk(base)) {
       s.sorted(Comparator.reverseOrder())
           .forEach(
               p -> {
@@ -90,10 +90,10 @@ class CqlTesterTest {
 
     @Test
     void deletesNewFilesAndADirectoryAndKeepsTheOldOnes() {
-      Path old = base.resolve("old.txt");
+      var old = base.resolve("old.txt");
       write(old);
-      Path dir = base.resolve("new");
-      Path file = dir.resolve("f.txt");
+      var dir = base.resolve("new");
+      var file = dir.resolve("f.txt");
       String r =
           CqlTester.deleteFilesCreatedDuring(
               () -> {
@@ -118,7 +118,7 @@ class CqlTesterTest {
       CqlTester.deleteFilesCreatedDuring(
           () -> {
             for (int k = 0; k < 20; k++) {
-              Path outer = base.resolve("outer" + k);
+              var outer = base.resolve("outer" + k);
               mkdir(outer);
               mkdir(outer.resolve("inner"));
               write(outer.resolve("inner").resolve("f.txt"));
@@ -133,7 +133,7 @@ class CqlTesterTest {
     @Test
     void wrapsAFileItCannotDelete() {
       assumeFalse(OS.WINDOWS.isCurrentOs(), "Windows deletes the files of a read-only folder");
-      Path locked = base.resolve("locked");
+      var locked = base.resolve("locked");
       RuntimeException e =
           assertThrows(
               RuntimeException.class,

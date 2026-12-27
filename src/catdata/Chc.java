@@ -49,7 +49,7 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   public static <X, Y> Set<X> projIfAllLeft(Set<Chc<X, Y>> set) {
     Set<X> ret = new THashSet<>();
 
-    for (Chc<X, Y> x : set) {
+    for (var x : set) {
       if (x.left) {
         ret.add(x.l);
       } else {
@@ -61,9 +61,9 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public static <X, Y> Set<Y> projIfAllRight(Set<Chc<X, Y>> set) {
-    Set<Y> ret = (new THashSet<>(set.size()));
+    var ret = (new THashSet<Y>(set.size()));
 
-    for (Chc<X, Y> x : set) {
+    for (var x : set) {
       if (x.left) {
         throw new RuntimeException("Cannot projRight " + x);
       }
@@ -74,9 +74,9 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public static <X, Y> List<Chc<X, Y>> inLeft(Collection<X> l) {
-    List<Chc<X, Y>> ret = (new ArrayList<>(l.size()));
+    var ret = (new ArrayList<Chc<X, Y>>(l.size()));
 
-    for (X x : l) {
+    for (var x : l) {
       ret.add(inLeft(x));
     }
 
@@ -84,9 +84,9 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
   }
 
   public static <X, Y> List<Chc<Y, X>> inRight(Collection<X> l) {
-    List<Chc<Y, X>> ret = (new ArrayList<>(l.size()));
+    var ret = (new ArrayList<Chc<Y, X>>(l.size()));
 
-    for (X x : l) {
+    for (var x : l) {
       ret.add(inRight(x));
     }
 
@@ -191,10 +191,10 @@ public class Chc<X, Y> /* , Comparable<Chc<X,Y>> */ {
 
   public static <X, Y> Set<Chc<X, Y>> or(Collection<X> xs, Collection<Y> ys) {
     Set<Chc<X, Y>> ret = new THashSet<>(xs.size() + ys.size());
-    for (X x : xs) {
+    for (var x : xs) {
       ret.add(Chc.inLeft(x));
     }
-    for (Y y : ys) {
+    for (var y : ys) {
       ret.add(Chc.inRight(y));
     }
     return ret;

@@ -103,8 +103,8 @@ public final class InstExpPi<Gen, Sk, X, Y>
 
   @Override
   public SchExp type(CqlTyping G) {
-    SchExp t0 = I.type(G);
-    Pair<SchExp, SchExp> t1 = F.type(G);
+    var t0 = I.type(G);
+    var t1 = F.type(G);
 
     if (!G.eq(t1.first, t0)) {
       throw new RuntimeException(
@@ -136,19 +136,10 @@ public final class InstExpPi<Gen, Sk, X, Y>
           Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
           Y>
       eval0(CqlEnv env, boolean isC) {
-    QueryExp q = new QueryExpDeltaCoEval(F, Util.toList(options));
+    var q = new QueryExpDeltaCoEval(F, Util.toList(options));
     InstExpEval<Gen, Sk, X, Y> r = new InstExpEval<>(q, I, Util.toList(options));
 
-    Instance<
-            String,
-            String,
-            Sym,
-            Fk,
-            Att,
-            Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
-            Y,
-            Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>,
-            Y>
+    var
         w = r.eval(env, isC);
 
     return w;

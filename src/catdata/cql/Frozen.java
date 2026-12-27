@@ -70,8 +70,8 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     this.sks = new LinkedHashMap<>();
     this.order = order; // new ArrayList<>(order);
     // Collections.reverse(this.order); 
-    for (String v : gens.keySet()) {
-      Chc<En1, Ty> t = gens.get(v);
+    for (var v : gens.keySet()) {
+      var t = gens.get(v);
       if (t.left) {
         this.gens.put(v, t.l);
       } else {
@@ -80,7 +80,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     }
     // System.out.println("BBB " + order);
     this.eqs = new THashSet<>(eqs.size());
-    for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> x : eqs) {
+    for (var x : eqs) {
       this.eqs.add(new Pair<>(x.lhs, x.rhs));
     }
     this.schema = schema;
@@ -176,7 +176,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     List<String> vl = new LinkedList<>();
     vl.add(plan.get(0));
     for (int i = 1; i < plan.size() - 1; i++) {
-      String vr = plan.get(i);
+      var vr = plan.get(i);
       float cost2, sel;
       if (sks.containsKey(plan.get(i))) {
         cost2 = Integer.MAX_VALUE / 4;
@@ -200,16 +200,14 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     gens()
         .keySet(
             (v1) -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
-    for (Pair<
-            Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-            Term<Ty, En1, Sym, Fk1, Att1, String, String>>
+    for (var
         eq : eqs) {
       Set<String> l = new THashSet<>();
       Set<String> r = new THashSet<>();
       eq.first.gens(l);
       eq.second.gens(r);
-      for (String v : l) {
-        for (String u : r) {
+      for (var v : l) {
+        for (var u : r) {
           ret.put(new Pair<>(v, u), ret.get(new Pair<>(v, u)) * .5f);
           ret.put(new Pair<>(u, v), ret.get(new Pair<>(u, v)) * .5f);
         }
@@ -227,7 +225,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
       return sel.get(new Pair<>(v, v));
     }
     float ret = sel.get(new Pair<>(v, v));
-    for (String u : l) {
+    for (var u : l) {
       if (sel.containsKey(new Pair<>(u, v))) {
         ret *= sel.get(new Pair<>(u, v));
       }
@@ -243,13 +241,13 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
       return order;
       //      return new ArrayList<>(Util.union(gens.keySet(), sks.keySet()));
     }
-    Map<Pair<String, String>, Float> selectivities = estimateSelectivities();
+    var selectivities = estimateSelectivities();
     if (gens().isEmpty() && sks().isEmpty()) {
       return Collections.emptyList();
     }
     List<String> lowest_plan = null;
     float lowest_cost = -1;
-    for (List<String> plan : generatePlans()) {
+    for (var plan : generatePlans()) {
       float cost = estimateCost(plan, I, selectivities);
       if (lowest_plan == null || cost < lowest_cost) {
         lowest_plan = plan;

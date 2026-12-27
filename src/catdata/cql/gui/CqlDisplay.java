@@ -86,7 +86,7 @@ public final class CqlDisplay implements Disp {
   }
 
   public static String doLookup(boolean prefix, String c, Kind k, CqlTyping typing) {
-    String s = prefix ? k + " " + c : c;
+    var s = prefix ? k + " " + c : c;
     if (!typing.defs.keySet().contains(c)) {
       return s;
     }
@@ -159,7 +159,7 @@ public final class CqlDisplay implements Disp {
     boolean showAtts = (boolean) exp.getOrDefault(env, CqlOption.gui_show_atts);
     int max_rows = (int) exp.getOrDefault(env, CqlOption.gui_rows_to_display);
     //    JComponent comp = CqlViewer.view(obj, max_rows, exp, env, showAtts);
-    LazyPanel p = new LazyPanel((u) -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
+    var p = new LazyPanel((u) -> CqlViewer.view(c, obj, max_rows, exp, env, showAtts));
     return p;
   }
 
@@ -187,13 +187,13 @@ public final class CqlDisplay implements Disp {
         });
 
     exn = env.exn;
-    for (String c : p.order) {
+    for (var c : p.order) {
       Exp<?> exp = p.exps.get(c);
       if (exp.kind() == Kind.COMMENT) {
         continue;
       }
       if (env.defs.keySet().contains(c)) {
-        Semantics obj = (Semantics) env.defs.get(c, exp.kind());
+        var obj = (Semantics) env.defs.get(c, exp.kind());
 
         try {
           frames.add(
@@ -207,8 +207,8 @@ public final class CqlDisplay implements Disp {
     long end = System.currentTimeMillis();
     float c1 = ((middle - start) / (1000f));
     float c2 = ((end - middle) / (1000f));
-    String pre = exn == null ? "" : "(ERROR, PARTIAL RESULT) | ";
-    JComponent report = report(p, env, p.order, c1, c2, pre + title);
+    var pre = exn == null ? "" : "(ERROR, PARTIAL RESULT) | ";
+    var report = report(p, env, p.order, c1, c2, pre + title);
     frames.add(0, new Pair<>("Summary", report));
 
     display(pre + title, p.order, report);
@@ -218,21 +218,21 @@ public final class CqlDisplay implements Disp {
 
   private JComponent report(
       Program<Exp<?>> prog, CqlEnv env, List<String> order, float c1, float c2, String pre) {
-    DecimalFormat df = new DecimalFormat("#.#");
+    var df = new DecimalFormat("#.#");
     var align =
         (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
 	    ? JLabel.CENTER
 	    : JLabel.LEFT;
     df.setRoundingMode(RoundingMode.CEILING);
     List<String> l = new LinkedList<>();
-    Object[][] rowData = new Object[env.defs.insts.size()][3];
+    var rowData = new Object[env.defs.insts.size()][3];
     int i = 0;
     List<String> missing = new LinkedList<>();
-    for (String k : order) {
+    for (var k : order) {
       if (env.defs.insts.containsKey(k)) {
         Instance<?, ?, ?, ?, ?, ?, ?, ?, ?> I =
             (Instance<?, ?, ?, ?, ?, ?, ?, ?, ?>) env.get(Kind.INSTANCE, k);
-        String s = k + "\t" + I.size() + "\t" + env.performance.get(k);
+        var s = k + "\t" + I.size() + "\t" + env.performance.get(k);
         l.add(s);
         rowData[i][0] = k;
         rowData[i][1] = I.size();
@@ -243,13 +243,13 @@ public final class CqlDisplay implements Disp {
       }
     }
 
-    JPanel t =
+    var t =
         GuiUtil.makeTable(
             BorderFactory.createEmptyBorder(), "", rowData, align, "instance", "rows", "seconds");
-    JPanel pan = new JPanel(new GridLayout(1, 1));
+    var pan = new JPanel(new GridLayout(1, 1));
     pan.add(new JScrollPane(t));
-    String tsv = "instance\trows\tseconds\n" + Util.sep(l, "\n");
-    JTabbedPane jtb = new JTabbedPane();
+    var tsv = "instance\trows\tseconds\n" + Util.sep(l, "\n");
+    var jtb = new JTabbedPane();
     text = pre;
     if (!missing.isEmpty()) {
       text += "\n\nInstances not computed: " + Util.sep(Util.alphabetical(missing), ", ");
@@ -261,14 +261,14 @@ public final class CqlDisplay implements Disp {
             + df.format(c2)
             + "s\n";
     Map<Kind, Float> perfs = new THashMap<>();
-    for (Kind k : Kind.values()) {
+    for (var k : Kind.values()) {
       perfs.put(k, 0f);
     }
-    for (String s : env.performance.keySet()) {
-      Kind k = prog.exps.get(s).kind();
+    for (var s : env.performance.keySet()) {
+      var k = prog.exps.get(s).kind();
       perfs.put(k, perfs.get(k) + env.performance.get(s));
     }
-    for (Kind k : Kind.values()) {
+    for (var k : Kind.values()) {
       if (perfs.get(k) < .05f) {
         continue;
       }
@@ -300,10 +300,10 @@ public final class CqlDisplay implements Disp {
   }
 
   private JPanel moreViewer(Program<Exp<?>> prog) {
-    JPanel ret = new JPanel(); // new GridLayout(3,1));
-    JButton b1 = new JButton("Dependency Graph");
-    JButton b2 = new JButton("Schema Graph");
-    JButton b3 = new JButton("Instance Graph");
+    var ret = new JPanel(); // new GridLayout(3,1));
+    var b1 = new JButton("Dependency Graph");
+    var b2 = new JButton("Schema Graph");
+    var b3 = new JButton("Instance Graph");
     ret.add(b1);
     ret.add(b2);
     ret.add(b3);
@@ -434,7 +434,7 @@ public final class CqlDisplay implements Disp {
 
     Function<Exp<?>, String> vt =
         x -> {
-          String ret = x.toString();
+          var ret = x.toString();
           if (ret.startsWith("literal")) {
             return "literal";
           } else if (ret.startsWith("quotient")) {
@@ -455,8 +455,8 @@ public final class CqlDisplay implements Disp {
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);
 
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -467,7 +467,7 @@ public final class CqlDisplay implements Disp {
   }
 
   private void showGraph(JComponent j, String str) {
-    JFrame f = new JFrame();
+    var f = new JFrame();
 
     ActionListener escListener =
         (ActionEvent e) -> {
@@ -479,8 +479,8 @@ public final class CqlDisplay implements Disp {
             escListener,
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW);
-    KeyStroke ctrlW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK);
-    KeyStroke commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_DOWN_MASK);
+    var ctrlW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK);
+    var commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_DOWN_MASK);
     f.getRootPane().registerKeyboardAction(escListener, ctrlW, JComponent.WHEN_IN_FOCUSED_WINDOW);
     f.getRootPane()
         .registerKeyboardAction(escListener, commandW, JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -496,14 +496,14 @@ public final class CqlDisplay implements Disp {
   private void showSchGraph(Program<Exp<?>> p) {
     Graph<Exp<?>, Triple<Exp<?>, Exp<?>, Exp<?>>> sgv = new DirectedSparseMultigraph<>();
 
-    for (String e : p.keySet()) {
+    for (var e : p.keySet()) {
       if (!p.kind(e).equals("schema")) {
         continue;
       }
       Exp<?> n0 = p.exps.get(e).Var(e);
       sgv.addVertex(n0);
     }
-    for (String e : p.exps.keySet()) {
+    for (var e : p.exps.keySet()) {
       if (!p.kind(e).equals("schema")) {
         continue;
       }
@@ -516,11 +516,11 @@ public final class CqlDisplay implements Disp {
       }
     }
 
-    for (String e : p.exps.keySet()) {
+    for (var e : p.exps.keySet()) {
       if (!p.kind(e).equals("mapping")) {
         continue;
       }
-      Pair<SchExp, SchExp> x = env.typing.defs.maps.get(e);
+      var x = env.typing.defs.maps.get(e);
       if (!sgv.containsVertex(x.first)) {
         sgv.addVertex(x.first);
       }
@@ -530,11 +530,11 @@ public final class CqlDisplay implements Disp {
       Exp<?> m0 = p.exps.get(e).Var(e);
       sgv.addEdge(new Triple<>(m0, x.first, x.second), x.first, x.second);
     }
-    for (String e : p.exps.keySet()) {
+    for (var e : p.exps.keySet()) {
       if (!p.kind(e).equals("query")) {
         continue;
       }
-      Pair<SchExp, SchExp> x = env.typing.defs.qs.get(e);
+      var x = env.typing.defs.qs.get(e);
       if (!sgv.containsVertex(x.first)) {
         sgv.addVertex(x.first);
       }
@@ -544,12 +544,12 @@ public final class CqlDisplay implements Disp {
       Exp<?> m0 = p.exps.get(e).Var(e);
       sgv.addEdge(new Triple<>(m0, x.first, x.second), x.first, x.second);
     }
-    for (String e : p.exps.keySet()) {
+    for (var e : p.exps.keySet()) {
       if (!p.kind(e).equals("schema_colimit")) {
         continue;
       }
-      ColimSchExp y = (ColimSchExp) env.prog.exps.get(e);
-      for (Pair<SchExp, SchExp> x : y.gotos(new ColimSchExpVar(e))) {
+      var y = (ColimSchExp) env.prog.exps.get(e);
+      for (var x : y.gotos(new ColimSchExpVar(e))) {
         if (!sgv.containsVertex(x.first)) {
           sgv.addVertex(x.first);
         }
@@ -572,14 +572,14 @@ public final class CqlDisplay implements Disp {
   private void showInstGraph(Program<Exp<?>> p) {
     Graph<Exp<?>, Triple<Exp<?>, Exp<?>, Exp<?>>> sgv = new DirectedSparseMultigraph<>();
 
-    for (String e : p.keySet()) {
+    for (var e : p.keySet()) {
       if (!p.kind(e).equals("instance")) {
         continue;
       }
       Exp<?> n0 = p.exps.get(e).Var(e);
       sgv.addVertex(n0);
     }
-    for (String e : p.exps.keySet()) {
+    for (var e : p.exps.keySet()) {
       if (!p.kind(e).equals("instance")) {
         continue;
       }
@@ -602,11 +602,11 @@ public final class CqlDisplay implements Disp {
         sgv.addEdge(new Triple<>(x, n0, m0), n0, m0);
       }
     }
-    for (String e : p.exps.keySet()) {
+    for (var e : p.exps.keySet()) {
       if (!p.kind(e).equals("transform")) {
         continue;
       }
-      Pair<InstExp<?, ?, ?, ?>, InstExp<?, ?, ?, ?>> x = env.typing.defs.trans.get(e);
+      var x = env.typing.defs.trans.get(e);
       Exp<?> xx = unresolve(p, x.first);
       if (!sgv.containsVertex(xx)) {
         sgv.addVertex(xx);
@@ -623,11 +623,11 @@ public final class CqlDisplay implements Disp {
     Function<Exp<?>, Paint> vertexPaint =
         y -> {
           InstExp<?, ?, ?, ?> z = (InstExp<?, ?, ?, ?>) y;
-          SchExp x = z.type(env.typing);
+          var x = z.type(env.typing);
           if (map.containsKey(x)) {
             return map.get(x);
           }
-          Color c = nColor();
+          var c = nColor();
           map.put(x, c);
           return c;
         };
@@ -661,13 +661,13 @@ public final class CqlDisplay implements Disp {
 
   private void showDepGraph(Program<Exp<?>> p) {
     Graph<Exp<?>, Triple<Exp<?>, Exp<?>, Exp<?>>> sgv = new DirectedSparseMultigraph<>();
-    for (String n : p.keySet()) {
+    for (var n : p.keySet()) {
       Exp<?> n0 = p.exps.get(n).Var(n);
       sgv.addVertex(n0);
     }
-    for (String n : p.keySet()) {
+    for (var n : p.keySet()) {
       Exp<?> n0 = p.exps.get(n).Var(n);
-      for (Pair<String, Kind> v : p.exps.get(n).deps()) {
+      for (var v : p.exps.get(n).deps()) {
         Exp<?> m0 = p.exps.get(v.first).Var(v.first);
         sgv.addEdge(new Triple<>(p.exps.get(n), n0, m0), n0, m0);
       }
@@ -698,7 +698,7 @@ public final class CqlDisplay implements Disp {
   private String current;
 
   private final JComponent lookup(String s) {
-    for (Pair<String, JComponent> p : frames) {
+    for (var p : frames) {
       if (p.first.equals(s)) {
         return p.second;
       }
@@ -712,7 +712,7 @@ public final class CqlDisplay implements Disp {
     Vector<String> ooo = new Vector<>();
     List<String> order = new ArrayList<>(order0);
     order.add(0, "Summary");
-    for (Pair<String, JComponent> p : frames) {
+    for (var p : frames) {
       x.add(p.second, p.first);
       ooo.add(p.first);
       indices.put(order.get(index++), p.first);
@@ -723,9 +723,9 @@ public final class CqlDisplay implements Disp {
 
     yyy.setListData(ooo);
     yyy.setSelectedIndex(0);
-    JPanel temp1 = new JPanel(new GridLayout(1, 1));
+    var temp1 = new JPanel(new GridLayout(1, 1));
     temp1.setBorder(BorderFactory.createEmptyBorder());
-    JScrollPane yyy1 = new JScrollPane(yyy);
+    var yyy1 = new JScrollPane(yyy);
     temp1.add(yyy1);
     yyy.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
@@ -750,7 +750,7 @@ public final class CqlDisplay implements Disp {
 
           @Override
           public void keyReleased(KeyEvent e) {
-            JComponent c = lookup(current);
+            var c = lookup(current);
             if (!(c instanceof JTabbedPane p)) {
               return;
             }
@@ -786,14 +786,14 @@ public final class CqlDisplay implements Disp {
           }
         });
 
-    JPanel north = new JPanel(new GridLayout(1, 1));
-    JSplitPane px = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+    var north = new JPanel(new GridLayout(1, 1));
+    var px = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
     px.setDividerLocation(200);
     px.setDividerSize(4);
     frame = new JFrame(/* "Viewer for " + */ s);
 
     // TODO CQL what is other split pane?
-    JSplitPane temp2 = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+    var temp2 = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
     temp2.setResizeWeight(1);
     temp2.setDividerSize(0);
     temp2.setBorder(BorderFactory.createEmptyBorder());
@@ -819,8 +819,8 @@ public final class CqlDisplay implements Disp {
             escListener,
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW);
-    KeyStroke ctrlW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_MASK);
-    KeyStroke commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_MASK);
+    var ctrlW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_MASK);
+    var commandW = KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.META_MASK);
     frame
         .getRootPane()
         .registerKeyboardAction(escListener, ctrlW, JComponent.WHEN_IN_FOCUSED_WINDOW);

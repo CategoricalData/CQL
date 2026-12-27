@@ -41,8 +41,8 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
   @Override
   public Set<Pair<SchExp, SchExp>> gotos(ColimSchExp ths) {
     Set<Pair<SchExp, SchExp>> ret = new THashSet<>();
-    SchExp t = new SchExpColim(ths);
-    SchExp s = new SchExpColim(colim);
+    var t = new SchExpColim(ths);
+    var s = new SchExpColim(colim);
     ret.add(new Pair<>(s, t));
     return ret;
   }
@@ -95,7 +95,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     this.colim = colim;
 
     List<InteriorLabel<Object>> f = new TreeList<>();
-    for (Pair<LocStr, String> p : ens) {
+    for (var p : ens) {
       f.add(
           new InteriorLabel<>(
                   "rename_entities",
@@ -107,7 +107,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     raw.put("rename_entities", f);
 
     f = new TreeList<>();
-    for (Pair<Pair<String, LocStr>, String> p : fks0) {
+    for (var p : fks0) {
       f.add(
           new InteriorLabel<>(
                   "rename_fks",
@@ -119,7 +119,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     raw.put("rename_fks", f);
 
     f = new TreeList<>();
-    for (Pair<Pair<String, LocStr>, String> p : atts0) {
+    for (var p : atts0) {
       f.add(
           new InteriorLabel<>(
                   "rename_atts",
@@ -131,7 +131,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     raw.put("rename_atts", f);
 
     f = new TreeList<>();
-    for (Pair<Pair<String, LocStr>, List<String>> p : fks) {
+    for (var p : fks) {
       f.add(
           new InteriorLabel<>(
                   "remove_fks",
@@ -143,7 +143,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     raw.put("remove_fks", f);
 
     f = new TreeList<>();
-    for (Pair<Pair<String, LocStr>, Triple<String, String, RawTerm>> p : atts) {
+    for (var p : atts) {
       f.add(
           new InteriorLabel<>(
                   "remove_atts",
@@ -174,7 +174,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ColimSchExpModify other = (ColimSchExpModify) obj;
+    var other = (ColimSchExpModify) obj;
     if (atts == null) {
       if (other.atts != null) return false;
     } else if (!atts.equals(other.atts)) return false;
@@ -201,13 +201,13 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     sb.append("modify ").append(colim).append(" {\n");
 
     if (!ens.isEmpty()) {
       sb.append("\trename entities");
       List<String> temp = new LinkedList<>();
-      for (Pair<String, String> x : ens) {
+      for (var x : ens) {
         temp.add(x.first + " -> " + x.second);
       }
 
@@ -217,7 +217,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     if (!fks0.isEmpty()) {
       sb.append("\trename foreign_keys");
       List<String> temp = new LinkedList<>();
-      for (Pair<Pair<String, String>, String> x : fks0) {
+      for (var x : fks0) {
         temp.add(x.first.first + "." + x.first.second + " -> " + x.second);
       }
 
@@ -227,7 +227,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     if (!atts0.isEmpty()) {
       sb.append("\trename attributes");
       List<String> temp = new LinkedList<>();
-      for (Pair<Pair<String, String>, String> x : atts0) {
+      for (var x : atts0) {
         temp.add(x.first.first + "." + x.first.second + " -> " + x.second);
       }
 
@@ -237,7 +237,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     if (!fks.isEmpty()) {
       List<String> temp = new LinkedList<>();
       sb.append("\tremove foreign_keys");
-      for (Pair<Pair<String, String>, List<String>> sym : fks) {
+      for (var sym : fks) {
         temp.add(sym.first.first + "." + sym.first.second + " -> " + Util.sep(sym.second, "."));
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -246,7 +246,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     if (!fks.isEmpty()) {
       List<String> temp = new LinkedList<>();
       sb.append("\tremove attributes");
-      for (Pair<Pair<String, String>, Triple<String, String, RawTerm>> sym : atts) {
+      for (var sym : atts) {
         temp.add(sym.first.second + " -> lambda " + sym.second.first + ". " + sym.second.third);
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -255,7 +255,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
     if (!options.isEmpty()) {
       sb.append("\toptions");
       List<String> temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -268,12 +268,12 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
   public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     boolean checkJava =
         !(Boolean) env.defaults.getOrDefault(options, CqlOption.allow_java_eqs_unsafe);
-    ColimitSchema<String> colim0 = colim.eval(env, isC);
+    var colim0 = colim.eval(env, isC);
 
-    for (Pair<String, String> k : ens) {
+    for (var k : ens) {
       colim0 = colim0.renameEntity(k.first, k.second, checkJava).first;
     }
-    for (Pair<Pair<String, String>, String> k : fks0) {
+    for (var k : fks0) {
       colim0 =
           colim0.renameFk(
                   Fk.Fk((k.first.first), k.first.second),
@@ -281,7 +281,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
                   checkJava)
               .first;
     }
-    for (Pair<Pair<String, String>, String> k : atts0) {
+    for (var k : atts0) {
       colim0 =
           colim0.renameAtt(
                   Att.Att((k.first.first), k.first.second),
@@ -289,18 +289,18 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
                   checkJava)
               .first;
     }
-    for (Pair<Pair<String, String>, List<String>> k : fks) {
+    for (var k : fks) {
       if (!colim0.schemaStr.fks.containsKey(Fk.Fk((k.first.first), k.first.second))) {
         throw new RuntimeException("Not an fk: " + k.first + " in\n\n" + colim0.schemaStr);
       }
-      String pre = "In processing " + k.first + " -> " + k.second + ", ";
+      var pre = "In processing " + k.first + " -> " + k.second + ", ";
       Collage<String, String, Sym, Fk, Att, Void, Void> xxx = colim0.schemaStr.collage();
-      RawTerm term = RawTerm.fold(k.second, "v");
-      String tr = colim0.schemaStr.fks.get(Fk.Fk((k.first.first), k.first.second)).second;
+      var term = RawTerm.fold(k.second, "v");
+      var tr = colim0.schemaStr.fks.get(Fk.Fk((k.first.first), k.first.second)).second;
 
       Map<String, Chc<String, String>> Map =
           Collections.singletonMap("v", Chc.inRight((k.first.first)));
-      Term<String, String, Sym, Fk, Att, String, String> t =
+      var t =
           RawTerm.infer1x(
                   Map,
                   term,
@@ -314,13 +314,13 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
       colim0 =
           colim0.removeFk(Fk.Fk((k.first.first), k.first.second), t.toFkList(), checkJava).first;
     }
-    for (Pair<Pair<String, String>, Triple<String, String, RawTerm>> k : atts) {
+    for (var k : atts) {
       if (!colim0.schemaStr.atts.containsKey(Att.Att((k.first.first), k.first.second))) {
         throw new RuntimeException("Not an attribute: " + k.first + " in\n\n" + colim0.schemaStr);
       }
-      String pre =
+      var pre =
           "In processing " + k.first + " -> lambda " + k.second.first + "." + k.second.third + ", ";
-      Pair<String, String> r = colim0.schemaStr.atts.get(Att.Att((k.first.first), k.first.second));
+      var r = colim0.schemaStr.atts.get(Att.Att((k.first.first), k.first.second));
       if (k.second.second != null && !k.second.second.equals(r.first)) {
         throw new RuntimeException(
             pre + " given type is " + k.second.second + " but expected " + r.first);
@@ -328,7 +328,7 @@ public final class ColimSchExpModify extends ColimSchExp implements Raw {
       Collage<String, String, Sym, Fk, Att, Void, Void> xxx = colim0.schemaStr.collage();
       Map<String, Chc<String, String>> Map =
           Collections.singletonMap(k.second.first, Chc.inRight(r.first));
-      Term<String, String, Sym, Fk, Att, String, String> t =
+      var t =
           RawTerm.infer1x(
                   Map,
                   k.second.third,

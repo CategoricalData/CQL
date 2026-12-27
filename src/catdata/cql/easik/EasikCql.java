@@ -40,7 +40,7 @@ public class EasikCql {
   }
 
   public static String cqlToEasik(CqlEnv in, String title, Set<String> warnings) {
-    String pre =
+    var pre =
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>"
             + "\n<easketch_overview>"
             + "\n<header>"
@@ -53,11 +53,11 @@ public class EasikCql {
             + "\n<lastModificationDate></lastModificationDate>"
             + "\n</header><sketches>";
 
-    String post = "\n</sketches><views/>" + "\n</easketch_overview>";
+    var post = "\n</sketches><views/>" + "\n</easketch_overview>";
 
     List<String> l = new LinkedList<>();
     int x0 = 0, y0 = 0;
-    for (String s : in.defs.schs.keySet()) {
+    for (var s : in.defs.schs.keySet()) {
       @SuppressWarnings("unchecked")
       String x = cqlToEasik(s, in.defs.schs.get(s), x0, y0, 400, warnings);
       l.add(x);
@@ -83,7 +83,7 @@ public class EasikCql {
       int y,
       int len,
       Set<String> warnings) {
-    String pre =
+    var pre =
         "\n<easketch cascade=\"cascade\" name=\""
             + name
             + "\" partial-cascade=\"set_null\" x=\""
@@ -100,7 +100,7 @@ public class EasikCql {
             + "\n<lastModificationDate></lastModificationDate>"
             + "\n</header>";
 
-    String str = "";
+    var str = "";
 
     if (!schema.typeSide.eqs.isEmpty()) {
       warnings.add("typeside equations not exported.");
@@ -108,9 +108,9 @@ public class EasikCql {
 
     str += "\n<entities>";
     int x0 = 0, y0 = 0;
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       str += "\n<entity name=\"" + en.toString() + "\" x=\"" + x0 + "\" y=\"" + y0 + "\">";
-      for (Att att : schema.attsFrom(en)) {
+      for (var att : schema.attsFrom(en)) {
         str +=
             "\n<attribute attributeTypeClass=\""
                 + cqlTypeToString(schema, schema.atts.get(att).second)
@@ -129,7 +129,7 @@ public class EasikCql {
     str += "\n</entities>";
 
     str += "\n<edges>";
-    for (Fk fk : schema.fks.keySet()) {
+    for (var fk : schema.fks.keySet()) {
       str +=
           "\n<edge cascade=\"cascade\" id=\""
               + fk.toString()
@@ -144,10 +144,7 @@ public class EasikCql {
     str += "\n<keys/>";
 
     str += "\n<constraints>";
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : schema.eqs) {
       if (schema.type(eq.first, eq.second).left) {
         warnings.add("observation_equations not exported.");
@@ -172,7 +169,7 @@ public class EasikCql {
   @SuppressWarnings("hiding")
   private static <Ty, En, Sym, Fk, Att> String cqlTypeToString(
       Schema<Ty, En, Sym, Fk, Att> schema, Ty t) {
-    String s = schema.typeSide.js.java_tys.containsKey(t) ? schema.typeSide.js.java_tys.get(t) : "";
+    var s = schema.typeSide.js.java_tys.containsKey(t) ? schema.typeSide.js.java_tys.get(t) : "";
     return easikTypeFor(s);
   }
 
@@ -181,13 +178,13 @@ public class EasikCql {
       Schema<Ty, En, Sym, Fk, Att> schema,
       Pair<String, En> p,
       Term<Ty, En, Sym, Fk, Att, Void, Void> term) {
-    String str = "\n<path codomain=\"" + schema.type(p, term).r + "\" domain=\"" + p.second + "\">";
+    var str = "\n<path codomain=\"" + schema.type(p, term).r + "\" domain=\"" + p.second + "\">";
     List<String> l = new LinkedList<>();
     while (term.fk() != null) {
       l.add("\n<edgeref id=\"" + term.fk() + "\"/>");
       term = term.arg;
     }
-    for (String s : Util.reverse(l)) {
+    for (var s : Util.reverse(l)) {
       str += s;
     }
     str += "\n</path>";
@@ -209,22 +206,22 @@ public class EasikCql {
     // LinkedList<>();
     List<Pair<String, EdsExpRaw>> edsExps = new LinkedList<>();
 
-    NodeList l = sketch.getChildNodes();
+    var l = sketch.getChildNodes();
     for (int temp = 0; temp < l.getLength(); temp++) {
-      Node n = l.item(temp);
-      NodeList j = n.getChildNodes();
+      var n = l.item(temp);
+      var j = n.getChildNodes();
       for (int temp2 = 0; temp2 < j.getLength(); temp2++) {
-        Node m = j.item(temp2);
+        var m = j.item(temp2);
 
         if (m.getNodeName().equals("entity")) {
-          String nodeName = safe(m.getAttributes().getNamedItem("name").getTextContent());
+          var nodeName = safe(m.getAttributes().getNamedItem("name").getTextContent());
           ens.add(nodeName);
-          NodeList k = m.getChildNodes();
+          var k = m.getChildNodes();
           for (int temp3 = 0; temp3 < k.getLength(); temp3++) {
-            Node w = k.item(temp3);
+            var w = k.item(temp3);
             if (w.getNodeName().equals("attribute")) {
-              String attName = safe(w.getAttributes().getNamedItem("name").getTextContent());
-              String tyName = w.getAttributes().getNamedItem("attributeTypeClass").getTextContent();
+              var attName = safe(w.getAttributes().getNamedItem("name").getTextContent());
+              var tyName = w.getAttributes().getNamedItem("attributeTypeClass").getTextContent();
               used.add(tyName);
               atts.add(
                   new Pair<>(
@@ -233,8 +230,8 @@ public class EasikCql {
             }
           }
         } else if (m.getNodeName().equals("edge")) {
-          String ename = safe(m.getAttributes().getNamedItem("id").getTextContent());
-          String esrc = safe(m.getAttributes().getNamedItem("source").getTextContent());
+          var ename = safe(m.getAttributes().getNamedItem("id").getTextContent());
+          var esrc = safe(m.getAttributes().getNamedItem("source").getTextContent());
           fks.add(
               new Pair<>(
                   ename,
@@ -253,7 +250,7 @@ public class EasikCql {
             List<Pair<String, String>> Es = new LinkedList<>();
             List<Pair<RawTerm, RawTerm>> Eeqs = new LinkedList<>();
             Eeqs.add(new Pair<>(new RawTerm("x"), new RawTerm("y")));
-            EdExpRaw ed = new EdExpRaw(As, Aeqs, Es, Eeqs, false, null);
+            var ed = new EdExpRaw(As, Aeqs, Es, Eeqs, false, null);
             eds.add(ed);
             edsExps.add(
                 new Pair<>(
@@ -264,14 +261,14 @@ public class EasikCql {
             warnings.add("Not exported - partial edges.  Their CQL semantics is unclear");
           }
         } else if (m.getNodeName().equals("uniqueKey")) {
-          String esrc = safe(m.getAttributes().getNamedItem("noderef").getTextContent());
+          var esrc = safe(m.getAttributes().getNamedItem("noderef").getTextContent());
           List<String> atts0 = new LinkedList<>();
           for (int w = 0; w < m.getChildNodes().getLength(); w++) {
-            Node node = m.getChildNodes().item(w);
+            var node = m.getChildNodes().item(w);
             if (!node.getNodeName().equals("attref")) {
               continue;
             }
-            String att = safe(node.getAttributes().getNamedItem("name").getTextContent());
+            var att = safe(node.getAttributes().getNamedItem("name").getTextContent());
             atts0.add(att);
           }
           List<EdExpRaw> eds = new LinkedList<>();
@@ -279,7 +276,7 @@ public class EasikCql {
           As.add(new Pair<>("x", esrc));
           As.add(new Pair<>("y", esrc));
           List<Pair<RawTerm, RawTerm>> Aeqs = new LinkedList<>();
-          for (String att : atts0) {
+          for (var att : atts0) {
             Aeqs.add(
                 new Pair<>(
                     new RawTerm(esrc + "_" + att, Collections.singletonList(new RawTerm("x"))),
@@ -288,17 +285,17 @@ public class EasikCql {
           List<Pair<String, String>> Es = new LinkedList<>();
           List<Pair<RawTerm, RawTerm>> Eeqs = new LinkedList<>();
           Eeqs.add(new Pair<>(new RawTerm("x"), new RawTerm("y")));
-          EdExpRaw ed = new EdExpRaw(As, Aeqs, Es, Eeqs, false, null);
+          var ed = new EdExpRaw(As, Aeqs, Es, Eeqs, false, null);
           eds.add(ed);
           edsExps.add(
               new Pair<>(
                   "key", new EdsExpRaw(new SchExpVar(sname), new LinkedList<>(), eds, null)));
         } else if (m.getNodeName().equals("commutativediagram")) {
-          NodeList k = m.getChildNodes();
+          var k = m.getChildNodes();
           Node w1 = null;
           Node w2 = null;
           for (int temp4 = 0; temp4 < k.getLength(); temp4++) {
-            Node wX = k.item(temp4);
+            var wX = k.item(temp4);
             if (wX.getNodeName().equals("path") && w1 == null) {
               w1 = wX;
             } else if (wX.getNodeName().equals("path") && w2 == null) {
@@ -308,28 +305,28 @@ public class EasikCql {
           if (w1 == null || w2 == null) {
             throw new RuntimeException("Easik to CQL internal error");
           }
-          String cod1 = safe(w1.getAttributes().getNamedItem("domain").getTextContent());
-          String cod2 = safe(w2.getAttributes().getNamedItem("domain").getTextContent());
+          var cod1 = safe(w1.getAttributes().getNamedItem("domain").getTextContent());
+          var cod2 = safe(w2.getAttributes().getNamedItem("domain").getTextContent());
           List<String> lhs = new LinkedList<>();
           List<String> rhs = new LinkedList<>();
           lhs.add(cod1);
           rhs.add(cod2);
 
-          NodeList lhsX = w1.getChildNodes();
+          var lhsX = w1.getChildNodes();
           for (int temp3 = 0; temp3 < lhsX.getLength(); temp3++) {
             if (!lhsX.item(temp3).getNodeName().equals("edgeref")) {
               continue;
             }
-            String toAdd =
+            var toAdd =
                 safe(lhsX.item(temp3).getAttributes().getNamedItem("id").getTextContent());
             lhs.add(toAdd);
           }
-          NodeList rhsX = w2.getChildNodes();
+          var rhsX = w2.getChildNodes();
           for (int temp3 = 0; temp3 < rhsX.getLength(); temp3++) {
             if (!rhsX.item(temp3).getNodeName().equals("edgeref")) {
               continue;
             }
-            String toAdd =
+            var toAdd =
                 safe(rhsX.item(temp3).getAttributes().getNamedItem("id").getTextContent());
             rhs.add(toAdd);
           }
@@ -337,7 +334,7 @@ public class EasikCql {
         }
       }
     }
-    SchExp schExp =
+    var schExp =
         new SchExpRaw(
             new TyExpVar("sql"),
             new LinkedList<>(),
@@ -354,24 +351,24 @@ public class EasikCql {
   }
 
   private static Pair<List<String>, String> path(Node w1) {
-    String dom = safe(w1.getAttributes().getNamedItem("domain").getTextContent());
+    var dom = safe(w1.getAttributes().getNamedItem("domain").getTextContent());
     List<String> lhs = new LinkedList<>();
     lhs.add(dom);
 
-    NodeList lhsX = w1.getChildNodes();
+    var lhsX = w1.getChildNodes();
     for (int temp3 = 0; temp3 < lhsX.getLength(); temp3++) {
       if (!lhsX.item(temp3).getNodeName().equals("edgeref")) {
         continue;
       }
-      String toAdd = safe(lhsX.item(temp3).getAttributes().getNamedItem("id").getTextContent());
+      var toAdd = safe(lhsX.item(temp3).getAttributes().getNamedItem("id").getTextContent());
       lhs.add(toAdd);
     }
     return new Pair<>(lhs, safe(w1.getAttributes().getNamedItem("codomain").getTextContent()));
   }
 
   private static RawTerm toTerm(List<String> l, String v) {
-    RawTerm r = new RawTerm(v);
-    for (String s : l) {
+    var r = new RawTerm(v);
+    for (var s : l) {
       r = new RawTerm(s, Collections.singletonList(r));
     }
     return r;
@@ -380,12 +377,12 @@ public class EasikCql {
   private static List<Pair<String, EdsExpRaw>> translateC(
       Node sketch, Set<String> warnings, SchExp schExp) {
     List<Pair<String, EdsExpRaw>> edsExps = new LinkedList<>();
-    NodeList l = sketch.getChildNodes();
+    var l = sketch.getChildNodes();
     for (int temp = 0; temp < l.getLength(); temp++) {
-      Node n = l.item(temp);
-      NodeList j = n.getChildNodes();
+      var n = l.item(temp);
+      var j = n.getChildNodes();
       for (int temp2 = 0; temp2 < j.getLength(); temp2++) {
-        Node m = j.item(temp2);
+        var m = j.item(temp2);
         List<EdExpRaw> edExps = new LinkedList<>();
         String name = null;
         if (m.getNodeName().equals("sumconstraint")) {
@@ -399,7 +396,7 @@ public class EasikCql {
           name = "pullback";
           Pair<List<String>, String> f1 = null, f2 = null, g1 = null, g2 = null;
           for (int i = 0; i < m.getChildNodes().getLength(); i++) {
-            Node x = m.getChildNodes().item(i);
+            var x = m.getChildNodes().item(i);
             if (x.getNodeName().equals("path")) {
               if (g1 == null) {
                 g1 = path(x);
@@ -415,9 +412,9 @@ public class EasikCql {
           if (f1 == null || g1 == null || f2 == null || g2 == null) {
             throw new RuntimeException("Anomaly - please report");
           }
-          String A = f1.first.get(0);
-          String B = f1.second;
-          String C = g1.second;
+          var A = f1.first.get(0);
+          var B = f1.second;
+          var C = g1.second;
           f1.first.remove(0);
           g1.first.remove(0);
           g2.first.remove(0);
@@ -434,7 +431,7 @@ public class EasikCql {
           List<Pair<RawTerm, RawTerm>> e_eqs = new LinkedList<>();
           e_eqs.add(new Pair<>(toTerm(f1.first, "a"), new RawTerm("b")));
           e_eqs.add(new Pair<>(toTerm(g1.first, "a"), new RawTerm("c")));
-          EdExpRaw ed1 = new EdExpRaw(as, a_eqs, es, e_eqs, true, null);
+          var ed1 = new EdExpRaw(as, a_eqs, es, e_eqs, true, null);
           edExps.add(ed1);
           /*
            * as = new LinkedList<>(); as.add(new Pair<>("a1", A)); as.add(new Pair<>("a2",
@@ -448,7 +445,7 @@ public class EasikCql {
           name = "product";
           Pair<List<String>, String> f = null, g = null;
           for (int i = 0; i < m.getChildNodes().getLength(); i++) {
-            Node x = m.getChildNodes().item(i);
+            var x = m.getChildNodes().item(i);
             if (x.getNodeName().equals("path")) {
               if (f == null) {
                 f = path(x);
@@ -460,9 +457,9 @@ public class EasikCql {
           if (f == null || g == null) {
             throw new RuntimeException("Anomaly - please report");
           }
-          String A = f.first.get(0);
-          String B = f.second;
-          String C = g.second;
+          var A = f.first.get(0);
+          var B = f.second;
+          var C = g.second;
           f.first.remove(0);
           g.first.remove(0);
 
@@ -475,13 +472,13 @@ public class EasikCql {
           List<Pair<RawTerm, RawTerm>> e_eqs = new LinkedList<>();
           e_eqs.add(new Pair<>(toTerm(f.first, "a"), new RawTerm("b")));
           e_eqs.add(new Pair<>(toTerm(g.first, "a"), new RawTerm("c")));
-          EdExpRaw ed1 = new EdExpRaw(as, a_eqs, es, e_eqs, true, null);
+          var ed1 = new EdExpRaw(as, a_eqs, es, e_eqs, true, null);
           edExps.add(ed1);
 
         } else if (m.getNodeName().equals("equalizerconstraint")) {
           List<String> h = null, f = null, g = null;
           for (int i = 0; i < m.getChildNodes().getLength(); i++) {
-            Node x = m.getChildNodes().item(i);
+            var x = m.getChildNodes().item(i);
             if (x.getNodeName().equals("path")) {
               if (h == null) {
                 h = path(x).first;
@@ -495,8 +492,8 @@ public class EasikCql {
           if (h == null || f == null || g == null) {
             throw new RuntimeException("Anomaly - please report");
           }
-          String B = f.get(0);
-          String A = h.get(0);
+          var B = f.get(0);
+          var A = h.get(0);
           h.remove(0);
           f.remove(0);
           g.remove(0);
@@ -509,14 +506,14 @@ public class EasikCql {
           es.add(new Pair<>("a", A));
           List<Pair<RawTerm, RawTerm>> e_eqs = new LinkedList<>();
           e_eqs.add(new Pair<>(toTerm(h, "a"), new RawTerm("b")));
-          EdExpRaw ed1 = new EdExpRaw(as, a_eqs, es, e_eqs, true, null);
+          var ed1 = new EdExpRaw(as, a_eqs, es, e_eqs, true, null);
           edExps.add(ed1);
           name = "equalizer";
         } else {
           continue;
         }
 
-        EdsExpRaw edsExp = new EdsExpRaw(schExp, new LinkedList<>(), edExps, null);
+        var edsExp = new EdsExpRaw(schExp, new LinkedList<>(), edExps, null);
         edsExps.add(new Pair<>(name, edsExp));
       }
     }
@@ -603,41 +600,41 @@ public class EasikCql {
    */
 
   public static String easikToCql(String in) {
-    String ret = "";
+    var ret = "";
     Set<String> tys = new TreeSet<>();
     Set<String> warnings = new TreeSet<>();
     try {
-      DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-      DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+      var dbFactory = DocumentBuilderFactory.newInstance();
+      var dBuilder = dbFactory.newDocumentBuilder();
       InputStream stream = new ByteArrayInputStream(in.getBytes(StandardCharsets.UTF_8));
-      Document doc = dBuilder.parse(stream);
+      var doc = dBuilder.parse(stream);
       doc.getDocumentElement().normalize();
-      NodeList sketchesNodes = doc.getElementsByTagName("sketches");
+      var sketchesNodes = doc.getElementsByTagName("sketches");
       if (sketchesNodes.getLength() != 1) {
         throw new RuntimeException("multiple sketches tags");
       }
-      Node sketchesNode = sketchesNodes.item(0);
-      NodeList nList = sketchesNode.getChildNodes();
-      String ret2 = "";
+      var sketchesNode = sketchesNodes.item(0);
+      var nList = sketchesNode.getChildNodes();
+      var ret2 = "";
       for (int temp = 0; temp < nList.getLength(); temp++) {
-        Node nNode = nList.item(temp);
+        var nNode = nList.item(temp);
         if (!nNode.getNodeName().equals("easketch")) {
           continue;
         }
-        String s0 =
+        var s0 =
             nNode.getAttributes().getNamedItem("name").getTextContent().replace(" ", "_")
                 + "_schema";
-        Pair<SchExp, List<Pair<String, EdsExpRaw>>> schExp0 = translate1(nNode, tys, warnings, s0);
-        SchExp schExp = schExp0.first;
-        String s1 = "schema " + s0 + " = " + schExp + "\n\n";
+        var schExp0 = translate1(nNode, tys, warnings, s0);
+        var schExp = schExp0.first;
+        var s1 = "schema " + s0 + " = " + schExp + "\n\n";
 
-        List<Pair<String, EdsExpRaw>> edsExps = schExp0.second;
+        var edsExps = schExp0.second;
         edsExps.addAll(translateC(nNode, warnings, new SchExpVar(s0)));
         ret2 += s1;
         int i = 0;
         List<String> imports = new LinkedList<>();
-        for (Pair<String, EdsExpRaw> edsExp : edsExps) {
-          String x =
+        for (var edsExp : edsExps) {
+          var x =
               nNode.getAttributes().getNamedItem("name").getTextContent().replace(" ", "_")
                   + "_"
                   + edsExp.first
@@ -658,7 +655,7 @@ public class EasikCql {
         }
       }
 
-      NodeList views = doc.getElementsByTagName("views");
+      var views = doc.getElementsByTagName("views");
       if (views != null && views.getLength() != 0 && views.item(0).hasChildNodes()) {
         warnings.add("Cannot export views - CQL does not currently support views ");
       }

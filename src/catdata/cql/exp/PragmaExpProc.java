@@ -56,7 +56,7 @@ public final class PragmaExpProc extends PragmaExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpProc other = (PragmaExpProc) obj;
+    var other = (PragmaExpProc) obj;
 
     if (options == null) {
       if (other.options != null) return false;
@@ -77,7 +77,7 @@ public final class PragmaExpProc extends PragmaExp {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("exec_cmdline {")
             .append(Util.sep(cmds.stream().map(Util::quote).collect(Collectors.toList()), "\n"));

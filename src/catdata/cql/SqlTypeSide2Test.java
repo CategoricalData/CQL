@@ -64,7 +64,7 @@ class SqlTypeSide2Test {
 
   private static Map<Sym, Pair<List<String>, String>> sorts(Sym... syms) {
     Map<Sym, Pair<List<String>, String>> m = new LinkedHashMap<>();
-    for (Sym s : syms) {
+    for (var s : syms) {
       m.put(s, s.ty);
     }
     return m;
@@ -124,8 +124,8 @@ class SqlTypeSide2Test {
 
   /** Runs r and returns what it printed on standard output. */
   private static String stdout(Runnable r) {
-    PrintStream old = System.out;
-    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    var old = System.out;
+    var buf = new ByteArrayOutputStream();
     System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
     try {
       r.run();
@@ -156,7 +156,7 @@ class SqlTypeSide2Test {
 
     @Test
     void typedNullIsAConstantOfItsType() {
-      Sym n = FOR_TY.typedNull(INT);
+      var n = FOR_TY.typedNull(INT);
       assertEquals("null_Int", n.str);
       assertEquals(new Pair<>(List.of(), INT), n.ty);
       assertSame(n, FOR_TY.typedNull(INT));
@@ -207,16 +207,16 @@ class SqlTypeSide2Test {
     @Test
     void rejectsEveryTypesideWithoutJavaTypes() {
       TypeSide<String, Sym> empty = TypeSide.initial(ops());
-      for (TypeSide<String, Sym> parent : List.of(empty, intsAndBooleans())) {
-        String m = message(() -> FOR_TY.make(parent, programProver()));
+      for (var parent : List.of(empty, intsAndBooleans())) {
+        var m = message(() -> FOR_TY.make(parent, programProver()));
         assertTrue(m.matches("In (true|false), not a declared type: Boolean"), m);
       }
     }
 
     @Test
     void printsTheTypesOnStandardOutput() {
-      String out = stdout(() -> withConstants().make(intsAndBooleans(), programProver()));
-      String first = out.lines().findFirst().orElse("");
+      var out = stdout(() -> withConstants().make(intsAndBooleans(), programProver()));
+      var first = out.lines().findFirst().orElse("");
       assertTrue(first.startsWith("{") && first.endsWith("}"), first);
       assertEquals(
           Set.of(INT, BOOLEAN),
@@ -226,29 +226,29 @@ class SqlTypeSide2Test {
 
     @Test
     void findsNoAutomaticProverOnceASymbolHasTwoArguments() {
-      String m = message(() -> withConstants().make(intsAndBooleans(), ops()));
+      var m = message(() -> withConstants().make(intsAndBooleans(), ops()));
       assertTrue(m.startsWith("Cannot automatically chose prover"), m);
     }
 
     @Test
     void addsTheBooleanTypeAndNoJavaTypes() {
-      TypeSide<String, Sym> ts = withConstants().make(intsAndBooleans(), programProver());
+      var ts = withConstants().make(intsAndBooleans(), programProver());
       assertEquals(Set.of(INT, BOOLEAN), ts.tys);
       assertTrue(ts.js.java_tys.isEmpty());
     }
 
     @Test
     void declaresConnectivesOverItsOwnBooleanType() {
-      TypeSide<String, Sym> ts = withConstants().make(intsAndBooleans(), programProver());
+      var ts = withConstants().make(intsAndBooleans(), programProver());
       Pair<List<String>, String> unary = new Pair<>(List.of(BOOLEAN), BOOLEAN);
       Pair<List<String>, String> binary = new Pair<>(List.of(BOOLEAN, BOOLEAN), BOOLEAN);
-      Map<Sym, Pair<List<String>, String>> expected = sorts(TT, FF, PLUS);
+      var expected = sorts(TT, FF, PLUS);
       expected.put(SqlTypeSide2.NOT_SYM, unary);
       expected.put(SqlTypeSide2.IS_TRUE_SYM, unary);
       expected.put(SqlTypeSide2.IS_FALSE_SYM, unary);
       expected.put(SqlTypeSide2.AND_SYM, binary);
       expected.put(SqlTypeSide2.OR_SYM, binary);
-      for (String ty : List.of(INT, BOOLEAN)) {
+      for (var ty : List.of(INT, BOOLEAN)) {
         expected.put(FOR_TY.typedNull(ty), new Pair<>(List.of(), ty));
         expected.put(FOR_TY.typedEq(ty), new Pair<>(List.of(ty, ty), BOOLEAN));
         expected.put(FOR_TY.typedIsNull(ty), new Pair<>(List.of(ty), BOOLEAN));
@@ -258,7 +258,7 @@ class SqlTypeSide2Test {
 
     @Test
     void leavesTheParentUnchanged() {
-      TypeSide<String, Sym> parent = intsAndBooleans();
+      var parent = intsAndBooleans();
       withConstants().make(parent, programProver());
       assertEquals(Set.of(INT, BOOLEAN), parent.tys);
       assertEquals(sorts(TT, FF, PLUS), parent.syms);
@@ -316,8 +316,8 @@ class SqlTypeSide2Test {
 
     @Test
     void encodeThreeValuedLogicIsNullAndNullPropagation() {
-      TypeSide<String, Sym> ts = withConstants().make(intsAndBooleans(), programProver());
-      Theory expected =
+      var ts = withConstants().make(intsAndBooleans(), programProver());
+      var expected =
           new Theory()
               .unary(SqlTypeSide2.NOT_SYM, List.of(f, t, u))
               .unary(SqlTypeSide2.IS_TRUE_SYM, List.of(t, f, f))
@@ -346,16 +346,16 @@ class SqlTypeSide2Test {
      */
     @Test
     void propagateNullsOnlyFromATrailingRunOfArguments() {
-      Sym if3 = sym("if3", List.of(INT, INT, INT), INT);
-      Sym neg = sym("neg", List.of(INT), INT);
-      Sym zero = sym("zero", List.of(), INT);
-      TypeSide<String, Sym> ts =
+      var if3 = sym("if3", List.of(INT, INT, INT), INT);
+      var neg = sym("neg", List.of(INT), INT);
+      var zero = sym("zero", List.of(), INT);
+      var ts =
           withConstants()
               .make(typeSide(Set.of(INT, BOOLEAN), TT, FF, if3, neg, zero), programProver());
       Set<Sym> heads = Set.of(if3, neg, zero);
       var generated =
           ts.eqs.stream().filter(e -> heads.contains(e.second.sym())).collect(Collectors.toSet());
-      Term<String, Void, Sym, Void, Void, Void, Void> n = nul(INT);
+      var n = nul(INT);
       assertEquals(
           Set.of(
               eq(Map.of(), app(if3, n, n, n), n),
@@ -367,7 +367,7 @@ class SqlTypeSide2Test {
 
     @Test
     void decideThreeValuedLogic() {
-      DP<String, Void, Sym, Void, Void, Void, Void> dp =
+      var dp =
           withConstants().make(intsAndBooleans(), programProver()).semantics();
       assertTrue(dp.eq(Map.of(), app(SqlTypeSide2.NOT_SYM, u), u));
       assertTrue(dp.eq(Map.of(), app(SqlTypeSide2.AND_SYM, u, f), f));
@@ -378,7 +378,7 @@ class SqlTypeSide2Test {
 
     @Test
     void decideNullPropagationInTheLastArgumentOnly() {
-      DP<String, Void, Sym, Void, Void, Void, Void> dp =
+      var dp =
           withConstants().make(intsAndBooleans(), programProver()).semantics();
       Map<String, Chc<String, Void>> x = Map.of("x", Chc.inLeft(INT));
       assertTrue(dp.eq(x, app(PLUS, v("x"), nul(INT)), nul(INT)));
@@ -393,7 +393,7 @@ class SqlTypeSide2Test {
 
     @Test
     void addTyDeclaresTheTypeAndItsNullSymbols() {
-      TypeSide<String, Sym> ts = typeSide(Set.of(BOOLEAN));
+      var ts = typeSide(Set.of(BOOLEAN));
       assertTrue(FOR_TY.addTy(ts, STR));
       assertEquals(Set.of(BOOLEAN, STR), ts.tys);
       Map<Sym, Pair<List<String>, String>> expected = new LinkedHashMap<>();
@@ -405,14 +405,14 @@ class SqlTypeSide2Test {
 
     @Test
     void addTyIgnoresAKnownType() {
-      TypeSide<String, Sym> ts = typeSide(Set.of(INT, BOOLEAN), PLUS);
+      var ts = typeSide(Set.of(INT, BOOLEAN), PLUS);
       assertFalse(FOR_TY.addTy(ts, INT));
       assertEquals(sorts(PLUS), ts.syms);
     }
 
     @Test
     void addTyDoesNotDeclareTheBooleanType() {
-      TypeSide<String, Sym> ts = typeSide(Set.of());
+      var ts = typeSide(Set.of());
       FOR_TY.addTy(ts, STR);
       assertEquals(Set.of(STR), ts.tys);
       assertEquals(BOOLEAN, ts.syms.get(FOR_TY.typedEq(STR)).second);
@@ -420,8 +420,8 @@ class SqlTypeSide2Test {
 
     @Test
     void addSymDeclaresItsNewTypesFirst() {
-      TypeSide<String, Sym> ts = typeSide(Set.of(INT, BOOLEAN));
-      Sym len = sym("len", List.of(STR), INT);
+      var ts = typeSide(Set.of(INT, BOOLEAN));
+      var len = sym("len", List.of(STR), INT);
       assertTrue(FOR_TY.addSym(ts, len, List.of(STR), INT));
       assertEquals(Set.of(INT, BOOLEAN, STR), ts.tys);
       Map<Sym, Pair<List<String>, String>> expected = new LinkedHashMap<>();
@@ -434,7 +434,7 @@ class SqlTypeSide2Test {
 
     @Test
     void addSymIgnoresAKnownSymbol() {
-      TypeSide<String, Sym> ts = typeSide(Set.of(INT, BOOLEAN), PLUS);
+      var ts = typeSide(Set.of(INT, BOOLEAN), PLUS);
       assertFalse(FOR_TY.addSym(ts, PLUS, List.of(STR), STR));
       assertEquals(Set.of(INT, BOOLEAN), ts.tys);
       assertEquals(sorts(PLUS), ts.syms);

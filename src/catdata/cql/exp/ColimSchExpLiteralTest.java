@@ -62,7 +62,7 @@ class ColimSchExpLiteralTest {
     assertEquals(e, e);
     assertEquals(e, exp(colimit));
     assertEquals(e.hashCode(), exp(colimit).hashCode());
-    for (Pair<String, String> change : changes) {
+    for (var change : changes) {
       assertNotEquals(e, exp(colimit.replace(change.first, change.second)), change.second);
     }
     assertNotEquals(e, null);
@@ -92,7 +92,7 @@ class ColimSchExpLiteralTest {
     @Test
     void isTypedByItsNodesAndTypeside() throws Exception {
       ColimSchExpRaw e = exp(COLIMIT);
-      CqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
+      var g = ExpTestHelpers.typing(BASE + COLIMIT);
       assertEquals(Set.of("u", "v"), e.type(g));
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("S"), e.getNode("u", g));
@@ -130,7 +130,7 @@ class ColimSchExpLiteralTest {
               new SchExpVar("S"),
               new MapExpVar("F")),
           seen);
-      Map<String, List<InteriorLabel<Object>>> raw = e.raw();
+      var raw = e.raw();
       assertEquals("u -> S", raw.get("nodes").get(0).toString());
       assertEquals("e -> F", raw.get("edges").get(0).toString());
     }
@@ -166,7 +166,7 @@ class ColimSchExpLiteralTest {
 
     @Test
     void joinsTheEntitiesByAnIsomorphism() throws Exception {
-      ColimitSchema<String> c = eval(COLIMIT);
+      var c = eval(COLIMIT);
       assertEquals(Set.of("S_A", "T_B"), c.schemaStr.ens);
       assertEquals(Set.of(Fk.Fk("S_A", "i"), Fk.Fk("T_B", "i_inv")), c.schemaStr.fks.keySet());
     }
@@ -182,7 +182,7 @@ class ColimSchExpLiteralTest {
 
     @Test
     void rejectsASchemaOnAnotherTypeside() {
-      String program = BASE + "schema_colimit C = pseudo_quotient S + U : Ty { }\n";
+      var program = BASE + "schema_colimit C = pseudo_quotient S + U : Ty { }\n";
       RuntimeException e =
           assertThrows(RuntimeException.class, () -> ExpTestHelpers.typing(program));
       assertTrue(
@@ -192,7 +192,7 @@ class ColimSchExpLiteralTest {
     @Test
     void isTypedByItsSchemasAndTypeside() throws Exception {
       ColimSchExpPseudo e = exp(COLIMIT);
-      CqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
+      var g = ExpTestHelpers.typing(BASE + COLIMIT);
       assertEquals(Set.of("S", "T"), e.type(g));
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("T"), e.getNode("T", g));
@@ -217,9 +217,9 @@ class ColimSchExpLiteralTest {
 
     @Test
     void rejectsASchemaOnAnotherTypesideWhenAskedForItsTypeside() throws Exception {
-      String program = BASE + "schema_colimit C = pseudo_quotient S + U : Ty { }\n";
+      var program = BASE + "schema_colimit C = pseudo_quotient S + U : Ty { }\n";
       ColimSchExpPseudo e = ExpTestHelpers.exp(program, "C");
-      CqlTyping g = ExpTestHelpers.typing(BASE);
+      var g = ExpTestHelpers.typing(BASE);
       RuntimeException ex = assertThrows(RuntimeException.class, () -> e.typeOf(g));
       assertTrue(ex.getMessage().contains("Schema for U is on typeside Ty2 and not on Ty"));
     }
@@ -243,7 +243,7 @@ class ColimSchExpLiteralTest {
               new Pair<>("T", Kind.SCHEMA)),
           Set.copyOf(e.deps()));
       assertTrue(e.allowedOptions().contains(CqlOption.allow_java_eqs_unsafe));
-      Map<String, List<InteriorLabel<Object>>> raw = e.raw();
+      var raw = e.raw();
       assertEquals("S.A = T.B", raw.get("entities").get(0).toString());
       assertEquals("x.n = x.i.m", raw.get("eqs").get(0).toString());
     }
@@ -279,7 +279,7 @@ class ColimSchExpLiteralTest {
 
     @Test
     void identifiesTheEntitiesAndTheirAttributes() throws Exception {
-      ColimitSchema<String> c = eval(COLIMIT);
+      var c = eval(COLIMIT);
       assertEquals(Set.of("A"), c.schemaStr.ens);
       assertEquals(1, c.schemaStr.eqs.size());
     }
@@ -315,7 +315,7 @@ class ColimSchExpLiteralTest {
       ColimitSchema<String> c = ExpTestHelpers.eval(TWO_CUSTOMERS + "}", "C", Kind.SCHEMA_COLIMIT);
       assertEquals(Set.of("Customer"), c.schemaStr.ens);
       assertEquals(1, c.warnings().size());
-      String warning = c.warnings().get(0);
+      var warning = c.warnings().get(0);
       assertTrue(
           warning.contains(
               "\n\tentity Customer: {Billing.Payer, CRM.Customer} and {CRM.Client,"
@@ -330,7 +330,7 @@ class ColimSchExpLiteralTest {
 
     @Test
     void runsOnAfterTheWarningWithTheClassesMerged() throws Exception {
-      CqlMultiDriver d = ExpTestHelpers.run(TWO_CUSTOMERS + "}\n" + BOTH);
+      var d = ExpTestHelpers.run(TWO_CUSTOMERS + "}\n" + BOTH);
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> both =
           ExpTestHelpers.value(d, "Both", Kind.INSTANCE);
       assertEquals(Set.of("Customer"), Set.copyOf(both.schema().ens));
@@ -358,7 +358,7 @@ class ColimSchExpLiteralTest {
     /** Unlike the pseudo-quotient, the check of the typesides is commented out. */
     @Test
     void acceptsASchemaOnAnotherTypeside() throws Exception {
-      String program = BASE + "schema_colimit C = quotient S + U : Ty\n";
+      var program = BASE + "schema_colimit C = quotient S + U : Ty\n";
       ColimSchExpQuotient e = ExpTestHelpers.exp(program, "C");
       assertEquals(Set.of("S", "U"), e.type(ExpTestHelpers.typing(program)));
     }
@@ -366,7 +366,7 @@ class ColimSchExpLiteralTest {
     @Test
     void isTypedByItsSchemasAndTypeside() throws Exception {
       ColimSchExpQuotient e = exp(COLIMIT);
-      CqlTyping g = ExpTestHelpers.typing(BASE + COLIMIT);
+      var g = ExpTestHelpers.typing(BASE + COLIMIT);
       assertEquals(new TyExpVar("Ty"), e.typeOf(g));
       assertEquals(new SchExpVar("S"), e.getNode("S", g));
       assertEquals(
@@ -393,7 +393,7 @@ class ColimSchExpLiteralTest {
 
     @Test
     void printsAndIndexesPathEquationsAndOptions() throws Exception {
-      String program =
+      var program =
           BASE
               + "schema S3 = literal : Ty { entities A foreign_keys f g : A -> A }\n"
               + "schema_colimit C = quotient S3 : Ty {"
@@ -417,7 +417,7 @@ class ColimSchExpLiteralTest {
     @Test
     void indexesTheObservationEquationsAsPathEquations() throws Exception {
       ColimSchExpQuotient e = exp(COLIMIT);
-      Map<String, List<InteriorLabel<Object>>> raw = e.raw();
+      var raw = e.raw();
       assertEquals("S.A = T.B", raw.get("entities").get(0).toString());
       assertEquals("x.n = x.m", raw.get("path eqs").get(0).toString());
       assertTrue(raw.get("obs eqs").isEmpty());

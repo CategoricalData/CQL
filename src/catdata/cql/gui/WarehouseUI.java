@@ -99,7 +99,7 @@ public class WarehouseUI<N, T> {
   }
 
   public static void show() {
-    JFrame f = new JFrame("Universal Warehousing");
+    var f = new JFrame("Universal Warehousing");
     f.add(new WarehouseUI<>().makeUI());
     f.setSize(1360, 768);
     f.setLocationRelativeTo(null);
@@ -128,7 +128,7 @@ public class WarehouseUI<N, T> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      WarehouseTreeNode other = (WarehouseTreeNode) obj;
+      var other = (WarehouseTreeNode) obj;
       return Objects.equals(name, other.name) && Objects.equals(name2, other.name2) && w == other.w;
     }
 
@@ -271,7 +271,7 @@ public class WarehouseUI<N, T> {
 
     public JComponent makeUI() {
       var viewer = new CqlViewer(64, new CqlEnv(new Program<>(Collections.emptyList(), "")), true);
-      JTabbedPane pane = new JTabbedPane();
+      var pane = new JTabbedPane();
       switch (w) {
 	case POINT -> {
 		var zzz = warehouse.pointToPoint(name, name2);
@@ -392,7 +392,7 @@ public class WarehouseUI<N, T> {
 	}
 	case TARGET_Verification -> {
 		var v = warehouse.isTargetConstraintsOk(name);
-		String s =
+		var s =
               (v.left && v.l)
                   ? "Verification Succeeded"
                   : ("Verification Failed " + (v.left ? "" : v.r));
@@ -408,7 +408,7 @@ public class WarehouseUI<N, T> {
 
     public void show() {
       if (!cache.containsKey(this)) {
-        JComponent c = makeUI();
+        var c = makeUI();
         cache.put(this, c);
       }
 
@@ -494,7 +494,7 @@ public class WarehouseUI<N, T> {
     tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
     tree.addTreeSelectionListener(
         (TreeSelectionEvent e) -> {
-          DefaultMutableTreeNode node =
+          var node =
               (DefaultMutableTreeNode) tree.getLastSelectedPathComponent();
           if (node == null) return;
           ((WarehouseTreeNode) node.getUserObject()).show();
@@ -518,7 +518,7 @@ public class WarehouseUI<N, T> {
     @Override
     public <T> Component getVertexLabelRendererComponent(
         JComponent arg0, Object arg1, Font arg2, boolean arg3, T arg4) {
-      WarehouseTreeNode p = (WarehouseTreeNode) ((DefaultMutableTreeNode) arg4).getUserObject();
+      var p = (WarehouseTreeNode) ((DefaultMutableTreeNode) arg4).getUserObject();
       if (arg3) {
         var z =
             new TreePath(
@@ -534,7 +534,7 @@ public class WarehouseUI<N, T> {
     @Override
     public <E> Component getEdgeLabelRendererComponent(
         JComponent arg0, Object arg1, Font arg2, boolean arg3, E arg4) {
-      WarehouseTreeNode p = (WarehouseTreeNode) ((DefaultMutableTreeNode) arg4).getUserObject();
+      var p = (WarehouseTreeNode) ((DefaultMutableTreeNode) arg4).getUserObject();
       if (arg3) {
         var z =
             new TreePath(
@@ -584,8 +584,8 @@ public class WarehouseUI<N, T> {
         x -> ((WarehouseTreeNode) x.getUserObject()).toString2();
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -772,18 +772,18 @@ public class WarehouseUI<N, T> {
 
   public JPanel makeUI() {
 
-    JButton setSourceButton = new JButton("Set Sources");
+    var setSourceButton = new JButton("Set Sources");
     //		JButton delSourceButton = new JButton("Remove Sources");
-    JButton showSourceButton = new JButton("Show Sources");
+    var showSourceButton = new JButton("Show Sources");
 
-    JButton setEntityLinksButton = new JButton("Set Links");
+    var setEntityLinksButton = new JButton("Set Links");
     //		JButton delEntityLinksButton = new JButton("Remove Links");
-    JButton showEntityLinksButton = new JButton("Show Links");
+    var showEntityLinksButton = new JButton("Show Links");
     //		JButton suggestEntityLinksButton = new JButton("Suggest Links");
 
-    JButton setTargetButton = new JButton("Set Targets");
+    var setTargetButton = new JButton("Set Targets");
     //		JButton delTargetButton = new JButton("Remove Targets");
-    JButton showTargetButton = new JButton("Show Targets");
+    var showTargetButton = new JButton("Show Targets");
     //		JButton suggestTargetButton = new JButton("Suggest Targets");
 
     showSourceButton.addActionListener(x -> doShowSources());
@@ -815,7 +815,7 @@ public class WarehouseUI<N, T> {
 
     // JPanel p = new JPanel(new GridLayout(1, 2));
 
-    JPanel topPanel = new JPanel(new GridLayout(1, 7));
+    var topPanel = new JPanel(new GridLayout(1, 7));
     topPanel.add(setSourceButton);
     topPanel.add(showSourceButton);
     topPanel.add(setEntityLinksButton);
@@ -833,9 +833,9 @@ public class WarehouseUI<N, T> {
 
     //		topPanel.add(new JLabel("Example", JLabel.RIGHT));
 
-    JSplitPane jsp = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+    var jsp = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
 
-    JPanel ret = new JPanel(new BorderLayout());
+    var ret = new JPanel(new BorderLayout());
     ret.add(topPanel, BorderLayout.NORTH);
     makeViewer(jsp);
     ret.add(jsp, BorderLayout.CENTER);
@@ -877,7 +877,7 @@ public class WarehouseUI<N, T> {
     if (content.isBlank()) {
       return;
     }
-    JFrame f = new JFrame(title);
+    var f = new JFrame(title);
     f.add(new CodeTextPanel(null, content));
     f.setSize(600, 400);
     f.setLocationRelativeTo(null);
@@ -894,7 +894,7 @@ public class WarehouseUI<N, T> {
   }
 
   private String printSources() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     for (var x : warehouse.getSources().entrySet()) {
       sb.append("schema " + x.getKey() + " = literal : sql {\n" + x.getValue().first);
       sb.append("\n}\n\n");
@@ -923,7 +923,7 @@ public class WarehouseUI<N, T> {
   }
 
   private String printTargets() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     for (var x : warehouse.getTargets().entrySet()) {
       sb.append("schema " + x.getKey() + " = literal : sql {\n" + x.getValue().first);
       sb.append("\n}\n\n");
@@ -988,7 +988,7 @@ public class WarehouseUI<N, T> {
   }
 
   private void doAddTargetsWrapper() {
-    CodeTextPanel field = new CodeTextPanel("", printTargets());
+    var field = new CodeTextPanel("", printTargets());
     field.setPreferredSize(new Dimension(400, 400));
     int n =
         JOptionPane.showConfirmDialog(
@@ -1001,7 +1001,7 @@ public class WarehouseUI<N, T> {
     if (n != JOptionPane.OK_OPTION) {
       return;
     }
-    String s = field.getText().trim();
+    var s = field.getText().trim();
     if (s.isBlank()) {
       return;
     }
@@ -1106,7 +1106,7 @@ public class WarehouseUI<N, T> {
   } */
 
   private void doAddLinksWrapper() {
-    CodeTextPanel field = new CodeTextPanel("", printLinks());
+    var field = new CodeTextPanel("", printLinks());
     field.setPreferredSize(new Dimension(400, 400));
     int n =
         JOptionPane.showConfirmDialog(
@@ -1119,12 +1119,12 @@ public class WarehouseUI<N, T> {
     if (n != JOptionPane.OK_OPTION) {
       return;
     }
-    String s = field.getText().trim();
+    var s = field.getText().trim();
     if (s.isBlank()) {
       return;
     }
     try {
-      Links<String, String> x = CombinatorParser.parseLinks(field.getText());
+      var x = CombinatorParser.parseLinks(field.getText());
       doSetLinks(x);
       doIt();
     } catch (Exception ex) {
@@ -1134,7 +1134,7 @@ public class WarehouseUI<N, T> {
   }
 
   private void doAddSourcesWrapper() {
-    CodeTextPanel field = new CodeTextPanel("", printSources());
+    var field = new CodeTextPanel("", printSources());
     field.setPreferredSize(new Dimension(400, 400));
     int n =
         JOptionPane.showConfirmDialog(
@@ -1147,7 +1147,7 @@ public class WarehouseUI<N, T> {
     if (n != JOptionPane.OK_OPTION) {
       return;
     }
-    String s = field.getText().trim();
+    var s = field.getText().trim();
     if (s.isBlank()) {
       return;
     }
@@ -1185,13 +1185,13 @@ public class WarehouseUI<N, T> {
     if (ex == null) {
       return;
     }
-    JFrame f2 = new JFrame("Running");
-    JProgressBar j = new JProgressBar(0, 100);
+    var f2 = new JFrame("Running");
+    var j = new JProgressBar(0, 100);
     // j.setM
     // j.setIndeterminate(true);
     j.setValue(0);
     j.setStringPainted(true);
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(j);
     f2.add(p);
     f2.setSize(200, 40);
@@ -1224,7 +1224,7 @@ public class WarehouseUI<N, T> {
 
 	      addNodes();
 
-	      JFrame f = new JFrame(ex.getName() + " Point-to-Point Exchange");
+	      var f = new JFrame(ex.getName() + " Point-to-Point Exchange");
 	      f.add(viewGraph());
 	      f.setSize(900, 900);
 	      f.setLocationRelativeTo(null);
@@ -1254,7 +1254,7 @@ public class WarehouseUI<N, T> {
 	      // JOptionPane.showMessageDialog(null, e.getMessage());
 	    }
 	  };
-    Thread t = new Thread(r);
+    var t = new Thread(r);
     t.start();
   }
 }

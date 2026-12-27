@@ -76,7 +76,7 @@ class MonoidalFreeDPFixedTest {
       Term<String, Void, Sym, Void, Void, Void, Void> r,
       String... vars) {
     Map<String, Chc<String, Void>> ctx = new LinkedHashMap<>();
-    for (String x : vars) {
+    for (var x : vars) {
       ctx.put(x, Chc.inLeft(N));
     }
     return new Eq<>(ctx, l, r);
@@ -87,7 +87,7 @@ class MonoidalFreeDPFixedTest {
       Eq<String, Void, Sym, Void, Void, Void, Void>... eqs) {
     Collage<String, Void, Sym, Void, Void, Void, Void> col = new CCollage<>();
     col.tys().add(N);
-    for (Sym f : List.of(ZERO, ONE, S, PLUS, TIMES)) {
+    for (var f : List.of(ZERO, ONE, S, PLUS, TIMES)) {
       col.syms().put(f, f.ty);
     }
     col.eqs().addAll(List.of(eqs));
@@ -147,7 +147,7 @@ class MonoidalFreeDPFixedTest {
    */
   private static MonoidalFreeDPFixed<String, Void, Sym, Void, Void, Void, Void> twoTypes(
       boolean withPair) {
-    Collage<String, Void, Sym, Void, Void, Void, Void> col = collage();
+    var col = collage();
     col.tys().add(M);
     col.syms().put(A, A.ty);
     if (withPair) {
@@ -168,7 +168,7 @@ class MonoidalFreeDPFixedTest {
     void takesTheTheoriesThatTheCurrentClassTakes() {
       assertFalse(involution().toString().isEmpty());
       var binary = collage(eq(plus(v("x"), zero()), v("x"), "x")).toKB();
-      String m =
+      var m =
           assertThrows(RuntimeException.class, () -> new MonoidalFreeDPFixed<>(binary))
               .getMessage();
       assertTrue(m.startsWith("Not monoidal: "), m);
@@ -264,8 +264,8 @@ class MonoidalFreeDPFixedTest {
     @Test
     void refusesASymbolThatTheTheoryDoesNotHave() {
       var dp = involution();
-      Sym minus = Sym.Sym("minus", new Pair<>(List.of(N, N), N));
-      String m =
+      var minus = Sym.Sym("minus", new Pair<>(List.of(N, N), N));
+      var m =
           assertThrows(
                   RuntimeException.class,
                   () ->
@@ -318,7 +318,7 @@ class MonoidalFreeDPFixedTest {
     /** From x of type M, both(x, x) is a term of type P, and b(p) = zero, b(p) = one for p of P. */
     @Test
     void seesWhatAVariableReachesThroughAFreeSymbol() {
-      Collage<String, Void, Sym, Void, Void, Void, Void> col = collage();
+      var col = collage();
       col.tys().add(M);
       col.tys().add(P);
       col.syms().put(B, B.ty);
@@ -339,7 +339,7 @@ class MonoidalFreeDPFixedTest {
       var dp = twoTypes(false);
       assertFalse(dp.eq(X_AND_Y, kb(plus(zero(), v("x"))), kb(plus(one(), v("x")))));
       assertTrue(dp.eq(X_AND_Y_IN_M, kb(plus(zero(), zero())), kb(plus(one(), zero()))));
-      Sym m = Sym.Sym("m", new Pair<>(List.of(), M));
+      var m = Sym.Sym("m", new Pair<>(List.of(), M));
       dp.add(Head.SymHead(m), Chc.inLeft(M));
       Term<String, Void, Sym, Void, Void, Void, Void> t = Term.Sym(m, List.of());
       assertTrue(dp.eq(Map.of(), kb(zero()), kb(one())));
@@ -355,7 +355,7 @@ class MonoidalFreeDPFixedTest {
     @Test
     void takesNewConstants() {
       var dp = involution();
-      Sym two = Sym.Sym("two", new Pair<>(List.of(), N));
+      var two = Sym.Sym("two", new Pair<>(List.of(), N));
       Head<String, Void, Sym, Void, Void, Void, Void> head = Head.SymHead(two);
       dp.add(head, Chc.inLeft(N));
       assertEquals(new Pair<>(List.of(), Chc.inLeft(N)), dp.kb.syms.get(head));
@@ -502,7 +502,7 @@ class MonoidalFreeDPFixedTest {
         """;
 
     private CqlMultiDriver run(String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
@@ -511,9 +511,9 @@ class MonoidalFreeDPFixedTest {
     /** The rows of J, or -1 with the error printed if the program stopped. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private int rows(String program) throws Exception {
-      CqlMultiDriver d = run(program);
+      var d = run(program);
       assertNull(d.env.exn, () -> String.valueOf(d.env.exn));
-      Instance j = d.env.defs.insts.get("J");
+      var j = d.env.defs.insts.get("J");
       int n = 0;
       for (Object en : j.schema().ens) {
         n += j.algebra().size(en);
@@ -524,14 +524,14 @@ class MonoidalFreeDPFixedTest {
     @Test
     void isTheProverNamedMonoidalFixed() {
       var col = collage(eq(s(s(v("x"))), v("x"), "x"));
-      CqlOptions fixed = new CqlOptions(ops(), CqlOption.prover, ProverName.monoidal_fixed);
+      var fixed = new CqlOptions(ops(), CqlOption.prover, ProverName.monoidal_fixed);
       CqlJs<String, Sym> js = new CqlJs<>(fixed, col.syms(), Map.of(), Map.of(), Map.of());
       var dp = CqlProver.createTypeSide(fixed, col, js);
       assertTrue(dp.toStringProver().contains(MonoidalFreeDPFixed.class.getName()));
       var p = plus(zero(), zero());
       assertTrue(dp.eq(Map.of(), s(s(p)), p));
-      for (ProverName name : List.of(ProverName.monoidal, ProverName.auto)) {
-        CqlOptions o = new CqlOptions(ops(), CqlOption.prover, name);
+      for (var name : List.of(ProverName.monoidal, ProverName.auto)) {
+        var o = new CqlOptions(ops(), CqlOption.prover, name);
         var current = CqlProver.createTypeSide(o, col, js);
         assertTrue(current.toStringProver().contains(MonoidalFreeDP.class.getName() + "\n"));
         assertFalse(current.eq(Map.of(), s(s(p)), p));
@@ -555,11 +555,11 @@ class MonoidalFreeDPFixedTest {
      */
     @Test
     void decidesTheValuesOfAJavaTypeSide() throws Exception {
-      String fixed = "options second_prover = monoidal_fixed\n" + JAVA;
-      String both = "plus(a(x), b(x)) = plus(a(y), b(y))";
-      String over = "neg(plus(a(x), b(x))) = neg(plus(a(y), b(y)))";
-      String against = "neg(plus(a(x), b(x))) = plus(a(y), b(y))";
-      String attribute = "a(x) = plus(a(y), b(y))";
+      var fixed = "options second_prover = monoidal_fixed\n" + JAVA;
+      var both = "plus(a(x), b(x)) = plus(a(y), b(y))";
+      var over = "neg(plus(a(x), b(x))) = neg(plus(a(y), b(y)))";
+      var against = "neg(plus(a(x), b(x))) = plus(a(y), b(y))";
+      var attribute = "a(x) = plus(a(y), b(y))";
       assertEquals(9, rows(fixed + JAVA_ROWS.formatted(both)));
       assertEquals(9, rows(fixed + JAVA_ROWS.formatted(over)));
       assertEquals(1, rows(fixed + JAVA_ROWS.formatted(against)));
@@ -575,8 +575,8 @@ class MonoidalFreeDPFixedTest {
      */
     @Test
     void decidesASchemaOverAJavaTypeSide() throws Exception {
-      String fixed = "options prover = monoidal_fixed\n" + JAVA;
-      String c = "neg(plus(a(x), b(x)))";
+      var fixed = "options prover = monoidal_fixed\n" + JAVA;
+      var c = "neg(plus(a(x), b(x)))";
       assertNull(
           run(fixed + JAVA_QUERY.formatted(c, "neg(plus(a(twin(twin(x))), b(twin(x))))")).env.exn);
       Throwable swapped = run(fixed + JAVA_QUERY.formatted(c, "neg(plus(b(x), a(x)))")).env.exn;

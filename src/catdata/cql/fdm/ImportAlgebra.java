@@ -63,26 +63,26 @@ public class ImportAlgebra<Ty, En, Sym, Fk, Att, X, Y>
     }
 
     int ts = 0;
-    for (Collection<Y> x : tys.values()) {
+    for (var x : tys.values()) {
       ts += x.size();
     }
 
     // TODO: land onto definitions rather than equations
     talg = new TAlg<>(new THashMap<>(ts), new ArrayList<>(eqs.size()));
-    for (Entry<Ty, Collection<Y>> ty : tys.entrySet()) {
-      for (Y y : ty.getValue()) {
+    for (var ty : tys.entrySet()) {
+      for (var y : ty.getValue()) {
         talg.sks.put(y, ty.getKey());
       }
     }
-    for (Eq<Ty, Void, Sym, Void, Void, Void, Y> x : eqs) {
+    for (var x : eqs) {
       talg.eqsNoDefns().add(new Pair<>(x.lhs, x.rhs));
     }
   }
 
   private void checkClosure() {
-    for (En en : schema.ens) {
-      for (X x : ens.apply(en)) {
-        for (Fk fk : schema.fksFrom(en)) {
+    for (var en : schema.ens) {
+      for (var x : ens.apply(en)) {
+        for (var fk : schema.fksFrom(en)) {
           if (fks.apply(en, x).get(fk) == null) {
             throw new RuntimeException(
                 "Incomplete import: no value for foreign key "
@@ -92,7 +92,7 @@ public class ImportAlgebra<Ty, En, Sym, Fk, Att, X, Y>
                     + " in entity "
                     + en);
           }
-          X y = fk(fk, x);
+          var y = fk(fk, x);
           if (!ens.apply(schema.fks.get(fk).second).contains(y)) {
             throw new RuntimeException(
                 "Incomplete import: value for "
@@ -105,7 +105,7 @@ public class ImportAlgebra<Ty, En, Sym, Fk, Att, X, Y>
                     + schema.fks.get(fk).second);
           }
         }
-        for (Att att : schema.attsFrom(en)) {
+        for (var att : schema.attsFrom(en)) {
           if (atts.apply(en, x).get(att) == null) {
             throw new RuntimeException(
                 "Incomplete import: no value for attribute "
@@ -115,7 +115,7 @@ public class ImportAlgebra<Ty, En, Sym, Fk, Att, X, Y>
                     + " in entity "
                     + en);
           }
-          Term<Ty, Void, Sym, Void, Void, Void, Y> y = att(att, x);
+          var y = att(att, x);
           if (y.sk() != null && !tys.get(schema.atts.get(att).second).contains(y.sk())) {
             throw new RuntimeException(
                 "Incomplete import: value for "
@@ -130,7 +130,7 @@ public class ImportAlgebra<Ty, En, Sym, Fk, Att, X, Y>
         }
       }
     }
-    for (Ty ty : schema.typeSide.tys) {
+    for (var ty : schema.typeSide.tys) {
       if (!tys.containsKey(ty)) {
         throw new RuntimeException("Incomplete import: no skolem values for " + ty);
       }

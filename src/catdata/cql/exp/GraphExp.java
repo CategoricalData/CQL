@@ -38,7 +38,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
 
   @Override
   public synchronized Graph<String, String> eval0(CqlEnv env, boolean isC) {
-    Graph<String, String> ret = resolve(env.prog);
+    var ret = resolve(env.prog);
     return ret;
   }
 
@@ -105,11 +105,11 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
       // List<InteriorLabel<Object>> t = InteriorLabel.imports( "imports", imports);
       // raw.put("imports", t);
 
-      List<InteriorLabel<Object>> t = InteriorLabel.imports("nodes", nodes);
+      var t = InteriorLabel.imports("nodes", nodes);
       raw.put("nodes", t);
 
       List<InteriorLabel<Object>> f = new ArrayList<>(edges.size());
-      for (Pair<LocStr, Pair<String, String>> p : edges) {
+      for (var p : edges) {
         f.add(
             new InteriorLabel<>(
                     "edges",
@@ -136,7 +136,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      GraphExpRaw other = (GraphExpRaw) obj;
+      var other = (GraphExpRaw) obj;
       if (edges == null) {
         if (other.edges != null) return false;
       } else if (!edges.equals(other.edges)) return false;
@@ -151,10 +151,10 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
 
     @Override
     public synchronized Graph<String, String> resolve(Program<Exp<?>> G) {
-      Set<String> nodes = (new THashSet<>(this.nodes));
-      Map<String, Pair<String, String>> edges = (new THashMap<>(this.edges));
-      for (GraphExp s : imports) {
-        Graph<String, String> g = s.resolve(G);
+      var nodes = (new THashSet<>(this.nodes));
+      var edges = (new THashMap<>(this.edges));
+      for (var s : imports) {
+        var g = s.resolve(G);
         nodes.addAll(g.dmg.nodes);
         edges.putAll(g.dmg.edges);
       }
@@ -166,10 +166,10 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
       if (nodes.isEmpty()) {
         return "literal {}";
       }
-      final StringBuilder sb = new StringBuilder();
+      final var sb = new StringBuilder();
 
       List<String> l = new LinkedList<>();
-      for (Object e : edges.keySet()) {
+      for (var e : edges.keySet()) {
         l.add(e + ": " + edges.get(e).first + " -> " + edges.get(e).second);
       }
       return sb.append("literal {\n\tnodes\n\t\t")
@@ -183,7 +183,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     @Override
     public Collection<Pair<String, Kind>> deps() {
       Collection<Pair<String, Kind>> ret = new THashSet<>();
-      for (GraphExp x : imports) {
+      for (var x : imports) {
         ret.addAll(x.deps());
       }
       return ret;
@@ -231,7 +231,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      GraphExpLiteral other = (GraphExpLiteral) obj;
+      var other = (GraphExpLiteral) obj;
       if (graph == null) {
         if (other.graph != null) return false;
       } else if (!graph.equals(other.graph)) return false;
@@ -294,7 +294,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      GraphExpVar other = (GraphExpVar) obj;
+      var other = (GraphExpVar) obj;
       if (var == null) {
         if (other.var != null) return false;
       } else if (!var.equals(other.var)) return false;

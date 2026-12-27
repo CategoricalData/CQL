@@ -47,13 +47,13 @@ public class CqlTester {
           if (c != JOptionPane.YES_OPTION) {
             return null;
           }
-          Map<String, Throwable> result = getTestResult();
+          var result = getTestResult();
           if (result.isEmpty()) {
             JOptionPane.showMessageDialog(null, "OK: Tests Passed");
             return null;
           }
-          JTabbedPane t = new JTabbedPane();
-          for (String k : result.keySet()) {
+          var t = new JTabbedPane();
+          for (var k : result.keySet()) {
             t.addTab(k, new CodeTextPanel("Error", result.get(k).getMessage()));
           }
           JOptionPane.showMessageDialog(null, t);
@@ -67,8 +67,8 @@ public class CqlTester {
     return deleteFilesCreatedDuring(
         () -> {
           // silence output
-          PrintStream out = System.out;
-          PrintStream nul =
+          var out = System.out;
+          var nul =
               new PrintStream(
                   new OutputStream() {
                     @Override
@@ -91,13 +91,13 @@ public class CqlTester {
   public static <A> A deleteFilesCreatedDuring(java.util.function.Supplier<A> closure) {
     try {
       // record current files, to later delete created ones
-      Set<Path> files = walkPwd();
+      var files = walkPwd();
 
-      A ret = closure.get();
+      var ret = closure.get();
 
       Set<Path> createdDirs = new java.util.HashSet<>();
       // delete created non-directory files
-      for (Path f : Util.diff(walkPwd(), files)) {
+      for (var f : Util.diff(walkPwd(), files)) {
         if (Files.isDirectory(f)) {
           createdDirs.add(f);
         } else {
@@ -107,7 +107,7 @@ public class CqlTester {
       // delete now-empty created directories, the deepest first so that each is empty by then
       List<Path> deepestFirst = new java.util.ArrayList<>(createdDirs);
       deepestFirst.sort(Comparator.comparingInt(Path::getNameCount).reversed());
-      for (Path f : deepestFirst) {
+      for (var f : deepestFirst) {
         Files.delete(f);
       }
 
@@ -132,13 +132,13 @@ public class CqlTester {
    */
   public static void replaceDirectory(Path source, Path target) throws IOException {
     List<Path> paths;
-    try (Stream<Path> s = Files.walk(source)) {
+    try (var s = Files.walk(source)) {
       paths = s.toList();
     }
     if (Files.exists(target)) {
       deleteTree(target);
     }
-    for (Path p : paths) {
+    for (var p : paths) {
       Files.copy(p, target.resolve(source.relativize(p).toString()));
     }
     deleteTree(source);
@@ -146,31 +146,31 @@ public class CqlTester {
 
   private static void deleteTree(Path root) throws IOException {
     List<Path> paths;
-    try (Stream<Path> s = Files.walk(root)) {
+    try (var s = Files.walk(root)) {
       paths = s.sorted(Comparator.reverseOrder()).toList();
     }
-    for (Path p : paths) {
+    for (var p : paths) {
       Files.delete(p);
     }
   }
 
   private static Map<String, Throwable> getTestResult() {
     Map<String, String> progs = new THashMap<>();
-    for (Example e : Examples.getExamples(Language.CQL)) {
+    for (var e : Examples.getExamples(Language.CQL)) {
       if (NON_RUNNABLE.contains(e.getName())) {
         continue;
       }
       progs.put(e.getName(), e.getText());
     }
     Map<String, Throwable> result = new THashMap<>();
-    for (String k : Util.alphabetical(progs.keySet())) {
+    for (var k : Util.alphabetical(progs.keySet())) {
 
       try {
         System.out.println(k);
-        Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(progs.get(k));
-        CqlMultiDriver driver = new CqlMultiDriver(prog, null);
+        var prog = CqlParserFactory.getParser().parseProgram(progs.get(k));
+        var driver = new CqlMultiDriver(prog, null);
         driver.start(); // blocks
-        CqlEnv env = driver.env;
+        var env = driver.env;
         if (env.exn != null) {
           result.put(k, env.exn);
         }

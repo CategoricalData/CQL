@@ -53,7 +53,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
 
   public static String toGen(String en, String o, CqlOptions op) {
     boolean b = (boolean) op.getOrDefault(CqlOption.prepend_entity_on_ids);
-    String sep = (String) op.getOrDefault(CqlOption.import_col_seperator);
+    var sep = (String) op.getOrDefault(CqlOption.import_col_seperator);
     //    String pre = (String) op.getOrDefault(CqlOption.csv_import_prefix);
     return toGen(en, o, b, sep);
   }
@@ -83,7 +83,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     this.map = Util.toMapSafely(LocStr.set2(map));
 
     List<InteriorLabel<Object>> f = new TreeList<>();
-    for (Pair<LocStr, Q> p : map) {
+    for (var p : map) {
       f.add(
           new InteriorLabel<>(
                   "imports",
@@ -136,18 +136,18 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     String last = null;
 
     try {
-      Handle h = start(xx.js, sch);
-      for (String en : map.keySet()) {
+      var h = start(xx.js, sch);
+      for (var en : map.keySet()) {
         //	System.out.println("doing " + en);
         last = en;
-        Q z = map.get(en);
+        var z = map.get(en);
         joinedEn(xx.js, h, en, z, sch);
       }
       end(h);
 
     } catch (Exception exn) {
       exn.printStackTrace();
-      String pre = "";
+      var pre = "";
       if (last != null) {
         pre = "On entity " + last + ", ";
       }
@@ -203,25 +203,25 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
       Map<String, Q> tys,
       Map<Att, Q> atts,
       Map<Fk, Q> fks) {
-    for (String En : ens.keySet()) {
+    for (var En : ens.keySet()) {
       if (!sch.ens.contains(En)) {
         throw new RuntimeException(
             "there is an import for " + En + ", which is not an entity in the schema");
       }
     }
-    for (String ty : tys.keySet()) {
+    for (var ty : tys.keySet()) {
       if (!sch.typeSide.tys.contains(ty)) {
         throw new RuntimeException(
             "there is an import for " + ty + ", which is not a type in the schema");
       }
     }
-    for (Att Att : atts.keySet()) {
+    for (var Att : atts.keySet()) {
       if (!sch.atts.containsKey(Att)) {
         throw new RuntimeException(
             "there is an import for " + Att + ", which is not an attribute in the schema");
       }
     }
-    for (Fk Fk : fks.keySet()) {
+    for (var Fk : fks.keySet()) {
       if (!sch.fks.containsKey(Fk)) {
         throw new RuntimeException(
             "there is an import for " + Fk + ", which is not a foreign key in the schema");

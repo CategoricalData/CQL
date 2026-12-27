@@ -58,7 +58,7 @@ class InstExpTinkerpopTest {
   /** Loads the graph ann -knows-> bob, then imports it. */
   private static Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> imported()
       throws Exception {
-    CqlMultiDriver d =
+    var d =
         ExpTestHelpers.run(
             server.options()
                 + """
@@ -75,8 +75,8 @@ class InstExpTinkerpopTest {
       String en,
       String att) {
     Set<String> ret = new TreeSet<>();
-    for (Object x : i.algebra().en(en)) {
-      Object o = i.algebra().att(Att.Att(en, att), x).obj();
+    for (var x : i.algebra().en(en)) {
+      var o = i.algebra().att(Att.Att(en, att), x).obj();
       ret.add(String.valueOf(o instanceof Optional<?> p ? p.orElse(null) : o));
     }
     return ret;
@@ -98,12 +98,12 @@ class InstExpTinkerpopTest {
   @Test
   void pointsEachEdgeAtItsVertices() throws Exception {
     var i = imported();
-    Object e = i.algebra().en("Edge").iterator().next();
-    Object out = i.algebra().fk(Fk.Fk("Edge", "out"), e);
-    Object in = i.algebra().fk(Fk.Fk("Edge", "in"), e);
+    var e = i.algebra().en("Edge").iterator().next();
+    var out = i.algebra().fk(Fk.Fk("Edge", "out"), e);
+    var in = i.algebra().fk(Fk.Fk("Edge", "in"), e);
     Map<Object, String> names = new HashMap<>();
-    for (Object p : i.algebra().en("HasVertexProperty")) {
-      Object v = i.algebra().fk(Fk.Fk("HasVertexProperty", "vertex"), p);
+    for (var p : i.algebra().en("HasVertexProperty")) {
+      var v = i.algebra().fk(Fk.Fk("HasVertexProperty", "vertex"), p);
       names.put(v, String.valueOf(i.algebra().att(Att.Att("HasVertexProperty", "value"), p).obj()));
     }
     assertEquals("ann", names.get(out));
@@ -112,14 +112,14 @@ class InstExpTinkerpopTest {
 
   @Test
   void isSkippedAtCompileTime() throws Exception {
-    InstExpTinkerpop e = new InstExpTinkerpop(List.of());
-    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
+    var e = new InstExpTinkerpop(List.of());
+    var env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
   @Test
   void reportsAServerItCannotReach() throws Exception {
-    String msg =
+    var msg =
         ExpTestHelpers.error(
             "options tinkerpop_port = "
                 + TinkerpopTestHelpers.freePort()
@@ -138,14 +138,14 @@ class InstExpTinkerpopTest {
 
   @Test
   void dependsOnNothing() {
-    InstExpTinkerpop e = new InstExpTinkerpop(List.of());
+    var e = new InstExpTinkerpop(List.of());
     assertTrue(e.deps().isEmpty());
     assertTrue(e.direct(new CqlTyping()).isEmpty());
   }
 
   @Test
   void allowsTheTinkerpopOptions() {
-    InstExpTinkerpop e = new InstExpTinkerpop(List.of(new Pair<>("tinkerpop_port", "1")));
+    var e = new InstExpTinkerpop(List.of(new Pair<>("tinkerpop_port", "1")));
     assertEquals(Map.of("tinkerpop_port", "1"), e.options());
     assertTrue(
         e.allowedOptions()
@@ -163,7 +163,7 @@ class InstExpTinkerpopTest {
 
   @Test
   void equalityComparesTheOptions() {
-    InstExpTinkerpop a = new InstExpTinkerpop(List.of());
+    var a = new InstExpTinkerpop(List.of());
     assertEquals(a, a);
     assertEquals(a, new InstExpTinkerpop(List.of()));
     assertEquals(a.hashCode(), new InstExpTinkerpop(List.of()).hashCode());
@@ -174,7 +174,7 @@ class InstExpTinkerpopTest {
 
   @Test
   void mapsOverNothing() {
-    InstExpTinkerpop e = new InstExpTinkerpop(List.of());
+    var e = new InstExpTinkerpop(List.of());
     List<Exp<?>> seen = new ArrayList<>();
     e.map(seen::add);
     assertEquals(List.of(e), seen);
@@ -183,7 +183,7 @@ class InstExpTinkerpopTest {
   @Test
   @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
-    InstExpTinkerpop e = new InstExpTinkerpop(List.of());
+    var e = new InstExpTinkerpop(List.of());
     InstExpVisitor<String, Unit, RuntimeException> v = mock(InstExpVisitor.class);
     when(v.visit(Unit.unit, e)).thenReturn("visited");
     assertSame("visited", e.accept(Unit.unit, v));

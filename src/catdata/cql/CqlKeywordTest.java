@@ -20,7 +20,7 @@ class CqlKeywordTest {
   void reservedWordsAreUnique() {
     Set<String> seen = new HashSet<>();
     Set<String> duplicates = new TreeSet<>();
-    for (String word : ICqlParser.res) {
+    for (var word : ICqlParser.res) {
       if (!seen.add(word)) {
         duplicates.add(word);
       }
@@ -30,13 +30,13 @@ class CqlKeywordTest {
 
   @Test
   void grammarKeywordsAreReserved() throws IOException {
-    String source = Files.readString(Path.of("src/catdata/cql/exp/CombinatorParser.java"));
+    var source = Files.readString(Path.of("src/catdata/cql/exp/CombinatorParser.java"));
     // Ignore disabled grammar rules and punctuation. Declaration names also pass through token(s).
-    String grammar = source.replaceAll("//[^\\r\\n]*|/\\*(?s:.*?)\\*/", "");
-    Matcher calls = Pattern.compile("\\b(?:token|decl)\\s*\\(\\s*\"(\\w+)\"").matcher(grammar);
+    var grammar = source.replaceAll("//[^\\r\\n]*|/\\*(?s:.*?)\\*/", "");
+    var calls = Pattern.compile("\\b(?:token|decl)\\s*\\(\\s*\"(\\w+)\"").matcher(grammar);
     Set<String> reserved = new HashSet<>(List.of(ICqlParser.res));
     reserved.addAll(List.of(ICqlParser.opts));
-    for (Kind kind : Kind.values()) {
+    for (var kind : Kind.values()) {
       reserved.add(kind.toString());
     }
 

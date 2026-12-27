@@ -113,15 +113,15 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   public static JComponent view(
       String k, Semantics s, int maxrows, Exp<?> exp, CqlEnv env, boolean showAtts) {
-    JTabbedPane ret = new JTabbedPane();
+    var ret = new JTabbedPane();
 
-    String l = "Compute time: " + env.performance.get(k) + " s.\n\nSize: " + s.size();
+    var l = "Compute time: " + env.performance.get(k) + " s.\n\nSize: " + s.size();
     if (s.size() < 1024 * 8) {
       new CqlViewer(maxrows, env, showAtts).visit(k, ret, s);
       ret.addTab("Text", new CodeTextPanel("", s.toString()));
     } else {
-      JButton b = new JButton("Show text");
-      ProgressPanel pp = new ProgressPanel(b, b, x -> new CodeTextPanel("", s.toString()));
+      var b = new JButton("Show text");
+      var pp = new ProgressPanel(b, b, x -> new CodeTextPanel("", s.toString()));
       ret.addTab("Text", pp);
       new CqlViewer(maxrows, env, showAtts).visit(k, ret, s);
     }
@@ -132,11 +132,11 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   private <Ty, En, Sym, Fk, Att> JComponent viewCayley(Schema<Ty, En, Sym, Fk, Att> schema) {
 
-    JPanel p = new JPanel();
-    JPanel pan = new JPanel(new GridLayout(1, 3));
-    JButton b = new JButton("Bounded Cayley Graph");
+    var p = new JPanel();
+    var pan = new JPanel(new GridLayout(1, 3));
+    var b = new JButton("Bounded Cayley Graph");
     pan.add(new JLabel("Depth:"));
-    JTextField f = new JTextField();
+    var f = new JTextField();
     pan.add(f);
     pan.add(b);
     p.add(pan);
@@ -145,7 +145,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         pan,
         b,
         x -> {
-          String s = f.getText();
+          var s = f.getText();
           try {
             Integer i = Integer.parseInt(s);
             if (i < 0) {
@@ -162,17 +162,17 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   private <Ty, En, Sym, Fk, Att> JComponent viewCayley2(TypeSide<Ty, Sym> t) {
 
-    JPanel p = new JPanel();
-    JPanel pan = new JPanel(new GridLayout(1, 3));
-    JButton b = new JButton("Bounded Cayley Graph");
+    var p = new JPanel();
+    var pan = new JPanel(new GridLayout(1, 3));
+    var b = new JButton("Bounded Cayley Graph");
     pan.add(new JLabel("Depth:"));
-    JTextField f = new JTextField();
+    var f = new JTextField();
     pan.add(f);
     pan.add(b);
     p.add(pan);
     b.addActionListener(
         x -> {
-          String s = f.getText();
+          var s = f.getText();
           try {
             Integer i = Integer.parseInt(s);
             if (i < 0) {
@@ -192,15 +192,15 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   private <Ty, Sym> JComponent viewCayley2(TypeSide<Ty, Sym> T, int bound) {
 
-    Map<Ty, Set<Term<Ty, Void, Sym, Void, Void, Void, Void>>> m =
+    var m =
         T.makeModel(new THashMap<>(), bound);
 
     Graph<Term<Ty, Void, Sym, Void, Void, Void, Void>, Quad<Integer, Integer, Integer, Sym>> sgv =
         new DirectedSparseMultigraph<>();
     int i = 0;
     boolean triggered = false;
-    for (Set<Term<Ty, Void, Sym, Void, Void, Void, Void>> en : m.values()) {
-      for (Term<Ty, Void, Sym, Void, Void, Void, Void> t : en) {
+    for (var en : m.values()) {
+      for (var t : en) {
         sgv.addVertex(t);
         i++;
         if (i >= maxrows) {
@@ -213,19 +213,19 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       return new JPanel();
     }
 
-    for (Sym f : T.syms.keySet()) {
-      List<Ty> s = T.syms.get(f).first;
-      Ty t = T.syms.get(f).second;
+    for (var f : T.syms.keySet()) {
+      var s = T.syms.get(f).first;
+      var t = T.syms.get(f).second;
       List<Set<Term<Ty, Void, Sym, Void, Void, Void, Void>>> l = new ArrayList<>(s.size());
-      for (Ty ty : s) {
+      for (var ty : s) {
         l.add(m.get(ty));
       }
       List<List<Term<Ty, Void, Sym, Void, Void, Void, Void>>> rs = Util.prod(l);
 
-      Set<Term<Ty, Void, Sym, Void, Void, Void, Void>> os = m.get(t);
-      for (Term<Ty, Void, Sym, Void, Void, Void, Void> o : os) {
+      var os = m.get(t);
+      for (var o : os) {
         int j = 0;
-        for (List<Term<Ty, Void, Sym, Void, Void, Void, Void>> r : rs) {
+        for (var r : rs) {
 
           boolean trig = false;
           if (T.semantics().eq(Collections.emptyMap(), o, Term.Sym(f, r))) {
@@ -234,7 +234,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
             }
             trig = true;
             int pos = 0;
-            for (Term<Ty, Void, Sym, Void, Void, Void, Void> arg : r) {
+            for (var arg : r) {
               sgv.addEdge(new Quad<>(i++, pos++, j, f), arg, o);
             }
             j++;
@@ -274,8 +274,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               }
             });
 
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -296,7 +296,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
     int i = 0;
     boolean triggered = false;
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       sgv2.addVertex(new Triple<>(en, en, new LinkedList<>()));
       i++;
       if (i >= maxrows) {
@@ -311,13 +311,13 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     for (int round = 0; round < bound; round++) {
       List<Triple<En, En, List<Fk>>> add = new LinkedList<>();
 
-      for (Triple<En, En, List<Fk>> current : sgv2.getVertices()) {
-        for (Fk fk : schema.fksFrom(current.second)) {
+      for (var current : sgv2.getVertices()) {
+        for (var fk : schema.fksFrom(current.second)) {
 
           List<Fk> l = new LinkedList<>(current.third);
           l.add(fk);
 
-          for (Triple<En, En, List<Fk>> other : sgv2.getVertices()) {
+          for (var other : sgv2.getVertices()) {
             if (!other.first.equals(current.first) || !other.second.equals(current.second)) {
               continue;
             }
@@ -325,15 +325,15 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           add.add(new Triple<>(current.first, schema.fks.get(fk).second, l));
         }
       }
-      for (Triple<En, En, List<Fk>> x : add) {
+      for (var x : add) {
         sgv2.addVertex(x);
       }
     }
 
     Graph<Triple<En, En, List<Fk>>, Pair<Integer, Fk>> sgv = new DirectedSparseMultigraph<>();
     outer:
-    for (Triple<En, En, List<Fk>> x : sgv2.getVertices()) {
-      for (Triple<En, En, List<Fk>> y : sgv.getVertices()) {
+    for (var x : sgv2.getVertices()) {
+      for (var y : sgv.getVertices()) {
         if (!y.first.equals(x.first) || !y.second.equals(x.second)) {
           continue;
         }
@@ -353,9 +353,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       sgv.addVertex(x);
     }
     int temp = 0;
-    for (Triple<En, En, List<Fk>> x : sgv.getVertices()) {
-      for (Fk fk : schema.fksFrom(x.second)) {
-        for (Triple<En, En, List<Fk>> y : sgv.getVertices()) {
+    for (var x : sgv.getVertices()) {
+      for (var fk : schema.fksFrom(x.second)) {
+        for (var y : sgv.getVertices()) {
           if (!x.first.equals(y.first)) {
             continue;
           }
@@ -414,8 +414,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               }
             });
 
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -435,7 +435,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
     int i = 0;
     boolean triggered = false;
-    for (En en : schema.ens) {
+    for (var en : schema.ens) {
       sgv.addVertex(Chc.inRight(en));
       i++;
       if (i >= maxrows) {
@@ -445,7 +445,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     }
     if (showAtts) {
       i = 0;
-      for (Ty ty : schema.typeSide.tys) {
+      for (var ty : schema.typeSide.tys) {
         sgv.addVertex(Chc.inLeft(ty));
         i++;
         if (i >= maxrows * maxrows) {
@@ -453,7 +453,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           break;
         }
       }
-      for (Att att : schema.atts.keySet()) {
+      for (var att : schema.atts.keySet()) {
         sgv.addEdge(
             Chc.inRight(att),
             Chc.inRight(schema.atts.get(att).first),
@@ -465,7 +465,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         }
       }
     }
-    for (Fk fk : schema.fks.keySet()) {
+    for (var fk : schema.fks.keySet()) {
       sgv.addEdge(
           Chc.inLeft(fk),
           Chc.inRight(schema.fks.get(fk).first),
@@ -499,17 +499,17 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           if (x.left) {
             return x.l.toString();
           }
-          En en = x.r;
+          var en = x.r;
           // if (!showAtts) {
           // return en.toString();
           // }
-          StringBuffer sb = new StringBuffer();
+          var sb = new StringBuffer();
           sb.append("<html><center>");
           sb.append(en.toString());
           sb.append("</center><hr/>");
           // int i = 0;
           int l = 0;
-          for (Att att : Util.alphabetical(schema.attsFrom(en))) {
+          for (var att : Util.alphabetical(schema.attsFrom(en))) {
             if (l != 0) {
               sb.append("<br/>");
             }
@@ -533,8 +533,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               }
             });
 
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -699,42 +699,42 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         new DirectedSparseMultigraph<>();
 
     if (M.src.size() > maxrows) {
-      JLabel ppp = new JLabel("Size too large, set max_rows");
+      var ppp = new JLabel("Size too large, set max_rows");
       return ppp;
     }
 
     int i = 0;
-    for (En1 en1 : M.src.ens) {
+    for (var en1 : M.src.ens) {
       sgv.addVertex(Node.En1(en1));
       sgv.addEdge(Chc.inRight(i++), Node.En1(en1), Node.En2(M.ens.get(en1)));
     }
-    for (En2 en2 : M.dst.ens) {
+    for (var en2 : M.dst.ens) {
       sgv.addVertex(Node.En2(en2));
     }
     // for (Ty ty : M.dst.typeSide.tys) {
     // sgv.addVertex(Node.Ty(ty));
     // }
-    for (Fk1 fk1 : M.src.fks.keySet()) {
-      Pair<En2, List<Fk2>> l = M.fks.get(fk1);
+    for (var fk1 : M.src.fks.keySet()) {
+      var l = M.fks.get(fk1);
       sgv.addEdge(Chc.inLeft(i++), Node.En1(M.src.fks.get(fk1).first), Node.Fk1(fk1));
       sgv.addEdge(Chc.inLeft(i++), Node.Fk1(fk1), Node.En1(M.src.fks.get(fk1).second));
 
       if (l.second.isEmpty()) {
         sgv.addEdge(Chc.inRight(i++), Node.Fk1(fk1), Node.En2(l.first));
       } else {
-        for (Fk2 fk2 : l.second) {
+        for (var fk2 : l.second) {
           sgv.addEdge(Chc.inRight(i++), Node.Fk1(fk1), Node.Fk2(fk2));
         }
       }
     }
     if (showAtts) {
-      for (Att1 att1 : M.src.atts.keySet()) {
-        Triple<String, En2, Term<Ty, En2, Sym, Fk2, Att2, Void, Void>> l = M.atts.get(att1);
+      for (var att1 : M.src.atts.keySet()) {
+        var l = M.atts.get(att1);
         sgv.addEdge(Chc.inLeft(i++), Node.En1(M.src.atts.get(att1).first), Node.Att1(att1));
         // sgv.addEdge(Chc.inLeft(i++), Node.Att1(att1),
         // Node.Ty(M.src.atts.get(att1).second));
 
-        for (Att2 x : l.third.atts()) {
+        for (var x : l.third.atts()) {
           sgv.addEdge(Chc.inRight(i++), Node.Att1(att1), Node.Att2(x));
         }
         // for (Fk2 x : l.third.fks()) {
@@ -749,12 +749,12 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
          */
       }
     }
-    for (Fk2 fk2 : M.dst.fks.keySet()) {
+    for (var fk2 : M.dst.fks.keySet()) {
       sgv.addEdge(Chc.inLeft(i++), Node.En2(M.dst.fks.get(fk2).first), Node.Fk2(fk2));
       sgv.addEdge(Chc.inLeft(i++), Node.Fk2(fk2), Node.En2(M.dst.fks.get(fk2).second));
     }
     if (showAtts) {
-      for (Att2 att2 : M.dst.atts.keySet()) {
+      for (var att2 : M.dst.atts.keySet()) {
         sgv.addEdge(Chc.inLeft(i++), Node.En2(M.dst.atts.get(att2).first), Node.Att2(att2));
         // sgv.addEdge(Chc.inLeft(i++), Node.Att2(att2),
         // Node.Ty(M.dst.atts.get(att2).second));
@@ -782,7 +782,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         .setEdgeStrokeTransformer(
             x -> {
               if (!x.left) {
-                Stroke dashed =
+                var dashed =
                     new BasicStroke(
                         1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, new float[] {4}, 0);
                 return dashed;
@@ -795,8 +795,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);
 
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -809,22 +809,22 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   @SuppressWarnings("rawtypes")
   private static <Ty, En, Sym, Fk, Att, Gen, Sk> JComponent viewDP(
       DP<Ty, En, Sym, Fk, Att, Gen, Sk> dp, Function<Unit, Collage> col, CqlJs /* <Ty, Sym> */ js) {
-    CodeTextPanel input = new CodeTextPanel("Input (either equation-in-ctx or term-in-ctx)", "");
-    CodeTextPanel output = new CodeTextPanel("Output", "");
+    var input = new CodeTextPanel("Input (either equation-in-ctx or term-in-ctx)", "");
+    var output = new CodeTextPanel("Output", "");
 
-    JButton eq = new JButton("Decide Equation-in-ctx");
+    var eq = new JButton("Decide Equation-in-ctx");
     // JButton nf = new JButton("Normalize Term-in-ctx");
-    JButton print = new JButton("Show Info");
-    JPanel buttonPanel = new JPanel(new GridLayout(1, 2));
+    var print = new JButton("Show Info");
+    var buttonPanel = new JPanel(new GridLayout(1, 2));
     buttonPanel.add(eq);
     // buttonPanel.add(nf);
     buttonPanel.add(print);
 
-    Split split = new Split(.5, JSplitPane.VERTICAL_SPLIT); // TODO: cql does not position correctly
+    var split = new Split(.5, JSplitPane.VERTICAL_SPLIT); // TODO: cql does not position correctly
     split.add(input);
     split.add(output);
 
-    JPanel main = new JPanel(new BorderLayout());
+    var main = new JPanel(new BorderLayout());
     main.add(split, BorderLayout.CENTER);
     main.add(buttonPanel, BorderLayout.NORTH);
 
@@ -835,7 +835,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
             if (!input.getText().contains("=")) {
               return;
             }
-            final Triple<List<Pair<String, String>>, RawTerm, RawTerm> y =
+            final var y =
                 CqlParserFactory.getParser().parseEq(input.getText());
 
             @SuppressWarnings("unchecked")
@@ -866,27 +866,27 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     List<En> ens = Util.alphabetical(t.src().schema().ens);
     List<Ty> tys = Util.alphabetical(t.src().schema().typeSide.tys);
 
-    for (En en : ens) {
+    for (var en : ens) {
       List<Object> header = new LinkedList<>();
       header.add("Input");
       header.add("Output");
-      for (Att att : t.dst().schema().attsFrom(en)) {
+      for (var att : t.dst().schema().attsFrom(en)) {
         header.add(att);
       }
       int n = t.src().algebra().size(en);
       if (n == 0) {
         continue;
       }
-      Object[][] data = new Object[n][header.size()];
+      var data = new Object[n][header.size()];
       int i = 0;
-      for (X1 x1 : t.src().algebra().en(en)) {
-        Object[] row = new Object[header.size()];
+      for (var x1 : t.src().algebra().en(en)) {
+        var row = new Object[header.size()];
         row[0] = t.src().algebra().printX(en, x1);
-        X2 x2 = t.repr(en, x1);
+        var x2 = t.repr(en, x1);
         row[1] = t.dst().algebra().printX(en, x2);
         for (int j = 2; j < header.size(); j++) {
           var www = (Att) header.get(j);
-          Term<Ty, Void, Sym, Void, Void, Void, Y1> aa = t.src().algebra().att(www, x1);
+          var aa = t.src().algebra().att(www, x1);
           // Term<Ty, Void, Sym, Void, Void, Void, Y1> a = t.src().algebra().intoY(aa);
           row[j] =
               aa.toString(
@@ -912,7 +912,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         .sks()
         .entrySet(
             (sk, ty) -> z.get(ty).add(sk));
-    for (Ty ty : tys) {
+    for (var ty : tys) {
       List<String> header = new LinkedList<>();
       header.add("Input");
       header.add("Output");
@@ -923,16 +923,16 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       if (n == 0) {
         continue;
       }
-      Object[][] data = new Object[n][2];
+      var data = new Object[n][2];
       int i = 0;
-      for (Sk1 y1 : z.get(ty)) {
-        Object[] row = new Object[2];
+      for (var y1 : z.get(ty)) {
+        var row = new Object[2];
         Term<Ty, En, Sym, Fk, Att, Gen1, Sk1> aa = Term.Sk(y1);
-        Term<Ty, Void, Sym, Void, Void, Void, Y1> a = t.src().algebra().intoY(aa);
+        var a = t.src().algebra().intoY(aa);
         row[0] = a.toString(g -> t.src().algebra().printY(ty, g).toString(), Util.voidFn(), false);
         //	row[0] =  a.toString(); // a.toString(t.src().algebra().p, gen_printer)
-        Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> y0 = t.trans(aa);
-        Term<Ty, Void, Sym, Void, Void, Void, Y2> y00 = t.dst().algebra().intoY(y0);
+        var y0 = t.trans(aa);
+        var y00 = t.dst().algebra().intoY(y0);
         row[1] =
             y00.toString(g -> t.dst().algebra().printY(ty, g).toString(), Util.voidFn(), false);
         // row[1] = y0.toString();
@@ -957,16 +957,16 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
     List<Ty> tys = Util.alphabetical(alg.schema().typeSide.tys);
 
-    for (Ty ty : tys) {
+    for (var ty : tys) {
       if (!m.containsKey(ty)) {
         continue;
       }
       int n = Integer.min(maxrows, m.get(ty).size());
 
-      Object[][] data = new Object[n][1];
+      var data = new Object[n][1];
       int i = 0;
-      for (Y y : Util.alphabetical(m.get(ty))) {
-        Object[] row = new Object[1];
+      for (var y : Util.alphabetical(m.get(ty))) {
+        var row = new Object[1];
         row[0] = alg.printY(ty, y);
         data[i] = row;
         i++;
@@ -999,12 +999,12 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     Map<En, List<X>> all = new LinkedHashMap<>();
     int fresh = 0;
 
-    for (En en : ens) {
+    for (var en : ens) {
       // System.out.println(en + "--");
       int n = Integer.min(limit, alg.size(en));
       List<X> lll = new ArrayList<>(n);
       int p = 0;
-      for (X xx : alg.en(en)) {
+      for (var xx : alg.en(en)) {
         // System.out.println(xx);
         lll.add(xx);
         p++;
@@ -1015,15 +1015,15 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       }
 
       lll.sort((x, y) -> Util.AlphabeticalComparator.compare(x.toString(), y.toString()));
-      for (X xx : lll) {
+      for (var xx : lll) {
         referredTo.put(xx, fresh++);
       }
       all.put(en, lll);
     }
 
     fresh = 0;
-    for (En en : ens) {
-      List<Att> atts0 =
+    for (var en : ens) {
+      var atts0 =
           (alg.schema().attsFrom(en).stream().map((Att x) -> x).collect(Collectors.toList()));
       List<Fk> fks0 =
           Util.alphabetical(
@@ -1036,10 +1036,10 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       header.add(0, " ");
 
       int n = Integer.min(limit, alg.size(en));
-      Object[][] data = new Object[n][];
+      var data = new Object[n][];
       if (n != 0) {
         int i = 0;
-        for (X x : all.get(en)) {
+        for (var x : all.get(en)) {
           if (x == null) {
             Util.anomaly();
           }
@@ -1047,13 +1047,13 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           row.add(x);
           int j = 1;
 
-          for (Att att0 : atts0) {
+          for (var att0 : atts0) {
             try {
-              Term<Ty, Void, Sym, Void, Void, Void, Y> t = alg.att(att0, x);
-              for (Y y : t.sks()) {
+              var t = alg.att(att0, x);
+              for (var y : t.sks()) {
                 // X z = alg.gen(g);
 				referredTo2.putIfAbsent(y, fresh++);
-                Set<Pair<Integer, Integer>> v = nulls.get(en);
+                var v = nulls.get(en);
                 if (v == null) {
                   v = new THashSet<>();
                   nulls.put(en, v);
@@ -1070,8 +1070,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
             j++;
           }
-          for (Fk fk0 : fks0) {
-            X y = alg.fk(fk0, x);
+          for (var fk0 : fks0) {
+            var y = alg.fk(fk0, x);
             if (y == null) {
               Util.anomaly();
             }
@@ -1126,23 +1126,23 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       BiFunction<Ty, Object, Object> g,
       BiFunction<En, Object, Object> h) {
 
-    for (En en : ret.keySet()) {
-      Object[][] arr = ret.get(en).second;
+    for (var en : ret.keySet()) {
+      var arr = ret.get(en).second;
 
-      for (Object[] o : arr) {
+      for (var o : arr) {
         if (o == null) {
           Util.anomaly();
           return;
         }
         int j = 0;
         o[0] = f.apply(en, o[0]);
-        for (Att att : alg.schema().attsFrom(en)) {
-          Ty e = alg.schema().atts.get(att).second;
+        for (var att : alg.schema().attsFrom(en)) {
+          var e = alg.schema().atts.get(att).second;
           o[1 + j] = g.apply(e, o[1 + j]);
           j++;
         }
-        for (Fk fk : alg.schema().fksFrom(en)) {
-          En e = alg.schema().fks.get(fk).second;
+        for (var fk : alg.schema().fksFrom(en)) {
+          var e = alg.schema().fks.get(fk).second;
           // System.out.println("On fk " + fk + " tgt is " + e + " and o " +
           // Arrays.deepToString(o));
           o[1 + j] = h.apply(e, o[1 + j]);
@@ -1169,17 +1169,17 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           algebra,
       int align) {
 
-    JPanel top = new JPanel(new GridBagLayout());
+    var top = new JPanel(new GridBagLayout());
     top.setBorder(BorderFactory.createEmptyBorder());
 
-    JCheckBox simp = new JCheckBox("", false);
+    var simp = new JCheckBox("", false);
     int a = Integer.min(maxrows, algebra.sizeOfBiggest());
-    JSlider sl = new JSlider(0, a, Integer.min(32, a));
+    var sl = new JSlider(0, a, Integer.min(32, a));
 
-    JLabel limit = new JLabel("Row limit:", JLabel.RIGHT);
+    var limit = new JLabel("Row limit:", JLabel.RIGHT);
 
-    JLabel lbl = new JLabel("Provenance:", JLabel.RIGHT);
-    JLabel ids =
+    var lbl = new JLabel("Provenance:", JLabel.RIGHT);
+    var ids =
         new JLabel(
             " "
                 + algebra.size()
@@ -1190,7 +1190,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
                 + " seconds.",
             JLabel.LEFT);
 
-    GridBagConstraints gbc = new GridBagConstraints();
+    var gbc = new GridBagConstraints();
     gbc.weightx = 1;
     gbc.fill = GridBagConstraints.HORIZONTAL;
 
@@ -1206,7 +1206,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     gbc.anchor = GridBagConstraints.WEST;
     top.add(sl, gbc);
 
-    JPanel out = new JPanel(new BorderLayout());
+    var out = new JPanel(new BorderLayout());
     out.setBorder(BorderFactory.createEtchedBorder());
 
     Map<Pair<Boolean, Integer>, JScrollPane> cache = new THashMap<>();
@@ -1231,7 +1231,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     boolean b = simp.isSelected();
     int l = sl.getValue();
     Pair<Boolean, Integer> p = new Pair<>(b, l);
-    JScrollPane jsp = cache.get(p);
+    var jsp = cache.get(p);
     if (jsp == null) {
       jsp = makeList2(algebra, b, l, align);
       cache.put(p, jsp);
@@ -1245,7 +1245,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   public static <X> List<String> toString(Collection<X> list) {
     List<String> l = new ArrayList<>(list.size());
-    for (X x : list) {
+    for (var x : list) {
       l.add(x.toString());
     }
     return l;
@@ -1268,18 +1268,18 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       int align) {
     List<JComponent> list = makeList(algebra, b, l, align);
 
-    JPanel c = new JPanel();
+    var c = new JPanel();
     c.setLayout(new BoxLayout(c, BoxLayout.PAGE_AXIS));
 
-    for (JComponent x : list) {
+    for (var x : list) {
       x.setAlignmentX(Component.LEFT_ALIGNMENT);
       x.setMinimumSize(x.getPreferredSize());
       c.add(x);
     }
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(c);
-    JScrollPane jsp = new JScrollPane(p);
+    var jsp = new JScrollPane(p);
 
     c.setBorder(BorderFactory.createEmptyBorder());
     p.setBorder(BorderFactory.createEmptyBorder());
@@ -1298,8 +1298,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     Map<String, Pair<List<String>, Object[][]>> entables =
         makeEnTables(algebra, simplify, limit, nulls);
 
-    for (String en : entables.keySet()) {
-      Pair<List<String>, Object[][]> x = entables.get(en);
+    for (var en : entables.keySet()) {
+      var x = entables.get(en);
       String str;
       if (x.second.length < algebra.size(en)) {
         str = en + " (" + x.second.length + " of " + algebra.size(en) + ")";
@@ -1307,7 +1307,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         str = en + " (" + x.second.length + ")";
       }
       if (x.second.length > 0) {
-        JComponent p =
+        var p =
             GuiUtil.makeBoldHeaderTable(
                 toString(algebra.schema().attsFrom(en)),
                 BorderFactory.createEmptyBorder(),
@@ -1326,18 +1326,18 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
       Map<String, Object[][]> tytables = makeTyTables(m, algebra);
 
-      for (String ty : tytables.keySet()) {
+      for (var ty : tytables.keySet()) {
         if (!m.containsKey(ty)) {
           continue;
         }
-        Object[][] arr = tytables.get(ty);
+        var arr = tytables.get(ty);
         String str;
         if (arr.length < m.get(ty).size()) {
           str = ty + " (" + arr.length + " of " + m.get(ty).size() + ")";
         } else {
           str = ty + " (" + arr.length + ")";
         }
-        JPanel z =
+        var z =
             GuiUtil.makeTable(BorderFactory.createEmptyBorder(), str, arr, align, header.toArray());
         list.add(z);
       }
@@ -1361,34 +1361,34 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 
   private static <En, Sym, Fk, Att, Gen, Sk, X, Y> JPanel makeHomSet(
       Instance<String, En, Sym, Fk, Att, Gen, Sk, X, Y> T) {
-    JPanel ret = new JPanel(new GridLayout(1, 1));
-    JSplitPane pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+    var ret = new JPanel(new GridLayout(1, 1));
+    var pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
     ret.add(pane);
 
-    JPanel top = new JPanel(new GridLayout(3, 1));
-    JPanel p1 = new JPanel();
-    JPanel p2 = new JPanel();
-    JPanel p3 = new JPanel();
+    var top = new JPanel(new GridLayout(3, 1));
+    var p1 = new JPanel();
+    var p2 = new JPanel();
+    var p3 = new JPanel();
 
-    JTextField dst = new JTextField(32);
+    var dst = new JTextField(32);
     p2.add(new JLabel("Enter a type: "));
     p2.add(dst);
 
-    CodeTextPanel bot = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Result", "");
+    var bot = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Result", "");
 
-    JButton go = new JButton("Saturate");
+    var go = new JButton("Saturate");
     go.addActionListener(
         x -> {
-          String l = dst.getText().trim();
+          var l = dst.getText().trim();
           if (l.isEmpty()) {
             return;
           }
-          String r0 = (dst.getText().trim());
-          String r = r0;
+          var r0 = (dst.getText().trim());
+          var r = r0;
           Runnable runnable =
               () -> {
                 try {
-                  Set<Term<String, En, Sym, Fk, Att, Gen, Sk>> z = T.getModel().get(r);
+                  var z = T.getModel().get(r);
                   if (z == null) {
                     bot.setText("anomaly");
                     Util.anomaly();
@@ -1403,7 +1403,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
                 }
                 // finished = true;
               };
-          Thread t = new Thread(runnable);
+          var t = new Thread(runnable);
           try {
             t.start();
             t.join(10000); // TODO cql
@@ -1430,36 +1430,36 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   private static JPanel makeHomSet(TypeSide<String, Sym> T) {
-    JPanel ret = new JPanel(new GridLayout(1, 1));
-    JSplitPane pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+    var ret = new JPanel(new GridLayout(1, 1));
+    var pane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
     ret.add(pane);
 
-    JPanel top = new JPanel(new GridLayout(3, 1));
-    JPanel p1 = new JPanel();
-    JPanel p2 = new JPanel();
-    JPanel p3 = new JPanel();
+    var top = new JPanel(new GridLayout(3, 1));
+    var p1 = new JPanel();
+    var p2 = new JPanel();
+    var p3 = new JPanel();
 
-    JTextField src = new JTextField(32);
-    JTextField dst = new JTextField(32);
+    var src = new JTextField(32);
+    var dst = new JTextField(32);
     p1.add(new JLabel("Source Types (sep by ,):"));
     p1.add(src);
     p2.add(new JLabel("Target Type:"));
     p2.add(dst);
 
-    CodeTextPanel bot = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Result", "");
+    var bot = new CodeTextPanel(BorderFactory.createEtchedBorder(), "Result", "");
 
-    JButton go = new JButton("Compute hom set");
+    var go = new JButton("Compute hom set");
     go.addActionListener(
         x -> {
-          String b = dst.getText().trim();
+          var b = dst.getText().trim();
           if (b.isEmpty()) {
             return;
           }
-          String[] l = src.getText().split(",");
-          String r = (b);
+          var l = src.getText().split(",");
+          var r = (b);
           List<String> l0 = new LinkedList<>();
-          for (String j : l) {
-            String j2 = j.trim();
+          for (var j : l) {
+            var j2 = j.trim();
             if (!j2.isEmpty()) {
               l0.add((j2));
             }
@@ -1467,7 +1467,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           Runnable runnable =
               () -> {
                 try {
-                  Set<Term<String, Void, Sym, Void, Void, Void, Void>> z = T.hom(l0, r);
+                  var z = T.hom(l0, r);
                   // System.out.println(z);
                   // Collection<Pair<OplCtx<S, V>, OplTerm<C, V>>> z =
                   // kb.hom0(Thread.currentThread(), l0, r);
@@ -1484,7 +1484,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
                 }
                 // finished = true;
               };
-          Thread t = new Thread(runnable);
+          var t = new Thread(runnable);
           try {
             t.start();
             t.join(10000); // TODO cql
@@ -1511,11 +1511,11 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   public <Ty, En, Sym, Fk, Att>  JPanel makeIsFinite(Schema<Ty, En, Sym, Fk, Att> S) {
-	  JButton b = new JButton("Is Finite?");
-      ProgressPanel pp = new ProgressPanel(b, b, x -> {
+	  var b = new JButton("Is Finite?");
+      var pp = new ProgressPanel(b, b, x -> {
     	  int m = 0;
     	  try {
-    		  for (En en2 : S.ens) {
+    		  for (var en2 : S.ens) {
     			  m += S.pathsFrom(en2).size();
     		  }	  
     		  return new CodeTextPanel(BorderFactory.createEmptyBorder(), "", m + " paths.");
@@ -1534,8 +1534,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     if (S.size() < 1024) {
       ret.addTab("Graph", viewSchema(S));
     } else {
-      JButton b = new JButton("Show graph");
-      ProgressPanel pp = new ProgressPanel(b, b, x -> viewSchema(S));
+      var b = new JButton("Show graph");
+      var pp = new ProgressPanel(b, b, x -> viewSchema(S));
       ret.addTab("Graph", pp);
     }
     // ret.add("Graph2", viewSchemaAlt(S));
@@ -1563,7 +1563,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   private <Ty, En, Sym, Fk, Att> Component viewDot2(Schema<Ty, En, Sym, Fk, Att> S) {
-    StringBuffer s =
+    var s =
         new StringBuffer("digraph G { graph[rankdir = LR]; splines=curved; layout=fdp ;");
 
     for (var x : S.ens) // null
@@ -1620,7 +1620,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   private <Ty, En, Sym, Fk, Att> Component viewDot(Schema<Ty, En, Sym, Fk, Att> S) {
-    StringBuffer s =
+    var s =
         new StringBuffer("digraph G { graph[rankdir = LR]; splines=curved; layout=fdp ;");
 
     for (var x : S.ens) // null
@@ -1682,13 +1682,13 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   }
 
   private static <Ty, En, Sym, Fk, Att> Component acyclicPanel(Schema<Ty, En, Sym, Fk, Att> s) {
-    JPanel p = new JPanel();
-    JButton b = new JButton("Acyclic?");
+    var p = new JPanel();
+    var b = new JButton("Acyclic?");
     p.add(b);
     b.addActionListener(
         x -> {
-          String ac = s.acyclic();
-          String acyclic = ac == null ? "true" : ac;
+          var ac = s.acyclic();
+          var acyclic = ac == null ? "true" : ac;
           p.remove(b);
           p.add(new JLabel(acyclic));
           p.revalidate();
@@ -1725,8 +1725,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
                   I.algebra(),
               align));
     } else {
-      JButton b = new JButton("Show tables");
-      ProgressPanel pp =
+      var b = new JButton("Show tables");
+      var pp =
           new ProgressPanel(
               b,
               b,
@@ -1779,7 +1779,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
 	    : JLabel.LEFT;
     List<En> ens = Util.alphabetical(t.src().schema().ens);
 
-    for (En en : ens) {
+    for (var en : ens) {
       boolean isInj = true;
       boolean isSurj = true;
 
@@ -1787,17 +1787,17 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       header.add("Output");
       header.add("Num Inputs");
       header.add("Input(s)");
-      for (Att att : t.dst().schema().attsFrom(en)) {
+      for (var att : t.dst().schema().attsFrom(en)) {
         header.add(att);
       }
       int n = t.preImage(en).entrySet().size();
       if (n == 0) {
         continue;
       }
-      Object[][] data = new Object[n][header.size()];
+      var data = new Object[n][header.size()];
       int i = 0;
-      for (Entry<X2, Set<X1>> x2 : t.preImage(en).entrySet()) {
-        Object[] row = new Object[header.size()];
+      for (var x2 : t.preImage(en).entrySet()) {
+        var row = new Object[header.size()];
         row[0] = t.dst().algebra().printX(en, x2.getKey());
         int count = x2.getValue().size();
 
@@ -1871,15 +1871,15 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q) {
     try {
       try {
-        JPanel p = new JPanel(new GridLayout(1, 1));
-        JPanel k = new JPanel();
-        JButton b = new JButton("Compute");
+        var p = new JPanel(new GridLayout(1, 1));
+        var k = new JPanel();
+        var b = new JButton("Compute");
         p.add(k);
         k.add(b);
         b.addActionListener(
             (ActionEvent e) -> {
-              Map<En2, String> l = q.toSQL2();
-              StringBuffer sb = new StringBuffer();
+              var l = q.toSQL2();
+              var sb = new StringBuffer();
               for (var x : l.entrySet()) {
                 sb.append("INSERT INTO " + x.getKey() + " " + x.getValue() + ";\n\n");
               }
@@ -1903,9 +1903,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   public static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> JComponent makeQueryPanel2(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q) {
     try {
-      JPanel p = new JPanel(new GridLayout(1, 1));
-      JPanel k = new JPanel();
-      JButton b = new JButton("Compute");
+      var p = new JPanel(new GridLayout(1, 1));
+      var k = new JPanel();
+      var b = new JButton("Compute");
       p.add(k);
       k.add(b);
       b.addActionListener(
@@ -1944,10 +1944,10 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
   private static <N, E> JComponent viewGraph(DMG<N, E> g) {
     Graph<N, E> sgv = new DirectedSparseMultigraph<>();
 
-    for (N n : g.nodes) {
+    for (var n : g.nodes) {
       sgv.addVertex(n);
     }
-    for (E e : g.edges.keySet()) {
+    for (var e : g.edges.keySet()) {
       sgv.addEdge(e, g.edges.get(e).first, g.edges.get(e).second);
     }
 
@@ -1970,8 +1970,8 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     vv.getRenderContext().setEdgeLabelTransformer(et);
     vv.getRenderContext().setVertexLabelTransformer(vt);
 
-    GraphZoomScrollPane zzz = new GraphZoomScrollPane(vv);
-    JPanel ret = new JPanel(new GridLayout(1, 1));
+    var zzz = new GraphZoomScrollPane(vv);
+    var ret = new JPanel(new GridLayout(1, 1));
     ret.add(zzz);
     ret.setBorder(BorderFactory.createEtchedBorder());
 
@@ -2007,29 +2007,29 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
 	    ? JLabel.CENTER
 	    : JLabel.LEFT;
-    Object[][] rowData = new Object[t.Bs.size()][3];
-    Object[] colNames = new Object[2];
+    var rowData = new Object[t.Bs.size()][3];
+    var colNames = new Object[2];
     colNames[0] = "Base Type";
     colNames[1] = "Java Class";
     int j = 0;
-    for (Entry<String, Pair<Class<?>, java.util.function.Function<String, Object>>> lt :
+    for (var lt :
         t.Bs.entrySet()) {
       rowData[j][0] = lt.getKey();
       rowData[j][1] = lt.getValue().first.getName();
       j++;
     }
-    JPanel x = GuiUtil.makeTable(BorderFactory.createEmptyBorder(), null, rowData, align, colNames);
+    var x = GuiUtil.makeTable(BorderFactory.createEmptyBorder(), null, rowData, align, colNames);
 
-    JPanel c = new JPanel();
+    var c = new JPanel();
     c.setLayout(new BoxLayout(c, BoxLayout.PAGE_AXIS));
 
     x.setAlignmentX(Component.LEFT_ALIGNMENT);
     x.setMinimumSize(x.getPreferredSize());
     c.add(x);
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(c);
-    JScrollPane jsp = new JScrollPane(p);
+    var jsp = new JScrollPane(p);
 
     c.setBorder(BorderFactory.createEmptyBorder());
     p.setBorder(BorderFactory.createEmptyBorder());
@@ -2137,7 +2137,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     colNames[1] = "Label";
     colNames[2] = "Value";
     int j = 0;
-    for (Entry<e, Pair<L, ApgTerm<L, e>>> lt : G.Es.entrySet()) {
+    for (var lt : G.Es.entrySet()) {
       rowData[j][0] = lt.getKey();
       rowData[j][1] = lt.getValue().first;
       rowData[j][2] = lt.getValue().second;
@@ -2146,18 +2146,18 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     list.add(
         GuiUtil.makeTable(BorderFactory.createEmptyBorder(), "Data", rowData, align, colNames));
 
-    JPanel c = new JPanel();
+    var c = new JPanel();
     c.setLayout(new BoxLayout(c, BoxLayout.PAGE_AXIS));
 
-    for (JComponent x : list) {
+    for (var x : list) {
       x.setAlignmentX(Component.LEFT_ALIGNMENT);
       x.setMinimumSize(x.getPreferredSize());
       c.add(x);
     }
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(c);
-    JScrollPane jsp = new JScrollPane(p);
+    var jsp = new JScrollPane(p);
 
     c.setBorder(BorderFactory.createEmptyBorder());
     p.setBorder(BorderFactory.createEmptyBorder());
@@ -2173,9 +2173,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
 	    ? JLabel.CENTER
 	    : JLabel.LEFT;
-    for (Entry<L, ApgTy<L>> lt : G.Ls.entrySet()) {
-      ApgTy<L> t = lt.getValue();
-      L l = lt.getKey();
+    for (var lt : G.Ls.entrySet()) {
+      var t = lt.getValue();
+      var l = lt.getKey();
       Object[][] rowData;
       Object[] colNames;
 
@@ -2183,20 +2183,20 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         colNames = new Object[t.m.size() + 1];
         colNames[0] = l;
         int i = 1;
-        for (Entry<String, ApgTy<L>> x : t.m.entrySet()) {
+        for (var x : t.m.entrySet()) {
           colNames[i++] = x.getKey() + " : " + x.getValue();
         }
-        Set<e> set = map.get(l);
+        var set = map.get(l);
         if (set == null) {
           set = Collections.emptySet();
         }
         rowData = new Object[set.size()][i];
         int j = 0;
-        for (e elem : set) {
-          ApgTerm<L, e> w = G.Es.get(elem).second;
+        for (var elem : set) {
+          var w = G.Es.get(elem).second;
           rowData[j][0] = elem;
           int u = 1;
-          for (String f : t.m.keySet()) {
+          for (var f : t.m.keySet()) {
             rowData[j][u++] = w.fields.get(f);
           }
           j++;
@@ -2205,11 +2205,11 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         colNames = new Object[2];
         colNames[0] = l;
         colNames[1] = t.toString();
-        Set<e> set = map.get(l);
+        var set = map.get(l);
         rowData = new Object[set.size()][2];
         int j = 0;
-        for (e elem : set) {
-          ApgTerm<L, e> w = G.Es.get(elem).second;
+        for (var elem : set) {
+          var w = G.Es.get(elem).second;
           rowData[j][0] = elem;
           rowData[j][1] = w;
           j++;
@@ -2219,18 +2219,18 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
           GuiUtil.makeTable(BorderFactory.createEmptyBorder(), null, rowData, align, colNames));
     }
 
-    JPanel c = new JPanel();
+    var c = new JPanel();
     c.setLayout(new BoxLayout(c, BoxLayout.PAGE_AXIS));
 
-    for (JComponent x : list) {
+    for (var x : list) {
       x.setAlignmentX(Component.LEFT_ALIGNMENT);
       x.setMinimumSize(x.getPreferredSize());
       c.add(x);
     }
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(c);
-    JScrollPane jsp = new JScrollPane(p);
+    var jsp = new JScrollPane(p);
 
     c.setBorder(BorderFactory.createEmptyBorder());
     p.setBorder(BorderFactory.createEmptyBorder());
@@ -2245,12 +2245,12 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
 	    ? JLabel.CENTER
 	    : JLabel.LEFT;
-    Object[][] rowData = new Object[t.lMap.size()][2];
-    Object[] colNames = new Object[2];
+    var rowData = new Object[t.lMap.size()][2];
+    var colNames = new Object[2];
     colNames[0] = "Input Label";
     colNames[1] = "Output Label";
     int j = 0;
-    for (Entry<l1, l2> lt : t.lMap.entrySet()) {
+    for (var lt : t.lMap.entrySet()) {
       rowData[j][0] = lt.getKey();
       rowData[j][1] = lt.getValue();
       j++;
@@ -2263,7 +2263,7 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     colNames[0] = "Input Element";
     colNames[1] = "Output Element";
     j = 0;
-    for (Entry<e1, e2> lt : t.eMap.entrySet()) {
+    for (var lt : t.eMap.entrySet()) {
       rowData[j][0] = lt.getKey();
       rowData[j][1] = lt.getValue();
       j++;
@@ -2271,18 +2271,18 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     list.add(
         GuiUtil.makeTable(BorderFactory.createEmptyBorder(), "Data", rowData, align, colNames));
 
-    JPanel c = new JPanel();
+    var c = new JPanel();
     c.setLayout(new BoxLayout(c, BoxLayout.PAGE_AXIS));
 
-    for (JComponent x : list) {
+    for (var x : list) {
       x.setAlignmentX(Component.LEFT_ALIGNMENT);
       x.setMinimumSize(x.getPreferredSize());
       c.add(x);
     }
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(c);
-    JScrollPane jsp = new JScrollPane(p);
+    var jsp = new JScrollPane(p);
 
     c.setBorder(BorderFactory.createEmptyBorder());
     p.setBorder(BorderFactory.createEmptyBorder());
@@ -2297,12 +2297,12 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
         (boolean) env.defaults.getOrDefault(CqlOption.center_gui_cells)
 	    ? JLabel.CENTER
 	    : JLabel.LEFT;
-    Object[][] rowData = new Object[Ls.size()][2];
-    Object[] colNames = new Object[2];
+    var rowData = new Object[Ls.size()][2];
+    var colNames = new Object[2];
     colNames[0] = "Label";
     colNames[1] = "Type";
     int j = 0;
-    for (Entry<L, ApgTy<L>> lt : Ls.entrySet()) {
+    for (var lt : Ls.entrySet()) {
       rowData[j][0] = lt.getKey();
       rowData[j][1] = lt.getValue();
       j++;
@@ -2310,18 +2310,18 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
     list.add(
         GuiUtil.makeTable(BorderFactory.createEmptyBorder(), "Schema", rowData, align, colNames));
 
-    JPanel c = new JPanel();
+    var c = new JPanel();
     c.setLayout(new BoxLayout(c, BoxLayout.PAGE_AXIS));
 
-    for (JComponent x : list) {
+    for (var x : list) {
       x.setAlignmentX(Component.LEFT_ALIGNMENT);
       x.setMinimumSize(x.getPreferredSize());
       c.add(x);
     }
 
-    JPanel p = new JPanel(new GridLayout(1, 1));
+    var p = new JPanel(new GridLayout(1, 1));
     p.add(c);
-    JScrollPane jsp = new JScrollPane(p);
+    var jsp = new JScrollPane(p);
 
     c.setBorder(BorderFactory.createEmptyBorder());
     p.setBorder(BorderFactory.createEmptyBorder());

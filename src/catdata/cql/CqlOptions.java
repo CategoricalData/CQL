@@ -51,7 +51,7 @@ public final class CqlOptions {
       return optionNames;
     }
     List<String> optionNames = new LinkedList<>();
-    for (CqlOption x : CqlOption.values()) {
+    for (var x : CqlOption.values()) {
       optionNames.add(x.toString());
     }
     optionNames.sort(Util.AlphabeticalComparator);
@@ -167,7 +167,7 @@ public final class CqlOptions {
     center_gui_cells;
 
     private String getString(Map<String, String> map) {
-      String n = map.get(toString());
+      var n = map.get(toString());
       if (n == null) {
         throw new RuntimeException("No option named " + this + " in options");
       }
@@ -175,7 +175,7 @@ public final class CqlOptions {
     }
 
     public Boolean getBoolean(Map<String, String> map) {
-      String s = getString(map).toLowerCase();
+      var s = getString(map).toLowerCase();
       if (s.equals("true")) {
         return true;
       } else if (s.equals("false")) {
@@ -189,7 +189,7 @@ public final class CqlOptions {
      * (map.containsKey(this.toString())) { return getString(map); } return null; }
      */
     public Character getChar(Map<String, String> map) {
-      String s = getString(map);
+      var s = getString(map);
       if (s.length() != 1) {
         throw new RuntimeException("Expected a character, instead received " + s);
       }
@@ -209,7 +209,7 @@ public final class CqlOptions {
     }
 
     public Integer getNat(Map<String, String> map) {
-      Integer ret = getInteger(map);
+      var ret = getInteger(map);
       if (ret < 0) {
         throw new RuntimeException("Expected non-zero integer for " + this);
       }
@@ -241,8 +241,8 @@ public final class CqlOptions {
 
   private static String printDefault() {
     List<String> l = new LinkedList<>();
-    for (CqlOption option : CqlOption.values()) {
-      Object o = getDefault(option);
+    for (var option : CqlOption.values()) {
+      var o = getDefault(option);
       if (o == null) {
         l.add(option + " has a null default ");
       } else {
@@ -387,9 +387,9 @@ public final class CqlOptions {
    */
   public CqlOptions(Map<String, String> map, CqlOptions defaults) {
     options = new THashMap<>(defaults.options);
-    for (String key : map.keySet()) {
-      CqlOption op = CqlOption.valueOf(key);
-      Object ob = getFromMap(map, op);
+    for (var key : map.keySet()) {
+      var op = CqlOption.valueOf(key);
+      var ob = getFromMap(map, op);
       options.put(op, ob);
     }
   }
@@ -508,7 +508,7 @@ public final class CqlOptions {
   }
 
   public Object getOrDefault(CqlOption op) {
-    Object o = options.get(op);
+    var o = options.get(op);
     if (o == null) {
       return getDefault(op);
     }
@@ -516,7 +516,7 @@ public final class CqlOptions {
   }
 
   public Object get(CqlOption op) {
-    Object o = options.get(op);
+    var o = options.get(op);
     if (o == null) {
       throw new RuntimeException("Missing required option " + op);
     }
@@ -533,7 +533,7 @@ public final class CqlOptions {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    CqlOptions other = (CqlOptions) obj;
+    var other = (CqlOptions) obj;
     return options.equals(other.options);
   }
 

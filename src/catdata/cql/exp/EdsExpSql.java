@@ -76,7 +76,7 @@ public class EdsExpSql extends EdsExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    EdsExpSql other = (EdsExpSql) obj;
+    var other = (EdsExpSql) obj;
     if (S == null) {
       if (other.S != null) return false;
     } else if (!S.equals(other.S)) return false;

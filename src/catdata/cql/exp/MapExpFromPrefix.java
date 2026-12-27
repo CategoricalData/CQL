@@ -63,7 +63,7 @@ public class MapExpFromPrefix extends MapExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    MapExpFromPrefix other = (MapExpFromPrefix) obj;
+    var other = (MapExpFromPrefix) obj;
     return sch.equals(other.sch) && prefix.equals(other.prefix);
   }
 
@@ -77,19 +77,19 @@ public class MapExpFromPrefix extends MapExp {
       Schema<String, String, Sym, Fk, Att> t,
       String prefix) {
     Map<String, String> ens = new THashMap<>(s.size() * 2);
-    for (String en : s.ens) {
+    for (var en : s.ens) {
       ens.put(prefix + en, en);
     }
     Map<Fk, Pair<String, List<Fk>>> fks = Util.mk();
-    for (Fk fk : s.fks.keySet()) {
+    for (var fk : s.fks.keySet()) {
       fks.put(
           Fk.Fk(prefix + s.fks.get(fk).first, fk.str),
           new Pair<>(s.fks.get(fk).first, Collections.singletonList(fk)));
     }
     Map<Att, Triple<String, String, Term<String, String, Sym, Fk, Att, Void, Void>>> atts =
         Util.mk();
-    String v = ("v");
-    for (Att att : s.atts.keySet()) {
+    var v = ("v");
+    for (var att : s.atts.keySet()) {
       atts.put(
           Att.Att((prefix + s.atts.get(att).first), att.str),
           new Triple<>(v, s.atts.get(att).first, Term.Att(att, Term.Var(v))));

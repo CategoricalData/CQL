@@ -12,7 +12,7 @@ class ItTest {
 
   @Test
   void namesRowsInOrderAndNeverRunsOut() {
-    It it = new It();
+    var it = new It();
     assertTrue(it.hasNext());
     assertEquals("id0", it.next().toString());
     assertEquals("id1", it.next().str);
@@ -23,12 +23,12 @@ class ItTest {
   @SuppressWarnings("unlikely-arg-type")
 @Test
   void comparesNamesByTheirText() {
-    It.ID a = new It().next();
-    It.ID b = new It().next();
+    var a = new It().next();
+    var b = new It().next();
     assertEquals(a, b);
     assertEquals(a.hashCode(), b.hashCode());
     assertEquals("id0".hashCode(), a.hashCode());
-    It it = new It();
+    var it = new It();
     it.next();
     assertNotEquals(a, it.next());
     assertTrue(a.equals(a));

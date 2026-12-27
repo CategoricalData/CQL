@@ -42,7 +42,7 @@ class InitialAlgebraTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -80,13 +80,13 @@ class InitialAlgebraTest {
 
     @Test
     void rejectsATypeAlgebraThatEquatesTwoConstants() throws Exception {
-      String msg = error(run(TYPESIDE + REST));
+      var msg = error(run(TYPESIDE + REST));
       assertTrue(msg.contains("Not necessarily conservative over the typeside"), msg);
     }
 
     @Test
     void acceptsItWithTheSlowCheck() throws Exception {
-      CqlMultiDriver d = run(SLOW + TYPESIDE + REST);
+      var d = run(SLOW + TYPESIDE + REST);
       assertEquals("", error(d));
       var alg = instance(d).algebra();
       assertEquals(2, alg.talg().eqsNoDefns().size());
@@ -95,20 +95,20 @@ class InitialAlgebraTest {
 
     @Test
     void reportsItConsistentWithTheSlowCheck() throws Exception {
-      String program =
+      var program =
           TYPESIDE
               + REST.replace("a.n = ff }", "a.n = ff options require_consistency = false }")
               + "command c = assert_consistent I\n";
       assertTrue(error(run(program)).startsWith("Not necessarily consistent: type algebra is"));
-      CqlMultiDriver d = run(SLOW + program);
+      var d = run(SLOW + program);
       assertEquals("", error(d));
       assertEquals("Consistent", d.env.defs.get("c", Kind.PRAGMA).toString());
     }
 
     @Test
     void checksATypesideWithoutEquationsEitherWay() throws Exception {
-      String typeside = "typeside Ty = literal { types Bool constants tt ff : Bool }\n";
-      String msg = error(run(SLOW + typeside + REST));
+      var typeside = "typeside Ty = literal { types Bool constants tt ff : Bool }\n";
+      var msg = error(run(SLOW + typeside + REST));
       assertTrue(msg.contains("Not necessarily conservative over the typeside"), msg);
     }
   }
@@ -130,7 +130,7 @@ class InitialAlgebraTest {
     void printsANullByItsNameAndAnAttributeByItsRow() throws Exception {
       var alg = instance(run(PROGRAM)).algebra();
       assertEquals("s", alg.printY("String", Chc.inLeft("s")));
-      Integer a = alg.gen("a");
+      var a = alg.gen("a");
       assertEquals("a.n", alg.printY("String", Chc.inRight(new Pair<>(a, N))));
       assertFalse(alg.talgToString().isEmpty());
     }
@@ -148,7 +148,7 @@ class InitialAlgebraTest {
 
     @Test
     void refusesACyclicSchemaWithoutEquations() throws Exception {
-      String msg =
+      var msg =
           error(
               run(
                   """
@@ -165,7 +165,7 @@ class InitialAlgebraTest {
     /** The constructor that EgglogProver uses, given the instance's own decision procedure. */
     @Test
     void buildsTheSameRowsFromAGivenDecisionProcedure() throws Exception {
-      Instance<String, String, Sym, Fk, Att, String, String, Integer, Object> i =
+      var i =
           instance(run(PROGRAM));
       Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(i.collage());
       var alg =

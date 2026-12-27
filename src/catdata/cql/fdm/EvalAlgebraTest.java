@@ -63,7 +63,7 @@ class EvalAlgebraTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -112,15 +112,15 @@ class EvalAlgebraTest {
           "eval_use_sql_above = 0 eval_sql_persistent_indices = true"
         })
     void findsTheRowsThatTheEvaluationWithoutSqlFinds(String options) throws Exception {
-      CqlMultiDriver d = run(withOptions(options));
+      var d = run(withOptions(options));
       assertEquals("", error(d));
       var j = instance(d, "J").algebra();
       var k = instance(d, "K").algebra();
-      for (String en : List.of("C", "D", "E")) {
+      for (var en : List.of("C", "D", "E")) {
         assertEquals(j.size(en), k.size(en), en);
       }
       assertEquals(List.of(3, 3, 1), List.of(k.size("C"), k.size("D"), k.size("E")));
-      Att c = Att.Att("C", "c");
+      var c = Att.Att("C", "c");
       List<String> values = new ArrayList<>();
       k.en("C").forEach(x -> values.add(k.att(c, x).toString()));
       values.sort(null);
@@ -130,14 +130,14 @@ class EvalAlgebraTest {
     /** The help says that {@code eval_use_indices} also applies to the SQL path. */
     @Test
     void failsWithoutIndices() throws Exception {
-      String msg = error(run(withOptions("eval_use_sql_above = 0 eval_use_indices = false")));
+      var msg = error(run(withOptions("eval_use_sql_above = 0 eval_use_indices = false")));
       assertTrue(
           msg.contains("because the return value of \"java.util.Map.get(Object)\" is null"), msg);
     }
 
     @Test
     void reportsTheErrorOfTheDatabase() throws Exception {
-      String msg =
+      var msg =
           error(
               run(
                   """
@@ -157,7 +157,7 @@ class EvalAlgebraTest {
      */
     @Test
     void goesThroughSqlOnALabelledNullOnlyWhenAllowed() throws Exception {
-      String program =
+      var program =
           """
           options active_domain = true
           typeside Ty = sql
@@ -168,7 +168,7 @@ class EvalAlgebraTest {
           instance K = eval Q I { options eval_use_sql_above = 0
           """;
       assertEquals("", error(run(program + "}\n")));
-      String msg = error(run(program + "eval_approx_sql_unsafe = true }\n"));
+      var msg = error(run(program + "eval_approx_sql_unsafe = true }\n"));
       assertTrue(msg.contains("FROM clauses can't bind types in SQL.  Given: "), msg);
     }
   }
@@ -207,10 +207,10 @@ class EvalAlgebraTest {
     void printsARowThatPairsARowWithAValue() throws Exception {
       var k = instance(run(PROGRAM), "K").algebra();
       assertEquals(6, k.size("R"));
-      Att r = Att.Att("R", "r");
+      var r = Att.Att("R", "r");
       List<String> values = new ArrayList<>();
       List<String> rows = new ArrayList<>();
-      for (Object x : k.en("R")) {
+      for (var x : k.en("R")) {
         values.add(k.att(r, x).toString());
         rows.add(k.printX("R", x).toString());
       }
@@ -230,7 +230,7 @@ class EvalAlgebraTest {
     /** Over a {@code sigma} result, each of the two entities is printed as a row of its own. */
     @Test
     void printsARowOfTwoEntities() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal { types String }
@@ -244,7 +244,7 @@ class EvalAlgebraTest {
       var k = instance(d, "K").algebra();
       assertEquals(2, k.size("R"));
       List<String> rows = new ArrayList<>();
-      for (Object x : k.en("R")) {
+      for (var x : k.en("R")) {
         rows.add(k.printX("R", x).toString());
       }
       rows.sort(null);
@@ -253,10 +253,10 @@ class EvalAlgebraTest {
 
     @Test
     void delegatesItsTypeAlgebraToTheInstance() throws Exception {
-      CqlMultiDriver d = run(PROGRAM);
+      var d = run(PROGRAM);
       var i = instance(d, "I").algebra();
       var k = instance(d, "K").algebra();
-      Object y = k.talg().sks.keySet().iterator().next();
+      var y = k.talg().sks.keySet().iterator().next();
       assertEquals(i.printY("Color", y), k.printY("Color", y));
       assertEquals(i.talgToString(), k.talgToString());
       assertEquals(i.hasNulls(), k.hasNulls());
@@ -265,7 +265,7 @@ class EvalAlgebraTest {
 
     @Test
     void rejectsAnInstanceOfAnotherSchema() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = sql

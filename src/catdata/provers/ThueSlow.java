@@ -78,15 +78,15 @@ public class ThueSlow<Y, Z> {
 
   private static <X> void orient(Pair<List<X>, List<X>> rule) {
     if (rule.second.size() > rule.first.size()) {
-      List<X> old_first = rule.first;
-      List<X> old_second = rule.second;
+      var old_first = rule.first;
+      var old_second = rule.second;
       rule.setFirst(old_second);
       rule.setSecond(old_first);
     }
   }
 
   private static <X> void orient(List<Pair<List<X>, List<X>>> t) {
-    for (Pair<List<X>, List<X>> rule : t) {
+    for (var rule : t) {
       orient(rule);
     }
   }
@@ -118,7 +118,7 @@ public class ThueSlow<Y, Z> {
 
   private static <X> Pair<List<X>, List<X>> getUnmarked(
       List<Pair<List<X>, List<X>>> marked, List<Pair<List<X>, List<X>>> t) {
-    for (Pair<List<X>, List<X>> rule : t) {
+    for (var rule : t) {
       if (!marked.contains(rule)) {
         return rule;
       }
@@ -128,9 +128,9 @@ public class ThueSlow<Y, Z> {
 
   @SuppressWarnings("unused")
   private <X> void simplify(List<Pair<List<X>, List<X>>> t) {
-    Iterator<Pair<List<X>, List<X>>> it = t.iterator();
+    var it = t.iterator();
     while (it.hasNext()) {
-      Pair<List<X>, List<X>> rule = it.next();
+      var rule = it.next();
       List<Pair<List<X>, List<X>>> t0 = new LinkedList<>(t);
       t0.remove(rule);
       if (!normal_form(rule.first, t0).equals(rule.first)) {
@@ -164,7 +164,7 @@ public class ThueSlow<Y, Z> {
 
   private <X> List<X> normal_form(List<X> e, List<Pair<List<X>, List<X>>> t) {
     List<X> ret = new LinkedList<>(e);
-    for (Pair<List<X>, List<X>> rule : t) {
+    for (var rule : t) {
       if (rule.first.size() == rule.second.size()) {
         continue;
       }
@@ -249,8 +249,8 @@ public class ThueSlow<Y, Z> {
   private static <X> List<List<X>> close1(List<List<X>> List, List<Pair<List<X>, List<X>>> t) {
     Set<List<X>> ret = new THashSet<>(List);
 
-    for (List<X> e : List) {
-      for (Pair<List<X>, List<X>> rule : t) {
+    for (var e : List) {
+      for (var rule : t) {
         if (rule.first.size() != rule.second.size()) {
           continue;
         }
@@ -265,8 +265,8 @@ public class ThueSlow<Y, Z> {
 
   private <X> Collection<Pair<List<X>, List<X>>> cp(List<Pair<List<X>, List<X>>> t) {
     List<Pair<List<X>, List<X>>> ret = new LinkedList<>();
-    for (Pair<List<X>, List<X>> rule1 : t) {
-      for (Pair<List<X>, List<X>> rule2 : t) {
+    for (var rule1 : t) {
+      for (var rule2 : t) {
         if (rule1.first.size() == rule1.second.size()
             && rule2.first.size() == rule2.second.size()) {
           continue;
@@ -287,7 +287,7 @@ public class ThueSlow<Y, Z> {
             todo.add(new Quad<>(rule1.first, rule1.second, rule2.first, rule2.second));
           }
         }
-        for (Quad<List<X>, List<X>, List<X>, List<X>> rule : todo) {
+        for (var rule : todo) {
           addCP1(rule.first, rule.second, rule.third, rule.fourth, t, ret);
           addCP2(rule.first, rule.second, rule.third, rule.fourth, t, ret);
         }
@@ -314,8 +314,8 @@ public class ThueSlow<Y, Z> {
       List<X> rj,
       List<Pair<List<X>, List<X>>> t,
       Collection<Pair<List<X>, List<X>>> ret) {
-    for (Pair<List<X>, List<X>> uv : split(li)) {
-      for (Pair<List<X>, List<X>> vw : split(lj)) {
+    for (var uv : split(li)) {
+      for (var vw : split(lj)) {
         if (!uv.second.equals(vw.first)) {
           continue;
         }
@@ -338,9 +338,9 @@ public class ThueSlow<Y, Z> {
       List<Pair<List<X>, List<X>>> t,
       Collection<Pair<List<X>, List<X>>> ret) {
     List<Integer> uws = middle(li, lj);
-    for (Integer i : uws) {
-      List<X> u = li.subList(0, i);
-      List<X> w = li.subList(i + lj.size(), li.size());
+    for (var i : uws) {
+      var u = li.subList(0, i);
+      var w = li.subList(i + lj.size(), li.size());
 
       List<X> urjw = new LinkedList<>(u);
       urjw.addAll(rj);
@@ -367,8 +367,8 @@ public class ThueSlow<Y, Z> {
         rules.stream()
             .map(
                 x -> {
-                  String s1 = Util.sep(x.first, ".");
-                  String s2 = Util.sep(x.second, ".");
+                  var s1 = Util.sep(x.first, ".");
+                  var s2 = Util.sep(x.second, ".");
                   if (x.first.size() == x.second.size()) {
                     return "  " + s1 + " = " + s2;
                   }

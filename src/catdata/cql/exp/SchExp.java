@@ -112,7 +112,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
   @Override
   public Exp<Schema<String, String, Sym, Fk, Att>> Var(String v) {
-    Exp<Schema<String, String, Sym, Fk, Att>> ret = new SchExpVar(v);
+    var ret = new SchExpVar(v);
     return ret;
   }
 
@@ -152,7 +152,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
         throw new RuntimeException(
             "Variable " + var + " is bound to something that is not a schema, namely\n\n" + x);
       }
-      SchExp texp = (SchExp) x;
+      var texp = (SchExp) x;
       return texp.resolve(G, prog);
     }
 
@@ -190,7 +190,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      SchExpVar other = (SchExpVar) obj;
+      var other = (SchExpVar) obj;
       return var.equals(other.var);
     }
 
@@ -201,7 +201,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
 
     @Override
     public TyExp type(CqlTyping G) {
-      TyExp e = G.defs.schs.get(var);
+      var e = G.defs.schs.get(var);
       if (e == null) {
         throw new RuntimeException("Not a schema: " + var);
       }
@@ -254,7 +254,7 @@ public abstract class SchExp extends Exp<Schema<String, String, Sym, Fk, Att>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      SchExpLit other = (SchExpLit) obj;
+      var other = (SchExpLit) obj;
       return schema.equals(other.schema);
     }
 

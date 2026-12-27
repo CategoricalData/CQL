@@ -61,18 +61,18 @@ class MapExpPseudoTest {
 
     @Test
     void rejectsAColimitThatIsNotAPseudoQuotient() throws Exception {
-      String msg = ExpTestHelpers.error(PROGRAM + "mapping N = getPseudo Q\n");
+      var msg = ExpTestHelpers.error(PROGRAM + "mapping N = getPseudo Q\n");
       assertTrue(msg.contains("Not a pseudo colimit: "), msg);
     }
 
     /** The target in the typing evaluates to the colimit itself, not to the target of M. */
     @Test
     void typesTheTargetAsASchemaThatIsNotTheTarget() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
-      Pair<SchExp, SchExp> type = exp.type(ExpTestHelpers.typing(PROGRAM));
+      var env = ExpTestHelpers.run(PROGRAM).env;
+      var type = exp.type(ExpTestHelpers.typing(PROGRAM));
       assertEquals(new SchExpColim(new ColimSchExpVar("C")), type.first);
       assertEquals(sch, type.second);
-      Schema<String, String, Sym, Fk, Att> target = sch.eval(env, false);
+      var target = sch.eval(env, false);
       Mapping<String, String, Sym, Fk, Att, String, Fk, Att> m =
           ExpTestHelpers.value(ExpTestHelpers.run(PROGRAM), "M", Kind.MAPPING);
       assertEquals(Set.of("S_A", "T_B"), target.ens);
@@ -109,7 +109,7 @@ class MapExpPseudoTest {
       assertEquals(exp, new MapExpPseudo(new ColimSchExpVar("C")));
       assertEquals(exp.hashCode(), new MapExpPseudo(new ColimSchExpVar("C")).hashCode());
       assertNotEquals(exp, new MapExpPseudo(new ColimSchExpVar("D")));
-      MapExpPseudo none = new MapExpPseudo(null);
+      var none = new MapExpPseudo(null);
       assertEquals(none, new MapExpPseudo(null));
       assertEquals(none.hashCode(), new MapExpPseudo(null).hashCode());
       assertNotEquals(none, exp);
@@ -135,7 +135,7 @@ class MapExpPseudoTest {
       when(w.visit(Unit.unit, sch)).thenReturn("schema");
       assertEquals("schema", sch.accept(Unit.unit, w));
       SchExpCoVisitor<Unit, Unit, RuntimeException> cv = mock(SchExpCoVisitor.class);
-      SchExpColim colim = new SchExpColim(new ColimSchExpVar("C"));
+      var colim = new SchExpColim(new ColimSchExpVar("C"));
       when(cv.visitSchExpColim(Unit.unit, Unit.unit)).thenReturn(colim);
       assertEquals(colim, sch.coaccept(Unit.unit, cv, Unit.unit));
     }

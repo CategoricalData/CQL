@@ -41,7 +41,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
   }
 
   public static <Ty> String toCoq(Map<String, Ty> m) {
-    String ret = "";
+    var ret = "";
     for (var x : m.entrySet()) {
       ret += "(" + (coq(x.getKey()) + " : " + coq(x.getValue().toString())) + ")";
     }
@@ -50,14 +50,14 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
   }
 
   public static <Ty> String toCoq(String s, Ty m) {
-    String ret = "";
+    var ret = "";
     ret += "(" + (coq(s) + " : " + coq(m.toString())) + ")";
     if (!ret.isEmpty()) ret = "forall " + ret + ", ";
     return ret;
   }
 
   public String toCoq() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
 
     for (var x : src.typeSide.tys) {
       sb.append("Parameter " + coq(x.toString()) + " : Type.\n");
@@ -77,7 +77,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
               + ".\n");
     }
     int i = 0;
-    StringBuffer sb2 = new StringBuffer();
+    var sb2 = new StringBuffer();
     Set<String> sb3 = new HashSet<>();
 
     Function<Att2, En2> fk1 = (k) -> dst.atts.get(k).first;
@@ -231,7 +231,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
         };
 
     Set<Chc<En1, En2>> ens2 = Chc.or(src.ens, dst.ens);
-    Map<Chc<Att1, Att2>, Pair<Chc<En1, En2>, Ty>> atts2 =
+    var atts2 =
         or(src.atts, dst.atts); 
     Map<Chc<Chc<Fk1, Fk2>, En1>, Pair<Chc<En1, En2>, Chc<En1, En2>>> fks2 = or2(src.fks, dst.fks);
     Set<
@@ -240,10 +240,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void>,
                 Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void>>>
         eqs2 = new THashSet<>();
-    for (Triple<
-            Pair<String, En1>,
-            Term<Ty, En1, Sym, Fk1, Att1, Void, Void>,
-            Term<Ty, En1, Sym, Fk1, Att1, Void, Void>>
+    for (var
         eq : src.eqs) {
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> t1 =
           eq.second
@@ -257,10 +254,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
               .mapAtt(Chc::inLeft);
       eqs2.add(new Triple<>(new Pair<>(eq.first.first, Chc.inLeft(eq.first.second)), t1, t2));
     }
-    for (Triple<
-            Pair<String, En2>,
-            Term<Ty, En2, Sym, Fk2, Att2, Void, Void>,
-            Term<Ty, En2, Sym, Fk2, Att2, Void, Void>>
+    for (var
         eq : dst.eqs) {
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> t1 =
           eq.second
@@ -275,10 +269,10 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
       eqs2.add(new Triple<>(new Pair<>(eq.first.first, Chc.inRight(eq.first.second)), t1, t2));
     }
-    String xxx = ("x");
-    for (Fk1 a : src.fks.keySet()) {
-      En1 v = src.fks.get(a).first;
-      En1 w = src.fks.get(a).second;
+    var xxx = ("x");
+    for (var a : src.fks.keySet()) {
+      var v = src.fks.get(a).first;
+      var w = src.fks.get(a).second;
       // a.m_w = m_v.F(a)
 
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> lhs =
@@ -290,10 +284,10 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
       eqs2.add(new Triple<>(new Pair<>(xxx, Chc.inLeft(v)), lhs, rhs));
     }
-    for (Att1 a : src.atts.keySet()) {
-      En1 v = src.atts.get(a).first;
+    for (var a : src.atts.keySet()) {
+      var v = src.atts.get(a).first;
       // a = m_v.F(a)
-      String x = atts.get(a).first;
+      var x = atts.get(a).first;
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> lhs =
           Term.Att(Chc.inLeft(a), Term.Var(x));
 
@@ -302,7 +296,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> term =
           l.mapFk(f).mapAtt(Chc::inRight);
 
-      Term<Ty, Chc<En1, En2>, Sym, Chc<Chc<Fk1, Fk2>, En1>, Chc<Att1, Att2>, Void, Void> rhs =
+      var rhs =
           term.subst(Collections.singletonMap(x, Term.Fk(Chc.inRight(v), Term.Var(x))));
 
       eqs2.add(new Triple<>(new Pair<>(x, Chc.inLeft(v)), lhs, rhs));
@@ -315,10 +309,10 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
   private Map<Chc<Att1, Att2>, Pair<Chc<En1, En2>, Ty>> or(
       Map<Att1, Pair<En1, Ty>> xs, Map<Att2, Pair<En2, Ty>> ys) {
     Map<Chc<Att1, Att2>, Pair<Chc<En1, En2>, Ty>> ret = new THashMap<>(xs.size() + ys.size());
-    for (Att1 att : xs.keySet()) {
+    for (var att : xs.keySet()) {
       ret.put(Chc.inLeft(att), new Pair<>(Chc.inLeft(xs.get(att).first), xs.get(att).second));
     }
-    for (Att2 att : ys.keySet()) {
+    for (var att : ys.keySet()) {
       ret.put(Chc.inRight(att), new Pair<>(Chc.inRight(ys.get(att).first), ys.get(att).second));
     }
     return ret;
@@ -329,17 +323,17 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       Map<Att1, Pair<En1, En1>> xs, Map<Att2, Pair<En2, En2>> ys) {
     Map<Chc<Chc<Att1, Att2>, En1>, Pair<Chc<En1, En2>, Chc<En1, En2>>> ret =
         new THashMap<>(xs.size() + ys.size() + src.ens.size());
-    for (Att1 att : xs.keySet()) {
+    for (var att : xs.keySet()) {
       ret.put(
           Chc.inLeft(Chc.inLeft(att)),
           new Pair<>(Chc.inLeft(xs.get(att).first), Chc.inLeft(xs.get(att).second)));
     }
-    for (Att2 att : ys.keySet()) {
+    for (var att : ys.keySet()) {
       ret.put(
           Chc.inLeft(Chc.inRight(att)),
           new Pair<>(Chc.inRight(ys.get(att).first), Chc.inRight(ys.get(att).second)));
     }
-    for (En1 en1 : src.ens) {
+    for (var en1 : src.ens) {
       ret.put(Chc.inRight(en1), new Pair<>(Chc.inLeft(en1), Chc.inRight(ens.get(en1))));
     }
     return ret;
@@ -358,23 +352,23 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       throw new RuntimeException("Anomaly, please report.\n\n" + m1.dst + "\n\n" + m2.src);
     }
     Map<En1, En3> ens0 = new THashMap<>(m1.ens.size());
-    for (En1 en1 : m1.ens.keySet()) {
+    for (var en1 : m1.ens.keySet()) {
       ens0.put(en1, m2.ens.get(m1.ens.get(en1)));
     }
     Map<Fk1, Pair<En3, List<Fk3>>> fks0 = new THashMap<>(m1.fks.size());
-    for (Fk1 fk1 : m1.fks.keySet()) {
-      En3 en3 = m2.ens.get(m1.fks.get(fk1).first);
+    for (var fk1 : m1.fks.keySet()) {
+      var en3 = m2.ens.get(m1.fks.get(fk1).first);
       List<Fk3> l = new LinkedList<>();
-      for (Fk2 fk2 : m1.fks.get(fk1).second) {
+      for (var fk2 : m1.fks.get(fk1).second) {
         l.addAll(m2.fks.get(fk2).second);
       }
       fks0.put(fk1, new Pair<>(en3, l));
     }
     Map<Att1, Triple<String, En3, Term<Ty, En3, Sym, Fk3, Att3, Void, Void>>> atts0 =
         new THashMap<>(m1.atts.size());
-    for (Att1 att1 : m1.atts.keySet()) {
-      En3 en3 = m2.ens.get(m1.atts.get(att1).second);
-      String v = m1.atts.get(att1).first;
+    for (var att1 : m1.atts.keySet()) {
+      var en3 = m2.ens.get(m1.atts.get(att1).second);
+      var v = m1.atts.get(att1).first;
       Term<Ty, En3, Sym, Fk3, Att3, Void, Void> t = subst(m1.atts.get(att1).third, m2);
       atts0.put(att1, new Triple<>(v, en3, t));
     }
@@ -396,14 +390,14 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       return Term.Obj(t.obj(), t.ty());
     } else if (t.sym() != null) {
       List<Term<Ty, En3, Sym, Fk3, Att3, Void, Void>> l = new ArrayList<>(t.args.size());
-      for (Term<Ty, En2, Sym, Fk2, Att2, Void, Void> x : t.args) {
+      for (var x : t.args) {
         l.add(subst(x, m2));
       }
       return Term.Sym(t.sym(), l);
     } else if (t.fk() != null) {
       return Term.Fks(m2.fks.get(t.fk()).second, subst(t.arg, m2));
     } else if (t.att() != null) {
-      Triple<String, En3, Term<Ty, En3, Sym, Fk3, Att3, Void, Void>> x = m2.atts.get(t.att());
+      var x = m2.atts.get(t.att());
       return x.third.subst(Collections.singletonMap(x.first, subst(t.arg, m2)));
     }
     return Util.anomaly();
@@ -440,14 +434,14 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
               translate(
                   Map<String, Chc<Ty, En1>> ctx, Term<Ty, En1, Sym, Fk1, Att1, Void, Void> term) {
             Map<String, Chc<Ty, En2>> map = new THashMap<>(ctx.size());
-            for (String var : ctx.keySet()) {
+            for (var var : ctx.keySet()) {
               if (ctx.get(var).left) {
                 map.put(var, Chc.inLeft(ctx.get(var).l));
               } else {
                 map.put(var, Chc.inRight(ens.get(ctx.get(var).r)));
               }
             }
-            Map<String, Chc<Ty, En2>> ret = map;
+            var ret = map;
             return new Pair<>(ret, trans(term));
           }
         };
@@ -456,8 +450,8 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public Map<String, Chc<Ty, En2>> trans(Map<String, Chc<Ty, En1>> ctx) {
     Map<String, Chc<Ty, En2>> ret = new THashMap<>(ctx.size());
-    for (String v : ctx.keySet()) {
-      Chc<Ty, En1> c = ctx.get(v);
+    for (var v : ctx.keySet()) {
+      var c = ctx.get(v);
       if (c.left) {
         ret.put(v, Chc.inLeft(c.l));
       } else {
@@ -469,7 +463,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public List<Fk2> trans(List<Fk1> fks1) {
     List<Fk2> ret = new LinkedList<>();
-    for (Fk1 fk1 : fks1) {
+    for (var fk1 : fks1) {
       ret.addAll(fks.get(fk1).second);
     }
     return ret;
@@ -487,7 +481,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       return Term.Sk(term.sk());
     } else if (term.fk() != null) {
       Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk> ret = trans(term.arg);
-      for (Fk2 fk : fks.get(term.fk()).second) {
+      for (var fk : fks.get(term.fk()).second) {
         ret = Term.Fk(fk, ret);
       }
       return ret;
@@ -497,7 +491,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       return conv.subst(Collections.singletonMap(atts.get(term.att()).first, ret));
     } else if (term.sym() != null) {
       List<Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>> l = new ArrayList<>(term.args.size());
-      for (Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> x : term.args) {
+      for (var x : term.args) {
         l.add(trans(x));
       }
       return Term.Sym(term.sym(), l);
@@ -522,12 +516,12 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       Schema<Ty, En, Sym, Fk, Att> s, Optional<Schema<Ty, En, Sym, Fk, Att>> t) {
     Map<En, En> ens = Util.id(s.ens);
     Map<Fk, Pair<En, List<Fk>>> fks = Util.mk();
-    for (Fk fk : s.fks.keySet()) {
+    for (var fk : s.fks.keySet()) {
       fks.put(fk, new Pair<>(s.fks.get(fk).first, Collections.singletonList(fk)));
     }
     Map<Att, Triple<String, En, Term<Ty, En, Sym, Fk, Att, Void, Void>>> atts = Util.mk();
-    String v = ("v");
-    for (Att att : s.atts.keySet()) {
+    var v = ("v");
+    for (var att : s.atts.keySet()) {
       atts.put(att, new Triple<>(v, s.atts.get(att).first, Term.Att(att, Term.Var(v))));
     }
     if (t.isEmpty()) {
@@ -555,8 +549,8 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public void validate(boolean doNotCheckEquations) {
     // for each (k,v) in ens/atts/fks, k must be in src and dst must be in target
-    for (En1 en1 : src.ens) {
-      En2 en2 = ens.get(en1);
+    for (var en1 : src.ens) {
+      var en2 = ens.get(en1);
       if (en2 == null) {
         throw new RuntimeException("source entity " + en1 + " has no mapping");
       }
@@ -565,22 +559,22 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
             "source entity " + en1 + " maps to " + en2 + ", which is not in target");
       }
     }
-    for (Att1 att1 : src.atts.keySet()) {
-      Triple<String, En2, Term<Ty, En2, Sym, Fk2, Att2, Void, Void>> att2 = atts.get(att1);
+    for (var att1 : src.atts.keySet()) {
+      var att2 = atts.get(att1);
       if (att2 == null) {
         throw new RuntimeException("source attribute " + att1 + " has no mapping");
       }
-      String v = att2.first;
-      En2 proposed_en = att2.second;
+      var v = att2.first;
+      var proposed_en = att2.second;
       if (proposed_en == null) {
         throw new RuntimeException(
             "in mapping for attribute " + att1 + ", not given a sort for " + v);
       }
       Term<Ty, En2, Sym, Fk2, Att2, ?, ?> term = att2.third;
 
-      En1 en1 = src.atts.get(att1).first;
-      Ty ty1 = src.atts.get(att1).second;
-      En2 en2 = ens.get(en1);
+      var en1 = src.atts.get(att1).first;
+      var ty1 = src.atts.get(att1).second;
+      var en2 = ens.get(en1);
       if (!proposed_en.equals(en2)) {
         throw new RuntimeException(
             "in mapping for attribute "
@@ -592,7 +586,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + " but it is expected to be "
                 + en2);
       }
-      Chc<Ty, En2> ty2 = dst.type(new Pair<>(v, en2), term);
+      var ty2 = dst.type(new Pair<>(v, en2), term);
       if (!ty2.equals(Chc.inLeft(ty1))) {
         throw new RuntimeException(
             "source attribute "
@@ -606,10 +600,10 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + " as expected");
       }
     }
-    String v = ("v");
+    var v = ("v");
 
-    for (Fk1 fk1 : src.fks.keySet()) {
-      Pair<En2, List<Fk2>> p = fks.get(fk1);
+    for (var fk1 : src.fks.keySet()) {
+      var p = fks.get(fk1);
       if (p == null) {
         throw new RuntimeException(
             "source foreign key "
@@ -620,10 +614,10 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + src.fks.get(fk1).second
                 + " has no mapping");
       }
-      En1 en1_s = src.fks.get(fk1).first;
-      En1 en1_t = src.fks.get(fk1).second;
-      En2 en2_s = ens.get(en1_s);
-      En2 en2_t = ens.get(en1_t);
+      var en1_s = src.fks.get(fk1).first;
+      var en1_t = src.fks.get(fk1).second;
+      var en2_s = ens.get(en1_s);
+      var en2_t = ens.get(en1_t);
       if (!p.first.equals(en2_s)) {
         throw new RuntimeException(
             "proposed source of foreign key mapping for "
@@ -635,7 +629,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + " as expected");
       }
       Term<Ty, En2, Sym, Fk2, Att2, ?, ?> fk2 = Term.Fks(p.second, Term.Var(v));
-      Chc<Ty, En2> en2_t_actual = dst.type(new Pair<>(v, en2_s), fk2);
+      var en2_t_actual = dst.type(new Pair<>(v, en2_s), fk2);
       if (!en2_t_actual.equals(Chc.inRight(en2_t))) {
         // System.out.println(this);
         throw new RuntimeException(
@@ -650,19 +644,19 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + " as expected");
       }
     }
-    for (En1 en1 : ens.keySet()) {
+    for (var en1 : ens.keySet()) {
       if (!src.ens.contains(en1)) {
         throw new RuntimeException(
             "there is a mapping for " + en1 + " which is not a source entity");
       }
     }
-    for (Att1 att1 : atts.keySet()) {
+    for (var att1 : atts.keySet()) {
       if (!src.atts.containsKey(att1)) {
         throw new RuntimeException(
             "there is a mapping for " + att1 + " which is not a source attribute");
       }
     }
-    for (Fk1 fk1 : fks.keySet()) {
+    for (var fk1 : fks.keySet()) {
       if (!src.fks.containsKey(fk1)) {
         throw new RuntimeException(
             "there is a mapping for " + fk1 + " which is not a source foreign key");
@@ -670,10 +664,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     }
 
     if (!doNotCheckEquations) {
-      for (Triple<
-              Pair<String, En1>,
-              Term<Ty, En1, Sym, Fk1, Att1, Void, Void>,
-              Term<Ty, En1, Sym, Fk1, Att1, Void, Void>>
+      for (var
           eq : src.eqs) {
         Term<Ty, En2, Sym, Fk2, Att2, Void, Void> lhs = trans(eq.second), rhs = trans(eq.third);
         boolean ok =
@@ -742,12 +733,12 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     }
 
     toString = "";
-    for (En1 en : src.ens) {
+    for (var en : src.ens) {
       toString += "\n\nentity";
       toString += "\n\t" + en + " -> " + ens.get(en);
 
       List<String> fks0 = new LinkedList<>();
-      for (Fk1 fk : src.fksFrom(en)) {
+      for (var fk : src.fksFrom(en)) {
         fks0.add(
             fk
                 + " -> "
@@ -756,7 +747,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                     : Util.sep(fks.get(fk).second, ".")));
       }
       List<String> atts0 = new LinkedList<>();
-      for (Att1 att : src.attsFrom(en)) {
+      for (var att : src.attsFrom(en)) {
         atts0.add(
             att
                 + " -> lambda "

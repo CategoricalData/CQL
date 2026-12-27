@@ -63,13 +63,13 @@ public abstract class Exp<X> {
   }
 
   public CqlSyntax getSyntax() {
-    String name = this.getClass().getSimpleName();
+    var name = this.getClass().getSimpleName();
     return CqlSyntax.valueOf(name);
   }
 
   public String getKeyword() {
-    CqlSyntax x = getSyntax(); // completeness check
-    String t = toString();
+    var x = getSyntax(); // completeness check
+    var t = toString();
     if (t.startsWith("[")) {
       return kind() + "_compose";
     } else if (t.contains("Var")) {
@@ -86,7 +86,7 @@ public abstract class Exp<X> {
       return t.substring(0, t.indexOf(" "));
     }
 
-    String z = x.toString().substring(x.toString().indexOf("Exp") + 3, x.toString().length());
+    var z = x.toString().substring(x.toString().indexOf("Exp") + 3, x.toString().length());
     if (z.contains("Var")) {
       return kind() + "_var";
     }
@@ -101,7 +101,7 @@ public abstract class Exp<X> {
 
   public synchronized Chc<String, Object> type0(CqlTyping G, Map<String, ?> errs) {
     Set<String> set = new TreeSet<>();
-    for (Pair<String, Kind> x : deps()) {
+    for (var x : deps()) {
       if (errs.containsKey(x.first)) {
         set.add(x.first);
       }
@@ -110,7 +110,7 @@ public abstract class Exp<X> {
       return Chc.inLeftNC("Depends on " + Util.sep(Util.alphabetical(set), ", "));
     }
     try {
-      Object t = type(G);
+      var t = type(G);
       return Chc.inRightNC(t);
     } catch (Throwable thr) {
       // thr.printStackTrace();
@@ -125,7 +125,7 @@ public abstract class Exp<X> {
   public final synchronized Optional<Chc<String, X>> eval_static(
       CqlEnv env, Map<String, Optional<String>> exns) {
     Set<String> set = new TreeSet<>();
-    for (Pair<String, Kind> x : deps()) {
+    for (var x : deps()) {
       if (exns.containsKey(x.first)) {
         set.add(x.first);
       }
@@ -138,7 +138,7 @@ public abstract class Exp<X> {
       return Optional.empty();
     }
     try {
-      X x = eval(env, true);
+      var x = eval(env, true);
       Util.assertNotNull(x);
       return Optional.of(Chc.inRightNC(x));
     } catch (IgnoreException ex) {
@@ -147,7 +147,7 @@ public abstract class Exp<X> {
       if (thr.getMessage() == null) {
         thr.printStackTrace();
       }
-      String s =
+      var s =
           thr.getMessage() == null ? "Anomaly: please report.  (Null pointer)" : thr.getMessage();
       // thr.printStackTrace();
       return Optional.of(Chc.inLeftNC(s));
@@ -276,7 +276,7 @@ public abstract class Exp<X> {
       return eval0(env, isCompileTime);
     }
     synchronized (env.cache) {
-      X x = (X) env.cache.get(this);
+      var x = (X) env.cache.get(this);
       if (x != null) {
         return x;
       }
@@ -287,7 +287,7 @@ public abstract class Exp<X> {
       Util.assertNotNull(x);
 
       synchronized (env.cache) {
-        X y = (X) env.cache.get(this);
+        var y = (X) env.cache.get(this);
         if (y != null) {
           return y;
         }
@@ -298,8 +298,8 @@ public abstract class Exp<X> {
   }
 
   public String printNicely(CqlTyping g) {
-    StringBuffer sb = new StringBuffer();
-    Object u = type(g);
+    var sb = new StringBuffer();
+    var u = type(g);
     sb.append(g.toString());
     sb.append("----------------------------------\n");
     sb.append(kind() + " ");

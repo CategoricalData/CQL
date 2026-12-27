@@ -36,7 +36,7 @@ public class Program<X> implements Prog {
 
   public synchronized Map<X, String> invert() {
     Map<X, String> inv = new THashMap<>(exps.size());
-    for (String x : exps.keySet()) {
+    for (var x : exps.keySet()) {
       inv.put(exps.get(x), x);
     }
     return inv;
@@ -92,8 +92,8 @@ public class Program<X> implements Prog {
 
   @Override
   public String toString() {
-    String ret = "";
-    for (String s : order) {
+    var ret = "";
+    for (var s : order) {
       ret += s + " = " + exps.get(s) + "\n\n";
     }
     return ret;
@@ -126,12 +126,12 @@ public class Program<X> implements Prog {
       List<?> imports) {
     this.text = text;
     List<Quad<String, Integer, X, Integer>> seen = new LinkedList<>();
-    for (Quad<String, Integer, X, Integer> decl : decls) {
+    for (var decl : decls) {
       if (decl.second == null || decl.third == null) {
         Util.anomaly();
       }
       checkDup(seen, decl);
-      X x = decl.third;
+      var x = decl.third;
       exps.put(decl.first, x);
       lines.put(decl.first, new Pair<>(decl.second, decl.fourth));
       order.add(decl.first);
@@ -154,7 +154,7 @@ public class Program<X> implements Prog {
 
     List<ImportSpec> specs = new LinkedList<>();
     if (imports != null) {
-      for (Object value : imports) {
+      for (var value : imports) {
         if (value instanceof String) {
           specs.add(new ImportSpec((String) value, order.size()));
         } else if (value instanceof ImportSpec) {
@@ -164,7 +164,7 @@ public class Program<X> implements Prog {
         }
       }
     }
-    for (ImportSpec x : specs) {
+    for (var x : specs) {
       if (!new File(x.file).exists()) {
         throw new ParserException(
             new FileNotFoundException(x.file),
@@ -173,7 +173,7 @@ public class Program<X> implements Prog {
             new Location(1, 1));
       }
     }
-    for (ImportSpec x : specs) {
+    for (var x : specs) {
       this.imports.add(x.file);
     }
     this.importSpecs.addAll(specs);
@@ -196,7 +196,7 @@ public class Program<X> implements Prog {
   @SuppressWarnings("deprecation")
   private void checkDup(
       List<Quad<String, Integer, X, Integer>> seen, Quad<String, Integer, X, Integer> toAdd) {
-    for (Quad<String, Integer, X, Integer> other : seen) {
+    for (var other : seen) {
       if (other.first.equals(toAdd.first)) {
         if (text == null) {
           throw new RuntimeException("Duplicate name: " + toAdd.first);
@@ -241,7 +241,7 @@ public class Program<X> implements Prog {
 
   @Override
   public int getLine(String s) {
-    Integer i = lines.get(s).first;
+    var i = lines.get(s).first;
     if (i == null) {
       return -1;
     }
@@ -269,7 +269,7 @@ public class Program<X> implements Prog {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    Program other = (Program) obj;
+    var other = (Program) obj;
     if (exps == null) {
       if (other.exps != null) return false;
     } else if (!exps.equals(other.exps)) return false;

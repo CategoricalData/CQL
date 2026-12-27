@@ -47,11 +47,11 @@ public final class InstExpDistinct<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y>
   @Override
   public synchronized Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
       CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isC);
+    var ii = I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions ops = env.defaults;
+    var ops = env.defaults;
 
     return new DistinctInstance<>(ii, ops);
   }

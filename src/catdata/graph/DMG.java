@@ -29,7 +29,7 @@ public class DMG<N, E> {
   }
 
   private void validate() {
-    for (E e : edges.keySet()) {
+    for (var e : edges.keySet()) {
       if (!nodes.contains(edges.get(e).first)) {
         throw new RuntimeException("Not a node: " + edges.get(e).first);
       }
@@ -41,7 +41,7 @@ public class DMG<N, E> {
 
   public Collection<E> edges(N src, N dst) {
     List<E> ret = new LinkedList<>();
-    for (E e : edges.keySet()) {
+    for (var e : edges.keySet()) {
       if (edges.get(e).first.equals(src) && edges.get(e).second.equals(dst)) {
         ret.add(e);
       }
@@ -51,8 +51,8 @@ public class DMG<N, E> {
 
   public Pair<N, N> type(N src, List<E> path) {
     Util.assertNotNull(src, path);
-    N dst = src;
-    for (E e : path) {
+    var dst = src;
+    for (var e : path) {
       if (!edges.containsKey(e)) {
         throw new RuntimeException("Not an edge: " + e);
       }
@@ -75,7 +75,7 @@ public class DMG<N, E> {
   public DMG(Collection<N> nodes, Set<Triple<E, N, N>> edges) {
     this.nodes = new THashSet<>(nodes);
     this.edges = new THashMap<>();
-    for (Triple<E, N, N> e : edges) {
+    for (var e : edges) {
       if (this.edges.containsKey(e.first)) {
         throw new RuntimeException("Duplicate element: " + e.first);
       }
@@ -91,7 +91,7 @@ public class DMG<N, E> {
     }
 
     List<String> l = new LinkedList<>();
-    for (E e : edges.keySet()) {
+    for (var e : edges.keySet()) {
       l.add("\t" + e + ": " + edges.get(e).first + " -> " + edges.get(e).second);
     }
     return "nodes\n\t" + Util.sep(nodes, "\n\t") + "\nedges\n\n" + Util.sep(l, "\n");

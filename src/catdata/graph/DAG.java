@@ -47,7 +47,7 @@ public final class DAG<N> {
     private MultiMap() {}
 
     private MultiMap(MultiMap<K, V> x) {
-      for (K k : x.keySet()) {
+      for (var k : x.keySet()) {
         fMap.put(k, new HashSet<>(x.get(k)));
       }
     }
@@ -60,7 +60,7 @@ public final class DAG<N> {
      * @param val the value
      */
     public void put(K key, V val) {
-      Set<V> values = fMap.computeIfAbsent(key, k -> new LinkedHashSet<>());
+      var values = fMap.computeIfAbsent(key, k -> new LinkedHashSet<>());
       if (val != null) {
         values.add(val);
       }
@@ -74,7 +74,7 @@ public final class DAG<N> {
      * @return the mappings for <code>key
      */
     public Set<V> get(K key) {
-      Set<V> values = fMap.get(key);
+      var values = fMap.get(key);
       return values == null ? Collections.emptySet() : values;
     }
 
@@ -89,7 +89,7 @@ public final class DAG<N> {
      * @return the removed mappings
      */
     public Set<V> removeAll(K key) {
-      Set<V> values = fMap.remove(key);
+      var values = fMap.remove(key);
       return values == null ? Collections.emptySet() : values;
     }
 
@@ -101,7 +101,7 @@ public final class DAG<N> {
      * @param val the value
      */
     public void remove(K key, V val) {
-      Set<V> values = fMap.get(key);
+      var values = fMap.get(key);
       if (values != null) {
         values.remove(val);
       }
@@ -161,12 +161,12 @@ public final class DAG<N> {
    * @param vertex the vertex to remove
    */
   void removeVertex(N vertex) {
-    Set<N> targets = fOut.removeAll(vertex);
-    for (N target : targets) {
+    var targets = fOut.removeAll(vertex);
+    for (var target : targets) {
       fIn.remove(target, vertex);
     }
-    Set<N> origins = fIn.removeAll(vertex);
-    for (N origin : origins) {
+    var origins = fIn.removeAll(vertex);
+    for (var origin : origins) {
       fOut.remove(origin, vertex);
     }
     // Iterator<Pair<N, N>> it = cache.keySet().iterator();
@@ -199,9 +199,9 @@ public final class DAG<N> {
   }
 
   private Set<N> computeZeroEdgeVertices(MultiMap<N, N> map) {
-    Set<N> candidates = map.keySet();
+    var candidates = map.keySet();
     Set<N> roots = new LinkedHashSet<>(candidates.size());
-    for (N candidate : candidates) {
+    for (var candidate : candidates) {
       if (map.get(candidate).isEmpty()) {
         roots.add(candidate);
       }
@@ -232,8 +232,8 @@ public final class DAG<N> {
     // return b;
     // }
 
-    Set<N> children = fOut.get(start);
-    for (N aChildren : children) {
+    var children = fOut.get(start);
+    for (var aChildren : children) {
       if (hasPath(aChildren, end)) {
         // cache.put(p, true);
         return true;
@@ -263,12 +263,12 @@ public final class DAG<N> {
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
     @SuppressWarnings("unchecked")
-    DAG<N> other = (DAG<N>) obj;
+    var other = (DAG<N>) obj;
     if (!other.vertices().equals(vertices())) {
       return false;
     }
-    for (N n : vertices()) {
-      for (N m : vertices()) {
+    for (var n : vertices()) {
+      for (var m : vertices()) {
         if (other.hasPath(n, m) && !hasPath(n, m)) {
           return false;
         }

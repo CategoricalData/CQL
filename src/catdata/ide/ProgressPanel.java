@@ -24,21 +24,21 @@ public class ProgressPanel extends JPanel implements ActionListener {
   public ProgressPanel(JComponent pan, JButton b, Function<Unit, JComponent> future) {
     super(new CardLayout());
 
-    JPanel card1 = new JPanel();
+    var card1 = new JPanel();
     card1.add(pan);
     add(card1, "card1");
 
     progressBar = new JProgressBar();
     progressBar.setIndeterminate(false);
 
-    JPanel card2 = new JPanel();
+    var card2 = new JPanel();
     card2.add(progressBar);
     add(card2, "card2");
-    ProgressPanel c = this;
+    var c = this;
     b.addActionListener(
         x -> {
           ((CardLayout) getLayout()).show(c, "card2");
-          Timer t = new Timer(1000, c);
+          var t = new Timer(1000, c);
           t.start();
 
           var task =

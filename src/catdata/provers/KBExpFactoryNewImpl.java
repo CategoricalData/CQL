@@ -16,7 +16,7 @@ public class KBExpFactoryNewImpl<Ty, En, Sym, Fk, Att, Gen, Sk>
   public KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> KBApp(
       Head<Ty, En, Sym, Fk, Att, Gen, Sk> c,
       List<KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String>> in) {
-    List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> l =
+    var l =
         (List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>) (Object) in;
     return Term.Head(c, l);
   }

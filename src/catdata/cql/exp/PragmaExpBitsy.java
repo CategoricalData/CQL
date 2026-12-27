@@ -56,7 +56,7 @@ public final class PragmaExpBitsy extends PragmaExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpBitsy other = (PragmaExpBitsy) obj;
+    var other = (PragmaExpBitsy) obj;
 
     if (options == null) {
       if (other.options != null) return false;
@@ -79,7 +79,7 @@ public final class PragmaExpBitsy extends PragmaExp {
           return;
         }
 
-        CqlOptions ops = new CqlOptions(options, env.defaults);
+        var ops = new CqlOptions(options, env.defaults);
 
         try {
           srv = prepareGremlin(ops);
@@ -98,11 +98,11 @@ public final class PragmaExpBitsy extends PragmaExp {
   }
 
   private static GremlinServer prepareGremlin(CqlOptions ops) throws Exception {
-    String host = (String) ops.getOrDefault(CqlOption.tinkerpop_host);
-    Integer port = (Integer) ops.getOrDefault(CqlOption.tinkerpop_port);
+    var host = (String) ops.getOrDefault(CqlOption.tinkerpop_host);
+    var port = (Integer) ops.getOrDefault(CqlOption.tinkerpop_port);
     long timeout = 1000 * (Long) ops.getOrDefault(CqlOption.timeout);
-    String path = (String) ops.getOrDefault(CqlOption.bitsy_db_path);
-    String gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
+    var path = (String) ops.getOrDefault(CqlOption.bitsy_db_path);
+    var gname = (String) ops.getOrDefault(CqlOption.tinkerpop_graph_name);
 
     // The server reads the graph's properties and its script when it starts, and runs until Java
     // ends: those two files, and a folder made for the database, are deleted when Java ends. Its
@@ -111,18 +111,18 @@ public final class PragmaExpBitsy extends PragmaExp {
       path = TemporaryFiles.folder("bitsyDB").toString();
     }
 
-    String toH =
+    var toH =
         "gremlin.graph=com.lambdazen.bitsy.BitsyGraph\n" + "dbPath=" + Util.escapeProperty(path);
-    Path h = TemporaryFiles.file("bitsySrc", ".properties", toH);
+    var h = TemporaryFiles.file("bitsySrc", ".properties", toH);
 
-    File ff = new File(path);
+    var ff = new File(path);
     if (!ff.exists()) {
       ff.mkdir();
     } else if (!ff.isDirectory()) {
       throw new RuntimeException("Bitsy path exists but is not a folder: " + path);
     }
 
-    String aa =
+    var aa =
         "host: "
             + host
             + "\nport: "
@@ -133,12 +133,12 @@ public final class PragmaExpBitsy extends PragmaExp {
             + h
             + " }\n";
 
-    String grvy = "def addItUp(x, y) { x + y }\ndef globals = [:]\nglobals << [";
-    String grvy2 =
+    var grvy = "def addItUp(x, y) { x + y }\ndef globals = [:]\nglobals << [";
+    var grvy2 =
         gname + " : traversal().withEmbedded(graph).withStrategies(ReferenceElementStrategy)]";
-    Path g = TemporaryFiles.file("tempfile3", ".groovy", grvy + grvy2);
+    var g = TemporaryFiles.file("tempfile3", ".groovy", grvy + grvy2);
 
-    String a2 =
+    var a2 =
         """
         scriptEngines: {
           gremlin-groovy: {
@@ -146,7 +146,7 @@ public final class PragmaExpBitsy extends PragmaExp {
                        com.lambdazen.bitsy.jsr223.BitsyGremlinPlugin: {},
                        org.apache.tinkerpop.gremlin.jsr223.ScriptFileGremlinPlugin: {files: [\
         """;
-    String a3 =
+    var a3 =
         """
         ]},
                        org.apache.tinkerpop.gremlin.jsr223.ImportGremlinPlugin: {classImports: [java.lang.Math], methodImports: [java.lang.Math#*]}}}}
@@ -167,17 +167,17 @@ public final class PragmaExpBitsy extends PragmaExp {
         resultIterationBatchSize: 64
         """;
 
-    String www = aa + a2 + g + a3;
+    var www = aa + a2 + g + a3;
     // Settings.read(String) never closes the file it reads, and Windows cannot delete an open file
-    Settings settings =
+    var settings =
         Settings.read(new ByteArrayInputStream(www.getBytes(StandardCharsets.UTF_8)));
-    GremlinServer server = new GremlinServer(settings);
+    var server = new GremlinServer(settings);
     server.start();
     return server;
   }
 
   public static String maybeQuote(String s) {
-    String z = StringEscapeUtils.escapeEcmaScript(s);
+    var z = StringEscapeUtils.escapeEcmaScript(s);
     return z;
   }
 
@@ -191,7 +191,7 @@ public final class PragmaExpBitsy extends PragmaExp {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder().append("spawn_bitsy {");
+    final var sb = new StringBuilder().append("spawn_bitsy {");
 
     if (!options.isEmpty()) {
       sb.append("\n\toptions").append(Util.sep(options, "\n\t\t", " = "));

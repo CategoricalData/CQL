@@ -53,7 +53,7 @@ public final class SchExpUnit extends SchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    SchExpUnit other = (SchExpUnit) obj;
+    var other = (SchExpUnit) obj;
     return typeSide.equals(other.typeSide);
   }
 

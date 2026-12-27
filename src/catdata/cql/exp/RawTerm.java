@@ -30,7 +30,7 @@ public final class RawTerm {
 
   @Override
   public String toString() {
-    final String str = (annotation == null ? "" : "@" + annotation);
+    final var str = (annotation == null ? "" : "@" + annotation);
     if (args.isEmpty()) {
       return Util.maybeQuote(head) + str;
     }
@@ -51,7 +51,7 @@ public final class RawTerm {
 
   public String toStringX(String tick) {
 
-    final String str = "";
+    final var str = "";
     if (args.isEmpty()) {
       if (head.toLowerCase().equals("null")) return "NULL";
       return tick + (head) + tick + str;
@@ -84,7 +84,7 @@ public final class RawTerm {
    */
   public List<String> forwardPack() {
     final LinkedList<String> ls = new LinkedList<>();
-    for (RawTerm ix = this; ; ix = ix.args.get(0)) {
+    for (var ix = this; ; ix = ix.args.get(0)) {
       ls.addFirst(ix.head);
       if (ix.args.size() < 1) break;
       if (ix.args.size() > 1) {
@@ -96,7 +96,7 @@ public final class RawTerm {
 
   public List<String> backwardPack() {
     final LinkedList<String> ls = new LinkedList<>();
-    for (RawTerm ix = this; ; ix = ix.args.get(0)) {
+    for (var ix = this; ; ix = ix.args.get(0)) {
       ls.addLast(ix.head);
       if (ix.args.size() < 1) break;
       if (ix.args.size() > 1) {
@@ -114,7 +114,7 @@ public final class RawTerm {
    * @return a String representing the value of the node. null if not present.
    */
   public String byIndex(final int... ixs) {
-    RawTerm term = this;
+    var term = this;
     for (int ix : ixs) {
       if (ix >= term.args.size()) return null;
       term = term.args.get(ix);
@@ -139,7 +139,7 @@ public final class RawTerm {
           pre + "Annotation " + e.annotation + " is not a type (" + col.tys() + ").");
     }
 
-    String vv = e.head;
+    var vv = e.head;
     Set<
             Triple<
                 Term<String, String, Sym, Fk, Att, String, String>,
@@ -155,14 +155,14 @@ public final class RawTerm {
           ret.add(new Triple<>(ret1, ret2, expected));
         }
       } else {
-        for (String en : col.getEns()) {
+        for (var en : col.getEns()) {
           Map<String, Chc<String, String>> ret2 = new THashMap<>();
           ret2.put(vv, Chc.inRight(en));
           if (Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
             ret.add(new Triple<>(ret1, ret2, Chc.inRight(en)));
           }
         }
-        for (String ty : col.tys()) {
+        for (var ty : col.tys()) {
           Map<String, Chc<String, String>> ret2 = new THashMap<>();
           if (Util.agreeOnOverlap(ret2, Util.fromNullable(vars))) {
             ret2.put(vv, Chc.inLeft(ty));
@@ -171,8 +171,8 @@ public final class RawTerm {
         }
       }
     } else if (e.annotation == null && !(vars.keySet().contains(vv) && e.args.size() == 0)) {
-      for (Entry<Sym, Pair<List<String>, String>> www : col.syms().entrySet()) {
-        Sym ss = www.getKey();
+      for (var www : col.syms().entrySet()) {
+        var ss = www.getKey();
         if (!ss.str.equals(e.head)) {
           continue;
         }
@@ -185,7 +185,7 @@ public final class RawTerm {
             l = new LinkedList<>();
         l.add(new LinkedList<>());
         for (int i = 0; i < e.args.size(); i++) {
-          RawTerm arg = e.args.get(i);
+          var arg = e.args.get(i);
           // if (col.syms.get(ss).first.size() > e.args.size()) {
           // throw new RuntimeException("Arity mismatch on " + e + " and " + ss);
           // }
@@ -195,12 +195,8 @@ public final class RawTerm {
                     + e
                     + ".  Possible cause: name clash with typeside constants.");
           }
-          String ty = col.syms().get(ss).first.get(i);
-          Set<
-                  Triple<
-                      Term<String, String, Sym, Fk, Att, String, String>,
-                      Map<String, Chc<String, String>>,
-                      Chc<String, String>>>
+          var ty = col.syms().get(ss).first.get(i);
+          var
               z = infer_good(arg, Chc.inLeft(ty), col, pre, js, vars);
 
           List<
@@ -210,16 +206,9 @@ public final class RawTerm {
                           Map<String, Chc<String, String>>,
                           Chc<String, String>>>>
               l2 = new LinkedList<>();
-          for (List<
-                  Triple<
-                      Term<String, String, Sym, Fk, Att, String, String>,
-                      Map<String, Chc<String, String>>,
-                      Chc<String, String>>>
+          for (var
               old : l) {
-            for (Triple<
-                    Term<String, String, Sym, Fk, Att, String, String>,
-                    Map<String, Chc<String, String>>,
-                    Chc<String, String>>
+            for (var
                 y : z) {
               if (y.third.equals(Chc.inLeft(ty))) {
                 l2.add(Util.append(old, Collections.singletonList(y)));
@@ -230,21 +219,14 @@ public final class RawTerm {
         }
 
         outer:
-        for (List<
-                Triple<
-                    Term<String, String, Sym, Fk, Att, String, String>,
-                    Map<String, Chc<String, String>>,
-                    Chc<String, String>>>
+        for (var
             outcome : l) {
 
           List<Term<String, String, Sym, Fk, Att, String, String>> w =
               outcome.stream().map(x -> x.first).collect(Collectors.toList());
           Term<String, String, Sym, Fk, Att, String, String> ret1 = Term.Sym(ss, w);
           Map<String, Chc<String, String>> ret2 = new THashMap<>();
-          for (Triple<
-                  Term<String, String, Sym, Fk, Att, String, String>,
-                  Map<String, Chc<String, String>>,
-                  Chc<String, String>>
+          for (var
               map0 : outcome) {
 
             if (!Util.agreeOnOverlap(map0.second, ret2)
@@ -254,9 +236,9 @@ public final class RawTerm {
             ret2.putAll(map0.second);
           }
           for (int i = 0; i < e.args.size(); i++) {
-            RawTerm arg = e.args.get(i);
+            var arg = e.args.get(i);
             Chc<String, String> ty = Chc.inLeft(col.syms().get(ss).first.get(i));
-            String v = arg.head;
+            var v = arg.head;
             if (vars.keySet().contains(v)) {
               if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
                 continue;
@@ -280,12 +262,9 @@ public final class RawTerm {
 
     //
 
-    for (String en : col.getEns()) {
+    for (var en : col.getEns()) {
       if (col.fks().containsKey(Fk.Fk(en, e.head)) && e.args.size() == 1 && e.annotation == null) {
-        for (Triple<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Map<String, Chc<String, String>>,
-                Chc<String, String>>
+        for (var
             outcome :
                 infer_good(
                     e.args.get(0),
@@ -297,7 +276,7 @@ public final class RawTerm {
           Term<String, String, Sym, Fk, Att, String, String> ret1 =
               Term.Fk(Fk.Fk(en, e.head), outcome.first);
           Map<String, Chc<String, String>> ret2 = new THashMap<>(outcome.second);
-          String v = (e.args.get(0).head);
+          var v = (e.args.get(0).head);
           Chc<String, String> ty = Chc.inRight(col.fks().get(Fk.Fk(en, e.head)).first);
           if (vars.keySet().contains(v)) {
             if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
@@ -326,10 +305,7 @@ public final class RawTerm {
       if (col.atts().containsKey(Att.Att(en, e.head))
           && e.args.size() == 1
           && e.annotation == null) {
-        for (Triple<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Map<String, Chc<String, String>>,
-                Chc<String, String>>
+        for (var
             outcome :
                 infer_good(
                     e.args.get(0),
@@ -342,7 +318,7 @@ public final class RawTerm {
           Term<String, String, Sym, Fk, Att, String, String> ret1 =
               Term.Att(Att.Att(en, e.head), outcome.first);
           Map<String, Chc<String, String>> ret2 = new THashMap<>(outcome.second);
-          String v = (e.args.get(0).head);
+          var v = (e.args.get(0).head);
           Chc<String, String> ty = Chc.inRight(col.atts().get(Att.Att(en, e.head)).first);
           if (vars.keySet().contains(v)) {
             if (ret2.containsKey(v) && !ret2.get(v).equals(ty)) {
@@ -380,7 +356,7 @@ public final class RawTerm {
         ret.add(new Triple<>(ret1, new THashMap<>(), ret3));
       }
     } else if (e.args.isEmpty() && e.annotation != null) {
-      String ty = (e.annotation);
+      var ty = (e.annotation);
       Term<String, String, Sym, Fk, Att, String, String> ret1 = Term.Obj(js.parse(ty, e.head), ty);
       Chc<String, String> ret3 = Chc.inLeft(ty);
       if (expected != null && !expected.equals(ret3)) {
@@ -391,7 +367,7 @@ public final class RawTerm {
     // as primitive - if none of the above, but not a var
     if (e.args.isEmpty() && e.annotation == null && ret.isEmpty() && !vars.containsKey(vv)) {
       // System.out.println("examining " + e + " expected " + expected);
-      for (String ty : col.tys()) {
+      for (var ty : col.tys()) {
         Chc<String, String> ret3 = Chc.inLeft(ty);
         if (expected == null || !expected.equals(ret3)) {
           continue;
@@ -454,26 +430,22 @@ public final class RawTerm {
         ret = new THashSet<>();
 
     Map<String, Chc<String, String>> vars0 = new THashMap<>(map0.size());
-    for (String s : map0.keySet()) {
+    for (var s : map0.keySet()) {
       vars0.put(s, map0.get(s));
     }
     Set<String> vars = new THashSet<>(map0.keySet());
 
     Map<String, Chc<String, String>> initial = new THashMap<>();
-    for (String v : vars) {
+    for (var v : vars) {
       if (map0.get(v) != null) {
         initial.put(v, map0.get(v));
       }
     }
-    Set<
-            Triple<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Map<String, Chc<String, String>>,
-                Chc<String, String>>>
+    var
         lhs = infer_good(e0, expected, col, pre, js, vars0);
 
     if (lhs.isEmpty()) {
-      String msg = "Cannot infer a well-sorted term for " + e0 + ".\n";
+      var msg = "Cannot infer a well-sorted term for " + e0 + ".\n";
       if (!vars.contains(e0.head) && !isSymbolAll(col, e0.head) && e0.annotation == null) {
         msg += "Undefined (or not java-parseable) symbol: " + e0.head + ".\n";
         msg +=
@@ -481,7 +453,7 @@ public final class RawTerm {
                 + truncateHard(Util.sep(Util.closest(e0.head, col.allSymbolsAsStrings()), "\n\t"));
       }
       if (expected != null) {
-        String msg2 = expected.left ? "type" : "entity";
+        var msg2 = expected.left ? "type" : "entity";
         msg += "\nExpected " + msg2 + ": " + expected.toStringMash();
       }
 
@@ -506,7 +478,7 @@ public final class RawTerm {
       if (f == null) {
         return Util.anomaly();
       }
-      String msg = "Cannot infer a well-sorted term for " + f + ".\n";
+      var msg = "Cannot infer a well-sorted term for " + f + ".\n";
       if (!vars.contains((f.head)) && !isSymbolAll(col, f.head) && f.annotation == null) {
         msg += "Undefined (or not java-parseable) symbol: " + f.head + "\n";
         msg +=
@@ -515,25 +487,19 @@ public final class RawTerm {
         // TODO cql merge this error message with the one above it
       }
       if (expected != null) {
-        String msg2 = expected.left ? "type" : "entity";
+        var msg2 = expected.left ? "type" : "entity";
         msg += "Expected " + msg2 + ": " + expected.toStringMash();
       }
       throw new RuntimeException(pre + msg);
     }
 
-    for (Triple<
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Map<String, Chc<String, String>>,
-            Chc<String, String>>
+    for (var
         outcome : lhs) {
       if (!vars.containsAll(outcome.second.keySet())) {
         Util.anomaly();
       }
     }
-    for (Triple<
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Map<String, Chc<String, String>>,
-            Chc<String, String>>
+    for (var
         outcome : rhs) {
       if (!vars.containsAll(outcome.second.keySet())) {
         Util.anomaly();
@@ -541,15 +507,9 @@ public final class RawTerm {
     }
 
     List<String> misses = new LinkedList<>();
-    for (Triple<
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Map<String, Chc<String, String>>,
-            Chc<String, String>>
+    for (var
         p : lhs) {
-      for (Triple<
-              Term<String, String, Sym, Fk, Att, String, String>,
-              Map<String, Chc<String, String>>,
-              Chc<String, String>>
+      for (var
           q : rhs) {
         if (!Util.agreeOnOverlap(p.second, (q.second))) {
           continue;
@@ -582,8 +542,8 @@ public final class RawTerm {
     }
 
     if (ret.size() == 0) {
-      String e = (f == null) ? e0.toString() : (e0 + " = " + f);
-      String msg = "Cannot infer a well-sorted term for " + e + ".\n";
+      var e = (f == null) ? e0.toString() : (e0 + " = " + f);
+      var msg = "Cannot infer a well-sorted term for " + e + ".\n";
       if (expected != null) {
         msg += "Expected sort: " + expected.toStringMash() + " (isType=" + expected.left + ")";
       }
@@ -599,9 +559,9 @@ public final class RawTerm {
       Util.anomaly();
     }
     if (ret.size() > 1) {
-      String e = (f == null) ? (e = e0.toString()) : (e0 + " = " + f);
+      var e = (f == null) ? (e0.toString()) : (e0 + " = " + f);
 
-      String msg =
+      var msg =
           "Cannot infer a unique well-sorted term for "
               + e
               + "\nCandidates:\n\n"
@@ -664,7 +624,7 @@ public final class RawTerm {
       String head, Collage<String, String, Sym, Fk, Att, String, String> col) {
     assertUnambig(head, col);
 
-    for (Entry<Sym, Pair<List<String>, String>> k : col.syms().entrySet()) {
+    for (var k : col.syms().entrySet()) {
       if (k.getKey().str.equals(head)) {
         return Head.SymHead(k.getKey());
       }
@@ -674,7 +634,7 @@ public final class RawTerm {
     } else if (col.sks().containsKey(head)) {
       return Head.SkHead(head);
     }
-    for (String en : col.getEns()) { // TODO cql won't work with ambig
+    for (var en : col.getEns()) { // TODO cql won't work with ambig
       if (col.fks().containsKey(Fk.Fk(en, head))) {
         return Head.FkHead(Fk.Fk(en, head));
       }
@@ -704,7 +664,7 @@ public final class RawTerm {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    RawTerm other = (RawTerm) obj;
+    var other = (RawTerm) obj;
     if (annotation == null) {
       if (other.annotation != null) return false;
     } else if (!annotation.equals(other.annotation)) return false;
@@ -767,7 +727,7 @@ public final class RawTerm {
     final List<RawTerm> last = new LinkedList<>();
     last.add(new RawTerm(tail));
 
-    List<RawTerm> c = this.args;
+    var c = this.args;
     while (!c.isEmpty()) {
       c = c.get(0).args;
     }
@@ -777,22 +737,22 @@ public final class RawTerm {
 
   // TODO: cql use of toString here is ugly
   public static RawTerm fold(Set<String> entities, List<String> l, String v) {
-    String head = l.get(0);
+    var head = l.get(0);
     if (!entities.contains((head))) {
       throw new RuntimeException("Not an entity: " + head + ".  Paths must start with entities.");
     }
     l = l.subList(1, l.size());
 
-    RawTerm ret = new RawTerm(v, (String) null);
-    for (String o : l) {
+    var ret = new RawTerm(v, (String) null);
+    for (var o : l) {
       ret = new RawTerm(o, Collections.singletonList(ret));
     }
     return ret;
   }
 
   public static RawTerm fold(List<String> l, String v) {
-    RawTerm ret = new RawTerm(v, (String) null);
-    for (Object o : l) {
+    var ret = new RawTerm(v, (String) null);
+    for (var o : l) {
       ret = new RawTerm(o.toString(), Collections.singletonList(ret));
     }
     return ret;
@@ -809,20 +769,20 @@ public final class RawTerm {
           Collage<String, String, Sym, Fk, Att, String, String> col,
           CqlJs<String, Sym> js) {
     Map<String, Chc<String, String>> Map = new THashMap<>();
-    for (Pair<String, String> p : l) {
+    for (var p : l) {
       if (Map.containsKey(p.first)) {
         throw new RuntimeException(
             "Duplicate variable " + p.first + " in context " + Util.sep(l, ", "));
       }
       if (p.second != null) {
-        String tt = (p.second);
+        var tt = (p.second);
         if (col.tys().contains(tt) && col.getEns().contains((p.second))) {
           throw new RuntimeException("Ambiguous: " + p.second + " is an entity and a type");
         } else if (col.tys().contains(tt)) {
           // Ty tt = new Ty(p.second);
           Map.put(p.first, Chc.inLeft(tt));
         } else if (col.getEns().contains((p.second))) {
-          String tt0 = (p.second);
+          var tt0 = (p.second);
           Map.put(p.first, Chc.inRight(tt0));
         } else {
           throw new RuntimeException(p.second + " is neither a type nor entity");
@@ -831,16 +791,13 @@ public final class RawTerm {
         Map.put(p.first, null);
       }
     }
-    Triple<
-            Map<String, Chc<String, String>>,
-            Term<String, String, Sym, Fk, Att, String, String>,
-            Term<String, String, Sym, Fk, Att, String, String>>
+    var
         eq0 = infer1x(Map, a, b, null, col, "", js).first3();
 
     Map<String, Chc<String, String>> map = new THashMap<>(Map.size());
-    for (String k : Map.keySet()) {
-      String vv = (k);
-      Chc<String, String> v = eq0.first.get(vv);
+    for (var k : Map.keySet()) {
+      var vv = (k);
+      var v = eq0.first.get(vv);
       map.put(vv, v);
     }
 
@@ -855,12 +812,12 @@ public final class RawTerm {
   }
 
   public static RawTerm foldl1(List<RawTerm> b, String s) {
-    RawTerm x = b.get(0);
+    var x = b.get(0);
     return foldl(x, b.subList(1, b.size()), s);
   }
 
   public static RawTerm foldl(RawTerm x, List<RawTerm> l, String s) {
-    for (RawTerm y : l) {
+    for (var y : l) {
       x = new RawTerm(s, Util.list(x, y));
     }
     return x;

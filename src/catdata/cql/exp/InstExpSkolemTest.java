@@ -70,7 +70,7 @@ class InstExpSkolemTest {
           ExpTestHelpers.eval(SQL_K, "K", Kind.INSTANCE);
       assertEquals(2, k.algebra().size("A"));
       assertEquals(2, k.sks().size());
-      String text = k.toString();
+      var text = k.toString();
       assertTrue(text.contains("isNull(b.n) = true"), text);
       assertTrue(text.contains("isNull(a.n) = false"), text);
     }
@@ -86,13 +86,13 @@ class InstExpSkolemTest {
     /** A labelled null of I, or a value that is not a SQL value, reaches an anomaly. */
     @Test
     void failsOnAMissingValue() throws Exception {
-      String msg = ExpTestHelpers.error(SQL_K.replace(" b.n = null", ""));
+      var msg = ExpTestHelpers.error(SQL_K.replace(" b.n = null", ""));
       assertTrue(msg.contains("Anomaly: please report"), msg);
     }
 
     @Test
     void failsOffTheSqlTypeside() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal { types String constants x : String }
           schema S = literal : Ty { entities A attributes n : A -> String }
@@ -156,8 +156,8 @@ class InstExpSkolemTest {
      */
     private static <X, Y> String row(Instance<String, String, Sym, Fk, Att, ?, ?, X, Y> k, X x) {
       List<String> values = new ArrayList<>();
-      for (Att att : k.schema().attsFrom(CLIENT)) {
-        Term<String, Void, Sym, Void, Void, Void, Y> v = k.algebra().att(att, x);
+      for (var att : k.schema().attsFrom(CLIENT)) {
+        var v = k.algebra().att(att, x);
         if (v.sk() != null) {
           assertEquals(new Pair<>(x, att), v.sk());
           values.add(att + " = null");
@@ -172,7 +172,7 @@ class InstExpSkolemTest {
     /** The rows of K, sorted. */
     private static <X, Y> List<String> rows(Instance<String, String, Sym, Fk, Att, ?, ?, X, Y> k) {
       List<String> rows = new ArrayList<>();
-      for (X x : k.algebra().en(CLIENT)) {
+      for (var x : k.algebra().en(CLIENT)) {
         rows.add(row(k, x));
       }
       Collections.sort(rows);
@@ -186,11 +186,11 @@ class InstExpSkolemTest {
     private static <X, Y> Map<String, List<String>> byRow(
         Instance<String, String, Sym, Fk, Att, ?, ?, X, Y> k, Collection<String> lines) {
       Map<String, List<String>> byRow = new TreeMap<>();
-      for (X x : k.algebra().en(CLIENT)) {
+      for (var x : k.algebra().en(CLIENT)) {
         List<String> mine = new ArrayList<>();
-        for (Att att : k.schema().attsFrom(CLIENT)) {
-          String sk = Term.Sk(new Pair<>(x, att)).toString();
-          for (String line : lines) {
+        for (var att : k.schema().attsFrom(CLIENT)) {
+          var sk = Term.Sk(new Pair<>(x, att)).toString();
+          for (var line : lines) {
             if (line.contains(sk)) {
               mine.add(line.replace(sk, att.toString()));
             }
@@ -277,10 +277,10 @@ class InstExpSkolemTest {
      */
     @Test
     void satisfiesAKeyThatTheImportViolates() throws Exception {
-      CqlMultiDriver d =
+      var d =
           ExpTestHelpers.run(program("instance K = skolem I\n" + KEY + "command ok = check C K\n"));
       assertTrue(d.exn.isEmpty(), d.exn::toString);
-      String msg = ExpTestHelpers.error(program(KEY + "command ok = check C I\n"));
+      var msg = ExpTestHelpers.error(program(KEY + "command ok = check C I\n"));
       assertTrue(msg.startsWith("Not satisfied."), msg);
       assertTrue(msg.contains("[ID:, NAME:Cy, COUNTRY:]"), msg);
       assertTrue(msg.contains("[ID:, NAME:, COUNTRY:US]"), msg);
@@ -307,7 +307,7 @@ class InstExpSkolemTest {
 
     @Test
     void isTypedAsItsInstance() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(SQL);
+      var g = ExpTestHelpers.typing(SQL);
       assertEquals(new SchExpVar("S"), inst("I").type(g));
       assertEquals(new Pair<>(inst("I"), new InstExpVar("I")), trans("I").type(g));
       assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(inst("I").direct(g)));

@@ -39,7 +39,7 @@ public final class TyExpSch extends TyExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TyExpSch other = (TyExpSch) obj;
+    var other = (TyExpSch) obj;
     return schema.equals(other.schema);
   }
 

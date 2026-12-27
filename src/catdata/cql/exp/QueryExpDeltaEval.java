@@ -83,7 +83,7 @@ public final class QueryExpDeltaEval extends QueryExp {
 
   @Override
   public String toString() {
-    StringBuffer sb = new StringBuffer(" ");
+    var sb = new StringBuffer(" ");
     if (!this.options.isEmpty()) {
       sb.append("{ options ")
           .append(
@@ -103,11 +103,11 @@ public final class QueryExpDeltaEval extends QueryExp {
 
   @Override
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0 = F.eval(env, isC);
+    var F0 = F.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
     return extracted(ops, F0);
   }
@@ -131,21 +131,21 @@ public final class QueryExpDeltaEval extends QueryExp {
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
-    String v = ("v");
-    for (String en : F0.src.ens) {
+    var v = ("v");
+    for (var en : F0.src.ens) {
       LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
       fr.put(v, Chc.inLeft(F0.ens.get(en)));
       ens.put(en, new Triple<>(fr, new THashSet<>(), ops));
     }
-    for (Att att : F0.src.atts.keySet()) {
+    for (var att : F0.src.atts.keySet()) {
       Term<String, String, Sym, Fk, Att, String, String> h =
           F0.atts.get(att).third.mapGenSk(Util.voidFn(), Util.voidFn());
       Term<String, String, Sym, Fk, Att, String, String> g = Term.Gen(v);
-      Term<String, String, Sym, Fk, Att, String, String> t =
+      var t =
           h.subst(Collections.singletonMap(F0.atts.get(att).first, g));
       atts.put(att, Chc.inLeft(t));
     }
-    for (Fk fk : F0.src.fks.keySet()) {
+    for (var fk : F0.src.fks.keySet()) {
       Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new THashMap<>();
       g.put(v, Term.Fks(F0.fks.get(fk).second, Term.Gen(v)));
       fks.put(fk, new Pair<>(g, ops));

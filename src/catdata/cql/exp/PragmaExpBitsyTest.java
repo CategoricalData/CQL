@@ -42,7 +42,7 @@ class PragmaExpBitsyTest {
   @TempDir Path dir;
 
   private static GremlinServer server(Pragma p) throws ReflectiveOperationException {
-    Field f = p.getClass().getDeclaredField("srv");
+    var f = p.getClass().getDeclaredField("srv");
     f.setAccessible(true);
     return (GremlinServer) f.get(p);
   }
@@ -52,19 +52,19 @@ class PragmaExpBitsyTest {
   }
 
   private static Pragma spawn(int port, String db) throws Exception {
-    PragmaExpBitsy e =
+    var e =
         new PragmaExpBitsy(
             List.of(
                 new Pair<>("tinkerpop_port", Integer.toString(port)),
                 new Pair<>("bitsy_db_path", db)));
-    Pragma p = e.eval0(new CqlEnv(ExpTestHelpers.parse("")), false);
+    var p = e.eval0(new CqlEnv(ExpTestHelpers.parse("")), false);
     p.execute();
     return p;
   }
 
   /** What is in Java's temporary directory with a name that begins and ends so. */
   private static Set<Path> inTemp(String prefix, String suffix) throws IOException {
-    try (Stream<Path> s = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+    try (var s = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
       return s.filter(
               p ->
                   p.getFileName().toString().startsWith(prefix)
@@ -83,13 +83,13 @@ class PragmaExpBitsyTest {
   @Test
   void startsAServerOverTheGivenFolder() throws Exception {
     int port = TinkerpopTestHelpers.freePort();
-    Path db = Files.createDirectory(dir.resolve("db"));
-    Pragma p = spawn(port, db);
+    var db = Files.createDirectory(dir.resolve("db"));
+    var p = spawn(port, db);
     try {
       assertEquals(
           "Bitsy Tinkerpop-Gremlin-Groovy Server spawned: GremlinServer localhost:" + port + "\n\n",
           p.toString());
-      String before = p.toString();
+      var before = p.toString();
       p.execute();
       assertEquals(before, p.toString());
       assertTrue(new File(db.toFile(), "txA.txt").exists());
@@ -100,8 +100,8 @@ class PragmaExpBitsyTest {
 
   @Test
   void createsAMissingFolder() throws Exception {
-    Path db = dir.resolve("new");
-    Pragma p = spawn(TinkerpopTestHelpers.freePort(), db);
+    var db = dir.resolve("new");
+    var p = spawn(TinkerpopTestHelpers.freePort(), db);
     try {
       assertTrue(db.toFile().isDirectory());
     } finally {
@@ -111,8 +111,8 @@ class PragmaExpBitsyTest {
 
   @Test
   void reportsAPathThatIsAFile() throws Exception {
-    Path file = Files.createFile(dir.resolve("bitsy_test.txt"));
-    Pragma p = spawn(TinkerpopTestHelpers.freePort(), file);
+    var file = Files.createFile(dir.resolve("bitsy_test.txt"));
+    var p = spawn(TinkerpopTestHelpers.freePort(), file);
     assertEquals("Bitsy path exists but is not a folder: " + file, p.toString());
   }
 
@@ -123,18 +123,18 @@ class PragmaExpBitsyTest {
   @SuppressWarnings("resource")
 @Test
   void keepsOnlyWhatTheServerReads() throws Exception {
-    Set<Path> yaml = inTemp("tempfile", ".yaml");
-    Set<Path> properties = inTemp("bitsySrc", ".properties");
-    Set<Path> groovy = inTemp("tempfile3", ".groovy");
-    Pragma p = spawn(TinkerpopTestHelpers.freePort(), Files.createDirectory(dir.resolve("db")));
+    var yaml = inTemp("tempfile", ".yaml");
+    var properties = inTemp("bitsySrc", ".properties");
+    var groovy = inTemp("tempfile3", ".groovy");
+    var p = spawn(TinkerpopTestHelpers.freePort(), Files.createDirectory(dir.resolve("db")));
     try {
       assertEquals(yaml, inTemp("tempfile", ".yaml"));
-      for (Set<Path> made :
+      for (var made :
           List.of(
               added(properties, inTemp("bitsySrc", ".properties")),
               added(groovy, inTemp("tempfile3", ".groovy")))) {
         assertEquals(1, made.size(), made.toString());
-        Path f = made.iterator().next();
+        var f = made.iterator().next();
         assertTrue(TemporaryFiles.inUse(f), f.toString());
         if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
           assertEquals(
@@ -149,12 +149,12 @@ class PragmaExpBitsyTest {
   /** An empty path is a temporary folder of the server's own, in use until Java ends. */
   @Test
   void makesATemporaryFolderForAnEmptyPath() throws Exception {
-    Set<Path> before = inTemp("bitsyDB", "");
-    Pragma p = spawn(TinkerpopTestHelpers.freePort(), "");
+    var before = inTemp("bitsyDB", "");
+    var p = spawn(TinkerpopTestHelpers.freePort(), "");
     try {
-      Set<Path> made = added(before, inTemp("bitsyDB", ""));
+      var made = added(before, inTemp("bitsyDB", ""));
       assertEquals(1, made.size(), made.toString());
-      Path db = made.iterator().next();
+      var db = made.iterator().next();
       assertTrue(TemporaryFiles.inUse(db), db.toString());
       assertTrue(new File(db.toFile(), "txA.txt").exists());
     } finally {
@@ -172,8 +172,8 @@ class PragmaExpBitsyTest {
 
   @Test
   void isSkippedAtCompileTime() throws Exception {
-    PragmaExpBitsy e = new PragmaExpBitsy(List.of());
-    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
+    var e = new PragmaExpBitsy(List.of());
+    var env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 
@@ -193,7 +193,7 @@ class PragmaExpBitsyTest {
 
   @Test
   void hasNoDependenciesAndAllowsTheBitsyOptions() {
-    PragmaExpBitsy e = new PragmaExpBitsy(List.of(new Pair<>("tinkerpop_port", "1")));
+    var e = new PragmaExpBitsy(List.of(new Pair<>("tinkerpop_port", "1")));
     assertTrue(e.deps().isEmpty());
     assertEquals(Map.of("tinkerpop_port", "1"), e.options());
     assertTrue(
@@ -211,7 +211,7 @@ class PragmaExpBitsyTest {
 
   @Test
   void equalityComparesTheOptions() {
-    PragmaExpBitsy a = new PragmaExpBitsy(List.of());
+    var a = new PragmaExpBitsy(List.of());
     assertEquals(a, a);
     assertEquals(a, new PragmaExpBitsy(List.of()));
     assertEquals(a.hashCode(), new PragmaExpBitsy(List.of()).hashCode());
@@ -223,7 +223,7 @@ class PragmaExpBitsyTest {
   @Test
   @SuppressWarnings("unchecked")
   void acceptsAVisitor() {
-    PragmaExpBitsy e = new PragmaExpBitsy(List.of());
+    var e = new PragmaExpBitsy(List.of());
     PragmaExpVisitor<String, Unit, RuntimeException> v = mock(PragmaExpVisitor.class);
     when(v.visit(Unit.unit, e)).thenReturn("visited");
     assertEquals("visited", e.accept(Unit.unit, v));

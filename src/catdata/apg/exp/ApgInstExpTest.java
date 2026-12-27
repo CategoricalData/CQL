@@ -61,17 +61,17 @@ class ApgInstExpTest {
 
     @Test
     void depsReturnsSingleton() {
-      Collection<Pair<String, Kind>> deps = new ApgInstExpVar("i1").deps();
+      var deps = new ApgInstExpVar("i1").deps();
       assertEquals(1, deps.size());
-      Pair<String, Kind> dep = deps.iterator().next();
+      var dep = deps.iterator().next();
       assertEquals("i1", dep.first);
       assertEquals(Kind.APG_instance, dep.second);
     }
 
     @Test
     void equalsSameVar() {
-      ApgInstExpVar v1 = new ApgInstExpVar("i");
-      ApgInstExpVar v2 = new ApgInstExpVar("i");
+      var v1 = new ApgInstExpVar("i");
+      var v2 = new ApgInstExpVar("i");
       assertEquals(v1, v2);
       assertEquals(v1.hashCode(), v2.hashCode());
     }
@@ -83,7 +83,7 @@ class ApgInstExpTest {
 
     @Test
     void equalsReflexive() {
-      ApgInstExpVar v = new ApgInstExpVar("i");
+      var v = new ApgInstExpVar("i");
       assertEquals(v, v);
     }
 
@@ -94,21 +94,21 @@ class ApgInstExpTest {
 
     @Test
     void typeThrowsWhenUndefined() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       assertThrows(RuntimeException.class, () -> new ApgInstExpVar("missing").type(typing));
     }
 
     @Test
     void typeReturnsSchExpWhenDefined() {
-      CqlTyping typing = new CqlTyping();
-      ApgSchExpVar schExp = new ApgSchExpVar("s1");
+      var typing = new CqlTyping();
+      var schExp = new ApgSchExpVar("s1");
       typing.defs.apgis.put("i1", schExp);
       assertEquals(schExp, new ApgInstExpVar("i1").type(typing));
     }
 
     @Test
     void acceptDelegatesToVisitor() throws Exception {
-      ApgInstExpVar v = new ApgInstExpVar("i");
+      var v = new ApgInstExpVar("i");
       @SuppressWarnings("unchecked")
       ApgInstExp.ApgInstExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgInstExp.ApgInstExpVisitor.class);
@@ -129,15 +129,15 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsTypeside() {
-      ApgSchExpVar sch = new ApgSchExpVar("s");
-      ApgInstExpInitial init = new ApgInstExpInitial(sch);
+      var sch = new ApgSchExpVar("s");
+      var init = new ApgInstExpInitial(sch);
       assertEquals(sch, init.typeside);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpInitial i1 = new ApgInstExpInitial(new ApgSchExpVar("s"));
-      ApgInstExpInitial i2 = new ApgInstExpInitial(new ApgSchExpVar("s"));
+      var i1 = new ApgInstExpInitial(new ApgSchExpVar("s"));
+      var i2 = new ApgInstExpInitial(new ApgSchExpVar("s"));
       assertEquals(i1, i2);
       assertEquals(i1.hashCode(), i2.hashCode());
     }
@@ -156,16 +156,16 @@ class ApgInstExpTest {
 
     @Test
     void typeReturnsTypeside() {
-      CqlTyping typing = new CqlTyping();
-      ApgTyExpVar tyExp = new ApgTyExpVar("ts");
+      var typing = new CqlTyping();
+      var tyExp = new ApgTyExpVar("ts");
       typing.defs.apgschemas.put("s", tyExp);
-      ApgSchExpVar sch = new ApgSchExpVar("s");
+      var sch = new ApgSchExpVar("s");
       assertEquals(sch, new ApgInstExpInitial(sch).type(typing));
     }
 
     @Test
     void acceptDelegatesToVisitor() throws Exception {
-      ApgInstExpInitial init = new ApgInstExpInitial(new ApgSchExpVar("s"));
+      var init = new ApgInstExpInitial(new ApgSchExpVar("s"));
       @SuppressWarnings("unchecked")
       ApgInstExp.ApgInstExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgInstExp.ApgInstExpVisitor.class);
@@ -179,15 +179,15 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsTypeside() {
-      ApgTyExpVar ts = new ApgTyExpVar("ts");
-      ApgInstExpTerminal term = new ApgInstExpTerminal(ts);
+      var ts = new ApgTyExpVar("ts");
+      var term = new ApgInstExpTerminal(ts);
       assertEquals(ts, term.typeside);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpTerminal t1 = new ApgInstExpTerminal(new ApgTyExpVar("ts"));
-      ApgInstExpTerminal t2 = new ApgInstExpTerminal(new ApgTyExpVar("ts"));
+      var t1 = new ApgInstExpTerminal(new ApgTyExpVar("ts"));
+      var t2 = new ApgInstExpTerminal(new ApgTyExpVar("ts"));
       assertEquals(t1, t2);
     }
 
@@ -198,10 +198,10 @@ class ApgInstExpTest {
 
     @Test
     void typeReturnsSchExpTerminal() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       typing.defs.apgts.put("ts", Unit.unit);
-      ApgTyExpVar ts = new ApgTyExpVar("ts");
-      ApgSchExp result = new ApgInstExpTerminal(ts).type(typing);
+      var ts = new ApgTyExpVar("ts");
+      var result = new ApgInstExpTerminal(ts).type(typing);
       assertTrue(result instanceof ApgSchExp.ApgSchExpTerminal);
     }
   }
@@ -211,17 +211,17 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgInstExpVar l = new ApgInstExpVar("i1");
-      ApgInstExpVar r = new ApgInstExpVar("i2");
-      ApgInstExpTimes times = new ApgInstExpTimes(l, r);
+      var l = new ApgInstExpVar("i1");
+      var r = new ApgInstExpVar("i2");
+      var times = new ApgInstExpTimes(l, r);
       assertEquals(l, times.l);
       assertEquals(r, times.r);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpTimes t1 = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
-      ApgInstExpTimes t2 = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var t1 = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var t2 = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
       assertEquals(t1, t2);
       assertEquals(t1.hashCode(), t2.hashCode());
     }
@@ -243,20 +243,20 @@ class ApgInstExpTest {
 
     @Test
     void depsUnionsBoth() {
-      ApgInstExpTimes times = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var times = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
       assertEquals(2, times.deps().size());
     }
 
     @Test
     void typeThrowsOnDifferentTypesides() {
-      CqlTyping typing = new CqlTyping();
+      var typing = new CqlTyping();
       typing.defs.apgts.put("ts1", Unit.unit);
       typing.defs.apgts.put("ts2", Unit.unit);
       typing.defs.apgschemas.put("s1", new ApgTyExpVar("ts1"));
       typing.defs.apgschemas.put("s2", new ApgTyExpVar("ts2"));
       typing.defs.apgis.put("a", new ApgSchExpVar("s1"));
       typing.defs.apgis.put("b", new ApgSchExpVar("s2"));
-      ApgInstExpTimes times = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var times = new ApgInstExpTimes(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
       assertThrows(RuntimeException.class, () -> times.type(typing));
     }
   }
@@ -266,17 +266,17 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgInstExpVar l = new ApgInstExpVar("i1");
-      ApgInstExpVar r = new ApgInstExpVar("i2");
-      ApgInstExpPlus plus = new ApgInstExpPlus(l, r);
+      var l = new ApgInstExpVar("i1");
+      var r = new ApgInstExpVar("i2");
+      var plus = new ApgInstExpPlus(l, r);
       assertEquals(l, plus.l);
       assertEquals(r, plus.r);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpPlus p1 = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
-      ApgInstExpPlus p2 = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var p1 = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var p2 = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
       assertEquals(p1, p2);
       assertEquals(p1.hashCode(), p2.hashCode());
     }
@@ -291,7 +291,7 @@ class ApgInstExpTest {
 
     @Test
     void acceptDelegatesToVisitor() throws Exception {
-      ApgInstExpPlus plus = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
+      var plus = new ApgInstExpPlus(new ApgInstExpVar("a"), new ApgInstExpVar("b"));
       @SuppressWarnings("unchecked")
       ApgInstExp.ApgInstExpVisitor<String, Void, RuntimeException> visitor =
           mock(ApgInstExp.ApgInstExpVisitor.class);
@@ -305,18 +305,18 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgTransExpVar l = new ApgTransExpVar("t1");
-      ApgTransExpVar r = new ApgTransExpVar("t2");
-      ApgInstExpEqualize eq = new ApgInstExpEqualize(l, r);
+      var l = new ApgTransExpVar("t1");
+      var r = new ApgTransExpVar("t2");
+      var eq = new ApgInstExpEqualize(l, r);
       assertEquals(l, eq.l);
       assertEquals(r, eq.r);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpEqualize e1 =
+      var e1 =
           new ApgInstExpEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2"));
-      ApgInstExpEqualize e2 =
+      var e2 =
           new ApgInstExpEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2"));
       assertEquals(e1, e2);
       assertEquals(e1.hashCode(), e2.hashCode());
@@ -332,7 +332,7 @@ class ApgInstExpTest {
 
     @Test
     void depsUnionsBoth() {
-      ApgInstExpEqualize eq =
+      var eq =
           new ApgInstExpEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2"));
       assertEquals(2, eq.deps().size());
     }
@@ -343,18 +343,18 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgTransExpVar l = new ApgTransExpVar("t1");
-      ApgTransExpVar r = new ApgTransExpVar("t2");
-      ApgInstExpCoEqualize ceq = new ApgInstExpCoEqualize(l, r);
+      var l = new ApgTransExpVar("t1");
+      var r = new ApgTransExpVar("t2");
+      var ceq = new ApgInstExpCoEqualize(l, r);
       assertEquals(l, ceq.l);
       assertEquals(r, ceq.r);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpCoEqualize c1 =
+      var c1 =
           new ApgInstExpCoEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2"));
-      ApgInstExpCoEqualize c2 =
+      var c2 =
           new ApgInstExpCoEqualize(new ApgTransExpVar("t1"), new ApgTransExpVar("t2"));
       assertEquals(c1, c2);
     }
@@ -373,17 +373,17 @@ class ApgInstExpTest {
 
     @Test
     void constructorSetsFields() {
-      ApgMapExpVar f = new ApgMapExpVar("m");
-      ApgInstExpVar j = new ApgInstExpVar("i");
-      ApgInstExpDelta delta = new ApgInstExpDelta(f, j);
+      var f = new ApgMapExpVar("m");
+      var j = new ApgInstExpVar("i");
+      var delta = new ApgInstExpDelta(f, j);
       assertEquals(f, delta.F);
       assertEquals(j, delta.J);
     }
 
     @Test
     void equalsSame() {
-      ApgInstExpDelta d1 = new ApgInstExpDelta(new ApgMapExpVar("m"), new ApgInstExpVar("i"));
-      ApgInstExpDelta d2 = new ApgInstExpDelta(new ApgMapExpVar("m"), new ApgInstExpVar("i"));
+      var d1 = new ApgInstExpDelta(new ApgMapExpVar("m"), new ApgInstExpVar("i"));
+      var d2 = new ApgInstExpDelta(new ApgMapExpVar("m"), new ApgInstExpVar("i"));
       assertEquals(d1, d2);
       assertEquals(d1.hashCode(), d2.hashCode());
     }
@@ -398,7 +398,7 @@ class ApgInstExpTest {
 
     @Test
     void depsUnionsBoth() {
-      ApgInstExpDelta delta = new ApgInstExpDelta(new ApgMapExpVar("m"), new ApgInstExpVar("i"));
+      var delta = new ApgInstExpDelta(new ApgMapExpVar("m"), new ApgInstExpVar("i"));
       assertEquals(2, delta.deps().size());
     }
   }
@@ -462,7 +462,7 @@ class ApgInstExpTest {
           "n1 : name -> (User: u1)|In (User: u1), no field for name"
         })
     void reportsTheElementThatDoesNotFit(String element, String message) throws Exception {
-      String msg = error(element);
+      var msg = error(element);
       assertTrue(msg.contains(message), msg);
     }
 
@@ -505,20 +505,20 @@ class ApgInstExpTest {
 
     @Test
     void mergesTheElementsOfAnImportOverAnotherTypeside() throws Exception {
-      String program =
+      var program =
           ApgExpTestHelpers.BASE
               + "apg_instance X = literal : S { imports I2 elements c : L -> z }\n";
       ApgExpTestHelpers.typing(program);
       var d = ApgExpTestHelpers.run(program);
       assertNull(d.env.exn);
-      String x = d.env.defs.apgis.get("X").toString();
+      var x = d.env.defs.apgis.get("X").toString();
       assertTrue(x.contains("a:L -> x"), x);
       assertTrue(x.contains("c:L -> z"), x);
     }
 
     @Test
     void failsOnlyWhenTheImportedDataDoesNotFit() throws Exception {
-      String program =
+      var program =
           """
           apg_typeside Ty = literal { types Str -> "java.lang.String" "x => x" }
           apg_typeside Ty2 = literal { types Nat -> "java.lang.Integer" "parseInt" }
@@ -528,7 +528,7 @@ class ApgInstExpTest {
           apg_instance X = literal : S { imports I2 elements c : L -> z }
           """;
       ApgExpTestHelpers.typing(program);
-      String msg = ApgExpTestHelpers.runError(program);
+      var msg = ApgExpTestHelpers.runError(program);
       assertTrue(msg.contains("Not an instance of class java.lang.String: 5, is Integer"), msg);
     }
   }
@@ -588,7 +588,7 @@ class ApgInstExpTest {
     void readsTheNameOfTheSuccessorInstead() throws Exception {
       var d = ApgExpTestHelpers.run(PROGRAM);
       assertNull(d.env.exn);
-      String i = d.env.defs.apgis.get("I").toString();
+      var i = d.env.defs.apgis.get("I").toString();
       assertTrue(i.contains("(sLbl, e):sLbl -> Carol"), i);
       assertTrue(i.contains("(sLbl, f):sLbl -> Alice"), i);
     }
@@ -622,7 +622,7 @@ class ApgInstExpTest {
 
     @Test
     void dropsTheElementsOnWhichTheMorphismsDisagree() throws Exception {
-      String e = equalizer("equalize h k");
+      var e = equalizer("equalize h k");
       assertTrue(e.contains("a:L -> x"), e);
       assertTrue(e.contains("p:P -> <unit:()>"), e);
       assertFalse(e.contains("b:L"), e);
@@ -630,13 +630,13 @@ class ApgInstExpTest {
 
     @Test
     void dropsTheLabelsOnWhichTheMorphismsDisagree() throws Exception {
-      String e = equalizer("equalize h k2");
+      var e = equalizer("equalize h k2");
       assertEquals("elements\n\tp:P -> ()\n", e);
     }
 
     @Test
     void refusesMorphismsThatTheMapDoesNotEqualize() throws Exception {
-      String msg =
+      var msg =
           ApgExpTestHelpers.runError(PROGRAM + "apg_morphism U = equalize_u h k (identity I)\n");
       assertTrue(msg.contains("Not equal: "), msg);
       msg =

@@ -26,7 +26,7 @@ class InstExpJsonAllTest {
 
   /** The Turtle files of this import in Java's temporary directory. */
   static Set<String> turtle() throws IOException {
-    try (Stream<Path> s = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+    try (var s = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
       return s.map(p -> p.getFileName().toString())
           .filter(n -> n.startsWith("jsonload") && n.endsWith(".ttl"))
           .collect(Collectors.toSet());
@@ -39,8 +39,8 @@ class InstExpJsonAllTest {
 
   @Test
   void readsAFileAndLeavesNoTemporaryFile() throws Exception {
-    Path file = Files.writeString(dir.resolve("data.json"), "{\"name\": \"x\", \"items\": [1, 2]}");
-    Set<String> before = turtle();
+    var file = Files.writeString(dir.resolve("data.json"), "{\"name\": \"x\", \"items\": [1, 2]}");
+    var before = turtle();
     Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i =
         ExpTestHelpers.eval(program(file), "I", Kind.INSTANCE);
     assertTrue(i.algebra().size("R") > 0, i.toString());
@@ -49,8 +49,8 @@ class InstExpJsonAllTest {
 
   @Test
   void leavesNoTemporaryFileWhenTheFileIsNotJson() throws Exception {
-    Path file = Files.writeString(dir.resolve("data.json"), "{ \"name\": ");
-    Set<String> before = turtle();
+    var file = Files.writeString(dir.resolve("data.json"), "{ \"name\": ");
+    var before = turtle();
     ExpTestHelpers.error(program(file));
     assertEquals(before, turtle());
   }

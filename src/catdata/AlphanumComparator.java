@@ -16,7 +16,7 @@ public class AlphanumComparator implements Comparator<Object> {
 
   /** Length of string is passed in for improved efficiency (only need to calculate it once) */
   private static final String getChunk(String s, int slength, int marker) {
-    StringBuilder chunk = new StringBuilder();
+    var chunk = new StringBuilder();
     char c = s.charAt(marker);
     chunk.append(c);
     marker++;
@@ -39,8 +39,8 @@ public class AlphanumComparator implements Comparator<Object> {
   }
 
   public int compare(Object s1o, Object s2o) {
-    String s1 = s1o.toString();
-    String s2 = s2o.toString();
+    var s1 = s1o.toString();
+    var s2 = s2o.toString();
 
     if ((s1 == null) || (s2 == null)) {
       return 0;
@@ -52,10 +52,10 @@ public class AlphanumComparator implements Comparator<Object> {
     int s2Length = s2.length();
 
     while (thisMarker < s1Length && thatMarker < s2Length) {
-      String thisChunk = getChunk(s1, s1Length, thisMarker);
+      var thisChunk = getChunk(s1, s1Length, thisMarker);
       thisMarker += thisChunk.length();
 
-      String thatChunk = getChunk(s2, s2Length, thatMarker);
+      var thatChunk = getChunk(s2, s2Length, thatMarker);
       thatMarker += thatChunk.length();
 
       // If both chunks contain numeric characters, sort them numerically

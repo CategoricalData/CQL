@@ -16,7 +16,7 @@ public abstract class SkeletonSaturatedInstance<Ty, En, Sym, Fk, Att>
   @Override
   public Iterable<Entry<Integer, En>> gens() {
     IteratorChain<Entry<Integer, En>> r = new IteratorChain<>();
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       r.addIterator(new UpToF<>(xo(en), xo(en) + xs(en), gen -> Map.entry(gen, en)));
     }
     return new IteratorIterable<>(r, true);
@@ -25,7 +25,7 @@ public abstract class SkeletonSaturatedInstance<Ty, En, Sym, Fk, Att>
   @Override
   public Iterable<Entry<Integer, Ty>> sks() {
     IteratorChain<Entry<Integer, Ty>> r = new IteratorChain<>();
-    for (Ty en : schema().typeSide.tys) {
+    for (var en : schema().typeSide.tys) {
       r.addIterator(new UpToF<>(yo(en), yo(en) + ys(en), gen -> Map.entry(gen, en)));
     }
     return new IteratorIterable<>(r, true);
@@ -68,7 +68,7 @@ public abstract class SkeletonSaturatedInstance<Ty, En, Sym, Fk, Att>
       return t.convert();
     } else if (t.sym() != null) {
       List<Term<Ty, Void, Sym, Void, Void, Void, Integer>> l = new ArrayList<>(t.args.size());
-      for (Term<Ty, En, Sym, Fk, Att, Integer, Integer> x : t.args) {
+      for (var x : t.args) {
         l.add(evalT(x));
       }
       return Term.Sym(t.sym(), l);
@@ -84,7 +84,7 @@ public abstract class SkeletonSaturatedInstance<Ty, En, Sym, Fk, Att>
   @Override
   public int numEqs() {
     int n = 0;
-    for (En en : schema().ens) {
+    for (var en : schema().ens) {
       n += (xs(en) * (schema().fksFrom(en).size() + schema().attsFrom(en).size()));
     }
     return n + numEqsT();
@@ -96,17 +96,17 @@ public abstract class SkeletonSaturatedInstance<Ty, En, Sym, Fk, Att>
               Term<Ty, En, Sym, Fk, Att, Integer, Integer>,
               Term<Ty, En, Sym, Fk, Att, Integer, Integer>>
           f) {
-    for (Entry<Integer, En> x : gens()) {
-      En en = x.getValue();
-      Integer i = x.getKey();
-      for (Fk fk : schema().fksFrom(en)) {
+    for (var x : gens()) {
+      var en = x.getValue();
+      var i = x.getKey();
+      for (var fk : schema().fksFrom(en)) {
         Term<Void, En, Void, Fk, Void, Integer, Void> lhs = Term.Fk(fk, Term.Gen(i));
-        Term<Void, En, Void, Fk, Void, Integer, Void> rhs = repr(fk(fk, i));
+        var rhs = repr(fk(fk, i));
         f.accept(lhs.convert(), rhs.convert());
       }
-      for (Att att : schema().attsFrom(en)) {
+      for (var att : schema().attsFrom(en)) {
         Term<Ty, En, Sym, Fk, Att, Integer, Integer> lhs = Term.Att(att, Term.Gen(i));
-        Term<Ty, En, Sym, Fk, Att, Integer, Integer> rhs = reprT_protected(att(att, i));
+        var rhs = reprT_protected(att(att, i));
         f.accept(lhs, rhs);
       }
     }

@@ -38,7 +38,7 @@ class SchExpCsvTest {
 
   /** A fresh folder with the given files, each a name and its contents. */
   private static Path folder(String... files) throws Exception {
-    Path dir = Files.createTempDirectory(root, "schexpcsv");
+    var dir = Files.createTempDirectory(root, "schexpcsv");
     for (int i = 0; i < files.length; i += 2) {
       Files.writeString(dir.resolve(files[i]), files[i + 1]);
     }
@@ -101,7 +101,7 @@ class SchExpCsvTest {
 
     @Test
     void schemaAndInstanceIgnoreTheUtf8BomBeforeTheFirstField() throws Exception {
-      Path dir = folder("People.csv", "\ufeff\"café\",name\n1,Ada\n", "Dept.csv", "\ufeffid\n2\n");
+      var dir = folder("People.csv", "\ufeff\"café\",name\n1,Ada\n", "Dept.csv", "\ufeffid\n2\n");
       var run =
           ExpTestHelpers.run(
               program(dir, "") + "instance I = import_csv \"" + inCqlString(dir) + "\" : Ty\n");
@@ -130,25 +130,25 @@ class SchExpCsvTest {
     /** Hidden files are tested by their full path, so they are read like any other file. */
     @Test
     void readsAHiddenFile() throws Exception {
-      Path dir = folder("People.csv", "id\n", ".gitkeep", "");
-      String msg = ExpTestHelpers.error(program(dir, ""));
+      var dir = folder("People.csv", "id\n", ".gitkeep", "");
+      var msg = ExpTestHelpers.error(program(dir, ""));
       assertTrue(msg.contains("No header in: " + dir.resolve(".gitkeep")), msg);
     }
 
     /** Every path below a folder given as ./ or ../ starts with a dot, so every file is skipped. */
     @Test
     void readsNothingFromARelativePathStartingWithADot() throws Exception {
-      Path dir = folder("People.csv", "id\n");
-      Path cwd = Path.of("").toAbsolutePath();
+      var dir = folder("People.csv", "id\n");
+      var cwd = Path.of("").toAbsolutePath();
       assumeTrue(cwd.getRoot().equals(dir.getRoot()), "the temporary folder is on another drive");
-      Path relative = cwd.relativize(dir);
+      var relative = cwd.relativize(dir);
       assertTrue(relative.toString().startsWith(".."), relative.toString());
       assertTrue(schema(relative, "").ens.isEmpty());
     }
 
     @Test
     void rejectsAFolderThatCannotBeRead() throws Exception {
-      Path dir = folder("People.csv", "id\n");
+      var dir = folder("People.csv", "id\n");
       assertTrue(
           ExpTestHelpers.error(program(dir.resolve("missing"), ""))
               .contains("Does not exist: " + dir.resolve("missing")));
@@ -156,13 +156,13 @@ class SchExpCsvTest {
           ExpTestHelpers.error(program(dir.resolve("People.csv"), ""))
               .contains("Not a directory: " + dir.resolve("People.csv")));
       Files.createDirectory(dir.resolve("sub"));
-      String msg = ExpTestHelpers.error(program(dir, ""));
+      var msg = ExpTestHelpers.error(program(dir, ""));
       assertTrue(msg.contains("sub"), msg);
     }
 
     @Test
     void rejectsAFileWithoutAHeader() throws Exception {
-      Path dir = folder("Empty.csv", "");
+      var dir = folder("Empty.csv", "");
       assertTrue(
           ExpTestHelpers.error(program(dir, ""))
               .contains("No header in: " + dir.resolve("Empty.csv")));
@@ -170,7 +170,7 @@ class SchExpCsvTest {
 
     @Test
     void needsTheSqlTypeside() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               program(folder("People.csv", "id\n"), "")
                   .replace("typeside Ty = sql", "typeside Ty = literal { types String }"));
@@ -206,7 +206,7 @@ class SchExpCsvTest {
 
     @Test
     void isTypedByItsTypeside() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(program("dir", ""));
+      var g = ExpTestHelpers.typing(program("dir", ""));
       assertEquals(new TyExpVar("Ty"), exp.type(g));
       assertSame(exp, exp.resolve(g, null));
     }
@@ -227,7 +227,7 @@ class SchExpCsvTest {
       assertNotEquals(exp, new SchExpCsv("dir", List.of(), new TyExpVar("U")));
       assertNotEquals(
           exp, new SchExpCsv("dir", List.of(new Pair<>("timeout", "1")), new TyExpVar("Ty")));
-      SchExpCsv none = new SchExpCsv(null, List.of(), null);
+      var none = new SchExpCsv(null, List.of(), null);
       assertEquals(none, new SchExpCsv(null, List.of(), null));
       assertEquals(none.hashCode(), new SchExpCsv(null, List.of(), null).hashCode());
       assertNotEquals(none, exp);

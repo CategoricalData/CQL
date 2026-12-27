@@ -77,7 +77,7 @@ class SkeletonInstanceWrapperInvTest {
           arr(Term.Sk(5), Term.Sym(MIX, List.of(Term.Sk(6))));
       var s =
           skeleton(CqlTestHelpers.<Term<String, Void, Sym, Void, Void, Void, Integer>[]>arr(eq));
-      String m =
+      var m =
           assertThrows(RuntimeException.class, () -> new SkeletonInstanceWrapperInv<>(s))
               .getMessage();
       assertTrue(m.startsWith("Not necessarily conservative over the typeside"), m);

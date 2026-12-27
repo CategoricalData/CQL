@@ -52,8 +52,8 @@ public final class MapExpPivot<Gen, Sk, X, Y> extends MapExp {
   @Override
   public Mapping<String, String, Sym, Fk, catdata.cql.exp.Att, String, Fk, Att> eval0(
       CqlEnv env, boolean isC) {
-    CqlOptions strat = new CqlOptions(ops, env.defaults);
-    Mapping<String, String, Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, String, Fk, Att> l =
+    var strat = new CqlOptions(ops, env.defaults);
+    var l =
         new CqlPivot<>(I.eval(env, isC), strat).F;
     return l;
   }

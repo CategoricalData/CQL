@@ -62,19 +62,19 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
    * attribute the database has no column type for, thrown before any table is dropped or created.
    */
   private Map<Att, SqlDialect.ColumnType> columnTypes(Connection conn) throws SQLException {
-    String product = conn.getMetaData().getDatabaseProductName();
-    SqlDialect dialect =
+    var product = conn.getMetaData().getDatabaseProductName();
+    var dialect =
         (boolean) options.getOrDefault(CqlOption.is_oracle)
             ? SqlDialect.ORACLE
             : SqlDialect.of(product);
     Map<Att, SqlDialect.ColumnType> ret = new HashMap<>();
     List<String> missing = new LinkedList<>();
-    for (Map.Entry<Att, Optional<SqlDialect.ColumnType>> e :
+    for (var e :
         I.algebra().sqlColumnTypes(dialect, len).entrySet()) {
       if (e.getValue().isPresent()) {
         ret.put(e.getKey(), e.getValue().get());
       } else {
-        Pair<En, Ty> t = I.schema().atts.get(e.getKey());
+        var t = I.schema().atts.get(e.getKey());
         missing.add(e.getKey() + " : " + t.first + " -> " + t.second);
       }
     }
@@ -91,7 +91,7 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
 
   private void deleteThenCreate(Connection conn, Map<Att, SqlDialect.ColumnType> columnTypes)
       throws SQLException {
-    Map<En, Triple<List<Chc<Fk, Att>>, List<String>, List<String>>> m =
+    var m =
         I.schema()
             .toSQL(
                 prefix,
@@ -101,9 +101,9 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
                 tick,
                 (boolean) options.getOrDefault(CqlOption.jdbc_is_hive),
                 att -> columnTypes.get(att).ddl());
-    Statement stmt = conn.createStatement();
-    for (En en : I.schema().ens) {
-      for (String x : m.get(en).second) {
+    var stmt = conn.createStatement();
+    for (var en : I.schema().ens) {
+      for (var x : m.get(en).second) {
         // TODO cql drop foreign keys here first
         //			 System.out.println(x);
         stmt.execute(x);
@@ -122,14 +122,14 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
       // I.schema().toSQL(prefix, "integer",
       // idCol, false, len, tick);
       // System.out.println(zzz);
-      Connection conn = DriverManager.getConnection(jdbcString);
-      Map<Att, SqlDialect.ColumnType> columnTypes = columnTypes(conn);
+      var conn = DriverManager.getConnection(jdbcString);
+      var columnTypes = columnTypes(conn);
       deleteThenCreate(conn, columnTypes);
       //	Pair<TObjectIntMap<X>, TIntObjectMap<X>> II = I.algebra()
       //			.intifyX((int) options.getOrDefault(CqlOption.start_ids_at));
 
-      for (En en : I.schema().ens) {
-        List<Chc<Fk, Att>> header = headerFor(en);
+      for (var en : I.schema().ens) {
+        var header = headerFor(en);
         List<String> hdrQ = new ArrayList<>(header.size() + (emitIds ? 1 : 0));
         List<String> hdr = new ArrayList<>(header.size() + (emitIds ? 1 : 0));
         //		System.out.println("Emit ids " + emitIds);
@@ -137,16 +137,16 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
         //				hdr.add(tick + idCol + tick);
         //				hdrQ.add("?");
         //			}
-        for (Chc<Fk, Att> aHeader : header) {
+        for (var aHeader : header) {
           hdrQ.add("?");
-          Chc<Fk, Att> chc = aHeader;
+          var chc = aHeader;
           if (chc.left) {
             hdr.add(tick + chc.l.toString() + tick); // TODO cql unsafe
           } else {
             hdr.add(tick + chc.r.toString() + tick); // TODO cql unsafe
           }
         }
-        for (X x : I.algebra().en(en)) {
+        for (var x : I.algebra().en(en)) {
           // System.out.println("store ");
           I.algebra()
               .storeMyRecord(
@@ -183,10 +183,10 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
 
   private List<Chc<Fk, Att>> headerFor(En en) {
     List<Chc<Fk, Att>> ret = new LinkedList<>();
-    for (Fk fk : I.schema().fksFrom(en)) {
+    for (var fk : I.schema().fksFrom(en)) {
       ret.add(Chc.inLeft(fk));
     }
-    for (Att att : I.schema().attsFrom(en)) {
+    for (var att : I.schema().attsFrom(en)) {
       ret.add(Chc.inRight(att));
     }
     return ret;

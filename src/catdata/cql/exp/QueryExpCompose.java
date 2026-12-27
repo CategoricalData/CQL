@@ -105,10 +105,10 @@ public final class QueryExpCompose extends QueryExp {
 
   public synchronized Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
       CqlEnv env, boolean isC) {
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> q1 = Q1.eval(env, isC);
-    Query<String, String, Sym, Fk, Att, String, Fk, Att> q2 = Q2.eval(env, isC);
+    var q1 = Q1.eval(env, isC);
+    var q2 = Q2.eval(env, isC);
 
     if (isC) {
       throw new IgnoreException();
@@ -134,57 +134,53 @@ public final class QueryExpCompose extends QueryExp {
         new THashMap<>();
     Map<Fk, Map<String, Term<Ty, En, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
-    Map<En, Pair<Map<String, Pair<String, String>>, Map<Pair<String, String>, String>>> isos =
-        (new THashMap<>());
+    var isos =
+        (new THashMap<En, Pair<Map<String, Pair<String, String>>, Map<Pair<String, String>, String>>>());
 
-    for (En En : Util.alphabetical(q2.dst.ens)) {
+    for (var En : Util.alphabetical(q2.dst.ens)) {
       int i = 0;
       Pair<Map<String, Pair<String, String>>, Map<Pair<String, String>, String>> iso =
           new Pair<>(new THashMap<>(), new THashMap<>());
 
       LinkedHashMap<String, Chc<En, Ty>> fr = new LinkedHashMap<>();
       Collection<Eq<Ty, En, Sym, Fk, Att, String, String>> wh = new LinkedList<>();
-      for (Entry<String, En> v : Util.alphabetical(q2.ens.get(En).gens.entrySet())) {
-        Frozen<Ty, En, Sym, Fk, Att> I = q1.ens.get(v.getValue());
-        for (Entry<String, En> u : Util.alphabetical(I.gens.entrySet())) {
-          String newV = ("vv" + (i++));
+      for (var v : Util.alphabetical(q2.ens.get(En).gens.entrySet())) {
+        var I = q1.ens.get(v.getValue());
+        for (var u : Util.alphabetical(I.gens.entrySet())) {
+          var newV = ("vv" + (i++));
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inLeft(u.getValue()));
         }
-        for (Entry<String, Ty> u : Util.alphabetical(I.sks.entrySet())) {
-          String newV = ("vv" + (i++));
+        for (var u : Util.alphabetical(I.sks.entrySet())) {
+          var newV = ("vv" + (i++));
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inRight(u.getValue()));
         }
 
         Function<String, String> genf = u -> iso.second.get(new Pair<>(v.getKey(), u));
-        for (Pair<
-                Term<Ty, En, Sym, Fk, Att, String, String>,
-                Term<Ty, En, Sym, Fk, Att, String, String>>
+        for (var
             eq : I.eqs) {
           wh.add(new Eq<>(null, eq.first.mapGenSk(genf, genf), eq.second.mapGenSk(genf, genf)));
         }
       }
-      for (Entry<String, Ty> v : Util.alphabetical(q2.ens.get(En).sks.entrySet())) {
+      for (var v : Util.alphabetical(q2.ens.get(En).sks.entrySet())) {
 
-        Frozen<Ty, En, Sym, Fk, Att> I = q1.tys.get(v.getValue());
-        for (Entry<String, Ty> u : Util.alphabetical(I.sks.entrySet())) {
-          String newV = ("vv" + (i++));
+        var I = q1.tys.get(v.getValue());
+        for (var u : Util.alphabetical(I.sks.entrySet())) {
+          var newV = ("vv" + (i++));
           iso.first.put(newV, new Pair<>(v.getKey(), u.getKey()));
           iso.second.put(new Pair<>(v.getKey(), u.getKey()), newV);
           fr.put(newV, Chc.inRight(u.getValue()));
         }
       }
 
-      for (Entry<String, En> v : Util.alphabetical(q2.ens.get(En).gens.entrySet())) {
-        Frozen<Ty, En, Sym, Fk, Att> I = q1.ens.get(v.getValue());
+      for (var v : Util.alphabetical(q2.ens.get(En).gens.entrySet())) {
+        var I = q1.ens.get(v.getValue());
 
         Function<String, String> genf = u -> iso.second.get(new Pair<>(v.getKey(), u));
-        for (Pair<
-                Term<Ty, En, Sym, Fk, Att, String, String>,
-                Term<Ty, En, Sym, Fk, Att, String, String>>
+        for (var
             eq : I.eqs) {
           wh.add(new Eq<>(null, eq.first.mapGenSk(genf, genf), eq.second.mapGenSk(genf, genf)));
         }
@@ -194,12 +190,10 @@ public final class QueryExpCompose extends QueryExp {
       isos.put(En, iso);
     }
 
-    for (En En : Util.alphabetical(q2.dst.ens)) {
-      for (Pair<
-              Term<Ty, En, Sym, Fk, Att, String, String>,
-              Term<Ty, En, Sym, Fk, Att, String, String>>
+    for (var En : Util.alphabetical(q2.dst.ens)) {
+      for (var
           eq : q2.ens.get(En).eqs) {
-        Chc<Ty, En> ty = q2.ens.get(En).type(eq.first);
+        var ty = q2.ens.get(En).type(eq.first);
         if (!ty.left) {
           q1.ens
               .get(ty.r)
@@ -252,38 +246,25 @@ public final class QueryExpCompose extends QueryExp {
       }
     }
 
-    for (Fk Fk : q2.dst.fks.keySet()) {
-      Transform<
-              Ty,
-              En,
-              Sym,
-              Fk,
-              Att,
-              String,
-              String,
-              String,
-              String,
-              ID,
-              Chc<String, Pair<ID, Att>>,
-              ID,
-              Chc<String, Pair<ID, Att>>>
+    for (var Fk : q2.dst.fks.keySet()) {
+      var
           h = q2.fks.get(Fk);
 
       Map<String, Term<Ty, En, Sym, Fk, Att, String, String>> hh = new THashMap<>();
       Map<String, Term<Void, En, Void, Fk, Void, String, Void>> g = new THashMap<>();
-      En En = q2.dst.fks.get(Fk).second;
-      for (Entry<String, Chc<En, Ty>> v : ens.get(En).first.entrySet()) {
-        Pair<String, String> p = isos.get(q2.dst.fks.get(Fk).second).first.get(v.getKey());
+      var En = q2.dst.fks.get(Fk).second;
+      for (var v : ens.get(En).first.entrySet()) {
+    	  Pair<String, String> p = isos.get(q2.dst.fks.get(Fk).second).first.get(v.getKey());
         // System.out.println(h);
         // System.out.println(p.first + " " + v.getValue());
 
         Term<Ty, En, Sym, Fk, Att, String, String> xl;
         if (h.src().gens().containsKey(p.first)) { // not value.left
-          Term<Void, En, Void, Fk, Void, String, Void> t =
+          var t =
               h.gens().apply(p.first, h.src().gens().get(p.first));
           xl = trans(q1, q2, isos, p.second, t, q2.dst.fks.get(Fk).first);
         } else {
-          Term<Ty, En, Sym, Fk, Att, String, String> t =
+          var t =
               h.sks().apply(p.first, h.src().sks().get(p.first));
           xl = transT(q1, q2, isos, t, q2.dst.fks.get(Fk).first, p.second);
         }
@@ -298,12 +279,12 @@ public final class QueryExpCompose extends QueryExp {
 
       fks.put(Fk, new Pair<>(g, ops));
     }
-    String yy = ("_y_");
-    for (Att Att : q2.dst.atts.keySet()) {
+    var yy = ("_y_");
+    for (var Att : q2.dst.atts.keySet()) {
       if (!q2.atts.get(Att).left) {
         throw new RuntimeException("Cannot compose with aggregation");
       }
-      Term<Ty, En, Sym, Fk, Att, String, String> h = q2.atts.get(Att).l;
+      var h = q2.atts.get(Att).l;
 
       Term<Ty, En, Sym, Fk, Att, String, String> xl =
           transT(q1, q2, isos, h, q2.dst.atts.get(Att).first, yy);
@@ -330,7 +311,7 @@ public final class QueryExpCompose extends QueryExp {
       return Term.Obj(t.obj(), t.ty());
     } else if (t.sym() != null) {
       List<Term<Ty, En, Sym, Fk, Att, String, String>> l = new ArrayList<>(t.args.size());
-      for (Term<Ty, En, Sym, Fk, Att, String, String> arg : t.args) {
+      for (var arg : t.args) {
         l.add(transT(q1, q2, iso, arg, En, v));
       }
       return Term.Sym(t.sym(), l);
@@ -338,13 +319,13 @@ public final class QueryExpCompose extends QueryExp {
       if (!q1.atts.get(t.att()).left) {
         throw new RuntimeException("Cannot compose with aggregation");
       }
-      Term<Ty, En, Sym, Fk, Att, String, String> ret = q1.atts.get(t.att()).l;
-      for (String head : q1.atts.get(t.att()).l.gens()) {
+      var ret = q1.atts.get(t.att()).l;
+      for (var head : q1.atts.get(t.att()).l.gens()) {
         Term<Ty, En, Sym, Fk, Att, String, String> u =
             trans(q1, q2, iso, head, t.arg.asArgForAtt(), En);
         ret = ret.replace(Term.Gen(head), u.convert());
       }
-      for (String head : q1.atts.get(t.att()).l.sks()) {
+      for (var head : q1.atts.get(t.att()).l.sks()) {
         Term<Ty, En, Sym, Fk, Att, String, String> u =
             trans(q1, q2, iso, head, t.arg.asArgForAtt(), En);
         ret = ret.replace(Term.Sk(head), u.convert());
@@ -367,7 +348,7 @@ public final class QueryExpCompose extends QueryExp {
           Term<Void, En, Void, Fk, Void, String, Void> t,
           En En) {
 
-    En Enn = q2.ens.get(En).type(t.convert()).r;
+    var Enn = q2.ens.get(En).type(t.convert()).r;
     Transform<
             Ty,
             En,
@@ -393,12 +374,12 @@ public final class QueryExpCompose extends QueryExp {
 
     if (rhs.src().gens().containsKey(p)) {
 
-      Term<Void, En, Void, Fk, Void, String, Void> z = rhs.gens().apply(p, rhs.src().gens().get(p));
+      var z = rhs.gens().apply(p, rhs.src().gens().get(p));
       Term<Void, En, Void, Fk, Void, String, Void> xl = z.mapGen(genf);
       return xl.convert();
     } else if (rhs.src().sks().containsKey(p)) {
 
-      Term<Ty, En, Sym, Fk, Att, String, String> z = rhs.sks().apply(p, rhs.src().sks().get(p));
+      var z = rhs.sks().apply(p, rhs.src().sks().get(p));
       Term<Ty, En, Sym, Fk, Att, String, String> xl = z.mapGenSk(genf, genf);
       return xl;
     }

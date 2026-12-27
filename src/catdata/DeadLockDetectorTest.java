@@ -32,14 +32,14 @@ class DeadLockDetectorTest {
    * released once the check has seen them.
    */
   private static List<Thread> deadlock() {
-    ReentrantLock a = new ReentrantLock();
-    ReentrantLock b = new ReentrantLock();
-    CountDownLatch bothHeld = new CountDownLatch(2);
+    var a = new ReentrantLock();
+    var b = new ReentrantLock();
+    var bothHeld = new CountDownLatch(2);
     List<Thread> threads = new ArrayList<>();
     ReentrantLock[][] orders = {{a, b}, {b, a}};
     for (int i = 0; i < orders.length; i++) {
-      ReentrantLock[] order = orders[i];
-      Thread t =
+      var order = orders[i];
+      var t =
           new Thread(
               () -> {
                 try {
@@ -64,35 +64,35 @@ class DeadLockDetectorTest {
   }
 
   private static boolean deadlocked(List<Thread> threads) {
-    ThreadMXBean mbean = ManagementFactory.getThreadMXBean();
+    var mbean = ManagementFactory.getThreadMXBean();
     long[] ids = mbean.findDeadlockedThreads();
     if (ids == null) {
       return false;
     }
-    Set<String> found = names(mbean.getThreadInfo(ids));
+    var found = names(mbean.getThreadInfo(ids));
     return threads.stream().allMatch(t -> found.contains(t.getName()));
   }
 
   @Test
   void handsTheDeadlockedThreadsToItsHandler() throws Exception {
     List<ThreadInfo[]> seen = new ArrayList<>();
-    DeadLockDetector detector = new DeadLockDetector(seen::add, 1, TimeUnit.HOURS);
-    List<Thread> threads = deadlock();
+    var detector = new DeadLockDetector(seen::add, 1, TimeUnit.HOURS);
+    var threads = deadlock();
     try {
-      Instant end = Instant.now().plus(Duration.ofSeconds(10));
+      var end = Instant.now().plus(Duration.ofSeconds(10));
       while (!deadlocked(threads) && Instant.now().isBefore(end)) {
         Thread.onSpinWait();
       }
       assertTrue(deadlocked(threads), "the two threads never deadlocked");
       detector.deadlockCheck.run();
       assertEquals(1, seen.size());
-      Set<String> found = names(seen.get(0));
-      for (Thread t : threads) {
+      var found = names(seen.get(0));
+      for (var t : threads) {
         assertTrue(found.contains(t.getName()), found.toString());
       }
       assertNotNull(seen.get(0)[0].getLockName());
     } finally {
-      for (Thread t : threads) {
+      for (var t : threads) {
         t.interrupt();
         t.join(TimeUnit.SECONDS.toMillis(10));
       }

@@ -51,7 +51,7 @@ class EdsExpSqlTest {
      */
     @Test
     void failsWhenUsedOffTheSqlTypeside() throws Exception {
-      String msg =
+      var msg =
           ExpTestHelpers.error(
               """
               typeside Ty = literal { types String }
@@ -88,7 +88,7 @@ class EdsExpSqlTest {
       assertEquals(exp, new EdsExpSql(new SchExpVar("S")));
       assertEquals(exp.hashCode(), new EdsExpSql(new SchExpVar("S")).hashCode());
       assertNotEquals(exp, new EdsExpSql(new SchExpVar("T")));
-      EdsExpSql none = new EdsExpSql(null);
+      var none = new EdsExpSql(null);
       assertEquals(none, new EdsExpSql(null));
       assertEquals(none.hashCode(), new EdsExpSql(null).hashCode());
       assertNotEquals(none, exp);

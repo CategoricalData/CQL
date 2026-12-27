@@ -68,14 +68,14 @@ class CqlJsTest {
 
     @Test
     void rejectsATypeWithoutAParser() {
-      String m = message(() -> js().parse("Num", "1"));
+      var m = message(() -> js().parse("Num", "1"));
       assertTrue(m.endsWith("execution of 1 no javascript definition for Num"), m);
     }
 
     @Test
     void reportsAParserThatFails() {
       var js = js(SYMS, "java.lang.String", "x => x.nope()", FNS);
-      String m = message(() -> js.parse(STR, "ab"));
+      var m = message(() -> js.parse(STR, "ab"));
       assertTrue(m.contains("execution of ab cannot convert to Str error: "), m);
       assertTrue(
           m.endsWith(
@@ -119,7 +119,7 @@ class CqlJsTest {
 
     @Test
     void reportsAFunctionThatFails() {
-      String m = message(() -> js().reduce(app("boom", str("ab"))));
+      var m = message(() -> js().reduce(app("boom", str("ab"))));
       assertTrue(m.contains("execution of boom on arguments [ab], class java.lang.String"), m);
       assertTrue(m.contains("error: Error: nope"), m);
     }
@@ -162,13 +162,13 @@ class CqlJsTest {
     /** Issue 14: equals casts its argument without checking its class. */
     @Test
     void castsTheArgument() {
-      Object other = "js";
+      var other = "js";
       assertThrows(ClassCastException.class, () -> js().equals(other));
     }
 
     @Test
     void printsItsTables() {
-      String s = js().toString();
+      var s = js().toString();
       assertTrue(
           s.startsWith("CqlJs [java_tys={Str=java.lang.String}, java_parsers={Str=x => x.trim()}"),
           s);

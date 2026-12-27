@@ -71,7 +71,7 @@ public class TransExpSubseteq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    TransExpSubseteq other = (TransExpSubseteq) obj;
+    var other = (TransExpSubseteq) obj;
     return Objects.equals(Q1, other.Q1) && Objects.equals(Q2, other.Q2);
   }
 

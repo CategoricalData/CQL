@@ -46,7 +46,7 @@ public final class CqlExamples {
    */
   public static Collection<Example> examplesToDocument() {
     java.util.List<Example> out = new java.util.ArrayList<>();
-    for (Example e : Examples.getExamples(Language.CQL)) {
+    for (var e : Examples.getExamples(Language.CQL)) {
       if (!CqlTester.NON_RUNNABLE.contains(e.getName())) {
         out.add(e);
       }
@@ -56,7 +56,7 @@ public final class CqlExamples {
 
   /** Builds the {@code index.html} listing every documented example alphabetically. */
   public static String renderIndex(Collection<Example> examples) {
-    StringBuilder sb = new StringBuilder();
+    var sb = new StringBuilder();
     sb.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>CQL Examples</title>")
         .append(CSS)
         .append("</head><body>");
@@ -67,8 +67,8 @@ public final class CqlExamples {
             + " current. Source: <a href=\"https://github.com/CategoricalData/CQL\""
             + " target=\"_blank\">CategoricalData/CQL</a>.</p>");
     sb.append("<ul>");
-    for (Example ex : Util.alphabetical(examples)) {
-      String name = ex.getName().trim();
+    for (var ex : Util.alphabetical(examples)) {
+      var name = ex.getName().trim();
       sb.append("<li><a href=\"").append(name).append(".html\">").append(name).append("</a></li>");
     }
     sb.append("</ul></body></html>");
@@ -81,8 +81,8 @@ public final class CqlExamples {
    * unit tests rely on.
    */
   public static String renderExamplePage(Example ex, boolean run) {
-    String name = ex.getName().trim();
-    StringBuilder sb = new StringBuilder();
+    var name = ex.getName().trim();
+    var sb = new StringBuilder();
     sb.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>")
         .append(name)
         .append(" — CQL Example</title>")
@@ -105,22 +105,22 @@ public final class CqlExamples {
    */
   @SuppressWarnings("unchecked")
   static String renderExecutedOutput(Example ex) {
-    StringBuilder sb = new StringBuilder();
+    var sb = new StringBuilder();
     try {
-      Program<Exp<?>> prog = CqlParserFactory.getParser().parseProgram(ex.getText());
-      CqlMultiDriver dr = new CqlMultiDriver(prog, null);
+      var prog = CqlParserFactory.getParser().parseProgram(ex.getText());
+      var dr = new CqlMultiDriver(prog, null);
       dr.start(); // blocks until finished
       if (dr.env.exn != null) {
         return errorSection(dr.env.exn.getMessage());
       }
-      for (String k : Util.alphabetical(dr.env.defs.insts.keySet())) {
+      for (var k : Util.alphabetical(dr.env.defs.insts.keySet())) {
         Instance<String, String, Sym, Fk, Att, String, String, Object, Object> i =
             dr.env.defs.insts.get(k);
         sb.append("<hr/><h3>instance ").append(k).append("</h3>");
         sb.append(CqlInACan.toHtml(dr.env, i));
       }
-      for (String k : Util.alphabetical(dr.env.defs.ps.keySet())) {
-        Pragma p = dr.env.defs.ps.get(k);
+      for (var k : Util.alphabetical(dr.env.defs.ps.keySet())) {
+        var p = dr.env.defs.ps.get(k);
         sb.append("<hr/><h3>command ").append(k).append("</h3><pre>");
         sb.append(CqlInACan.strip(p.toString())).append("</pre>");
       }
@@ -139,8 +139,8 @@ public final class CqlExamples {
     if (!dir.exists()) {
       dir.mkdir();
     }
-    Collection<Example> examples = examplesToDocument();
-    for (Example ex : examples) {
+    var examples = examplesToDocument();
+    for (var ex : examples) {
       System.out.println(ex.getName());
       Util.writeFile(
           renderExamplePage(ex, run),
@@ -156,7 +156,7 @@ public final class CqlExamples {
    */
   public static void main(String[] args) {
     try {
-      File tmp = java.nio.file.Files.createTempDirectory("cqlexamples").toFile();
+      var tmp = java.nio.file.Files.createTempDirectory("cqlexamples").toFile();
       CqlTester.deleteFilesCreatedDuring(
           () -> {
             try {

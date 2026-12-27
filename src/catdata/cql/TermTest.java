@@ -137,7 +137,7 @@ class TermTest {
 
     @Test
     void comparesByIdentity() {
-      Term<String, String, String, String, String, String, String> t = att("name", gen("e"));
+      var t = att("name", gen("e"));
       assertEquals(System.identityHashCode(t), t.hashCode());
       assertEquals(t, att("name", gen("e")));
       assertNotEquals(t, att("name", gen("d")));
@@ -186,7 +186,7 @@ class TermTest {
 
     @Test
     void castsAreIdentities() {
-      Term<String, String, String, String, String, String, String> t = sym("len", v("x"));
+      var t = sym("len", v("x"));
       assertSame(t, t.convert());
       assertSame(t, t.mapEn());
       assertSame(t, t.toKB());
@@ -601,7 +601,7 @@ class TermTest {
 
     @Test
     void toTpTpForCheckerNamesVariablesGlobally() {
-      String x = Term.sqlVar("x");
+      var x = Term.sqlVar("x");
       assertEquals(x, Term.sqlVar("x"));
       assertNotEquals(x, Term.sqlVar("someOtherVariable"));
       assertEquals(x, v("x").toTpTpForChecker());
@@ -619,7 +619,7 @@ class TermTest {
     @Test
     void toCoqPrefixesPathsAndDeclaresConstants() {
       Set<String> decls = new LinkedHashSet<>();
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", att("age", gen("e")), obj(5, INT));
       assertEquals(
           "c_plus(p_c_Emp_c_age(c_e), c_5)",
@@ -670,15 +670,15 @@ class TermTest {
 
     @Test
     void writesPathsWithTheQuote() {
-      Schema<String, String, Sym, Fk, Att> s = schema();
+      var s = schema();
       assertEquals(
           "x.\"worksIn\".\"name\"", att("name", fk("worksIn", v("x"))).toStringSql(s, "\"", false));
     }
 
     @Test
     void writesPathsWithTruncatedNames() {
-      Schema<String, String, Sym, Fk, Att> s = schema();
-      Term<String, String, String, String, String, String, String> t =
+      var s = schema();
+      var t =
           att("name", fk("worksIn", v("x")));
       assertEquals("x.s0.s1", t.toStringSql(s, "", true));
       assertEquals("x.s0.s1", t.toStringSql(s, "", true));
@@ -733,7 +733,7 @@ class TermTest {
 
     @Test
     void visitFoldsOverEveryKindOfNode() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("f", v("x"), obj(5, INT), att("name", fk("worksIn", gen("e"))), sk("y"));
       String folded =
           t.visit(
@@ -749,9 +749,9 @@ class TermTest {
 
     @Test
     void mapRenamesEveryKindOfName() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("f", v("x"), obj(5, INT), att("name", fk("worksIn", gen("e"))), sk("y"));
-      Term<String, String, String, String, String, String, String> expected =
+      var expected =
           sym("F", v("x"), obj(5, "INT"), att("NAME", fk("WORKSIN", gen("E"))), sk("Y"));
       assertSame(
           expected,
@@ -766,7 +766,7 @@ class TermTest {
 
     @Test
     void mapFkMapAttMapGenAndMapGenSkRenameOneKind() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("f", att("name", fk("worksIn", gen("e"))), sk("y"));
       assertSame(sym("f", att("name", fk("WI", gen("e"))), sk("y")), t.mapFk(f -> "WI"));
       assertSame(sym("f", att("N", fk("worksIn", gen("e"))), sk("y")), t.mapAtt(a -> "N"));
@@ -777,7 +777,7 @@ class TermTest {
 
     @Test
     void collectsTheNamesOfEachKind() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", att("age", fk("worksIn", gen("e"))), sym("len", sk("y")), v("x"));
       assertEquals(Set.of("e"), t.gens());
       assertEquals(Set.of("y"), t.sks());
@@ -798,7 +798,7 @@ class TermTest {
 
     @Test
     void returnsUnmodifiableNameSets() {
-      Term<String, String, String, String, String, String, String> t = fk("worksIn", gen("e"));
+      var t = fk("worksIn", gen("e"));
       assertThrows(UnsupportedOperationException.class, () -> t.gens().add("d"));
       assertThrows(UnsupportedOperationException.class, () -> t.fks().add("owner"));
       assertThrows(UnsupportedOperationException.class, () -> t.atts().add("name"));
@@ -807,20 +807,20 @@ class TermTest {
 
     @Test
     void objsCollectsTheConstantsOnce() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", obj(5, INT), sym("len", obj("a", STR)), v("x"));
-      Set<Pair<Object, String>> objs = t.objs();
+      var objs = t.objs();
       assertEquals(Set.of(new Pair<>(5, INT), new Pair<>("a", STR)), objs);
       assertSame(objs, t.objs());
     }
 
     @Test
     void objsAndGetVarsShareTheirCacheWithTheirCallers() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("f", v("cacheA"), obj(17, INT));
       t.getVars().add("intruder");
       t.objs().add(new Pair<>("intruder", STR));
-      Term<String, String, String, String, String, String, String> same =
+      var same =
           sym("f", v("cacheA"), obj(17, INT));
       assertTrue(same.getVars().contains("intruder"));
       assertTrue(same.vars().contains("intruder"));
@@ -868,7 +868,7 @@ class TermTest {
 
     @Test
     void containsLooksForAHeadAnywhere() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", fk("worksIn", gen("e")), sym("zero"));
       assertTrue(t.contains(Head.SymHead("plus")));
       assertTrue(t.contains(Head.SymHead("zero")));
@@ -879,14 +879,14 @@ class TermTest {
 
     @Test
     void containsProperExcludesTheRoot() {
-      Term<String, String, String, String, String, String, String> t = sym("plus", sym("zero"));
+      var t = sym("plus", sym("zero"));
       assertFalse(t.containsProper(Head.SymHead("plus")));
       assertTrue(t.containsProper(Head.SymHead("zero")));
     }
 
     @Test
     void argsListsTheArgumentsOfEachKind() {
-      Term<String, String, String, String, String, String, String> s = sym("plus", v("x"), v("y"));
+      var s = sym("plus", v("x"), v("y"));
       assertSame(s.args, s.args());
       assertEquals(List.of(gen("e")), fk("worksIn", gen("e")).args());
       assertTrue(gen("e").args().isEmpty());
@@ -937,7 +937,7 @@ class TermTest {
 
     @Test
     void substWithoutBindingsIsTheIdentity() {
-      Term<String, String, String, String, String, String, String> t = sym("len", v("x"));
+      var t = sym("len", v("x"));
       assertSame(t, t.subst(null));
       assertSame(t, t.subst(Map.of()));
       assertSame(gen("e"), t.substitute(Map.of("x", gen("e"))).getArgs().get(0));
@@ -945,7 +945,7 @@ class TermTest {
 
     @Test
     void replaceSwapsWholeSubterms() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", att("age", fk("worksIn", gen("e"))), sym("zero"));
       assertSame(
           sym("plus", att("age", gen("d")), sym("zero")),
@@ -968,7 +968,7 @@ class TermTest {
 
     @Test
     void replaceHeadSubstitutesTheArgumentsIntoTheReplacement() {
-      Term<String, String, String, String, String, String, String> swapped =
+      var swapped =
           sym("plus", v("b"), v("a"));
       assertSame(
           sym("plus", sym("zero"), v("x")),
@@ -987,10 +987,10 @@ class TermTest {
      */
     @Test
     void replaceHeadDoesNotWaitForTheLockOfItsReplacement() throws Exception {
-      Term<String, String, String, String, String, String, String> swapped =
+      var swapped =
           sym("plus", v("b"), v("a"));
     
-      try ( ExecutorService other = Executors.newSingleThreadExecutor()) {
+      try ( var other = Executors.newSingleThreadExecutor()) {
         synchronized (swapped) {
           Future<Term<String, String, String, String, String, String, String>> rewritten =
               other.submit(
@@ -1031,7 +1031,7 @@ class TermTest {
 
     @Test
     void replaceHeadOfOneHeadRewritesEachOccurrence() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", fk("worksIn", gen("e")), fk("worksIn", v("x")));
       assertSame(
           sym("plus", fk("owner", gen("e")), fk("owner", v("x"))),
@@ -1044,7 +1044,7 @@ class TermTest {
 
     @Test
     void replaceAtAPathRewritesThatPosition() {
-      Term<String, String, String, String, String, String, String> t =
+      var t =
           sym("plus", sym("len", v("x")), v("b"));
       assertSame(
           sym("plus", sym("len", v("y")), v("b")), Term.fromKB(t.replace(List.of(0, 0), v("y"))));

@@ -58,7 +58,7 @@ class DeltaAlgebraTest {
       var alg = createDeltaAlgebra();
       var elements = alg.en("E");
       assertEquals(1, elements.size());
-      Pair<String, String> elem = elements.iterator().next();
+      var elem = elements.iterator().next();
       assertEquals("E", elem.first);
       assertEquals("e1", elem.second);
     }
@@ -173,7 +173,7 @@ class DeltaAlgebraTest {
             Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object>,
             Algebra<String, String, Sym, Fk, Att, Object, Object, Object, Object>>
         run() throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       assertNull(d.env.exn);
@@ -187,7 +187,7 @@ class DeltaAlgebraTest {
     @Test
     void readsAnAttributeThroughAForeignKeyOrAConstant() throws Exception {
       var alg = run().second;
-      Object a = alg.en("A").iterator().next();
+      var a = alg.en("A").iterator().next();
       assertEquals("world", alg.att(Att.Att("A", "n"), a).toString());
       assertEquals("hello", alg.att(Att.Att("A", "c"), a).toString());
     }
@@ -199,7 +199,7 @@ class DeltaAlgebraTest {
       var alg = p.second;
       assertEquals(j.talgToString(), alg.talgToString());
       assertEquals(j.hasFreeTypeAlgebraOnJava(), alg.hasFreeTypeAlgebraOnJava());
-      Object s = j.talg().sks.keySet().iterator().next();
+      var s = j.talg().sks.keySet().iterator().next();
       assertEquals(j.printY("Varchar", s), alg.printY("Varchar", s));
     }
   }

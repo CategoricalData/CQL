@@ -21,8 +21,8 @@ public class ColimSchExpWrap extends ColimSchExp {
   @Override
   public Set<Pair<SchExp, SchExp>> gotos(ColimSchExp ths) {
     Set<Pair<SchExp, SchExp>> ret = new THashSet<>();
-    SchExp t = new SchExpColim(ths);
-    SchExp s = new SchExpColim(colim);
+    var t = new SchExpColim(ths);
+    var s = new SchExpColim(colim);
     ret.add(new Pair<>(s, t));
     return ret;
   }
@@ -58,7 +58,7 @@ public class ColimSchExpWrap extends ColimSchExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ColimSchExpWrap other = (ColimSchExpWrap) obj;
+    var other = (ColimSchExpWrap) obj;
     if (colim == null) {
       if (other.colim != null) return false;
     } else if (!colim.equals(other.colim)) return false;

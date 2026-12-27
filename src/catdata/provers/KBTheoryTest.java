@@ -47,7 +47,7 @@ class KBTheoryTest {
   @SuppressWarnings("unchecked")
   private KBTheory<Chc<String, Void>, Head<String, Void, Sym, Void, Void, Void, Void>, String> kb()
       throws Exception {
-    CqlMultiDriver d =
+    var d =
         new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(TYPESIDE), null);
     d.start();
     typeside = d.env.defs.tys.get("Ty");
@@ -69,7 +69,7 @@ class KBTheoryTest {
   }
 
   private static int count(String text, String regex) {
-    Matcher m = Pattern.compile(regex).matcher(text);
+    var m = Pattern.compile(regex).matcher(text);
     int n = 0;
     while (m.find()) {
       n++;
@@ -83,13 +83,13 @@ class KBTheoryTest {
     @Test
     void writesAnAxiomPerEquation() throws Exception {
       var kb = kb();
-      String fof = kb.tptp();
+      var fof = kb.tptp();
       assertEquals(3, count(fof, "fof\\(eq\\d+,axiom,\\("), fof);
       assertEquals(2, count(fof, "! \\["), fof);
       assertEquals(1, count(fof, " & "), fof);
-      String tff = kb.tptp_typed_nonempty();
+      var tff = kb.tptp_typed_nonempty();
       assertEquals(3, count(tff, "tff\\(eq\\d+,axiom,\\("), tff);
-      String cnf = kb.tptp_cnf();
+      var cnf = kb.tptp_cnf();
       assertTrue(cnf.startsWith("cnf(eq1,axiom,("), cnf);
       assertEquals(3, count(cnf, "cnf\\(eq\\d+,axiom"), cnf);
     }
@@ -99,17 +99,17 @@ class KBTheoryTest {
       var kb = kb();
       var a = kb(Term.Sym(sym("a"), List.of()));
       var b = kb(Term.Sym(sym("b"), List.of()));
-      String ground = kb.tptp(Map.of(), a, b);
+      var ground = kb.tptp(Map.of(), a, b);
       assertEquals(1, count(ground, "conjecture"), ground);
       assertTrue(ground.trim().endsWith(")."), ground);
       Chc<String, Void> t = Chc.inLeft("T");
       var x = kb(Term.Var("x"));
-      String one = kb.tptp(Map.of("x", t), x, x);
+      var one = kb.tptp(Map.of("x", t), x, x);
       assertTrue(one.contains(") => "), one);
       Map<String, Chc<String, Void>> two = new HashMap<>();
       two.put("x", t);
       two.put("y", t);
-      String both = kb.tptp(two, x, kb(Term.Var("y")));
+      var both = kb.tptp(two, x, kb(Term.Var("y")));
       assertEquals(2, count(both, " & "), both);
     }
 
@@ -117,7 +117,7 @@ class KBTheoryTest {
     @Test
     void writesAPreambleOfSortsAndSymbols() throws Exception {
       var kb = kb();
-      String preamble = kb.tptp_preamble();
+      var preamble = kb.tptp_preamble();
       assertEquals(2, count(preamble, "fof\\(sort\\d+,axiom"), preamble);
       assertEquals(kb.syms.size(), count(preamble, "fof\\(sym\\d+,axiom"), preamble);
       assertTrue(preamble.contains("![X0, X1] : ("), preamble);

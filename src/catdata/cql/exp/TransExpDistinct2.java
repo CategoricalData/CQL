@@ -61,7 +61,7 @@ public final class TransExpDistinct2<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Ge
   @Override
   public Transform<String, String, Sym, Fk, Att, Gen, Sk, Gen, Sk, X, Y, X, Y> eval0(
       CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> x = t.eval(env, isC);
+    var x = t.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }

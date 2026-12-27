@@ -110,24 +110,24 @@ public final class QueryExpDeltaCoEval extends QueryExp {
         .keySet(
             (gen) -> ret.add(Term.Gen(gen)));
 
-    for (Fk fk : J.schema().fks.keySet()) {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : set) {
-        Chc<Ty, En> x = J.type(arg.convert());
+    for (var fk : J.schema().fks.keySet()) {
+      for (var arg : set) {
+        var x = J.type(arg.convert());
         if (x.equals(Chc.inRight(J.schema().fks.get(fk).first))) {
           ret.add(Term.Fk(fk, arg));
         }
       }
     }
-    for (Att att : J.schema().atts.keySet()) {
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> arg : set) {
-        Chc<Ty, En> x = J.type(arg.convert());
+    for (var att : J.schema().atts.keySet()) {
+      for (var arg : set) {
+        var x = J.type(arg.convert());
         if (x.equals(Chc.inRight(J.schema().atts.get(att).first))) {
           ret.add(Term.Att(att, arg));
         }
       }
     }
-    for (Sym sym : J.schema().typeSide.syms.keySet()) {
-      for (List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> args :
+    for (var sym : J.schema().typeSide.syms.keySet()) {
+      for (var args :
           helper(J, J.schema().typeSide.syms.get(sym), set)) {
         ret.add(Term.Sym(sym, args));
       }
@@ -152,10 +152,10 @@ public final class QueryExpDeltaCoEval extends QueryExp {
     List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> ret = new TreeList<>();
     ret.add(new TreeList<>());
 
-    for (Ty t : pair.first) {
+    for (var t : pair.first) {
       List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> ret2 = new TreeList<>();
-      for (Term<Ty, En, Sym, Fk, Att, Gen, Sk> l : getForTy(j, Chc.inLeft(t), set)) {
-        for (List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> x : ret) {
+      for (var l : getForTy(j, Chc.inLeft(t), set)) {
+        for (var x : ret) {
           List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> z = new TreeList<>(x);
           z.add(l);
           ret2.add(z);
@@ -168,11 +168,11 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
   @Override
   public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0 = F.eval(env, isC);
+    var F0 = F.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions ops = new CqlOptions(options, env.defaults);
+    var ops = new CqlOptions(options, env.defaults);
 
     Map<
             String,
@@ -215,7 +215,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
 
     Map<String, Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>>>
         isos = new THashMap<>();
-    String v = ("v");
+    var v = ("v");
     Map<
             String,
             Map<
@@ -230,7 +230,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
                 Map<Integer, Chc<Void, Pair<Integer, Att>>>>>
         isos2 = new THashMap<>();
     int skidx = 0;
-    for (String en2 : F0.dst.ens) {
+    for (var en2 : F0.dst.ens) {
       Collage<String, String, Sym, Fk, Att, String, Void> col = new CCollage<>(F0.dst.collage());
       col.gens().put(v, en2);
 
@@ -266,7 +266,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
           J = new DeltaInstance<>(F0, y);
       js.put(en2, J);
 
-      Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>> iso =
+      var iso =
           J.algebra().intifyX(1000); // avoid
       // sks
       Pair<Map<Chc<Void, Pair<Integer, Att>>, Integer>, Map<Integer, Chc<Void, Pair<Integer, Att>>>>
@@ -277,8 +277,8 @@ public final class QueryExpDeltaCoEval extends QueryExp {
       LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
       Collection<Eq<String, String, Sym, Fk, Att, String, String>> wh = new LinkedList<>();
 
-      for (String en1 : J.schema().ens) {
-        for (Pair<String, Integer> id : J.algebra().en(en1)) {
+      for (var en1 : J.schema().ens) {
+        for (var id : J.algebra().en(en1)) {
           fr.put(("gen" + iso.first.get(id)), Chc.inLeft(en1));
         }
       }
@@ -287,7 +287,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
               Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>>,
               Term<String, String, Sym, Fk, Att, String, String>>
           surjX = new THashMap<>();
-      for (Chc<Void, Pair<Integer, Att>> p : J.algebra().talg().sks.keySet()) {
+      for (var p : J.algebra().talg().sks.keySet()) {
         Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set = new THashSet<>();
         Term<String, String, Sym, Fk, Att, String, String> u = null;
 
@@ -295,7 +295,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
         for (int i = 0; i < (int) ops.getOrDefault(CqlOption.toCoQuery_max_term_size); i++) {
           Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set2 =
               applyAllSymbolsNotSk((Instance) J, set);
-          for (Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void> s : set2) {
+          for (var s : set2) {
             if (J.type(Term.Sk(p)).equals(J.type(s.convert())) && J.dp().eq(null, Term.Sk(p), s.convert())) {
                 u = s.mapGenSk(pp -> ("gen" + iso.first.get(pp)), Util.voidFn());
                 break outer;
@@ -304,7 +304,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
           set.addAll(set2);
         }
         if (u == null) {
-          String vv = ("sk" + skidx);
+          var vv = ("sk" + skidx);
           fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
           iso2.first.put(p, skidx);
           iso2.second.put(skidx, p);
@@ -312,7 +312,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
           surjX.put(Term.Sk(p), Term.Sk(vv));
           // surjective on attributes
         } else {
-          String vv = ("sk" + skidx);
+          var vv = ("sk" + skidx);
           fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
           iso2.first.put(p, skidx);
           iso2.second.put(skidx, p);
@@ -336,7 +336,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
             Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>> tz =
                 a.mapGen(genf);
             Term tt0 = tz;
-            Term tt = tt0.replace(surjX);
+            var tt = tt0.replace(surjX);
 
             Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>> qw =
                 b.mapGen(genf);
@@ -352,7 +352,7 @@ public final class QueryExpDeltaCoEval extends QueryExp {
       ens.put(en2, new Triple<>(fr, wh, ops));
     }
 
-    for (Fk fk2 : F0.dst.fks.keySet()) {
+    for (var fk2 : F0.dst.fks.keySet()) {
       // Map<Var, Term<Void, En, Void, Fk, Void, Var, Void>> gens = new THashMap<>();
       // gens.put(v, Term.Fk(fk2, Term.Gen(v)));
 
@@ -400,11 +400,11 @@ public final class QueryExpDeltaCoEval extends QueryExp {
       Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new THashMap<>();
       Map<String, Term<String, String, Sym, Fk, Att, String, String>> hh = new THashMap<>();
 
-      for (Entry<String, Chc<String, String>> u :
+      for (var u :
           ens.get(F0.dst.fks.get(fk2).second).first.entrySet()) {
-        Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>> iso1 =
+        var iso1 =
             isos.get(F0.dst.fks.get(fk2).first);
-        Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>> iso2 =
+        var iso2 =
             isos.get(F0.dst.fks.get(fk2).second);
         Function<Pair<String, Integer>, String> genf =
             p -> {
@@ -414,29 +414,25 @@ public final class QueryExpDeltaCoEval extends QueryExp {
         Integer u0;
         if (u.getValue().left) {
           u0 = Integer.parseInt(u.getKey().substring(3));
-          Pair<String, Integer> x = iso2.second.get(u0);
-          Pair<String, Integer> y = h.repr(x.first, x);
+          var x = iso2.second.get(u0);
+          var y = h.repr(x.first, x);
           Term<Void, String, Void, Fk, Void, String, Void> tt =
               h.dst().algebra().repr(y.first, y).mapGen(genf);
           g.put(u.getKey(), tt);
         } else {
           u0 = Integer.parseInt(u.getKey().substring(2));
-          Pair<
-                  Map<Chc<Void, Pair<Integer, Att>>, Integer>,
-                  Map<Integer, Chc<Void, Pair<Integer, Att>>>>
+          var
               iso1x = isos2.get(F0.dst.fks.get(fk2).first);
-          Pair<
-                  Map<Chc<Void, Pair<Integer, Att>>, Integer>,
-                  Map<Integer, Chc<Void, Pair<Integer, Att>>>>
+          var
               iso2x = isos2.get(F0.dst.fks.get(fk2).second);
 
-          Chc<Void, Pair<Integer, Att>> x = iso2x.second.get(u0);
-          Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Chc<Void, Pair<Integer, Att>>>
+          var x = iso2x.second.get(u0);
+          var
               y = h.reprT(x);
 
           Function<Chc<Void, Pair<Integer, Att>>, String> skf =
               p -> {
-                Integer y1 = iso1x.first.get(p);
+                var y1 = iso1x.first.get(p);
                 if (y1 == null) {
                   // return surj.get(p.r.second.en).get(Term.Sk(p));
                   throw new RuntimeException(
@@ -458,16 +454,16 @@ public final class QueryExpDeltaCoEval extends QueryExp {
       fks.put(fk2, new Pair<>(g, ops));
     }
 
-    for (Att att2 : F0.dst.atts.keySet()) {
+    for (var att2 : F0.dst.atts.keySet()) {
       //      Term<Ty, En, Sym, Fk, Att, Var, Void> g = null;
 
-      Term<String, Void, Sym, Void, Void, Void, Chc<Void, Pair<Integer, Att>>> t =
+      var t =
           ys.get(F0.dst.atts.get(att2).first).algebra().intoY(Term.Att(att2, Term.Gen(v)));
 
-      Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Chc<Void, Pair<Integer, Att>>> s =
+      var s =
           js.get(F0.dst.atts.get(att2).first).reprT(t);
 
-      Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>> iso1 =
+      var iso1 =
           isos.get(F0.dst.atts.get(att2).first);
 
       Function<Pair<String, Integer>, String> genf =

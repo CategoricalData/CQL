@@ -26,7 +26,7 @@ class InstExpXmlAllTest {
 
   /** The JSON files of this import in Java's temporary directory. */
   private static Set<String> json() throws IOException {
-    try (Stream<Path> s = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+    try (var s = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
       return s.map(p -> p.getFileName().toString())
           .filter(n -> n.startsWith("xml_cql_import") && n.endsWith(".json"))
           .collect(Collectors.toSet());
@@ -35,11 +35,11 @@ class InstExpXmlAllTest {
 
   @Test
   void readsAFileAndLeavesNoTemporaryFile() throws Exception {
-    Path file =
+    var file =
         Files.writeString(
             dir.resolve("data.xml"), "<plants><plant name=\"x\">one</plant></plants>");
-    Set<String> before = json();
-    Set<String> turtle = InstExpJsonAllTest.turtle();
+    var before = json();
+    var turtle = InstExpJsonAllTest.turtle();
     Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i =
         ExpTestHelpers.eval(
             "instance I = import_xml_all \"" + inCqlString(file) + "\" : rdf\n",

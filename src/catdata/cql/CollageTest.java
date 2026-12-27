@@ -97,7 +97,7 @@ class CollageTest {
    * e.worksIn = d, e.age = plus(zero, y) and forall x:Emp. x.name = "ann".
    */
   private static Col col() {
-    Col c = new Col();
+    var c = new Col();
     c.tys().addAll(List.of(INT, STR));
     c.syms().put("zero", new Pair<>(List.of(), INT));
     c.syms().put("plus", new Pair<>(List.of(INT, INT), INT));
@@ -119,7 +119,7 @@ class CollageTest {
   }
 
   private static String validationError(Consumer<Col> defect) {
-    Col c = col();
+    var c = col();
     defect.accept(c);
     return message(c::validate);
   }
@@ -129,8 +129,8 @@ class CollageTest {
 
     @Test
     void copiesEveryComponent() {
-      Col c = col();
-      Col d = new Col(c);
+      var c = col();
+      var d = new Col(c);
       assertEquals(c, d);
       assertEquals(c.tys(), d.tys());
       assertEquals(c.syms(), d.syms());
@@ -147,8 +147,8 @@ class CollageTest {
 
     @Test
     void aCopyIsIndependent() {
-      Col c = col();
-      Col d = new Col(c);
+      var c = col();
+      var d = new Col(c);
       d.tys().add("Real");
       d.eqs().clear();
       assertFalse(c.tys().contains("Real"));
@@ -157,14 +157,14 @@ class CollageTest {
 
     @Test
     void addAllMergesEveryComponent() {
-      Col c = new Col();
+      var c = new Col();
       c.addAll(col());
       assertEquals(col(), c);
     }
 
     @Test
     void convertIsACast() {
-      Col c = col();
+      var c = col();
       assertSame(c, c.convert());
     }
   }
@@ -177,7 +177,7 @@ class CollageTest {
     void comparesEveryComponent() {
       assertEquals(col(), col());
       assertEquals(col().hashCode(), col().hashCode());
-      Col c = col();
+      var c = col();
       assertTrue(c.equals(c));
       assertFalse(c.equals(null));
       assertFalse(c.equals("collage"));
@@ -194,8 +194,8 @@ class CollageTest {
               x -> x.sks().put("y2", INT),
               x -> x.syms().put("one", new Pair<>(List.of(), INT)),
               x -> x.tys().add("Real"));
-      for (Consumer<Col> change : changes) {
-        Col d = col();
+      for (var change : changes) {
+        var d = col();
         change.accept(d);
         assertNotEquals(col(), d);
       }
@@ -204,7 +204,7 @@ class CollageTest {
     /** Every map of a CCollage comes from Util.mk(), a NiceMap. */
     @Test
     void refusesToRebindAName() {
-      Col c = col();
+      var c = col();
       c.java_tys().put(STR, "java.lang.String");
       assertEquals(
           "Conflict on Str, was java.lang.String now is java.lang.Object",
@@ -213,14 +213,14 @@ class CollageTest {
     }
 
     private Col rebound() {
-      Col d = new Col();
+      var d = new Col();
       d.gens().put("e", DEPT);
       return d;
     }
 
     @Test
     void requiresTheSameClass() {
-      Col c = col();
+      var c = col();
       CCollage<String, String, String, String, String, String, String> plain = new CCollage<>(c);
       assertNotEquals(c, plain);
       assertNotEquals(plain, c);
@@ -229,8 +229,8 @@ class CollageTest {
     /** The equations are a list, so their order matters. */
     @Test
     void comparesTheEquationsInOrder() {
-      Col c = col();
-      Col d = col();
+      var c = col();
+      var d = col();
       d.eqs().clear();
       d.eqs().addAll(List.of(NAME, AGE, WORKS_IN));
       assertEquals(new HashSet<>(c.eqs()), new HashSet<>(d.eqs()));
@@ -260,7 +260,7 @@ class CollageTest {
 
     @Test
     void isGroundWithoutVariables() {
-      Col c = col();
+      var c = col();
       assertFalse(c.isGround());
       c.eqs().remove(NAME);
       assertTrue(c.isGround());
@@ -269,7 +269,7 @@ class CollageTest {
 
     @Test
     void addEqsTurnsTypesideEquationsIntoTypeContexts() {
-      Col c = new Col();
+      var c = new Col();
       Term<String, Void, String, Void, Void, Void, Void> x = Term.Var("x");
       Term<String, Void, String, Void, Void, Void, Void> zero = Term.Sym("zero", List.of());
       c.addEqs(List.of(new Triple<>(Map.of("x", INT), Term.Sym("plus", List.of(x, zero)), x)));
@@ -281,7 +281,7 @@ class CollageTest {
     /** Only typeside symbols count; foreign keys and attributes are unary anyway. */
     @Test
     void isMonoidalWithoutSymbolsOfTwoOrMoreArguments() {
-      Col c = col();
+      var c = col();
       assertFalse(c.isMonoidal());
       c.syms().remove("plus");
       assertTrue(c.isMonoidal());
@@ -344,7 +344,7 @@ class CollageTest {
       assertEquals(
           "On generator o, the entity Office is not declared.",
           validationError(c -> c.gens().put("o", "Office")));
-      String m = validationError(c -> c.sks().put("m", "Money"));
+      var m = validationError(c -> c.sks().put("m", "Money"));
       assertTrue(m.startsWith("On labelled null m, the type Money is not declared.\n\ntypes\n"), m);
     }
 
@@ -360,7 +360,7 @@ class CollageTest {
   class Printing {
 
     private Col small() {
-      Col c = new Col();
+      var c = new Col();
       c.tys().add(INT);
       c.syms().put("zero", new Pair<>(List.of(), INT));
       c.syms().put("plus", new Pair<>(List.of(INT, INT), INT));
@@ -401,8 +401,8 @@ class CollageTest {
 
     @Test
     void leavesOutWhatTheSkippedCollageHas() {
-      Col c = small();
-      Col skip = new Col();
+      var c = small();
+      var skip = new Col();
       skip.tys().add(INT);
       skip.syms().putAll(c.syms());
       assertTrue(
@@ -415,7 +415,7 @@ class CollageTest {
 
     @Test
     void writesOneTptpAxiomPerEquation() {
-      Col c = new Col();
+      var c = new Col();
       c.eqs().addAll(List.of(WORKS_IN, ground(gen("d"), gen("d"))));
       assertEquals("cnf(eq0,axiom,(worksin(e) = d)).\n\ncnf(eq1,axiom,(d = d)).", c.tptp());
       assertEquals("", new Col().tptp());
@@ -427,7 +427,7 @@ class CollageTest {
 
     @Test
     void typesWithSplitContexts() {
-      Col c = col();
+      var c = col();
       assertEquals(Chc.inLeft(STR), c.type(Map.of(), Map.of("x", EMP), att("name", v("x"))));
       assertEquals(Chc.inRight(DEPT), c.type(Map.of(), Map.of(), fk("worksIn", gen("e"))));
       assertEquals(
@@ -436,7 +436,7 @@ class CollageTest {
 
     @Test
     void typesWithAMixedContext() {
-      Col c = col();
+      var c = col();
       assertEquals(Chc.inLeft(STR), c.type(X_EMP, att("name", v("x"))));
       assertEquals(
           Chc.inLeft(INT), c.type(Map.of("n", Chc.inLeft(INT)), sym("plus", v("n"), sym("zero"))));
@@ -448,10 +448,7 @@ class CollageTest {
 
     @Test
     void declaresEverySortAndHead() {
-      KBTheory<
-              Chc<String, String>,
-              Head<String, String, String, String, String, String, String>,
-              String>
+      var
           kb = col().toKB();
       assertEquals(
           Set.of(Chc.inLeft(INT), Chc.inLeft(STR), Chc.inRight(EMP), Chc.inRight(DEPT)),
@@ -480,16 +477,16 @@ class CollageTest {
     /** Constants get a head only if they appear in an equation. */
     @Test
     void declaresOnlyTheConstantsOfTheEquations() {
-      Col c = col();
+      var c = col();
       c.eqs().remove(NAME);
       assertFalse(c.toKB().syms.containsKey(Head.ObjHead("ann", STR)));
     }
 
     @Test
     void rejectsAnEquationBetweenSorts() {
-      Col c = col();
+      var c = col();
       c.eqs().add(ground(gen("e"), sk("y")));
-      String m = message(c::toKB);
+      var m = message(c::toKB);
       assertTrue(m.startsWith("In equation "), m);
       assertTrue(m.endsWith("lhs type is inr Emp but rhs type is inl Int"), m);
     }
@@ -501,7 +498,7 @@ class CollageTest {
     /** Used in RawTerm's "Available symbols" error, closest first. */
     @Test
     void listsTheNamesOfEverySymbolOnceInOrder() {
-      Col c = col();
+      var c = col();
       c.gens().put("zero", EMP);
       assertEquals(
           List.of("age", "d", "e", "name", "plus", "worksIn", "y", "zero"),
@@ -510,7 +507,7 @@ class CollageTest {
 
     @Test
     void leavesOutTypesAndEntities() {
-      Collection<String> all = col().allSymbolsAsStrings();
+      var all = col().allSymbolsAsStrings();
       assertFalse(all.contains(INT));
       assertFalse(all.contains(EMP));
     }
@@ -521,7 +518,7 @@ class CollageTest {
 
     @Test
     void removesTheDeclarationOfEachKindOfHead() {
-      Col c = col();
+      var c = col();
       c.remove(Head.AttHead("name"));
       c.remove(Head.FkHead("worksIn"));
       c.remove(Head.SymHead("zero"));
@@ -537,7 +534,7 @@ class CollageTest {
     /** remove has no callers; the equations still mention what was removed. */
     @Test
     void keepsTheEquationsThatUseIt() {
-      Col c = col();
+      var c = col();
       c.remove(Head.AttHead("name"));
       assertTrue(c.eqs().contains(NAME));
       assertThrows(RuntimeException.class, c::validate);
@@ -545,7 +542,7 @@ class CollageTest {
 
     @Test
     void rejectsAConstant() {
-      Col c = col();
+      var c = col();
       assertEquals("Anomaly: please report", message(() -> c.remove(Head.ObjHead("ann", STR))));
     }
   }

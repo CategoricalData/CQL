@@ -47,7 +47,7 @@ public class ApgTypeside implements Semantics {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ApgTypeside other = (ApgTypeside) obj;
+    var other = (ApgTypeside) obj;
     if (Bs == null) {
       if (other.Bs != null) return false;
     } else if (!Bs.equals(other.Bs)) return false;

@@ -26,9 +26,9 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
     if (!u.f().equals(v.f())) {
       return false;
     }
-    Iterator<KBExp<C, V>> it = v.getArgs().iterator();
-    for (KBExp<C, V> arg : u.getArgs()) {
-      KBExp<C, V> arg2 = it.next();
+    var it = v.getArgs().iterator();
+    for (var arg : u.getArgs()) {
+      var arg2 = it.next();
       T t = arg.type(kb.syms, Collections.emptyMap());
       if (!ufs.get(t).connected(arg, arg2)) {
         return false;
@@ -39,7 +39,7 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
 
   private void merge1(KBExp<C, V> u, KBExp<C, V> v) {
     T t = u.type(this.kb.syms, Collections.emptyMap());
-    UnionFind<KBExp<C, V>> uf = ufs.get(t);
+    var uf = ufs.get(t);
     if (uf.connected(u, v)) {
       return;
     }
@@ -47,13 +47,13 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
     Set<KBExp<C, V>> pu = new THashSet<>();
     Set<KBExp<C, V>> pv = new THashSet<>();
 
-    for (KBExp<C, V> exp : pred.get(t).keySet()) {
+    for (var exp : pred.get(t).keySet()) {
       if (uf.connected(u, exp)) {
         pu.addAll(pred.get(t).get(exp));
       }
     }
 
-    for (KBExp<C, V> exp : pred.get(t).keySet()) {
+    for (var exp : pred.get(t).keySet()) {
       if (uf.connected(v, exp)) {
         pv.addAll(pred.get(t).get(exp));
       }
@@ -61,8 +61,8 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
 
     uf.union(u, v);
 
-    for (KBExp<C, V> x : pu) {
-      for (KBExp<C, V> y : pv) {
+    for (var x : pu) {
+      for (var y : pv) {
         if (!uf.connected(x, y) && congruent(x, y)) {
           merge1(x, y);
         }
@@ -74,10 +74,10 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
 
   public CongruenceProver(KBTheory<T, C, V> th) {
     super(th);
-    for (T t : th.tys) {
+    for (var t : th.tys) {
       pred.put(t, new THashMap<>());
     }
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : kb.eqs) {
+    for (var eq : kb.eqs) {
       if (!eq.first.isEmpty()) {
         throw new RuntimeException(
             "Congruence closure does not work with universal quantification.");
@@ -86,25 +86,25 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
       eq.second.allSubExps0(th.syms, t, pred);
       eq.third.allSubExps0(th.syms, t, pred);
     }
-    for (C c : th.syms.keySet()) {
-      Pair<List<T>, T> t = th.syms.get(c);
+    for (var c : th.syms.keySet()) {
+      var t = th.syms.get(c);
       if (!t.first.isEmpty()) {
         continue;
       }
       (kb.factory.KBApp(c, Collections.emptyList())).allSubExps0(th.syms, t.second, pred);
     }
-    for (C c : th.syms.keySet()) {
-      Pair<List<T>, T> t = th.syms.get(c);
+    for (var c : th.syms.keySet()) {
+      var t = th.syms.get(c);
       if (t.first.size() != 1) {
         continue;
       }
-      for (C d : th.syms.keySet()) {
-        Pair<List<T>, T> t0 = th.syms.get(d);
+      for (var d : th.syms.keySet()) {
+        var t0 = th.syms.get(d);
         if (t0.first.size() != 0 || !t0.second.equals(t.first.get(0))) {
           continue;
         }
-        KBExp<C, V> dd = kb.factory.KBApp(d, Collections.emptyList());
-        KBExp<C, V> zz = kb.factory.KBApp(c, Collections.singletonList(dd));
+        var dd = kb.factory.KBApp(d, Collections.emptyList());
+        var zz = kb.factory.KBApp(c, Collections.singletonList(dd));
         zz.allSubExps0(th.syms, t.second, pred);
       }
     }
@@ -121,10 +121,10 @@ public class CongruenceProver<T, C, V> extends DPKB<T, C, V> {
 
   private synchronized void doCong() {
     ufs = (new THashMap<>(kb.tys.size()));
-    for (T t : kb.tys) {
+    for (var t : kb.tys) {
       ufs.put(t, new UnionFind<>(pred.get(t).keySet().size(), pred.get(t).keySet()));
     }
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : kb.eqs) {
+    for (var eq : kb.eqs) {
       merge1(eq.second, eq.third);
     }
   }

@@ -81,11 +81,11 @@ class InstExpSpanifyTest {
     @Test
     void keepsTheSubjectAndObjectOfEachTriple() throws Exception {
       Set<String> f = new TreeSet<>();
-      for (Object row : k.algebra().en("f")) {
+      for (var row : k.algebra().en("f")) {
         f.add(value("f", "subject", row) + " " + value("f", "object", row));
       }
       assertEquals(Set.of("a1@Dom b1@Dom", "a2@Dom b2@Dom"), f);
-      Object g = k.algebra().en("g").iterator().next();
+      var g = k.algebra().en("g").iterator().next();
       assertEquals("a1@Dom", value("g", "subject", g));
       Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i =
           ExpTestHelpers.eval(PROGRAM, "I", Kind.INSTANCE);
@@ -94,7 +94,7 @@ class InstExpSpanifyTest {
 
     @Test
     void namesEachRowByItsPredicate() {
-      Object g = k.algebra().en("g").iterator().next();
+      var g = k.algebra().en("g").iterator().next();
       assertEquals("g", k.gens().get(g));
       assertTrue(k.gens().containsKey(g));
       List<String> seen = new ArrayList<>();
@@ -106,7 +106,7 @@ class InstExpSpanifyTest {
 
     @Test
     void wrapsTheAlgebraAndProverOfTheInstance() {
-      Object g = k.algebra().en("g").iterator().next();
+      var g = k.algebra().en("g").iterator().next();
       assertEquals(g, k.algebra().gen(g));
       assertEquals(Term.Gen(g), k.algebra().repr("g", g));
       assertThrows(RuntimeException.class, () -> k.algebra().fk(Fk.Fk("g", "h"), g));
@@ -114,7 +114,7 @@ class InstExpSpanifyTest {
       assertTrue(k.dp().toStringProver().startsWith("Spanify wrapper of "));
       assertEquals(k.algebra().printX("g", g), k.algebra().printX("R", g));
       assertEquals(k.schema(), k.algebra().schema());
-      Object unknown = k.algebra().att(Att.Att("g", "object"), g).sk();
+      var unknown = k.algebra().att(Att.Att("g", "object"), g).sk();
       assertNotNull(k.algebra().printY("Dom", unknown));
     }
 
@@ -124,7 +124,7 @@ class InstExpSpanifyTest {
      */
     @Test
     void allowsUnsafeJavaWhenTheInstanceRequiresConsistency() throws Exception {
-      String program =
+      var program =
           PROGRAM.replace(
               "r3.predicate = \"g\"\n",
               "r3.predicate = \"g\"\n  options allow_java_eqs_unsafe = false\n");
@@ -141,14 +141,14 @@ class InstExpSpanifyTest {
     /** Each check of an equation also prints both sides to the standard output. */
     @Test
     void decidesAnEquationThroughTheInstanceAndPrintsIt() {
-      Object g = k.algebra().en("g").iterator().next();
+      var g = k.algebra().en("g").iterator().next();
       Term<String, String, Sym, Fk, Att, Object, Object> subject =
           Term.Att(Att.Att("g", "subject"), Term.Gen(g));
       Term<String, String, Sym, Fk, Att, Object, Object> a1 = Term.Obj("a1", "Dom");
-      Object object = k.algebra().att(Att.Att("g", "object"), g).sk();
+      var object = k.algebra().att(Att.Att("g", "object"), g).sk();
       Term<String, String, Sym, Fk, Att, Object, Object> unknown = Term.Sk(object);
-      PrintStream out = System.out;
-      ByteArrayOutputStream buf = new ByteArrayOutputStream();
+      var out = System.out;
+      var buf = new ByteArrayOutputStream();
       System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
       try {
         assertTrue(k.dp().eq(Map.of(), subject, a1));
@@ -161,14 +161,14 @@ class InstExpSpanifyTest {
 
     @Test
     void rejectsAPredicateThatIsNotAValue() throws Exception {
-      String program = PROGRAM.replace(" r3.predicate = \"g\"", "");
-      String msg = ExpTestHelpers.error(program);
+      var program = PROGRAM.replace(" r3.predicate = \"g\"", "");
+      var msg = ExpTestHelpers.error(program);
       assertTrue(msg.contains("Encountered predicate that is not IRI: "), msg);
     }
 
     @Test
     void rejectsAnInstanceOffTheRdfTypeside() throws Exception {
-      String program =
+      var program =
           """
           typeside Ty = literal { types String }
           schema S = literal : Ty { entities R }
@@ -180,7 +180,7 @@ class InstExpSpanifyTest {
 
     @Test
     void isNotEvaluatedAtCompileTime() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      var env = ExpTestHelpers.run(PROGRAM).env;
       InstExpSpanify<?, ?> e = ExpTestHelpers.exp(PROGRAM, "K");
       assertThrows(IgnoreException.class, () -> e.eval0(env, true));
     }
@@ -206,7 +206,7 @@ class InstExpSpanifyTest {
 
     @Test
     void isTypedByItsOwnSchema() throws Exception {
-      CqlTyping g = ExpTestHelpers.typing(PROGRAM);
+      var g = ExpTestHelpers.typing(PROGRAM);
       assertEquals(new SchExpInst<>(exp), exp.type(g));
       assertEquals(List.of(new Pair<>("I", Kind.INSTANCE)), new ArrayList<>(exp.deps()));
       assertEquals(Set.of(new InstExpVar("I")), Set.copyOf(exp.direct(g)));
@@ -219,7 +219,7 @@ class InstExpSpanifyTest {
 
     @Test
     void makesTheSchemaOfItsValue() throws Exception {
-      CqlEnv env = ExpTestHelpers.run(PROGRAM).env;
+      var env = ExpTestHelpers.run(PROGRAM).env;
       InstExpSpanify<?, ?> e = ExpTestHelpers.exp(PROGRAM, "K");
       assertEquals(Set.of("f", "g"), e.makeSchema(env, null).ens);
     }

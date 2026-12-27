@@ -57,7 +57,7 @@ public class InteriorLabel<X> {
 
   public static List<InteriorLabel<Object>> imports(String section, List<LocStr> imports) {
     List<InteriorLabel<Object>> ret = new LinkedList<>();
-    for (LocStr str : imports) {
+    for (var str : imports) {
       ret.add(new InteriorLabel<>(section, str.str, str.loc, x -> x.toString()));
     }
     return ret;

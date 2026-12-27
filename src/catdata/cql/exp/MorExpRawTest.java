@@ -59,7 +59,7 @@ class MorExpRawTest {
     /** As in mapping literals, the position lookup fails before the intended message. */
     @Test
     void reportsATypeOutsideTheTypesidesByThePositionLookup() throws Exception {
-      CqlEnv env = env();
+      var env = env();
       RuntimeException target =
           assertThrows(
               RuntimeException.class, () -> mor(List.of(), "String", "Nope").eval0(env, false));
@@ -73,8 +73,8 @@ class MorExpRawTest {
     /** An import evaluates to null, which Exp.eval rejects. */
     @Test
     void cannotEvaluateAnImport() throws Exception {
-      CqlEnv env = env();
-      MorExpRaw outer = mor(List.of(mor(List.of(), "String", "Text")), "String", "Text");
+      var env = env();
+      var outer = mor(List.of(mor(List.of(), "String", "Text")), "String", "Text");
       assertThrows(RuntimeException.class, () -> outer.eval0(env, false));
     }
   }

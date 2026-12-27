@@ -26,17 +26,17 @@ public class JdbcPragma extends Pragma {
 
   @Override
   public void execute() {
-    try (Connection conn = DriverManager.getConnection(jdbcString)) {
+    try (var conn = DriverManager.getConnection(jdbcString)) {
       List<String> ret = new LinkedList<>();
-      for (String sql : sqls) {
-        try (Statement stmt = conn.createStatement()) {
+      for (var sql : sqls) {
+        try (var stmt = conn.createStatement()) {
           ret.add("START");
           ret.add(sql);
           ret.add("");
           boolean hasMoreResultSets = stmt.execute(sql);
           while (hasMoreResultSets || stmt.getUpdateCount() != -1) {
             if (hasMoreResultSets) {
-              try (ResultSet rs = stmt.getResultSet()) {
+              try (var rs = stmt.getResultSet()) {
                 ret.add(print(rs));
               } catch (SQLException e) {
                 e.printStackTrace();
@@ -63,16 +63,16 @@ public class JdbcPragma extends Pragma {
   }
 
   private static String print(ResultSet rs) throws SQLException {
-    ResultSetMetaData rsmd = rs.getMetaData();
+    var rsmd = rs.getMetaData();
     int columnsNumber = rsmd.getColumnCount();
     List<String> x = new LinkedList<>();
     while (rs.next()) {
-      String ret = "";
+      var ret = "";
       for (int i = 1; i <= columnsNumber; i++) { // wow, this starts at 1, apparently
         if (i > 1) {
           ret += ",  ";
         }
-        String columnValue = rs.getString(i);
+        var columnValue = rs.getString(i);
         ret += rsmd.getColumnName(i) + " " + columnValue;
       }
       x.add(ret);

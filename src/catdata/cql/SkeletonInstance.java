@@ -69,14 +69,14 @@ public abstract class SkeletonInstance<Ty, En, Sym, Fk, Att, Gen, Sk> {
   public final Term<Ty, En, Sym, Fk, Att, Gen, Sk> reprT_protected(
       Term<Ty, Void, Sym, Void, Void, Void, Integer> y) {
     if (y.sk() != null) {
-      Chc<Sk, Pair<Integer, Att>> x = reprT_prot(y.sk());
+      var x = reprT_prot(y.sk());
       if (x.left) {
         return Term.Sk(x.l);
       }
       return reprT_protected(att(x.r.second, x.r.first));
     } else if (y.sym() != null) {
       List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> arr = new ArrayList<>(y.args.size());
-      for (Term<Ty, Void, Sym, Void, Void, Void, Integer> x : y.args) {
+      for (var x : y.args) {
         arr.add(reprT_protected(x));
       }
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> ret = Term.Sym(y.sym(), arr);

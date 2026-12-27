@@ -151,7 +151,7 @@ class SchemaTest {
 
     @Test
     void keepsTheEntitiesAttributesAndForeignKeysOfTheCollage() {
-      Schema<String, String, Sym, Fk, Att> s = org();
+      var s = org();
       assertEquals(Set.of(EMP, DEPT, CO), new HashSet<>(s.ens));
       assertEquals(varchars(ORG_ATTS), s.atts);
       assertEquals(ORG_FKS, s.fks);
@@ -165,7 +165,7 @@ class SchemaTest {
 
     @Test
     void indexesAttributesAndForeignKeysByEntity() {
-      Schema<String, String, Sym, Fk, Att> s = org();
+      var s = org();
       assertEquals(List.of(NAME), new ArrayList<>(s.attsFrom(EMP)));
       assertEquals(Set.of(WORKS_IN, MANAGES), new HashSet<>(s.fksFrom(EMP)));
       assertEquals(Set.of(WORKS_IN, MANAGES), new HashSet<>(s.fksTo(DEPT)));
@@ -203,7 +203,7 @@ class SchemaTest {
 
     @Test
     void discretizingKeepsOnlyTheGivenEntities() {
-      Schema<String, String, Sym, Fk, Att> s = org();
+      var s = org();
       var d = s.discretize(Set.of(EMP));
       assertEquals(Set.of(EMP), new HashSet<>(d.ens));
       assertTrue(d.atts.isEmpty());
@@ -352,7 +352,7 @@ class SchemaTest {
 
     @Test
     void reportsASelfLoop() {
-      Schema<String, String, Sym, Fk, Att> tree =
+      var tree =
           sqlSchema(List.of(NODE), Map.of(), Map.of(PARENT, new Pair<>(NODE, NODE)));
       assertTrue(
           tree.acyclic().startsWith("Adding dependency on parent causes circularity"),
@@ -361,9 +361,9 @@ class SchemaTest {
 
     @Test
     void reportsALongerCycle() {
-      Fk there = Fk.Fk("A", "there");
-      Fk back = Fk.Fk("B", "back");
-      Schema<String, String, Sym, Fk, Att> cycle =
+      var there = Fk.Fk("A", "there");
+      var back = Fk.Fk("B", "back");
+      var cycle =
           sqlSchema(
               List.of("A", "B"),
               Map.of(),
@@ -389,7 +389,7 @@ class SchemaTest {
 
     @Test
     void prodExtendsAPathByEachForeignKeyOutOfItsEnd() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertEquals(Set.of(worksIn, manages), new HashSet<>(s.prod(EMP, empty)));
       assertEquals(List.of(worksInPartOf), s.prod(EMP, worksIn));
       assertTrue(s.prod(CO, empty).isEmpty());
@@ -397,20 +397,20 @@ class SchemaTest {
 
     @Test
     void pathsFromListsEveryPathIncludingTheEmptyOne() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertEquals(Set.of(empty, worksIn, manages, worksInPartOf, managesPartOf), s.pathsFrom(EMP));
       assertEquals(Set.of(empty), s.pathsFrom(CO));
     }
 
     @Test
     void maxPathsFromKeepsThePathsThatAreNotProperPrefixes() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertEquals(Set.of(worksInPartOf, managesPartOf), s.maxPathsFrom(s.pathsFrom(EMP)));
     }
 
     @Test
     void elimMaxRemovesTheProperPrefixesOfOnePath() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertEquals(
           Set.of(manages, worksInPartOf, managesPartOf),
           s.elimMax(worksInPartOf, s.pathsFrom(EMP)));
@@ -422,7 +422,7 @@ class SchemaTest {
 
     @Test
     void keepsTheNamesWhenNotTruncating() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertEquals("worksIn", s.truncate(Chc.inLeft(WORKS_IN), false));
       assertEquals("name", s.truncate(Chc.inRight(NAME), false));
       assertEquals(EMP, s.truncate(EMP, false));
@@ -430,7 +430,7 @@ class SchemaTest {
 
     @Test
     void numbersEachDistinctNameOncePerSchema() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertEquals("s0", s.truncate(EMP, true));
       assertEquals("s1", s.truncate(Chc.inLeft(WORKS_IN), true));
       assertEquals("s0", s.truncate(EMP, true));
@@ -457,7 +457,7 @@ class SchemaTest {
 
     @Test
     void listsEveryForeignKeyAndAttributeOfAnEntity() {
-      String create =
+      var create =
           plain().toSQL("", "int", "id", false, 255, "", false, false).get(EMP).second.get(1);
       assertTrue(create.startsWith("create table Employee(id int primary key, "), create);
       assertTrue(create.contains("worksIn int not null "), create);
@@ -481,8 +481,8 @@ class SchemaTest {
 
     @Test
     void oracleMapsNumericToNumber() {
-      Att budget = Att.Att(DEPT, "budget");
-      Schema<String, String, Sym, Fk, Att> s =
+      var budget = Att.Att(DEPT, "budget");
+      var s =
           typedSqlSchema(
               List.of(DEPT), Map.of(budget, new Pair<>(DEPT, "Numeric")), Map.of(), List.of());
       assertEquals(
@@ -495,15 +495,15 @@ class SchemaTest {
 
     @Test
     void truncatingRenamesTheCreatedAndTheDroppedTable() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
-      List<String> q = s.toSQL("", "int", "id", true, 255, "", false, false).get(DEPT).second;
+      var s = plain();
+      var q = s.toSQL("", "int", "id", true, 255, "", false, false).get(DEPT).second;
       assertEquals("drop table if exists " + s.truncate(DEPT, true) + ";", q.get(0));
       assertTrue(q.get(1).startsWith("create table " + s.truncate(DEPT, true) + "("), q.get(1));
     }
 
     @Test
     void takesEachColumnTypeFromTheGivenFunction() {
-      List<String> q =
+      var q =
           plain()
               .toSQL("p_", "int", null, false, "\"", false, att -> "type_of_" + att.str)
               .get(DEPT)
@@ -517,16 +517,16 @@ class SchemaTest {
 
     @Test
     void indexesTheRequestedColumnsUnderTheirTruncatedNames() {
-      Att bio = Att.Att(EMP, "bio");
-      Schema<String, String, Sym, Fk, Att> s =
+      var bio = Att.Att(EMP, "bio");
+      var s =
           typedSqlSchema(
               List.of(EMP, DEPT),
               Map.of(NAME, new Pair<>(EMP, VARCHAR), bio, new Pair<>(EMP, "Text")),
               Map.of(WORKS_IN, new Pair<>(EMP, DEPT)),
               List.of());
-      Map<String, List<String>> idx =
+      var idx =
           s.toSQL_srcIdxs(new Pair<>(List.of(WORKS_IN), List.of(NAME, bio)));
-      String table = s.truncate(EMP, true);
+      var table = s.truncate(EMP, true);
       // bio is a Text column, which cannot be indexed, so it is skipped.
       assertEquals(
           List.of(
@@ -538,8 +538,8 @@ class SchemaTest {
 
     @Test
     void quickSqlDeclaresEveryAttributeAsVarchar() {
-      Att headcount = Att.Att(DEPT, "headcount");
-      Schema<String, String, Sym, Fk, Att> s =
+      var headcount = Att.Att(DEPT, "headcount");
+      var s =
           typedSqlSchema(
               List.of(DEPT, EMP),
               Map.of(headcount, new Pair<>(DEPT, "Integer"), NAME, new Pair<>(EMP, VARCHAR)),
@@ -556,9 +556,9 @@ class SchemaTest {
 
     @Test
     void declaresEachEntityAsATypeAndAPredicateOfTheSameName() {
-      Schema<String, String, Sym, Fk, Att> s = sqlSchema(List.of(EMP), Map.of(NAME, EMP), Map.of());
-      String e = Schema.conv(EMP);
-      String a = Schema.conv0(NAME);
+      var s = sqlSchema(List.of(EMP), Map.of(NAME, EMP), Map.of());
+      var e = Schema.conv(EMP);
+      var a = Schema.conv0(NAME);
       assertEquals(
           Set.of(
               "tff(" + e + "_entity, type, " + e + ": $tType).",
@@ -588,7 +588,7 @@ class SchemaTest {
 
     @Test
     void listsEachSection() {
-      String s = org().toString();
+      var s = org().toString();
       assertTrue(s.startsWith("entities\n\tCompany Department Employee\nforeign_keys\n\t"), s);
       assertTrue(s.contains("worksIn : Employee -> Department"), s);
       assertTrue(s.contains("partOf : Department -> Company"), s);
@@ -602,7 +602,7 @@ class SchemaTest {
 
     @Test
     void putsTheSectionsInOrder() {
-      String s = org().toString();
+      var s = org().toString();
       int fks = s.indexOf("foreign_keys");
       int paths = s.indexOf("path_equations");
       int atts = s.indexOf("\nattributes");
@@ -612,7 +612,7 @@ class SchemaTest {
 
     @Test
     void quotesNamesThatAreNotAlphanumeric() {
-      String s = sqlSchema(List.of("Big Co", "9lives"), Map.of(), Map.of()).toString();
+      var s = sqlSchema(List.of("Big Co", "9lives"), Map.of(), Map.of()).toString();
       assertEquals("entities\n\t\"9lives\" \"Big Co\"", s);
     }
 
@@ -623,7 +623,7 @@ class SchemaTest {
 
     @Test
     void isComputedOnce() {
-      Schema<String, String, Sym, Fk, Att> s = org();
+      var s = org();
       assertSame(s.toString(), s.toString());
     }
   }
@@ -666,7 +666,7 @@ class SchemaTest {
 
     @Test
     void sharesTheSchemasComponents() {
-      Schema<String, String, Sym, Fk, Att> s = org();
+      var s = org();
       Collage<String, String, Sym, Fk, Att, Void, Void> col = s.collage();
       assertSame(s.typeSide.tys, col.tys());
       assertSame(s.typeSide.syms, col.syms());
@@ -684,7 +684,7 @@ class SchemaTest {
     void iteratesTheSchemaEquationsAndThenTheTypesideOnes() {
       Collage<String, String, String, String, String, Void, Void> col = small().collage();
       List<Map<String, Chc<String, String>>> contexts = new ArrayList<>();
-      for (Eq<String, String, String, String, String, Void, Void> e : col.eqs()) {
+      for (var e : col.eqs()) {
         contexts.add(e.ctx);
       }
       assertEquals(List.of(Map.of("y", Chc.inRight("C")), Map.of("x", Chc.inLeft(STR))), contexts);
@@ -695,7 +695,7 @@ class SchemaTest {
       // size() returns the number of schema equations, while the iterator also yields the
       // typeside's, so the collection reports 1 element and iterates 2.
       Collage<String, String, String, String, String, Void, Void> col = small().collage();
-      Collection<Eq<String, String, String, String, String, Void, Void>> eqs = col.eqs();
+      var eqs = col.eqs();
       assertEquals(1, eqs.size());
       assertEquals(2, new ArrayList<>(eqs).size());
     }
@@ -740,8 +740,8 @@ class SchemaTest {
       // The collage constructor stores its equations in Collections.synchronizedCollection, whose
       // hashCode is Object's. equals compares the equations element by element, so the two
       // schemas are equal, but hashCode hashes the wrapper and tells them apart.
-      Schema<String, String, Sym, Fk, Att> a = plain();
-      Schema<String, String, Sym, Fk, Att> b = plain();
+      var a = plain();
+      var b = plain();
       assertEquals(a, b);
       assertNotEquals(a.hashCode(), b.hashCode());
       assertEquals(2, new HashSet<>(List.of(a, b)).size(), "a hash set keeps both copies");
@@ -749,9 +749,9 @@ class SchemaTest {
 
     @Test
     void equalSchemasWithSetsOfEquationsAgreeOnHashCode() {
-      Schema<String, String, Sym, Fk, Att> a =
+      var a =
           raw(List.of(EMP, DEPT, CO), varchars(ORG_ATTS), ORG_FKS, Set.of(SAME_COMPANY), false);
-      Schema<String, String, Sym, Fk, Att> b =
+      var b =
           raw(List.of(EMP, DEPT, CO), varchars(ORG_ATTS), ORG_FKS, Set.of(SAME_COMPANY), false);
       assertEquals(a, b);
       assertEquals(a.hashCode(), b.hashCode());
@@ -761,14 +761,14 @@ class SchemaTest {
     void theOrderOfTheEquationsMatters() {
       // collectionEq walks both collections in step, so the same two equations listed in a
       // different order compare unequal.
-      Schema<String, String, Sym, Fk, Att> a =
+      var a =
           raw(
               List.of(EMP, DEPT, CO),
               varchars(ORG_ATTS),
               ORG_FKS,
               List.of(SAME_COMPANY, NAMED_AFTER_DEPT),
               false);
-      Schema<String, String, Sym, Fk, Att> b =
+      var b =
           raw(
               List.of(EMP, DEPT, CO),
               varchars(ORG_ATTS),
@@ -780,7 +780,7 @@ class SchemaTest {
 
     @Test
     void isReflexiveAndRejectsNull() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertTrue(s.equals(s));
       assertFalse(s.equals(null));
     }
@@ -788,14 +788,14 @@ class SchemaTest {
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void throwsOnAForeignType() {
-      Schema<String, String, Sym, Fk, Att> s = plain();
+      var s = plain();
       assertThrows(ClassCastException.class, () -> s.equals("not a schema"));
     }
 
     @Test
     void distinguishesOnEveryComponent() {
       List<String> ens = List.of(EMP, DEPT, CO);
-      Schema<String, String, Sym, Fk, Att> base =
+      var base =
           raw(ens, varchars(ORG_ATTS), ORG_FKS, Set.of(), false);
       List<Schema<String, String, Sym, Fk, Att>> others =
           List.of(
@@ -808,7 +808,7 @@ class SchemaTest {
                   false),
               raw(ens, varchars(Map.of(NAME, EMP)), ORG_FKS, Set.of(), false),
               raw(ens, varchars(ORG_ATTS), ORG_FKS, Set.of(SAME_COMPANY), false));
-      for (Schema<String, String, Sym, Fk, Att> other : others) {
+      for (var other : others) {
         assertNotEquals(base, other);
       }
     }
@@ -816,7 +816,7 @@ class SchemaTest {
     @Test
     void distinguishesOnTheTypeSide() {
       TypeSide<String, Sym> initial = TypeSide.initial(ops());
-      Schema<String, String, Sym, Fk, Att> overSql =
+      var overSql =
           raw(List.of(EMP), Map.of(), Map.of(), Set.of(), false);
       Schema<String, String, Sym, Fk, Att> overInitial =
           new Schema<>(initial, List.of(EMP), Map.of(), Map.of(), Set.of(), syntactic(), false);

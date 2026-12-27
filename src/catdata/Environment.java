@@ -24,7 +24,7 @@ public class Environment<X> {
   }
 
   public synchronized X get(String name) {
-    X ret = objs.get(name);
+    var ret = objs.get(name);
     if (ret == null) {
       throw new RuntimeException("Unbound variable: " + name);
     }

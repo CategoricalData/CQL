@@ -114,7 +114,7 @@ class DistinctInstanceParallelTest {
     @SuppressWarnings("unchecked")
     private Instance<String, String, Sym, Fk, Att, String, String, Object, Object> instance(
         String program) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d.env.defs.insts.get("I");
@@ -164,10 +164,10 @@ class DistinctInstanceParallelTest {
       var i = instance(ATTRIBUTES);
       var alg = new DistinctInstanceParallel<>(i, CqlOptions.initialOptions).algebra();
       var ia = i.algebra();
-      Object a3 = alg.gen("a3");
+      var a3 = alg.gen("a3");
       assertEquals(ia.printX("A", a3), alg.printX("A", a3));
       assertEquals(ia.repr("A", a3), alg.repr("A", a3));
-      Att n = Att.Att("A", "n");
+      var n = Att.Att("A", "n");
       assertEquals(ia.att(n, a3).toString(), alg.att(n, a3).toString());
       assertEquals(ia.hasNulls(), alg.hasNulls());
       assertEquals(ia.hasFreeTypeAlgebra(), alg.hasFreeTypeAlgebra());

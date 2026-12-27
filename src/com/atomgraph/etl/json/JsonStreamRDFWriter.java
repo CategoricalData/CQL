@@ -80,7 +80,7 @@ public class JsonStreamRDFWriter
         Node property = null;
         while (parser.hasNext())
         {
-            JsonParser.Event event = parser.next();
+            var event = parser.next();
 
             switch (event) {
 			case START_ARRAY -> {
@@ -90,7 +90,7 @@ public class JsonStreamRDFWriter
 				if (!subjectStack.isEmpty()) arrayProperties.remove(subjectStack.getLast());
 			}
 			case START_OBJECT -> {
-				Node subject = NodeFactory.createBlankNode();
+				var subject = NodeFactory.createBlankNode();
 				// add triple with current array property, if any
 				if (property != null && !subjectStack.isEmpty()) rdfStream.triple(Triple.create(subjectStack.getLast(), property, subject));
 				subjectStack.addLast(subject);

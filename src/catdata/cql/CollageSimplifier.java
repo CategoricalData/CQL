@@ -42,9 +42,9 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
     while (simplify1()) {}
 
-    Iterator<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> it = simplified.eqs().iterator();
+    var it = simplified.eqs().iterator();
     while (it.hasNext()) {
-      Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq = it.next();
+      var eq = it.next();
       if (eq.lhs.equals(eq.rhs)) {
         it.remove();
       }
@@ -52,7 +52,7 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
   }
 
   private boolean simplify1() {
-    for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : simplified.eqs()) {
+    for (var eq : simplified.eqs()) {
       if (simplify2(eq.ctx, eq.lhs, eq.rhs) || simplify2(eq.ctx, eq.rhs, eq.lhs)) {
         return true;
       }
@@ -81,7 +81,7 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
     if (!rhs.contains(head)) {
       simplified.remove(head);
       list.add(new Triple<>(head, vars, rhs));
-      for (Eq<Ty, En, Sym, Fk, Att, Gen, Sk> eq : simplified.eqs()) {
+      for (var eq : simplified.eqs()) {
         neweqs.add(
             new Eq<>(
                 eq.ctx, eq.lhs.replaceHead(head, vars, rhs), eq.rhs.replaceHead(head, vars, rhs)));

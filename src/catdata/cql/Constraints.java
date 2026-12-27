@@ -63,7 +63,7 @@ public class Constraints implements Semantics {
                 Integer,
                 Chc<String, Pair<Integer, Att>>>>
         ret = new THashSet<>();
-    for (ED ed : eds) {
+    for (var ed : eds) {
       ret.add(ed.asTransform(sch));
     }
     return ret;
@@ -71,7 +71,7 @@ public class Constraints implements Semantics {
 
   public Constraints sigma(Mapping F, CqlOptions options) {
     List<ED> ret = new LinkedList<>();
-    for (ED ed : eds) {
+    for (var ed : eds) {
       ret.add(ed.sigma(F));
     }
     return new Constraints(F.dst, ret, options);
@@ -80,12 +80,12 @@ public class Constraints implements Semantics {
   static int i = 0;
 
   public synchronized <X, Y> String tptpSorted(String x, Schema<String, String, Sym, Fk, Att> kb) {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
 
-    for (ED ed : eds) {
+    for (var ed : eds) {
       sb.append("tff(ed" + i++ + "," + x + ",(" + ed.tptpXSorted(kb) + ")).\n");
     }
-    String tptp = sb.toString();
+    var tptp = sb.toString();
     return tptp;
   }
 
@@ -93,16 +93,16 @@ public class Constraints implements Semantics {
       String x,
       boolean preamble,
       KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, X, Y>, String> kb) {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     if (preamble) {
       sb.append(kb.tptp_preamble());
       sb.append("\n");
     }
-    for (ED ed : eds) {
+    for (var ed : eds) {
       sb.append(ed.tptp(x, KBTheory.j++, kb));
       sb.append("\n");
     }
-    String tptp = sb.toString();
+    var tptp = sb.toString();
     return tptp;
   }
 
@@ -124,7 +124,7 @@ public class Constraints implements Semantics {
       Schema<String, String, Sym, Fk, Att> schema, List<ED> eds, CqlOptions options) {
     this.eds = desugar(eds, options);
     this.schema = schema;
-    for (ED ed : this.eds) {
+    for (var ed : this.eds) {
       	ed.validate(schema);
     }
   }
@@ -136,7 +136,7 @@ public class Constraints implements Semantics {
 
   private static List<ED> desugar(List<ED> eds, CqlOptions options) {
     List<ED> l = new ArrayList<>(eds.size() * 2);
-    for (ED x : eds) {
+    for (var x : eds) {
       if (x.Ewh.isEmpty() && x.Es.isEmpty()) {
         // continue;
       }
@@ -159,13 +159,12 @@ public class Constraints implements Semantics {
   public static ED uniqueness(ED x, CqlOptions options) {
     Map<String, Chc<String, String>> es2 = Util.map(x.Es, (v, t) -> new Pair<>((v + "_des_0"), t));
     Map<String, Term<String, String, Sym, Fk, Att, Void, Void>> subst = Util.mk();
-    Set<
-            Pair<
+    var
+        ewh = (new THashSet< Pair<
                 Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>>
-        ewh = (new THashSet<>());
+                Term<String, String, Sym, Fk, Att, Void, Void>>>());
 
-    for (String v : x.Es.keySet()) {
+    for (var v : x.Es.keySet()) {
       subst.put(v, Term.Var((v + "_des_0")));
       ewh.add(new Pair<>(Term.Var(v), subst.get(v)));
     }
@@ -180,9 +179,7 @@ public class Constraints implements Semantics {
         awh = new THashSet<>(x.Ewh.size());
     awh.addAll(x.Awh);
     awh.addAll(x.Ewh);
-    for (Pair<
-            Term<String, String, Sym, Fk, Att, Void, Void>,
-            Term<String, String, Sym, Fk, Att, Void, Void>>
+    for (var
         p : x.Ewh) {
       awh.add(new Pair<>(p.first.subst(subst), p.second.subst(subst)));
     }
@@ -255,24 +252,24 @@ public class Constraints implements Semantics {
               return I.dp().eq(null, a.r, e.r);
             };
     int i = 0;
-    for (ED ed : eds) {
+    for (var ed : eds) {
       //	System.out.println("On " + ed);
       i++;
       if (frontIsEmpty(ed, I)) {
         //			System.out.println("front is empty");
         continue;
       }
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> Q = ed.getQ(schema);
+      var Q = ed.getQ(schema);
       EvalInstance<String, String, Sym, Fk, Att, Gen, Sk, String, Fk, Att, X, Y> QI =
           new EvalInstance<>(Q, I, options);
 
       outer:
-      for (Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>> e :
+      for (var e :
           QI.algebra().en(ED.FRONT)) {
-        for (Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>
+        for (var
             a : QI.algebra().en(ED.BACK)) {
 
-          Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>> aa =
+          var aa =
               QI.algebra().fk(ED.UNIT, a);
           //					System.out.println("consider " + aa);
           if (aa.rowEquals(fn, e)) {
@@ -288,7 +285,7 @@ public class Constraints implements Semantics {
 
   private static <Gen, Sk, X, Y> boolean frontIsEmpty(
       ED ed, Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I) {
-    for (Chc<String, String> x : ed.As.values()) {
+    for (var x : ed.As.values()) {
       boolean condition = !x.left && I.algebra().size(x.r) == 0;
 	  if (condition) {
 	    //	System.out.println("Size of " + x.r + " in " + I.size() + " total");
@@ -467,30 +464,15 @@ public class Constraints implements Semantics {
                     String>>>
         yyy = new THashMap<>();
 
-    for (Pair<
-            Integer,
-            Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>>
+    for (var
         t : T) {
-      ED tfirst = eds.get(t.first);
-      Query<String, String, Sym, Fk, Att, String, Fk, Att> Q = tfirst.getQ(schema);
-      Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>> A =
+      var tfirst = eds.get(t.first);
+      var Q = tfirst.getQ(schema);
+      var A =
           Q.ens.get(ED.FRONT);
-      Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>> E =
+      var E =
           Q.ens.get(ED.BACK);
-      Transform<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              String,
-              String,
-              String,
-              ID,
-              Chc<String, Pair<ID, Att>>,
-              ID,
-              Chc<String, Pair<ID, Att>>>
+      var
           AE = Q.fks.get(ED.UNIT);
 
       nodesA.put(t, A);
@@ -500,7 +482,7 @@ public class Constraints implements Semantics {
           .entrySet(
               (v, to) -> {
                 // En en = tfirst.As.get(v).r;
-                Term<Void, String, Void, Fk, Void, String, Void> xx = AE.gens().apply(v, to);
+                var xx = AE.gens().apply(v, to);
                 Pair<
                         Pair<
                             Integer,
@@ -533,7 +515,7 @@ public class Constraints implements Semantics {
           .sks()
           .entrySet(
               (v, to) -> {
-                Term<String, String, Sym, Fk, Att, String, String> xx = AE.sks().apply(v, to);
+                var xx = AE.sks().apply(v, to);
                 Pair<
                         Pair<
                             Integer,
@@ -794,7 +776,7 @@ public class Constraints implements Semantics {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    Constraints other = (Constraints) obj;
+    var other = (Constraints) obj;
     if (eds == null) {
       if (other.eds != null) return false;
     } else if (!eds.equals(other.eds)) return false;
@@ -805,7 +787,7 @@ public class Constraints implements Semantics {
   }
 
   public String toSql(Schema<String, String, Sym, Fk, Att> sch) {
-    String ret = "";
+    var ret = "";
     for (var x : eds) {
       ret += x.toSql(sch);
       ret += "\n";

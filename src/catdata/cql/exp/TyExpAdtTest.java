@@ -60,20 +60,20 @@ class TyExpAdtTest {
 
     @Test
     void enumeratesAProduct() throws Exception {
-      String program = cat(Set.of(), Set.of(), List.of(new Triple<>("1", "1", true)));
+      var program = cat(Set.of(), Set.of(), List.of(new Triple<>("1", "1", true)));
       assertTrue(program.startsWith("schema S = literal : empty {\n"), program);
-      Set<String> v = values(program);
+      var v = values(program);
       assertTrue(v.containsAll(Set.of("tt : V", "(tt, tt) : V", "(1 * 1) : T")), v.toString());
     }
 
     @Test
     void enumeratesASumOfAConstantAndTheUnit() throws Exception {
-      String program =
+      var program =
           cat(
               Set.of("Color"),
               Set.of(new Pair<>("red", "Color")),
               List.of(new Triple<>("Color", "1", false)));
-      Set<String> v = values(program);
+      var v = values(program);
       assertTrue(
           v.containsAll(Set.of("red : V", "inl_1 red : V", "inr_Color tt : V", "(Color + 1) : T")),
           v.toString());
@@ -81,8 +81,8 @@ class TyExpAdtTest {
 
     @Test
     void mainPrintsTheProgramOfTheProductOfTheUnit() throws Exception {
-      PrintStream out = System.out;
-      ByteArrayOutputStream buf = new ByteArrayOutputStream();
+      var out = System.out;
+      var buf = new ByteArrayOutputStream();
       System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
       try {
         TyExpAdt.main(new String[0]);
@@ -128,7 +128,7 @@ class TyExpAdtTest {
           EXP, new TyExpAdt(Map.of(), List.of(), List.of(new Pair<>("a", "A")), List.of()));
       assertNotEquals(
           EXP, new TyExpAdt(Map.of(), List.of(), List.of(), List.of(new Triple<>("A", "B", true))));
-      TyExpAdt none = new TyExpAdt(null, null, null, null);
+      var none = new TyExpAdt(null, null, null, null);
       assertEquals(none, new TyExpAdt(null, null, null, null));
       assertEquals(none.hashCode(), new TyExpAdt(null, null, null, null).hashCode());
       assertNotEquals(none, EXP);

@@ -73,9 +73,9 @@ class SkeletonInstanceTest {
     /** With java types the result is reduced, which leaves a symbol of labelled nulls alone. */
     @Test
     void reducesOverATypesideWithJavaTypes() {
-      Att n = Att.Att("E", "n");
+      var n = Att.Att("E", "n");
       Map<String, Integer> zero = new HashMap<>();
-      for (String ty : sqlTypeSide().tys) {
+      for (var ty : sqlTypeSide().tys) {
         zero.put(ty, 0);
       }
       zero.put(VARCHAR, 1);
@@ -94,7 +94,7 @@ class SkeletonInstanceTest {
               (l, r) -> l.equals(r),
               Chc::inLeft,
               ops());
-      Sym isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));
+      var isNull = Sym.Sym("isNull", new Pair<>(List.of(VARCHAR), CqlTestHelpers.BOOLEAN));
       Term<String, Void, Sym, Void, Void, Void, Integer> t = Term.Sym(isNull, List.of(y(1)));
       assertEquals(Term.Sym(isNull, List.of(Term.Sk(1))), s.reprT_protected(t));
     }

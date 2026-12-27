@@ -77,7 +77,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
   protected synchronized Connection start(
       CqlJs<String, Sym> js, Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws SQLException {
-    for (String s : map.keySet()) {
+    for (var s : map.keySet()) {
       sch.getEns().add(s);
     }
     if (target != null) {
@@ -85,7 +85,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
       sch.atts().putAll(target.atts);
     }
 
-    String toGet = jdbcString;
+    var toGet = jdbcString;
 
     if (jdbcString.trim().isEmpty()) {
       toGet = (String) op.getOrDefault(CqlOption.jdbc_default_string);
@@ -99,11 +99,11 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
 
     data = new THashMap<>(sch.getEns().size(), 2);
 
-    for (String en : sch.getEns()) {
+    for (var en : sch.getEns()) {
       data.put(en, new THashMap<>(8 * 1024, 1));
     }
 
-    for (String ty : sch.tys()) {
+    for (var ty : sch.tys()) {
       tys0.put(ty, new LinkedList<>());
     }
     return conn;
@@ -121,7 +121,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
 
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("import_jdbc ")
             .append(schema)
@@ -157,17 +157,17 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
       int i,
       Collage<String, String, Sym, Fk, Att, Void, Void> sch)
       throws SQLException {
-    String column = rsmd.getColumnName(i);
+    var column = rsmd.getColumnName(i);
     if (target == null) {
-      String ty = SqlTypeSide.typeOfJdbcType(rsmd.getColumnType(i));
+      var ty = SqlTypeSide.typeOfJdbcType(rsmd.getColumnType(i));
       if (!sch.tys().contains(ty)) {
         ty = "Other"; // a typeside other than sql
       }
-      Att a = Att.Att(en, column);
+      var a = Att.Att(en, column);
       sch.atts().put(a, new Pair<>(en, ty));
       return a;
     }
-    Att a = targetAttribute(en, column);
+    var a = targetAttribute(en, column);
     if (a == null && !column.equalsIgnoreCase(idCol)) {
       throw new RuntimeException("Column " + column + " is not an attribute of " + en);
     }
@@ -180,7 +180,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
    */
   private Att targetAttribute(String en, String column) {
     List<Att> matches = new LinkedList<>();
-    for (Att a : target.attsFrom(en)) {
+    for (var a : target.attsFrom(en)) {
       if (a.str.equals(column)) {
         return a;
       } else if (a.str.equalsIgnoreCase(column)) {
@@ -205,12 +205,12 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
    * driver returns may be invalid once the connection is closed.
    */
   static Object read(ResultSet rs, int i) throws SQLException {
-    Object o = rs.getObject(i);
+    var o = rs.getObject(i);
     if (o instanceof Clob) { // an NClob too
-      Clob c = (Clob) o;
+      var c = (Clob) o;
       return c.getSubString(1, (int) c.length());
     } else if (o instanceof Blob) {
-      Blob b = (Blob) o;
+      var b = (Blob) o;
       return b.getBytes(1, (int) b.length());
     } else if (o instanceof SQLXML) {
       return ((SQLXML) o).getString();
@@ -228,28 +228,28 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
       String s,
       Collage<String, String, Sym, Fk, Att, Void, Void> sch) {
 
-    try (Statement stmt = conn.createStatement()) {
+    try (var stmt = conn.createStatement()) {
       //	System.out.println(s);
       stmt.execute(s);
-      ResultSet rs = stmt.getResultSet();
-      ResultSetMetaData rsmd = rs.getMetaData();
+      var rs = stmt.getResultSet();
+      var rsmd = rs.getMetaData();
 
       int cols = rsmd.getColumnCount();
-      Att[] atts = new Att[cols];
+      var atts = new Att[cols];
       for (int i = 0; i < cols; i++) {
         atts[i] = attributeOf(en, rsmd, i + 1, sch);
       }
 
       while (rs.next()) {
         Object gen = fresh++;
-        String g1 = toGen(en, gen.toString()); // store strings
+        var g1 = toGen(en, gen.toString()); // store strings
 
         data.get(en).put(g1, new Pair<>(new THashMap<>(0, 2), new THashMap<>(cols, 2)));
 
         for (int i = 0; i < cols; i++) {
           if (atts[i] != null) {
-            Object rhs = read(rs, i + 1);
-            String ty = sch.atts().get(atts[i]).second;
+            var rhs = read(rs, i + 1);
+            var ty = sch.atts().get(atts[i]).second;
             data.get(en).get(g1).second.put(atts[i], objectToSk(rhs, ty));
           }
         }
@@ -324,7 +324,7 @@ public class InstExpJdbc extends InstExpImport<Connection, String> {
     if (obj.getClass() != getClass()) {
       return false;
     }
-    InstExpJdbc rhs = (InstExpJdbc) obj;
+    var rhs = (InstExpJdbc) obj;
     return new EqualsBuilder()
         .append(jdbcString, rhs.jdbcString)
         .append(map, rhs.map)

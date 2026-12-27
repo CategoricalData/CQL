@@ -57,7 +57,7 @@ class SchExpPrefixTest {
 
     @Test
     void prefixesEveryEntity() throws Exception {
-      Schema<String, String, Sym, Fk, Att> p = prefixed();
+      var p = prefixed();
       assertEquals(Set.of("pA", "pB"), p.ens);
       assertEquals(
           Map.of(
@@ -86,7 +86,7 @@ class SchExpPrefixTest {
           Term.Fk(Fk.Fk("pA", "f"), Term.Var("v"));
       Term<String, String, Sym, Fk, Att, Object, Object> g =
           Term.Fk(Fk.Fk("pA", "g"), Term.Var("v"));
-      Schema<String, String, Sym, Fk, Att> p = prefixed();
+      var p = prefixed();
       assertThrows(NullPointerException.class, () -> p.dp().eq(ctx, f, g));
       assertEquals(Map.of("v", Chc.inRight("ppA")), ctx);
     }
@@ -94,11 +94,11 @@ class SchExpPrefixTest {
     /** Checking the path equation of S in P writes to the immutable context of the check. */
     @Test
     void cannotBeTheTargetOfAMappingThatChecksAnEquation() throws Exception {
-      String program =
+      var program =
           PROGRAM
               + "mapping M = literal : S -> P { entity A -> pA foreign_keys f -> f g -> g"
               + " attributes n -> n entity B -> pB }\n";
-      String msg = ExpTestHelpers.error(program);
+      var msg = ExpTestHelpers.error(program);
       assertTrue(msg.contains("UnsupportedOperationException"), msg);
     }
   }
@@ -126,13 +126,13 @@ class SchExpPrefixTest {
     /** equals compares the prefixes twice and never the schemas, which hashCode does compare. */
     @Test
     void equalsAnyPrefixWithTheSamePrefix() {
-      SchExpPrefix other = new SchExpPrefix(new SchExpVar("T"), "p");
+      var other = new SchExpPrefix(new SchExpVar("T"), "p");
       assertEquals(exp, other);
       assertNotEquals(exp.hashCode(), other.hashCode());
       assertEquals(exp, new SchExpPrefix(new SchExpVar("S"), "p"));
       assertEquals(exp.hashCode(), new SchExpPrefix(new SchExpVar("S"), "p").hashCode());
       assertNotEquals(exp, new SchExpPrefix(new SchExpVar("S"), "q"));
-      SchExpPrefix none = new SchExpPrefix(null, null);
+      var none = new SchExpPrefix(null, null);
       assertEquals(none, new SchExpPrefix(null, null));
       assertEquals(none.hashCode(), new SchExpPrefix(null, null).hashCode());
       assertNotEquals(none, exp);

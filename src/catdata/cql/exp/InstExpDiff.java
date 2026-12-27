@@ -68,8 +68,8 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
 
   @Override
   public SchExp type(CqlTyping G) {
-    SchExp x = I.type(G);
-    SchExp y = J.type(G);
+    var x = I.type(G);
+    var y = J.type(G);
     if (!x.equals(y)) { // TODO cql schema equality
       throw new RuntimeException("Instances have difference schemas");
     }
@@ -88,27 +88,9 @@ public final class InstExpDiff<Gen, Sk, X, Y, X1, Gen1, Sk1> extends InstExp<X, 
   public synchronized Instance<
           String, String, catdata.cql.exp.Sym, catdata.cql.exp.Fk, catdata.cql.exp.Att, X, Y, X, Y>
       eval0(CqlEnv env, boolean isC) {
-    Instance<
-            String,
-            String,
-            catdata.cql.exp.Sym,
-            catdata.cql.exp.Fk,
-            catdata.cql.exp.Att,
-            Gen,
-            Sk,
-            X,
-            Y>
+    var
         a = I.eval(env, isC);
-    Instance<
-            String,
-            String,
-            catdata.cql.exp.Sym,
-            catdata.cql.exp.Fk,
-            catdata.cql.exp.Att,
-            Gen1,
-            Sk1,
-            X1,
-            Y>
+    var
         b = J.eval(env, isC);
     if (!a.schema().fks.isEmpty()) {
       throw new RuntimeException("Cannot difference when there are foreign keys.");

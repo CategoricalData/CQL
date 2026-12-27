@@ -96,7 +96,7 @@ class DiffInstanceTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -112,7 +112,7 @@ class DiffInstanceTest {
 
     @Test
     void keepsTheRowsThatTheOtherInstanceLacks() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               TYPESIDE
                   + """
@@ -123,7 +123,7 @@ class DiffInstanceTest {
       assertNull(d.env.exn);
       var k = instance(d, "K");
       assertEquals(1, k.algebra().size("A"));
-      Object row = k.algebra().en("A").iterator().next();
+      var row = k.algebra().en("A").iterator().next();
       assertEquals("x", k.algebra().att(Att.Att("A", "n"), row).toString());
       assertFalse(k.requireConsistency());
     }
@@ -131,7 +131,7 @@ class DiffInstanceTest {
     /** The difference is built with allowUnsafeJava true, but reports its requireConsistency. */
     @Test
     void reportsItsConsistencyFlagForBothFlags() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               TYPESIDE
                   + """
@@ -145,7 +145,7 @@ class DiffInstanceTest {
 
     @Test
     void rejectsAnotherTypeAlgebra() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               TYPESIDE
                   + """
@@ -162,8 +162,8 @@ class DiffInstanceTest {
     /** I and J share the equation g(x) = x, which the difference cannot prove. */
     @Test
     void failsOnATypeAlgebraWithAnEquation() throws Exception {
-      String opts = " options require_consistency = false }";
-      CqlMultiDriver d =
+      var opts = " options require_consistency = false }";
+      var d =
           run(
               TYPESIDE
                   + "instance I = literal : S { generators a1 a2 : A"
@@ -172,7 +172,7 @@ class DiffInstanceTest {
                   + "\ninstance J = literal : S { generators c1 : A equations c1.n = y g(x) = x"
                   + opts
                   + "\ninstance K = except I J\n");
-      String msg = d.env.exn.getMessage();
+      var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Anomaly: not equal: g(x) and x"), msg);
     }
   }

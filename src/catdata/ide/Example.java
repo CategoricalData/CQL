@@ -12,7 +12,7 @@ public abstract class Example implements Comparable<Example> {
 
   @Override
   public String toString() {
-    String pre = lang() == null ? "" : lang().prefix();
+    var pre = lang() == null ? "" : lang().prefix();
     return (pre + "  " + getName()).trim() + "   ";
   }
 

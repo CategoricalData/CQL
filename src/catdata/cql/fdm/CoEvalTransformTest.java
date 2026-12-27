@@ -73,7 +73,7 @@ class CoEvalTransformTest {
   }
 
   private static CqlMultiDriver run(String program) throws Exception {
-    CqlMultiDriver d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
     d.start();
     return d;
   }
@@ -88,7 +88,7 @@ class CoEvalTransformTest {
 
     @Test
     void sendsTheNullsOfTheSourceToTheirImages() throws Exception {
-      CqlMultiDriver d =
+      var d =
           run(
               """
               typeside Ty = literal { types String constants x : String }
@@ -101,7 +101,7 @@ class CoEvalTransformTest {
               transform u = coeval Q t
               """);
       assertEquals("", error(d));
-      String u = d.env.defs.get("u", Kind.TRANSFORM).toString();
+      var u = d.env.defs.get("u", Kind.TRANSFORM).toString();
       assertTrue(u.contains("\"inr inl s\" -> x"), u);
     }
   }

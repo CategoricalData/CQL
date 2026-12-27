@@ -162,15 +162,15 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	public Map<En2, Triple<LinkedHashMap<String, Chc<En1, Ty>>, Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>, CqlOptions>> conv1(
 			Map<En2, Frozen<Ty, En1, Sym, Fk1, Att1>> ens) {
 		Map<En2, Triple<LinkedHashMap<String, Chc<En1, Ty>>, Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>, CqlOptions>> ret = new THashMap<>();
-		for (En2 en2 : ens.keySet()) {
+		for (var en2 : ens.keySet()) {
 			LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>();
 			ens.get(en2).sks().entrySet((z, t) -> ctx.put(z, Chc.inRight(t)));
 			ens.get(en2).gens().entrySet((z, t) -> ctx.put(z, Chc.inLeft(t)));
 
-			Set<Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> z = ens
+			var z = ens
 					.get(en2).eqs;
 			Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> l = new ArrayList<>(z.size());
-			for (Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>> y : z) {
+			for (var y : z) {
 				l.add(new Eq<>(null, y.first, y.second));
 			}
 			ret.put(en2, new Triple<>(ctx, l, ens.get(en2).options));
@@ -182,8 +182,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q) {
 		Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> ret = new THashMap<>(
 				q.fks.size());
-		for (Fk2 fk2 : q.fks.keySet()) {
-			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> w = q.fks
+		for (var fk2 : q.fks.keySet()) {
+			var w = q.fks
 					.get(fk2);
 			Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>> m = new THashMap<>();
 			w.src().gens().forEach((pp, qq) -> m.put(pp, w.gens().apply(pp, qq)));
@@ -195,8 +195,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> conv3(
 			Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q) {
 		Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> ret = new THashMap<>(q.fks.size());
-		for (Fk2 fk2 : q.fks.keySet()) {
-			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> w = q.fks
+		for (var fk2 : q.fks.keySet()) {
+			var w = q.fks
 					.get(fk2);
 			Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>> m = new THashMap<>();
 			w.src().sks().forEach((pp, qq) -> m.put(pp, w.sks().apply(pp, qq)));
@@ -213,14 +213,14 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		Map<Att, Chc<Term<String, String, catdata.cql.exp.Sym, Fk, Att, String, String>, Agg<String, String, catdata.cql.exp.Sym, Fk, Att>>> atts0 = new HashMap<>();
 
 		for (var v : q.ens.entrySet()) {
-			String en2 = v.getKey();
+			var en2 = v.getKey();
 			col.getEns().add(en2);
 			for (var x : v.getValue().gens.entrySet()) {
-				String en1 = x.getValue();
-				String s = x.getKey();
-				for (Att att1 : q.src.attsFrom(en1)) {
-					String ty = q.src.atts.get(att1).second;
-					Att att2 = Att.Att(en2, s + "_" + att1.str);
+				var en1 = x.getValue();
+				var s = x.getKey();
+				for (var att1 : q.src.attsFrom(en1)) {
+					var ty = q.src.atts.get(att1).second;
+					var att2 = Att.Att(en2, s + "_" + att1.str);
 					Term<String, String, catdata.cql.exp.Sym, Fk, Att, String, String> term = Term.Att(att1,
 							Term.Gen(s));
 					atts0.put(att2, Chc.inLeft(term));
@@ -269,7 +269,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			Schema<Ty, En1, Sym, Fk1, Att1> src2, Schema<Ty, En2, Sym, Fk2, Att2> dst2, CqlOptions doNotCheckPathEqs) {
 
 		Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>> atts = new THashMap<>();
-		for (Entry<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>> x : atts2
+		for (var x : atts2
 				.entrySet()) {
 			atts.put(x.getKey(), x.getValue());
 		}
@@ -359,8 +359,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			srcEn = b.src.atts.get(head.att()).first;
 		}
 
-		for (Att2 att2 : b.atts.keySet()) {
-			En2 atts_en2 = b.dst.atts.get(att2).first;
+		for (var att2 : b.atts.keySet()) {
+			var atts_en2 = b.dst.atts.get(att2).first;
 			if (second.equals(atts_en2)) {
 				if (!b.atts.get(att2).left) {
 					throw new RuntimeException("Elim Nested");
@@ -381,12 +381,12 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		// f : b->a
 		// from v v' where v' = v.f v' = g
 		//
-		for (Fk2 fk2 : b.fks.keySet()) {
-			En2 src = b.dst.fks.get(fk2).first;
-			En2 dst = b.dst.fks.get(fk2).second;
+		for (var fk2 : b.fks.keySet()) {
+			var src = b.dst.fks.get(fk2).first;
+			var dst = b.dst.fks.get(fk2).second;
 			Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>> g = new THashMap<>(b.fks.get(fk2).first);
 			if (second.equals(dst)) {
-				Term<Ty, En1, Sym, Fk1, Att1, String, String> zz = third
+				var zz = third
 						.replace(Util.map(g, (s, t) -> new Pair<>(Term.Gen(s), t.convert())));
 				g.put(v, zz.convert());
 			}
@@ -397,13 +397,13 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			xfks.put(fk2, new Pair<>(g, b.fks.get(fk2).second));
 		}
 
-		for (En2 en : b.ens.keySet()) {
+		for (var en : b.ens.keySet()) {
 			if (en.equals(second)) {
-				LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>(b.ens.get(en).first);
+				var ctx = new LinkedHashMap<String, Chc<En1, Ty>>(b.ens.get(en).first);
 				ctx.put(v, Chc.inLeft(srcEn));
-				Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs = (new ArrayList<>(
+				var eqs = (new ArrayList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>(
 						b.ens.get(en).second.size()));
-				for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> eq : b.ens.get(en).second) {
+				for (var eq : b.ens.get(en).second) {
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replace(third, Term.Gen(v)),
 							r = eq.rhs.replace(third, Term.Gen(v));
 					if (!l.equals(r)) {
@@ -411,7 +411,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 					}
 				}
 				eqs.add(new Eq<>(null, Term.Gen(v), third));
-				xens.put(en, new Triple<>(ctx, eqs, b.ens.get(en).third));
+				var ttt =  new Triple<LinkedHashMap<String, Chc<En1, Ty>>, Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>, CqlOptions>(ctx, eqs, b.ens.get(en).third);
+				xens.put(en, ttt);
 			} else {
 				xens.put(en, b.ens.get(en));
 			}
@@ -429,8 +430,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> xfks = new THashMap<>();
 		Map<Fk2, Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> xsks = new THashMap<>();
 
-		for (Att2 att2 : b.atts.keySet()) {
-			En2 atts_en2 = b.dst.atts.get(att2).first;
+		for (var att2 : b.atts.keySet()) {
+			var atts_en2 = b.dst.atts.get(att2).first;
 			if (!b.atts.get(att2).left) {
 				throw new RuntimeException("Elim Redundant");
 			}
@@ -444,9 +445,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 		}
 
-		for (Fk2 fk2 : b.fks.keySet()) {
-			En2 src = b.dst.fks.get(fk2).first;
-			En2 dst = b.dst.fks.get(fk2).second;
+		for (var fk2 : b.fks.keySet()) {
+			var src = b.dst.fks.get(fk2).first;
+			var dst = b.dst.fks.get(fk2).second;
 			Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>> g = new THashMap<>(b.fks.get(fk2).first);
 			if (en2.equals(dst)) {
 				g.remove(v);
@@ -459,9 +460,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			xfks.put(fk2, new Pair<>(g, b.fks.get(fk2).second));
 		}
 
-		for (Fk2 fk2 : b.fks.keySet()) {
-			En2 src = b.dst.fks.get(fk2).first;
-			En2 dst = b.dst.fks.get(fk2).second;
+		for (var fk2 : b.fks.keySet()) {
+			var src = b.dst.fks.get(fk2).first;
+			var dst = b.dst.fks.get(fk2).second;
 			Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>> g = new THashMap<>(b.sks.get(fk2));
 			if (en2.equals(dst)) {
 				// g.remove(v); aleady happens above
@@ -474,13 +475,13 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			xsks.put(fk2, g);
 		}
 
-		for (En2 en : b.ens.keySet()) {
+		for (var en : b.ens.keySet()) {
 			if (en.equals(en2)) {
 				LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>(b.ens.get(en).first);
 				ctx.remove(v);
 				// System.out.println("removed " + v + " from " + en);
-				Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs = (new LinkedList<>());
-				for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> eq : b.ens.get(en).second) {
+				var eqs = (new LinkedList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>());
+				for (var eq : b.ens.get(en).second) {
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replaceHead(Head.GenHead(v),
 							(Collections.emptyList()), term.convert()),
 							r = eq.rhs.replaceHead(Head.GenHead(v), (Collections.emptyList()), term.convert());
@@ -502,14 +503,14 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Triple<En2, Term<Ty, En1, Sym, Fk1, Att1, String, String>, Head<Ty, En1, Sym, Fk1, Att1, String, String>> findNested(
 			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b) {
-		for (En2 en2 : b.ens.keySet()) {
+		for (var en2 : b.ens.keySet()) {
 			Set<KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String>> s = new THashSet<>();
 
-			for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> eq : b.ens.get(en2).second) {
+			for (var eq : b.ens.get(en2).second) {
 				allSubExps(eq.lhs.toKB(), s);
 				allSubExps(eq.rhs.toKB(), s);
 
-				for (KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> e : s) {
+				for (var e : s) {
 					Triple<En2, Term<Ty, En1, Sym, Fk1, Att1, String, String>, Head<Ty, En1, Sym, Fk1, Att1, String, String>> q = findNested(
 							en2, e);
 					if (q != null) {
@@ -518,7 +519,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				}
 			}
 
-			for (Att2 att2 : b.dst.attsFrom(en2)) {
+			for (var att2 : b.dst.attsFrom(en2)) {
 				if (!b.atts.get(att2).left) {
 					throw new RuntimeException("Unnesting not yet supported with aggregation.");
 				}
@@ -529,8 +530,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				}
 			}
 
-			for (Fk2 fk2 : b.dst.fksFrom(en2)) {
-				for (Term<Void, En1, Void, Fk1, Void, String, Void> cand : b.fks.get(fk2).first.values()) {
+			for (var fk2 : b.dst.fksFrom(en2)) {
+				for (var cand : b.fks.get(fk2).first.values()) {
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> cand2 = cand.convert();
 					Triple<En2, Term<Ty, En1, Sym, Fk1, Att1, String, String>, Head<Ty, En1, Sym, Fk1, Att1, String, String>> q = findNested(
 							en2, cand2.toKB());
@@ -547,18 +548,18 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> exp,
 			Set<KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String>> set) {
 		set.add(exp);
-		for (KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> x : exp.getArgs()) {
+		for (var x : exp.getArgs()) {
 			allSubExps(x, set);
 		}
 	}
 
 	private static <Fk1, En2, Ty, En1, Att1, Sym> Triple<En2, Term<Ty, En1, Sym, Fk1, Att1, String, String>, Head<Ty, En1, Sym, Fk1, Att1, String, String>> findNested(
 			/* Iterator<Var> it, */ En2 en2, KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> e) {
-		KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> f = e;
+		var f = e;
 		if (f.getArgs().size() == 1 && f.f().fk() != null || f.f().att() != null) {
-			KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> g = f.getArgs().get(0);
+			var g = f.getArgs().get(0);
 			if (g.getArgs().size() == 1 && g.f().fk() != null) {
-				KBExp<Head<Ty, En1, Sym, Fk1, Att1, String, String>, String> x = g.getArgs().get(0);
+				var x = g.getArgs().get(0);
 				if (x.getArgs().size() == 0 && x.f().gen() != null) {
 					return new Triple<>(/* it.next(), */ en2, Term.fromKB(g), f.f());
 				}
@@ -569,8 +570,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Triple<String, En2, Term<Void, En1, Void, Fk1, Void, String, Void>> findRedundantT(
 			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b) {
-		for (En2 en2 : b.ens.keySet()) {
-			for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> eq : b.ens.get(en2).second) {
+		for (var en2 : b.ens.keySet()) {
+			for (var eq : b.ens.get(en2).second) {
 				if (eq.lhs.sk() != null) {
 					return new Triple<>(eq.lhs.sk(), en2, eq.rhs.convert());
 				} else if (eq.rhs.sk() != null 
@@ -584,8 +585,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Triple<String, En2, Term<Void, En1, Void, Fk1, Void, String, Void>> findRedundant(
 			Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b) {
-		for (En2 en2 : b.ens.keySet()) {
-			for (Eq<Ty, En1, Sym, Fk1, Att1, String, String> eq : b.ens.get(en2).second) {
+		for (var en2 : b.ens.keySet()) {
+			for (var eq : b.ens.get(en2).second) {
 				if (eq.lhs.gen() != null && !eq.rhs.gens().contains(eq.lhs.gen())) {
 					return new Triple<>(eq.lhs.gen(), en2, eq.rhs.convert());
 				} else if (eq.rhs.gen() != null && !eq.lhs.gens().contains(eq.rhs.gen())) {
@@ -696,7 +697,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		this.dst = dst;
 		totalityCheck(ens, atts, fks);
 		this.doNotCheckPathEqs = doNotCheckPathEqs;
-		for (En2 en2 : ens.keySet()) {
+		for (var en2 : ens.keySet()) {
 			try {
 				List<String> order = new LinkedList<>(ens.get(en2).first.keySet());
 				this.ens.put(en2,
@@ -707,14 +708,14 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 		}
 
-		for (Ty ty : src.typeSide.tys) {
+		for (var ty : src.typeSide.tys) {
 			this.tys.put(ty, new Frozen<>(Collections.singletonMap(("_y_"), Chc.inRight(ty)),
 					Collections.emptyList(), src, doNotCheckPathEqs, Collections.singletonList("_y_")));
 		}
 
 		// System.out.println("!!!");
 
-		for (Fk2 fk2 : fks.keySet()) {
+		for (var fk2 : fks.keySet()) {
 
 			Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>> www = new THashMap<>();
 			if (sks.containsKey(fk2)) {
@@ -723,7 +724,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 			
 			try {
-				CqlOptions b = fks.get(fk2).second;
+				var b = fks.get(fk2).second;
 				doNotValidate.put(fk2, b);
 				// System.out.println("*** " + fks.get(fk2).first.size());
 				// System.out.println(fks.get(fk2).first);
@@ -747,35 +748,35 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	}
 
 	private void totalityCheck(Map<En2, ?> ens2, Map<Att2, ?> atts, Map<Fk2, ?> fks2) {
-		for (En2 en2 : dst.ens) {
+		for (var en2 : dst.ens) {
 			if (!ens2.containsKey(en2)) {
 				throw new RuntimeException("no query for " + en2);
 			}
 		}
-		for (En2 en2 : ens2.keySet()) {
+		for (var en2 : ens2.keySet()) {
 			if (!dst.ens.contains(en2)) {
 				throw new RuntimeException(
 						"there is a query for " + en2 + ", which is not an entity in the target: " + dst.ens);
 			}
 		}
-		for (Att2 att2 : dst.atts.keySet()) {
+		for (var att2 : dst.atts.keySet()) {
 			if (!atts.containsKey(att2)) {
 				throw new RuntimeException(
 						"no return clause for attribute " + att2 + " at entity " + dst.atts.get(att2).first);
 			}
 		}
-		for (Att2 att2 : atts.keySet()) {
+		for (var att2 : atts.keySet()) {
 			if (!dst.atts.containsKey(att2)) {
 				throw new RuntimeException("there is an attributes clause for " + att2
 						+ ", which is not an attribute in the target: " + dst.atts);
 			}
 		}
-		for (Fk2 fk2 : dst.fks.keySet()) {
+		for (var fk2 : dst.fks.keySet()) {
 			if (!fks2.containsKey(fk2)) {
 				throw new RuntimeException("no transform for foreign key " + fk2);
 			}
 		}
-		for (Fk2 fk2 : fks2.keySet()) {
+		for (var fk2 : fks2.keySet()) {
 			if (!dst.fks.containsKey(fk2)) {
 				throw new RuntimeException(
 						"there is a transform for " + fk2 + ", which is not a foreign key in the target: " + dst.fks);
@@ -787,22 +788,22 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		if (doNotValidateEqs) {
 			return;
 		}
-		for (Att2 k : atts.keySet()) {
-			Frozen<Ty, En1, Sym, Fk1, Att1> fr = ens.get(dst.atts.get(k).first);
-			Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>> m = atts.get(k);
+		for (var k : atts.keySet()) {
+			var fr = ens.get(dst.atts.get(k).first);
+			var m = atts.get(k);
 			if (m.left) {
 				fr.type(m.l);
 			} else {
 				m.r.toFrozen(src, fr.options, fr).validate();
 			}
 		}
-		for (Triple<Pair<String, En2>, Term<Ty, En2, Sym, Fk2, Att2, Void, Void>, Term<Ty, En2, Sym, Fk2, Att2, Void, Void>> eq : dst.eqs) {
-			Chc<Ty, En2> ty = dst.type(eq.first, eq.second);
-			Frozen<Ty, En1, Sym, Fk1, Att1> I = ens.get(eq.first.second);
+		for (var eq : dst.eqs) {
+			var ty = dst.type(eq.first, eq.second);
+			var I = ens.get(eq.first.second);
 			if (ty.left) {
-				Term<Ty, En1, Sym, Fk1, Att1, String, String> lhs = transT(
+				var lhs = transT(
 						eq.second.mapGenSk(Util.voidFn(), Util.voidFn()));
-				Term<Ty, En1, Sym, Fk1, Att1, String, String> rhs = transT(
+				var rhs = transT(
 						eq.third.mapGenSk(Util.voidFn(), Util.voidFn()));
 				if (!I.dp().eq(null, lhs, rhs)) {
 					throw new RuntimeException(
@@ -811,9 +812,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 									+ "\n\n" + I.toString());
 				}
 			} else { // entity
-				for (String u : ens.get(ty.r).gens.keySet()) {
-					Term<Ty, En1, Sym, Fk1, Att1, String, String> lhs = transP(eq.second.convert(), Term.Gen(u), ty.r);
-					Term<Ty, En1, Sym, Fk1, Att1, String, String> rhs = transP(eq.third.convert(), Term.Gen(u), ty.r);
+				for (var u : ens.get(ty.r).gens.keySet()) {
+					var lhs = transP(eq.second.convert(), Term.Gen(u), ty.r);
+					var rhs = transP(eq.third.convert(), Term.Gen(u), ty.r);
 					if (!I.dp().eq(null, lhs, rhs)) {
 						throw new RuntimeException("Target equation " + eq.second + " = " + eq.third
 								+ " not respected: transforms to " + lhs + " = " + rhs
@@ -822,22 +823,22 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				}
 			}
 		}
-		for (Fk2 xxx : fks.keySet()) {
+		for (var xxx : fks.keySet()) {
 			fks.get(xxx).validate(false);
 		}
 	}
 
 	@Override
 	public final String toString() {
-		String ret = "";
+		var ret = "";
 
 			Map<String, String> m1 = new THashMap<>();
 
-		for (En2 en2 : ens.keySet()) {
+		for (var en2 : ens.keySet()) {
 			Map<String, String> m3 = new THashMap<>();
 			Map<Fk2, String> m2 = new THashMap<>();
 
-			for (Att2 att : dst.attsFrom(en2)) {
+			for (var att : dst.attsFrom(en2)) {
 				if (atts != null && atts.containsKey(att)) {
 					m3.put(att.toString(), atts.get(att).toStringMash());
 				} else {
@@ -845,7 +846,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				}
 			}
 			// Map<String, String> m4 = new HashMap<>();
-			for (Fk2 fk : dst.fksFrom(en2)) {
+			for (var fk : dst.fksFrom(en2)) {
 				if (fks != null && fks.containsKey(fk)) {
 					m2.put(fk, "{" + fks.get(fk).toString("", "") + "}");
 				} else {
@@ -855,8 +856,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 					m2.put(fk, "{ } # MISSING");
 				}
 			}
-			String x = m3.isEmpty() ? "" : " \nattributes\n\t";
-			String y = m2.isEmpty() ? "" : " \nforeign_keys\n\t";
+			var x = m3.isEmpty() ? "" : " \nattributes\n\t";
+			var y = m2.isEmpty() ? "" : " \nforeign_keys\n\t";
 			m1.put("entity " + en2, "{" + ens.get(en2).toString("\nfrom", " where ").trim() + x
 					+ Util.sep(m3, " -> ", "\n\t") + "\n" + y + Util.sep(m2, " -> ", "\n\t") + "\n}");
 
@@ -902,18 +903,18 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		if (l.isEmpty()) {
 			return new IdentityTransform<>(ens.get(en2), Optional.empty());
 		}
-		Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> t = fks
+		var t = fks
 				.get(l.get(0));
-		Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> u = compose(
+		var u = compose(
 				l.subList(1, l.size()), dst.fks.get(l.get(0)).first);
 		return new ComposeTransform<>(t, u);
 	}
 
 	public Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> att(
 			Att2 att2) {
-		En2 en2 = dst.atts.get(att2).first;
-		Ty ty = dst.atts.get(att2).second;
-		Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>> b0 = atts.get(att2);
+		var en2 = dst.atts.get(att2).first;
+		var ty = dst.atts.get(att2).second;
+		var b0 = atts.get(att2);
 		if (!b0.left) {
 			throw new RuntimeException("Cannot create transforms with aggregation.");
 		}
@@ -927,9 +928,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			Term<Ty, En2, Sym, Fk2, Att2, String, String> l, En2 en2) {
 
 		if (l.att() != null) {
-			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> a = compose(
+			var a = compose(
 					transP(l.arg.asArgForAtt()), dst.atts.get(l.att()).first);
-			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> b = att(
+			var b = att(
 					l.att());
 			return new ComposeTransform<>(b, a);
 		} else if (l.obj() != null) {
@@ -938,9 +939,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 					(x, t) -> Util.anomaly(), (x, t) -> b, tys.get(l.ty()), ens.get(en2), true);
 			return a;
 		} else if (l.sym() != null) {
-			Ty ty = dst.typeSide.syms.get(l.sym()).second;
+			var ty = dst.typeSide.syms.get(l.sym()).second;
 			List<Term<Ty, En1, Sym, Fk1, Att1, String, String>> z = new ArrayList<>(l.args.size());
-			for (Term<Ty, En2, Sym, Fk2, Att2, String, String> x : l.args) {
+			for (var x : l.args) {
 				z.add(composeT(x, en2).sks().apply(("_y_"), ty));
 			}
 			Term<Ty, En1, Sym, Fk1, Att1, String, String> b = Term.Sym(l.sym(), z);
@@ -957,8 +958,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 	private Term<Ty, En1, Sym, Fk1, Att1, String, String> transP(Term<Void, En2, Void, Fk2, Void, String, Void> term,
 			Term<Void, En1, Void, Fk1, Void, String, Void> u, En2 en2) {
-		List<Fk2> l = transP(term);
-		Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> t = compose(
+		var l = transP(term);
+		var t = compose(
 				l, en2);
 		return t.trans(u.convert());
 	}
@@ -968,8 +969,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	public Pair<Collection<Fk1>, Collection<Att1>> fksAndAttsOfWhere() {
 		Set<Fk1> fks = new THashSet<>();
 		Set<Att1> atts = new THashSet<>();
-		for (Frozen<Ty, En1, Sym, Fk1, Att1> I : ens.values()) {
-			for (Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>> eq : I.eqs) {
+		for (var I : ens.values()) {
+			for (var eq : I.eqs) {
 				eq.first.fks(fks);
 				eq.second.fks(fks);
 				eq.second.atts(atts);
@@ -988,24 +989,24 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		if (ret != null) {
 			return ret;
 		}
-		String idCol = internal_id_col_name; // used internally, so don't honor options
+		var idCol = internal_id_col_name; // used internally, so don't honor options
 		ret = new THashMap<>();
-		for (En2 en2 : ens.keySet()) {
-			Frozen<Ty, En1, Sym, Fk1, Att1> b = ens.get(en2);
-			Map<String, En1> gens = b.gens;
-			Collection<Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> eqs = b.eqs;
+		for (var en2 : ens.keySet()) {
+			var b = ens.get(en2);
+			var gens = b.gens;
+			var eqs = b.eqs;
 
 			if (ens.get(en2).gens.isEmpty()) {
 				ret.put(en2, "Empty from clause doesn't work with sql");
 				return ret;
 			}
 			// TODO cql check name collision
-			String toString2 = " from ";
+			var toString2 = " from ";
 
 			List<String> temp = new ArrayList<>(gens.size());
 			List<String> tempL = new ArrayList<>(gens.size());
 
-			for (String v : gens.keySet()) {
+			for (var v : gens.keySet()) {
 				temp.add(tick + src.truncate(gens.get(v), truncate) + tick + " as " + v);
 				tempL.add(v + "." + tick + idCol + tick + " as " + v);
 			}
@@ -1016,9 +1017,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				toString2 += ToJdbcPragmaQuery.whereToString(eqs, idCol, tick, truncate, this);
 			}
 
-			String toString3 = " select ";
+			var toString3 = " select ";
 			toString3 += Util.sep(tempL, ", ");
-			String y = toString3 + toString2;
+			var y = toString3 + toString2;
 			ret.put(en2, y);
 		}
 
@@ -1028,29 +1029,29 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	public synchronized Map<En2, String> toSQL2() {
 		var tick = "";
 		var truncate = false;
-		String idCol = internal_id_col_name; // used internally, so don't honor options
+		var idCol = internal_id_col_name; // used internally, so don't honor options
 		Map<En2, String> ret = new THashMap<>();
-		for (En2 en2 : Util.alphabetical(ens.keySet())) {
-			Frozen<Ty, En1, Sym, Fk1, Att1> b = ens.get(en2);
-			Map<String, En1> gens = b.gens;
-			Collection<Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> eqs = b.eqs;
+		for (var en2 : Util.alphabetical(ens.keySet())) {
+			var b = ens.get(en2);
+			var gens = b.gens;
+			var eqs = b.eqs;
 
 			if (ens.get(en2).gens.isEmpty()) {
 				ret.put(en2, "Empty from clause doesn't work with sql");
 				return ret;
 			}
 			// TODO cql check name collision
-			String toString2 = "\nfrom ";
+			var toString2 = "\nfrom ";
 
 			List<String> temp = new ArrayList<>(gens.size());
 			List<String> tempL = new ArrayList<>(gens.size());
 
-			for (String v : gens.keySet()) {
+			for (var v : gens.keySet()) {
 				temp.add(tick + src.truncate(gens.get(v), truncate) + tick + " as " + v);
 				// tempL.add(v.toString() + "." + tick + idCol + tick + " as " + v);
 			}
 
-			for (Att2 att2 : Util.alphabetical(dst.attsFrom(en2))) {
+			for (var att2 : Util.alphabetical(dst.attsFrom(en2))) {
 				tempL.add(tick + atts.get(att2).l + tick + " as " + att2);
 			}
 
@@ -1060,9 +1061,9 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				toString2 += "\n\t" + ToJdbcPragmaQuery.whereToString2(eqs, idCol, tick, truncate, this);
 			}
 
-			String toString3 = "\nselect ";
+			var toString3 = "\nselect ";
 			toString3 += Util.sep(tempL, ",\n\t");
-			String y = toString3 + toString2;
+			var y = toString3 + toString2;
 			y = y.replace("null_string_65535", "null");
 			y = y.replace("eq_string_65535", "=");
 			ret.put(en2, y);
@@ -1073,21 +1074,21 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 	public static <Ty, En, Sym, Fk, Att> Query<Ty, En, Sym, Fk, Att, En, Fk, Att> id(CqlOptions options,
 			Schema<Ty, En, Sym, Fk, Att> S, Schema<Ty, En, Sym, Fk, Att> T) {
-		String v = ("v");
+		var v = ("v");
 
 		Map<En, Triple<LinkedHashMap<String, Chc<En, Ty>>, Collection<Eq<Ty, En, Sym, Fk, Att, String, String>>, CqlOptions>> ens0 = new THashMap<>();
 		Map<Att, Chc<Term<Ty, En, Sym, Fk, Att, String, String>, Agg<Ty, En, Sym, Fk, Att>>> atts0 = new THashMap<>();
 		Map<Fk, Pair<Map<String, Term<Void, En, Void, Fk, Void, String, Void>>, CqlOptions>> fks0 = new THashMap<>();
 		Map<Fk, Map<String, Term<Ty, En, Sym, Fk, Att, String, String>>> sks0 = new THashMap<>();
 
-		for (En en : S.ens) {
+		for (var en : S.ens) {
 			LinkedHashMap<String, Chc<En, Ty>> from = new LinkedHashMap<>();
 			from.put(v, Chc.inLeft(en));
 			ens0.put(en, new Triple<>(from, Collections.emptyList(), options));
-			for (Att att : S.attsFrom(en)) {
+			for (var att : S.attsFrom(en)) {
 				atts0.put(att, Chc.inLeft(Term.Att(att, Term.Gen(v))));
 			}
-			for (Fk fk : S.fksFrom(en)) {
+			for (var fk : S.fksFrom(en)) {
 				Map<String, Term<Void, En, Void, Fk, Void, String, Void>> h = new THashMap<>();
 				h.put(v, Term.Fk(fk, Term.Gen(v)));
 				fks0.put(fk, new Pair<>(h, options));
@@ -1104,14 +1105,14 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			Term<Ty, En, Sym, Fk, Att, String, String> term, Set<String> tyvars) {
 
 		Map<String, Term<Ty, En, Sym, Fk, Att, String, String>> m = new THashMap<>();
-		for (String v : term.vars()) {
+		for (var v : term.vars()) {
 			if (tyvars.contains(v)) {
 				m.put(v, Term.Sk(v));
 			} else {
 				m.put(v, Term.Gen(v));
 			}
 		}
-		Term<Ty, En, Sym, Fk, Att, String, String> ret = term.subst(m);
+		var ret = term.subst(m);
 		return ret;
 	}
 
@@ -1120,7 +1121,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			String b) {
 
 		Map<String, Term<Ty, En, Sym, Fk, Att, String, String>> m = new THashMap<>();
-		for (String v : term.vars()) {
+		for (var v : term.vars()) {
 			if (v.equals(a) || v.equals(b)) {
 				return term;
 			} else if (tyvars.contains(v)) {
@@ -1129,7 +1130,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				m.put(v, Term.Gen(v));
 			}
 		}
-		Term<Ty, En, Sym, Fk, Att, String, String> ret = term.subst(m);
+		var ret = term.subst(m);
 		return ret;
 	}
 
@@ -1190,7 +1191,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	}
 
 	public boolean hasAgg() {
-		for (Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>> x : atts.values()) {
+		for (var x : atts.values()) {
 			if (!x.left) {
 				return true;
 			}
@@ -1199,12 +1200,12 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	}
 
 	public String toCypher() {
-		StringBuffer sb = new StringBuffer();
-		StringBuffer sb2 = new StringBuffer();
-		StringBuffer sb1 = new StringBuffer();
-		StringBuffer sb3 = new StringBuffer();
-		StringBuffer sb4 = new StringBuffer();
-		StringBuffer dels = new StringBuffer();
+		var sb = new StringBuffer();
+		var sb2 = new StringBuffer();
+		var sb1 = new StringBuffer();
+		var sb3 = new StringBuffer();
+		var sb4 = new StringBuffer();
+		var dels = new StringBuffer();
 
 		if (!src.fks.isEmpty()) {
 			throw new RuntimeException("Does not support source side fks");
@@ -1215,12 +1216,12 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		// merge the two kinds of node and its last step would delete the result with
 		// the source
 		Set<String> taken = new HashSet<>();
-		for (En2 en2 : dst.ens) {
+		for (var en2 : dst.ens) {
 			taken.add(en2.toString());
 		}
 		Map<En1, String> label = new HashMap<>();
-		for (En1 en1 : src.ens) {
-			String l = en1.toString();
+		for (var en1 : src.ens) {
+			var l = en1.toString();
 			while (taken.contains(l)) {
 				l = "src_" + l;
 			}
@@ -1228,12 +1229,12 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			label.put(en1, l);
 		}
 
-		for (En1 en1 : src.ens) {
+		for (var en1 : src.ens) {
 			// add explicit nulls
 			sb1.append("LOAD CSV WITH HEADERS FROM 'file:///" + en1 + ".csv' AS row\n");
 
 			List<String> temp0 = new LinkedList<>();
-			for (Att1 att1 : src.attsFrom(en1)) {
+			for (var att1 : src.attsFrom(en1)) {
 				temp0.add(att1 + " : coalesce(row." + att1 + ", '')");
 			}
 			// MERGE (:Artist {name: row[1], year: toInteger(row[2])})
@@ -1241,10 +1242,10 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			// sb1.append("SET n += row;\n\n");
 			dels.append("MATCH (n: " + label.get(en1) + ") DETACH DELETE n;\n\n");
 		}
-		for (En2 en2 : ens.keySet()) {
-			Frozen<Ty, En1, Sym, Fk1, Att1> b = ens.get(en2);
-			Map<String, En1> gens = b.gens;
-			Collection<Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>>> eqs = b.eqs;
+		for (var en2 : ens.keySet()) {
+			var b = ens.get(en2);
+			var gens = b.gens;
+			var eqs = b.eqs;
 
 			List<String> temp = new ArrayList<>(gens.size());
 			List<String> temp2 = new LinkedList<>();
@@ -1255,19 +1256,19 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			List<String> temp3 = new LinkedList<>();
 			List<String> temp4 = new LinkedList<>();
 
-			for (String v : gens.keySet()) {
+			for (var v : gens.keySet()) {
 				temp.add("(" + v + " : " + label.get(gens.get(v)) + ")");
-				for (Att1 a : src.attsFrom(gens.get(v))) {
+				for (var a : src.attsFrom(gens.get(v))) {
 					temp2.add(v + "_" + a + " : " + v + "." + a);
 					temp4.add("ret." + v + "_" + a);
 				}
 			}
 
-			for (Att2 a : dst.attsFrom(en2)) {
+			for (var a : dst.attsFrom(en2)) {
 				temp2.add(a + " : " + atts.get(a).l);
 				temp2x.add(a + " : " + "src." + a); 
 			}
-			for (Pair<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Term<Ty, En1, Sym, Fk1, Att1, String, String>> eq : eqs) {
+			for (var eq : eqs) {
 				temp3.add(eq.first + " = " + eq.second);
 			}
 			sb.append("MATCH " + Util.sep(temp, ",\n\t") + "\n");
@@ -1279,7 +1280,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 			int i = 0;
 			for (var path : dst.maxPathsFrom(dst.pathsFrom(en2))) {
-				String ssrc = "(src:bag_" + en2 + ")";
+				var ssrc = "(src:bag_" + en2 + ")";
 				for (var fk : path) {
 					ssrc += "-[:bag_" + fk + "]->(v" + i + ")";
 					for (var a : dst.attsFrom(dst.fks.get(fk).second)) {
@@ -1299,7 +1300,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				sb2.append("REMOVE " + Util.sep(temp2z, ",\n\t") + ";\n\n");
 			}
 
-			for (Fk2 fk2 : dst.fksFrom(en2)) {
+			for (var fk2 : dst.fksFrom(en2)) {
 				var en2x = dst.fks.get(fk2).second;
 				sb4.append("MATCH (srcX:bag_" + en2 + ")-[:nat_" + en2 + "]->(src:" + en2 + "),\n");
 				sb4.append("\t(dstX:bag_" + en2x + ")-[:nat_" + en2x + "]->(dst:" + en2x + "),\n");
@@ -1308,17 +1309,17 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 		}
 
-		for (Fk2 fk2 : fks.keySet()) {
+		for (var fk2 : fks.keySet()) {
 			var t = fks.get(fk2);
 			var srcX = dst.fks.get(fk2).first;
 			var dstX = dst.fks.get(fk2).second;
 			sb3.append("MATCH (src : " + "bag_" + srcX + "),(dst : " + "bag_" + dstX + ")\n");
 			List<String> temp3 = new LinkedList<>();
-			Frozen<Ty, En1, Sym, Fk1, Att1> b = ens.get(dstX);
-			Map<String, En1> gens = b.gens;
+			var b = ens.get(dstX);
+			var gens = b.gens;
 			for (var gen : gens.keySet()) {
 				var v = t.trans(Term.Gen(gen));
-				for (Att1 att1 : src.attsFrom(gens.get(gen))) {
+				for (var att1 : src.attsFrom(gens.get(gen))) {
 					temp3.add("dst." + gen + "_" + att1 + " = src." + v + "_" + att1);
 				}
 			}

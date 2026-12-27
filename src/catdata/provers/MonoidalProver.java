@@ -31,11 +31,11 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
     // e : t -> 1 = !_1 - don't have any
     Map<Chc<Chc<Unit, T>, C>, Pair<Chc<Unit, T>, Chc<Unit, T>>> typing = new THashMap<>();
-    Collection<Chc<Unit, T>> types = (new ArrayList<>(th.tys.size() + 1));
+    var types = (new ArrayList<>(th.tys.size() + 1));
     types.add(Chc.inLeft(Unit.unit));
 
     // (e : t -> t').!_t' = !_t
-    for (C c : th.syms.keySet()) {
+    for (var c : th.syms.keySet()) {
       if (th.syms.get(c).first.size() > 1) {
         throw new RuntimeException(c + " is not unary or zero-ary");
       }
@@ -52,12 +52,12 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
     typing.put(
         Chc.inLeft(Chc.inLeft(Unit.unit)),
         new Pair<>(Chc.inLeft(Unit.unit), Chc.inLeft(Unit.unit)));
-    for (T t : th.tys) {
+    for (var t : th.tys) {
       types.add(Chc.inRight(t));
       typing.put(Chc.inLeft(Chc.inRight(t)), new Pair<>(Chc.inRight(t), Chc.inLeft(Unit.unit)));
     }
     // System.out.println(rules);
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : th.eqs) {
+    for (var eq : th.eqs) {
       rules.add(new Pair<>(trans(eq.first, eq.second), trans(eq.first, eq.third)));
     }
     // System.out.println(rules);
@@ -69,7 +69,7 @@ public class MonoidalProver<T, C, V> extends DPKB<T, C, V> {
 
   private List<Chc<Chc<Unit, T>, C>> trans(Map<V, T> ctx, KBExp<C, V> term) {
 
-    List<Chc<Chc<Unit, T>, C>> ret = (new TreeList<>());
+    var ret = (new TreeList<Chc<Chc<Unit, T>, C>>());
 
     while (true) {
       if (term.isVar()) {

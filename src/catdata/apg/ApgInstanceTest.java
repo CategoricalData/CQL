@@ -47,7 +47,7 @@ class ApgInstanceTest {
 
     @Test
     void instanceWithElementCreatesSuccessfully() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int")));
       assertDoesNotThrow(() -> new ApgInstance<>(schema, es));
@@ -55,7 +55,7 @@ class ApgInstanceTest {
 
     @Test
     void constructorValidates() {
-      ApgSchema<String> schema = emptySchema();
+      var schema = emptySchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("missing", ApgTerm.ApgTermV(42, "Int")));
       assertThrows(RuntimeException.class, () -> new ApgInstance<>(schema, es));
@@ -73,7 +73,7 @@ class ApgInstanceTest {
 
     @Test
     void sizeReturnsSumOfEsAndLs() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int")));
       ApgInstance<String, String> inst = new ApgInstance<>(schema, es);
@@ -86,7 +86,7 @@ class ApgInstanceTest {
 
     @Test
     void throwsForUnknownLabel() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("unknown", ApgTerm.ApgTermV(42, "Int")));
       assertThrows(RuntimeException.class, () -> new ApgInstance<>(schema, es));
@@ -94,7 +94,7 @@ class ApgInstanceTest {
 
     @Test
     void throwsForTypeMismatch() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV("notAnInt", "Int")));
       assertThrows(RuntimeException.class, () -> new ApgInstance<>(schema, es));
@@ -106,7 +106,7 @@ class ApgInstanceTest {
 
     @Test
     void typeChecksValueAgainstBaseType() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       ApgInstance<String, String> inst =
           new ApgInstance<>(
               schema, Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int"))));
@@ -115,7 +115,7 @@ class ApgInstanceTest {
 
     @Test
     void typeChecksElementReference() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int")));
       ApgInstance<String, String> inst = new ApgInstance<>(schema, es);
@@ -156,7 +156,7 @@ class ApgInstanceTest {
 
     @Test
     void throwsForVariableTerm() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       ApgInstance<String, String> inst = new ApgInstance<>(schema, Collections.emptyMap());
       ApgTerm<String, String> varTerm = ApgTerm.ApgTermVar("x");
       assertThrows(RuntimeException.class, () -> inst.type(varTerm, ApgTy.ApgTyB("Int")));
@@ -164,7 +164,7 @@ class ApgInstanceTest {
 
     @Test
     void throwsForProjectionTerm() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       ApgInstance<String, String> inst = new ApgInstance<>(schema, Collections.emptyMap());
       ApgTerm<String, String> projTerm =
           ApgTerm.ApgTermProj("f", ApgTerm.ApgTermTuple(Collections.emptyMap()));
@@ -177,27 +177,27 @@ class ApgInstanceTest {
 
     @Test
     void throwsForBaseType() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       ApgInstance<String, String> inst = new ApgInstance<>(schema, Collections.emptyMap());
       assertThrows(RuntimeException.class, () -> inst.elemsFor(ApgTy.ApgTyB("Int")));
     }
 
     @Test
     void returnsElementsForLabelType() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es = new HashMap<>();
       es.put("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int")));
       es.put("e2", new Pair<>("person", ApgTerm.ApgTermV(99, "Int")));
       ApgInstance<String, String> inst = new ApgInstance<>(schema, es);
-      List<ApgTerm<String, String>> result = inst.elemsFor(ApgTy.ApgTyL("person"));
+      var result = inst.elemsFor(ApgTy.ApgTyL("person"));
       assertEquals(2, result.size());
     }
 
     @Test
     void returnsEmptyForLabelWithNoElements() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       ApgInstance<String, String> inst = new ApgInstance<>(schema, Collections.emptyMap());
-      List<ApgTerm<String, String>> result = inst.elemsFor(ApgTy.ApgTyL("person"));
+      var result = inst.elemsFor(ApgTy.ApgTyL("person"));
       assertTrue(result.isEmpty());
     }
   }
@@ -207,7 +207,7 @@ class ApgInstanceTest {
 
     @Test
     void equalsSame() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int")));
       ApgInstance<String, String> i1 = new ApgInstance<>(schema, es);
@@ -217,7 +217,7 @@ class ApgInstanceTest {
 
     @Test
     void notEqualsDifferent() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       ApgInstance<String, String> i1 =
           new ApgInstance<>(
               schema, Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int"))));
@@ -235,7 +235,7 @@ class ApgInstanceTest {
 
     @Test
     void hashCodeConsistent() {
-      ApgSchema<String> schema = personSchema();
+      var schema = personSchema();
       Map<String, Pair<String, ApgTerm<String, String>>> es =
           Map.of("e1", new Pair<>("person", ApgTerm.ApgTermV(42, "Int")));
       ApgInstance<String, String> i1 = new ApgInstance<>(schema, es);
@@ -329,7 +329,7 @@ class ApgInstanceTest {
     void rejectsAnElementOrFieldThatDoesNotFit() {
       assertTrue(fails("pair", ApgTerm.ApgTermE("p1")).startsWith("Type error: On p1, expected "));
       assertTrue(fails("person", ApgTerm.ApgTermE("zz")).startsWith("Element zz not in "));
-      String msg =
+      var msg =
           fails(
               "pair",
               ApgTerm.ApgTermTuple(

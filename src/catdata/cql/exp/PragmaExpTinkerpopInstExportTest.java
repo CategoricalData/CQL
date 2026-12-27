@@ -79,8 +79,8 @@ class PragmaExpTinkerpopInstExportTest {
       String en,
       String att) {
     Set<String> ret = new TreeSet<>();
-    for (Object x : i.algebra().en(en)) {
-      Object o = i.algebra().att(Att.Att(en, att), x).obj();
+    for (var x : i.algebra().en(en)) {
+      var o = i.algebra().att(Att.Att(en, att), x).obj();
       ret.add(String.valueOf(o instanceof Optional<?> p ? p.orElse(null) : o));
     }
     return ret;
@@ -88,7 +88,7 @@ class PragmaExpTinkerpopInstExportTest {
 
   @Test
   void writesAVertexPerRowAndAnEdgePerForeignKey() throws Exception {
-    CqlMultiDriver d = ExpTestHelpers.run(program("ann"));
+    var d = ExpTestHelpers.run(program("ann"));
     Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> i =
         ExpTestHelpers.value(d, "I", Kind.INSTANCE);
     assertEquals(Set.of("Dept", "Emp"), values(i, "Vertex", "label"));
@@ -107,7 +107,7 @@ class PragmaExpTinkerpopInstExportTest {
   /** Values are not escaped, so a quote ends the Groovy string. */
   @Test
   void cannotExportAValueWithAQuote() throws Exception {
-    CqlMultiDriver d = ExpTestHelpers.run(program("\"O'Brien\""));
+    var d = ExpTestHelpers.run(program("\"O'Brien\""));
     Pragma p = ExpTestHelpers.value(d, "x", Kind.PRAGMA);
     assertTrue(p.toString().startsWith("g.addV('Emp').property('name','O'Brien')"), p.toString());
     Instance<String, String, Sym, Fk, Att, Object, Object, Object, Object> i =
@@ -119,7 +119,7 @@ class PragmaExpTinkerpopInstExportTest {
   void isSkippedAtCompileTime() throws Exception {
     PragmaExpTinkerpopInstExport<?, ?, ?, ?> e =
         new PragmaExpTinkerpopInstExport<>(new InstExpVar("J"), List.of());
-    CqlEnv env = new CqlEnv(ExpTestHelpers.parse(""));
+    var env = new CqlEnv(ExpTestHelpers.parse(""));
     assertThrows(IgnoreException.class, () -> e.eval0(env, true));
   }
 

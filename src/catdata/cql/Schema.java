@@ -64,8 +64,8 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
 
   public void validate(boolean checkJava) {
     // check that each att/fk is in tys/ens
-    for (Att att : atts.keySet()) {
-      Pair<En, Ty> ty = atts.get(att);
+    for (var att : atts.keySet()) {
+      var ty = atts.get(att);
       if (!typeSide.tys.contains(ty.second)) {
         throw new RuntimeException(
             "On attribute " + att + ", the target type " + ty.second + " is not declared.");
@@ -74,8 +74,8 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
             "On attribute " + att + ", the source entity " + ty.first + " is not declared.");
       }
     }
-    for (Fk fk : fks.keySet()) {
-      Pair<En, En> ty = fks.get(fk);
+    for (var fk : fks.keySet()) {
+      var ty = fks.get(fk);
       if (!ens.contains(ty.second)) {
         throw new RuntimeException(
             "On foreign key " + fk + ", the target entity " + ty.second + " is not declared.");
@@ -84,10 +84,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
             "On foreign key " + fk + ", the source entity " + ty.first + " is not declared.");
       }
     }
-    for (Triple<
-            Pair<String, En>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>,
-            Term<Ty, En, Sym, Fk, Att, Void, Void>>
+    for (var
         eq : eqs) {
       // check that the context is valid for each eq
       if (!ens.contains(eq.first.second)) {
@@ -100,8 +97,8 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
       }
       // check lhs and rhs types match in all eqs
       try {
-        Chc<Ty, En> lhs = type(eq.first, eq.second);
-        Chc<Ty, En> rhs = type(eq.first, eq.third);
+        var lhs = type(eq.first, eq.second);
+        var rhs = type(eq.first, eq.third);
         if (!lhs.equals(rhs)) {
           throw new RuntimeException(
               "lhs sort is " + lhs.toStringMash() + " but rhs sort is " + rhs.toStringMash());
@@ -115,7 +112,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     if (typeSide.js.java_tys.isEmpty()) {
       return;
     }
-    for (Eq<Ty, En, Sym, Fk, Att, Object, Object> eq : collage().eqs()) {
+    for (var eq : collage().eqs()) {
       if (checkJava) {
         collage().type(eq.ctx, eq.lhs);
         if (Collage.defn(eq.ctx, eq.lhs, eq.rhs) || Collage.defn(eq.ctx, eq.rhs, eq.lhs)) {
@@ -127,7 +124,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
 
   public String acyclic() {
     DAG<En> dag = new DAG<>();
-    for (Fk fk : fks.keySet()) {
+    for (var fk : fks.keySet()) {
       boolean ok = dag.addEdge(fks.get(fk).first, fks.get(fk).second);
       if (!ok) {
         return "Adding dependency on " + fk + " causes circularity " + dag;
@@ -209,7 +206,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
                 Term<Ty, En, Sym, Fk, Att, Void, Void>,
                 Term<Ty, En, Sym, Fk, Att, Void, Void>>>
         ret = new ArrayList<>(eqs2.size());
-    for (Eq<Ty, En, Sym, Fk, Att, Void, Void> s : eqs2) {
+    for (var s : eqs2) {
       if (s.ctx.size() != 1) {
         continue;
       }
@@ -249,16 +246,16 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     this.attsFrom = new THashMap<>(ens.size() * 2);
     this.fksFrom = new THashMap<>(ens.size() * 2);
     this.fksTo = new THashMap<>(ens.size() * 2);
-    for (En en : ens) {
+    for (var en : ens) {
       fksTo.put(en, new LinkedList<>());
       fksFrom.put(en, new LinkedList<>());
       attsFrom.put(en, new LinkedList<>());
     }
-    for (Entry<Fk, Pair<En, En>> fk : fks.entrySet()) {
+    for (var fk : fks.entrySet()) {
       fksFrom.get(fk.getValue().first).add(fk.getKey());
       fksTo.get(fk.getValue().second).add(fk.getKey());
     }
-    for (Entry<Att, Pair<En, Ty>> att : atts.entrySet()) {
+    for (var att : atts.entrySet()) {
       attsFrom.get(att.getValue().first).add(att.getKey());
     }
 
@@ -276,7 +273,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   }
 
   public String toCoq() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
 
     for (var x : typeSide.tys) {
       sb.append("Parameter " + Mapping.coq(x.toString()) + " : Type.\n");
@@ -296,7 +293,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
               + ".\n");
     }
     int i = 0;
-    StringBuffer sb2 = new StringBuffer();
+    var sb2 = new StringBuffer();
     Set<String> sb3 = new HashSet<>();
 
     Function<Att, En> fk1 = (k) -> atts.get(k).first;
@@ -503,8 +500,8 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     Iterator<?> actIt = actual.iterator();
     Iterator<?> expIt = expected.iterator();
     while (actIt.hasNext() && expIt.hasNext()) {
-      Object e = expIt.next();
-      Object a = actIt.next();
+      var e = expIt.next();
+      var a = actIt.next();
       if (!e.equals(a)) {
         return false;
       }
@@ -556,7 +553,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
             .collect(Collectors.toList());
 
     List<String> fks0 = new LinkedList<>();
-    for (Fk fk : fks.keySet()) {
+    for (var fk : fks.keySet()) {
       fks0.add(
           Util.maybeQuote(fk.toString())
               + " : "
@@ -565,7 +562,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
               + Util.maybeQuote(fks.get(fk).second.toString()));
     }
     List<String> atts0 = new LinkedList<>();
-    for (Att att : atts.keySet()) {
+    for (var att : atts.keySet()) {
       atts0.add(
           Util.maybeQuote(att.toString())
               + " : "
@@ -669,11 +666,11 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   public List<List<Fk>> prod(En en, List<Fk> path) {
     List<List<Fk>> ret = new LinkedList<>();
 
-    for (Fk fk : path) {
+    for (var fk : path) {
       en = fks.get(fk).second;
     }
 
-    for (Fk fk : fksFrom(en)) {
+    for (var fk : fksFrom(en)) {
       List<Fk> n = new LinkedList<>(path);
       n.add(fk);
       ret.add(n);
@@ -695,7 +692,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> Term<Ty, En, Sym, Fk, Att, Gen, Sk> fold(
       List<Fk> fks, Term<Ty, En, Sym, Fk, Att, Gen, Sk> head) {
-    for (Fk fk : fks) {
+    for (var fk : fks) {
       head = Term.Fk(fk, head);
     }
     return head;
@@ -769,14 +766,14 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     Map<En, Triple<List<Chc<Fk, Att>>, List<String>, List<String>>> sqlSrcSchs =
         new LinkedHashMap<>();
 
-    for (En en1 : Util.alphabetical(ens)) {
+    for (var en1 : Util.alphabetical(ens)) {
       List<String> l = new LinkedList<>();
       List<Chc<Fk, Att>> k = new LinkedList<>();
       if (idCol != null && !isHive) {
         l.add((tick + idCol + tick + " " + idTy) + (" primary key"));
       }
       List<String> f = new LinkedList<>();
-      for (Fk fk1 : fksFrom(en1)) {
+      for (var fk1 : fksFrom(en1)) {
 
         l.add(
             tick
@@ -794,11 +791,11 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
         // + truncate(fks.get(fk1).second, truncate) + tick + "(" + tick + idCol + tick
         // + ");");
       }
-      for (Att att1 : Util.alphabetical(attsFrom(en1))) {
+      for (var att1 : Util.alphabetical(attsFrom(en1))) {
         l.add(tick + truncate(Chc.inRight(att1), truncate) + tick + " " + columnType.apply(att1));
         k.add(Chc.inRight(att1));
       }
-      String str =
+      var str =
           "create table "
               + tick
               + prefix
@@ -824,9 +821,9 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   public synchronized Map<En, List<String>> toSQL_srcIdxs(
       Pair<Collection<Fk>, Collection<Att>> indices) {
     Map<En, List<String>> sqlSrcSchsIdxs = new LinkedHashMap<>();
-    for (En en1 : ens) {
+    for (var en1 : ens) {
       List<String> x = new LinkedList<>();
-      for (Fk fk1 : fksFrom(en1)) {
+      for (var fk1 : fksFrom(en1)) {
         if (indices.first.contains(fk1)) {
           x.add(
               "create index "
@@ -839,7 +836,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
                   + ")");
         }
       }
-      for (Att att1 : attsFrom(en1)) {
+      for (var att1 : attsFrom(en1)) {
         boolean condition = indices.second.contains(att1) && !cannotBeIndexed(atts.get(att1).second);
 		if (condition) {
             x.add(
@@ -863,21 +860,21 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   static Map<Object, String> sqlAtt0 = new THashMap<>();
 
   public static synchronized String conv(Object a) {
-    String z = sqlAtt.get(a);
+    var z = sqlAtt.get(a);
     if (z != null) {
       return z;
     }
-    String w = "en" + sql++;
+    var w = "en" + sql++;
     sqlAtt.put(a, w);
     return w;
   }
 
   public static synchronized String conv0(Object a) {
-    String z = sqlAtt0.get(a);
+    var z = sqlAtt0.get(a);
     if (z != null) {
       return z;
     }
-    String w = "att" + att++;
+    var w = "att" + att++;
     sqlAtt0.put(a, w);
     return w;
   }
@@ -885,17 +882,17 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   static int att = 0;
 
   public synchronized String toCheckerTpTp() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
     if (!fks.isEmpty() || !eqs.isEmpty()) {
       Util.anomaly();
     }
-    for (En en : ens) {
+    for (var en : ens) {
       sb.append("tff(" + conv(en) + "_entity, type, " + conv(en) + ": $tType).\n");
       sb.append("tff(" + conv(en) + "_pred, type, " + conv(en) + ": " + conv(en) + " > $o).\n");
     }
-    for (Entry<Att, Pair<En, Ty>> k : atts.entrySet()) {
-      String b = k.getValue().second.toString();
-      String a = conv(k.getValue().first);
+    for (var k : atts.entrySet()) {
+      var b = k.getValue().second.toString();
+      var a = conv(k.getValue().first);
       sb.append(
           "tff("
               + conv0(k.getKey())
@@ -911,12 +908,12 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   }
 
   private boolean cannotBeIndexed(Ty t) {
-    String s = t.toString().toLowerCase();
+    var s = t.toString().toLowerCase();
     return s.equals("custom") || s.equals("text");
   }
 
   public String toSqlQuick() {
-    String s = "";
+    var s = "";
     for (var en : Util.alphabetical(ens)) {
       List<String> l = attsFrom(en).stream().map(x -> "[" + x + "]").collect(Collectors.toList());
 

@@ -91,7 +91,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
 
     public void doGuiIndex(List<Pair<LocStr, Pair<String, String>>> functions) {
       List<InteriorLabel<Object>> f = new LinkedList<>();
-      for (Pair<LocStr, Pair<String, String>> p : functions) {
+      for (var p : functions) {
         f.add(
             new InteriorLabel<>(
                     "types",
@@ -132,7 +132,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
     @Override
     public Collection<Pair<String, Kind>> deps() {
       Set<Pair<String, Kind>> ret = new THashSet<>();
-      for (ApgTyExp x : imports) {
+      for (var x : imports) {
         ret.addAll(x.deps());
       }
       return ret;
@@ -161,12 +161,12 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
             new CqlJs<>(env.defaults, Collections.emptyMap(), tys, fns, Collections.emptyMap());
 
         Map<String, Pair<Class<?>, Function<String, Object>>> types0 = new THashMap<>();
-        for (ApgTyExp w : imports) {
-          ApgTypeside x = w.eval(env, isCompileTime);
+        for (var w : imports) {
+          var x = w.eval(env, isCompileTime);
           Util.putAllSafely(types0, x.Bs);
         }
 
-        for (Entry<String, Pair<String, String>> x : types.entrySet()) {
+        for (var x : types.entrySet()) {
           types0.put(
               x.getKey(),
               new Pair<>(Class.forName(x.getValue().first), z -> js.parse(x.getKey(), z)));
@@ -174,11 +174,11 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
 
         Map<String, Triple<List<String>, String, Function<List<Object>, Object>>> udfs0 =
             new THashMap<>();
-        for (Entry<String, Triple<List<String>, String, String>> e : udfs.entrySet()) {
-          String name = e.getKey();
-          List<String> domain = e.getValue().first;
-          String codomain = e.getValue().second;
-          String source = e.getValue().third;
+        for (var e : udfs.entrySet()) {
+          var name = e.getKey();
+          var domain = e.getValue().first;
+          var codomain = e.getValue().second;
+          var source = e.getValue().third;
           Function<List<Object>, Object> func = args -> js.invoke(codomain, source, args.toArray());
           udfs0.put(name, new Triple<>(domain, codomain, func));
         }
@@ -204,7 +204,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTyExpRaw other = (ApgTyExpRaw) obj;
+      var other = (ApgTyExpRaw) obj;
       if (imports == null) {
         if (other.imports != null) return false;
       } else if (!imports.equals(other.imports)) return false;
@@ -263,7 +263,7 @@ public abstract class ApgTyExp extends Exp<ApgTypeside> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      ApgTyExpVar other = (ApgTyExpVar) obj;
+      var other = (ApgTyExpVar) obj;
       return var.equals(other.var);
     }
 

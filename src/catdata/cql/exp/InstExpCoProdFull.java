@@ -66,7 +66,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
   @Override
   public Collection<Pair<String, Kind>> deps() {
     Set<Pair<String, Kind>> ret = new THashSet<>(sch.deps());
-    for (String i : Is) {
+    for (var i : Is) {
       ret.add(new Pair<>(i, Kind.INSTANCE));
     }
     return ret;
@@ -108,7 +108,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
   @Override
   public SchExp type(CqlTyping G) {
     sch.type(G);
-    for (String x : Is) {
+    for (var x : Is) {
      new InstExpVar(x).type(G);
     }
     return sch;
@@ -127,21 +127,21 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
           Integer,
           Chc<Pair<String, Sk>, Pair<Integer, Att>>>
       eval0(CqlEnv env, boolean isC) {
-    Schema<String, String, Sym, Fk, Att> sch0 = sch.eval(env, isC);
+    var sch0 = sch.eval(env, isC);
 
     Collage<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>> col =
         new CCollage<>();
-    CqlOptions strat = new CqlOptions(options, env.defaults);
+    var strat = new CqlOptions(options, env.defaults);
     Set<
-            Pair<
-                Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>,
-                Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>>>
+    Pair<
+        Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>,
+        Term<String, String, Sym, Fk, Att, Pair<String, Gen>, Pair<String, Sk>>>>
         eqs0 = (new THashSet<>());
 
     Map<String, Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>> m = (new THashMap<>());
     boolean onlyFree = true;
-    for (String x : Is) {
-      Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I =
+    for (var x : Is) {
+      var I =
           (Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>) new InstExpVar(x).eval(env, isC);
       if (!I.schema().equals(sch0)) {
         throw new RuntimeException(x + " not on given schema ");
@@ -156,6 +156,7 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
     }
 
     if (onlyFree) {
+    	
       CoprodInstance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> k =
           new CoprodInstance<>(
               m,
@@ -177,8 +178,8 @@ public final class InstExpCoProdFull<Gen, Sk, X, Y>
           o;
     }
 
-    for (String x : Is) {
-      Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> I = m.get(x);
+    for (var x : Is) {
+      var I = m.get(x);
       I.gens()
           .keySet(
               (g) -> col.gens().put(new Pair<>(x, g), I.gens().get(g)));

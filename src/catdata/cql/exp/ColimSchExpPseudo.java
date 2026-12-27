@@ -71,7 +71,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
 
     this.eqTerms = LocStr.proj2(eqTerms);
     this.options = Util.toMapSafely(options);
-    for (LocStr n : nodes) {
+    for (var n : nodes) {
       if (this.nodes.containsKey(n.str)) {
         throw new RuntimeException(
             "In schema colimit "
@@ -84,7 +84,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
     }
 
     List<InteriorLabel<Object>> f = new TreeList<>();
-    for (Pair<Integer, Pair<String, Quad<String, String, String, String>>> p : eqEn) {
+    for (var p : eqEn) {
       f.add(
           new InteriorLabel<>(
                   "entities",
@@ -96,7 +96,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
     raw.put("entities", f);
 
     f = new TreeList<>();
-    for (Pair<Integer, Quad<String, Pair<String, String>, RawTerm, RawTerm>> p : eqTerms) {
+    for (var p : eqTerms) {
       f.add(
           new InteriorLabel<>("path eqs", p.second, p.first, x -> x.third + " = " + x.fourth)
               .conv());
@@ -108,9 +108,9 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
     Map<String, Schema<String, String, Sym, Fk, Att>> nodes0 = new THashMap<>();
     Set<String> ens = new THashSet<>(nodes.size());
-    for (String n : nodes.keySet()) {
-      SchExp w = nodes.get(n);
-      Schema<String, String, Sym, Fk, Att> z = w.eval(env, isC);
+    for (var n : nodes.keySet()) {
+      var w = nodes.get(n);
+      var z = w.eval(env, isC);
       nodes0.put(n, z);
       ens.addAll(nodes0.get(n).ens.stream().map(x -> (n + "_" + x)).collect(Collectors.toSet()));
     }
@@ -121,7 +121,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
 
     sb.append("pseudo_quotient ")
         .append(Util.sep(nodes.keySet(), " + "))
@@ -162,7 +162,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   public Collection<Pair<String, Kind>> deps() {
     Set<Pair<String, Kind>> ret = new THashSet<>();
     ret.addAll(ty.deps());
-    for (SchExp v : nodes.values()) {
+    for (var v : nodes.values()) {
       ret.addAll(v.deps());
     }
     return ret;
@@ -185,7 +185,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ColimSchExpPseudo other = (ColimSchExpPseudo) obj;
+    var other = (ColimSchExpPseudo) obj;
     if (eqEn == null) {
       if (other.eqEn != null) return false;
     } else if (!eqEn.equals(other.eqEn)) return false;
@@ -212,8 +212,8 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   @Override
   public Set<String> type(CqlTyping G) {
     ty.type(G);
-    for (String n : nodes.keySet()) {
-      TyExp w = nodes.get(n).type(G);
+    for (var n : nodes.keySet()) {
+      var w = nodes.get(n).type(G);
       if (!w.equals(ty)) {
         throw new RuntimeException(
             "Schema for " + n + " is on typeside " + w + " and not on " + ty);
@@ -225,8 +225,8 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   @Override
   public Set<Pair<SchExp, SchExp>> gotos(ColimSchExp ths) {
     Set<Pair<SchExp, SchExp>> ret = new THashSet<>(nodes.size());
-    SchExp t = new SchExpColim(ths);
-    for (SchExp s : nodes.values()) {
+    var t = new SchExpColim(ths);
+    for (var s : nodes.values()) {
       ret.add(new Pair<>(s, t));
     }
     return ret;
@@ -235,8 +235,8 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   @Override
   public TyExp typeOf(CqlTyping G) {
     ty.type(G);
-    for (String n : nodes.keySet()) {
-      TyExp w = nodes.get(n).type(G);
+    for (var n : nodes.keySet()) {
+      var w = nodes.get(n).type(G);
       if (!w.equals(ty)) {
         throw new RuntimeException(
             "Schema for " + n + " is on typeside " + w + " and not on " + ty);
@@ -248,7 +248,7 @@ public class ColimSchExpPseudo extends ColimSchExp implements Raw {
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     ty.map(f);
-    for (SchExp x : nodes.values()) {
+    for (var x : nodes.values()) {
       x.map(f);
     }
   }

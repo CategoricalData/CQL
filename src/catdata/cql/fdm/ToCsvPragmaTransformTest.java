@@ -63,7 +63,7 @@ class ToCsvPragmaTransformTest {
             Object,
             Object>
         export(Path target) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(
               CqlParserFactory.getParser()
                   .parseProgram(
@@ -82,7 +82,7 @@ class ToCsvPragmaTransformTest {
 
     @Test
     void replacesAnExistingFileWithARowPerPair() throws Exception {
-      Path file = Files.writeString(dir.resolve("t.csv"), "old");
+      var file = Files.writeString(dir.resolve("t.csv"), "old");
       var p = export(file);
       p.execute();
       assertEquals(List.of("0,0", "1,1"), Files.readAllLines(file));
@@ -99,7 +99,7 @@ class ToCsvPragmaTransformTest {
     /** Like export_csv_instance, it creates the directories it needs (#180). */
     @Test
     void createsAMissingDirectory() throws Exception {
-      Path file = dir.resolve("missing").resolve("t.csv");
+      var file = dir.resolve("missing").resolve("t.csv");
       export(file).execute();
       assertEquals(List.of("0,0", "1,1"), Files.readAllLines(file));
     }

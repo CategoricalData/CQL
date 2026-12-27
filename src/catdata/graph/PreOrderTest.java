@@ -38,13 +38,13 @@ class PreOrderTest {
     var all = PreOrder.allTotal(xs);
     assertEquals(all.size(), new HashSet<>(all).size());
     int transitive = 0;
-    for (PreOrder<String> p : all) {
+    for (var p : all) {
       boolean closed = true;
-      for (String x : xs) {
+      for (var x : xs) {
         assertTrue(p.gte(x, x));
-        for (String y : xs) {
+        for (var y : xs) {
           assertTrue(p.gte(x, y) || p.gte(y, x), p.toString());
-          for (String z : xs) {
+          for (var z : xs) {
             closed &= !(p.gte(x, y) && p.gte(y, z)) || p.gte(x, z);
           }
         }
@@ -57,14 +57,14 @@ class PreOrderTest {
   @Test
   void comparesAndCopiesByItsPairs() {
     Set<PreOrder<String>> all = new HashSet<>(PreOrder.allTotal(List.of("a", "b")));
-    PreOrder<String> p = all.iterator().next();
+    var p = all.iterator().next();
     PreOrder<String> copy = new PreOrder<>(p);
     assertEquals(p, p);
     assertEquals(p, copy);
     assertEquals(p.hashCode(), copy.hashCode());
     assertNotEquals(p, null);
     assertNotEquals(p, "preorder");
-    for (PreOrder<String> q : all) {
+    for (var q : all) {
       if (q != p) {
         assertNotEquals(p, q);
       }

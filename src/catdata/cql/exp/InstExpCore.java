@@ -48,11 +48,11 @@ public final class InstExpCore<Gen, Sk, X, Y>
   @Override
   public synchronized SubInstance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> eval0(
       CqlEnv env, boolean isC) {
-    Instance<String, String, Sym, Fk, Att, Gen, Sk, X, Y> ii = I.eval(env, isC);
+    var ii = I.eval(env, isC);
     if (isC) {
       throw new IgnoreException();
     }
-    CqlOptions ops = env.defaults;
+    var ops = env.defaults;
 
     return SubInstance.subs(ii, ops).second;
   }

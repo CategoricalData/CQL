@@ -52,7 +52,7 @@ class CqlProverTest {
       Term<String, Void, Sym, Void, Void, Void, Void> r,
       String... vars) {
     Map<String, Chc<String, Void>> ctx = new LinkedHashMap<>();
-    for (String x : vars) {
+    for (var x : vars) {
       ctx.put(x, Chc.inLeft(N));
     }
     return new Eq<>(ctx, l, r);
@@ -63,7 +63,7 @@ class CqlProverTest {
       CqlOptions options, Eq<String, Void, Sym, Void, Void, Void, Void>... eqs) {
     Collage<String, Void, Sym, Void, Void, Void, Void> col = new CCollage<>();
     col.tys().add(N);
-    for (Sym f : List.of(ZERO, S, PLUS)) {
+    for (var f : List.of(ZERO, S, PLUS)) {
       col.syms().put(f, f.ty);
     }
     col.eqs().addAll(List.of(eqs));
@@ -88,7 +88,7 @@ class CqlProverTest {
   }
 
   private static String name(DP<String, Void, Sym, Void, Void, Void, Void> dp) {
-    String s = dp.toStringProver();
+    var s = dp.toStringProver();
     assertEquals(s, dp.toString());
     return s;
   }
@@ -139,7 +139,7 @@ class CqlProverTest {
     @Test
     void findsNoProverForCommutativity() {
       var comm = eq(plus(v("x"), v("y")), plus(v("y"), v("x")), "x", "y");
-      String m = message(() -> prover(ops(), comm));
+      var m = message(() -> prover(ops(), comm));
       assertTrue(m.startsWith("Cannot automatically chose prover"), m);
     }
   }
@@ -149,7 +149,7 @@ class CqlProverTest {
 
     @Test
     void programRejectsAnEquationOfEqualSides() {
-      String m =
+      var m =
           message(
               () ->
                   prover(
@@ -178,7 +178,7 @@ class CqlProverTest {
 
     @Test
     void completionTakesAPrecedence() {
-      CqlOptions o = precedence("zero s plus");
+      var o = precedence("zero s plus");
       var dp = prover(o, eq(plus(zero(), v("x")), v("x"), "x"));
       assertTrue(name(dp).contains("CompletionProver"));
       assertTrue(dp.eq(null, plus(zero(), zero()), zero()));
@@ -187,8 +187,8 @@ class CqlProverTest {
     /** A name that is not a symbol is dropped, and the error names the symbols left out. */
     @Test
     void completionDropsANameItCannotRead() {
-      CqlOptions o = precedence("zero nosuch");
-      String m = message(() -> prover(o, eq(plus(zero(), v("x")), v("x"), "x")));
+      var o = precedence("zero nosuch");
+      var m = message(() -> prover(o, eq(plus(zero(), v("x")), v("x"), "x")));
       assertTrue(
           m.startsWith("Incorrect precedence. Symbols in signature but not precedence: "), m);
       assertTrue(m.contains("plus") && m.contains("s"), m);
@@ -221,18 +221,18 @@ class CqlProverTest {
     /** E and Vampire look for their executables when asked, here by the triviality check. */
     @Test
     void externalProversNeedTheirExecutables() {
-      String e = message(() -> prover(with(ProverName.e), eq(s(zero()), zero())));
+      var e = message(() -> prover(with(ProverName.e), eq(s(zero()), zero())));
       assertTrue(e.startsWith("Error in triviality check: File does not exist: "), e);
       assertTrue(e.endsWith("Consider setting the option triviality_check_best_effort = false"), e);
-      String v = message(() -> prover(with(ProverName.vampire), eq(s(zero()), zero())));
+      var v = message(() -> prover(with(ProverName.vampire), eq(s(zero()), zero())));
       assertTrue(v.startsWith("Error in triviality check: File does not exist: "), v);
-      String g = message(() -> prover(with(ProverName.egglog), eq(s(zero()), zero())));
+      var g = message(() -> prover(with(ProverName.egglog), eq(s(zero()), zero())));
       assertEquals("File does not exist: /usr/local/bin/egglog", g);
     }
 
     @Test
     void withoutTheTrivialityCheckEFailsOnlyWhenAsked() {
-      CqlOptions o =
+      var o =
           new CqlOptions(with(ProverName.e), CqlOption.triviality_check_best_effort, false);
       var dp = prover(o, eq(s(zero()), zero()));
       assertTrue(name(dp).contains("EProver"));
@@ -253,7 +253,7 @@ class CqlProverTest {
      */
     @Test
     void completionCannotSayThatTheTheorySeparatesAnything() {
-      CqlOptions o = precedence("zero s plus");
+      var o = precedence("zero s plus");
       var dp =
           prover(
               o,

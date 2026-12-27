@@ -136,13 +136,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    */
   @Override
   public synchronized boolean eq(Map<V, T> ctx, KBExp<C, V> lhs, KBExp<C, V> rhs) {
-    Names names = program.names;
+    var names = program.names;
     Map<V, String> vars = new LinkedHashMap<>();
     List<String> commands = new ArrayList<>();
     if (ctx != null && !ctx.isEmpty()) {
       commands.add("(push)");
-      for (Map.Entry<V, T> v : ctx.entrySet()) {
-        String constant = names.unusedConstant(v.getValue(), vars.size());
+      for (var v : ctx.entrySet()) {
+        var constant = names.unusedConstant(v.getValue(), vars.size());
         commands.add("(" + names.universe(v.getValue()) + " " + constant + ")");
         vars.put(v.getKey(), constant);
       }
@@ -162,7 +162,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
   @Override
   public synchronized String toString() {
-    String text = program.text();
+    var text = program.text();
     return "Egglog prover\n\n" + text.substring(0, Integer.min(text.length(), 4096 * 4096));
   }
 
@@ -172,7 +172,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     if (kb.syms.containsKey(c)) {
       return;
     }
-    Names names = program.names;
+    var names = program.names;
     List<String> commands = new ArrayList<>(names.declareConstant(c, t));
     commands.add(names.member(c, t).text());
     egglog.run(commands);
@@ -302,7 +302,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     if (!(Boolean) ops.getOrDefault(CqlOption.egglog_allow_exists_without_unique)) {
       refuseExistsWithoutUnique(eds, ops);
     }
-    Schema<String, String, Sym, Fk, Att> schema = I.schema();
+    var schema = I.schema();
     Program program = chaseProgram(eds, I.collage().toKB());
     boolean consistent = (Boolean) ops.getOrDefault(CqlOption.require_consistency);
     // Where the type side has no equations, two different terms without labelled nulls are never
@@ -312,7 +312,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       program.lines.addAll(stops.lines);
     }
     Model model;
-    try (Session egglog = Session.start(exePath)) {
+    try (var egglog = Session.start(exePath)) {
       egglog.load(program);
       egglog.run(
           List.of(
@@ -324,7 +324,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       model = new Model(egglog, program.names, schema);
     }
-    Result ret = new Result(model, ops, (ProverName) ops.getOrDefault(CqlOption.second_prover));
+    var ret = new Result(model, ops, (ProverName) ops.getOrDefault(CqlOption.second_prover));
     // As CQL's own chase makes each instance on its way: one whose type algebra has equations of
     // its own, such as 1 = 2, is refused unless require_consistency = false. An instance checks
     // this only below 16,384 cells, so the result is asked here, whatever its size. Where egglog
@@ -364,7 +364,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * is there, and egglog's result can have rows that it does not add.
    */
   private static void refuseExistsWithoutUnique(Constraints eds, CqlOptions ops) {
-    for (ED ed : eds.eds) {
+    for (var ed : eds.eds) {
       if (!ed.Es.isEmpty() && !eds.eds.contains(Constraints.uniqueness(ed, ops))) {
         throw new RuntimeException(
             "A constraint is written with exists and without unique:\n\n"
@@ -405,16 +405,16 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** The program as commands alone: each fact is the command that it stands for. */
     String text() {
-      StringBuilder sb = new StringBuilder();
-      for (String line : lines) {
+      var sb = new StringBuilder();
+      for (var line : lines) {
         sb.append(line).append('\n');
       }
-      for (Map.Entry<List<String>, List<int[]>> shape : facts.entrySet()) {
+      for (var shape : facts.entrySet()) {
         for (int[] numbers : shape.getValue()) {
           sb.append(new Fact(shape.getKey(), numbers).text()).append('\n');
         }
       }
-      for (String line : later) {
+      for (var line : later) {
         sb.append(line).append('\n');
       }
       return sb.toString();
@@ -440,10 +440,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       List<String> commands = new ArrayList<>();
       commands.add("(ruleset " + ruleset + ")");
       int n = 0;
-      for (Map.Entry<List<String>, List<int[]>> shape : facts.entrySet()) {
-        String relation = relations.apply(n++);
-        Path file = files.file(relation, ".tsv");
-        try (Writer out = Files.newBufferedWriter(file, StandardCharsets.US_ASCII)) {
+      for (var shape : facts.entrySet()) {
+        var relation = relations.apply(n++);
+        var file = files.file(relation, ".tsv");
+        try (var out = Files.newBufferedWriter(file, StandardCharsets.US_ASCII)) {
           for (int[] numbers : shape.getValue()) {
             for (int i = 0; i < numbers.length; i++) {
               if (i > 0) {
@@ -455,7 +455,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           }
         }
         int columns = shape.getKey().size() - 1;
-        StringBuilder row = new StringBuilder(relation);
+        var row = new StringBuilder(relation);
         for (int i = 0; i < columns; i++) {
           row.append(" V").append(i);
         }
@@ -488,7 +488,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** The shape with the i-th number replaced by what is given for it. */
     static String fill(List<String> shape, IntFunction<String> number) {
-      StringBuilder sb = new StringBuilder(shape.get(0));
+      var sb = new StringBuilder(shape.get(0));
       for (int i = 1; i < shape.size(); i++) {
         sb.append(number.apply(i - 1)).append(shape.get(i));
       }
@@ -516,13 +516,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (e.isVar()) {
         throw new RuntimeException("The variable " + e.getVar() + " is not in the context.");
       }
-      Names.Constant constant = names.constantOf(e.f());
+      var constant = names.constantOf(e.f());
       if (constant != null) {
         text.append('(').append(constant.constructor()).append(' ');
         return number(constant.number()).text(")");
       }
       text.append('(').append(names.symbol(e.f()));
-      for (KBExp<C, V> arg : e.getArgs()) {
+      for (var arg : e.getArgs()) {
         text.append(' ');
         term(arg);
       }
@@ -541,7 +541,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         text.append(' ');
         return number(term.args.get(0).number()).text(")");
       }
-      for (Sexp arg : term.args) {
+      for (var arg : term.args) {
         text.append(' ');
         term(arg);
       }
@@ -565,9 +565,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   private static <T, C, V> Program program(KBTheory<T, C, V> th) {
-    Program program = new Program();
-    Names names = program.names;
-    List<String> lines = program.lines;
+    var program = new Program();
+    var names = program.names;
+    var lines = program.lines;
 
     // Sorts and symbols in the order of their CQL names, and equations in the order of their
     // text, so that the same theory is the same program in every run.
@@ -578,33 +578,33 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         Comparator.comparing(String::valueOf)
             .thenComparing(c -> String.valueOf(th.syms.get(c))));
 
-    for (T sort : sorts) {
+    for (var sort : sorts) {
       lines.addAll(names.declareSort(sort));
     }
-    for (C c : symbols) {
-      Pair<List<T>, T> type = th.syms.get(c);
+    for (var c : symbols) {
+      var type = th.syms.get(c);
       if (!type.first.isEmpty()) {
         int cost = c instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.att() != null ? ATTRIBUTE_COST : 1;
-        String f = names.declareSymbol(c, type.second);
+        var f = names.declareSymbol(c, type.second);
         lines.add(constructor(names, f, type.first, type.second, cost));
       }
     }
-    for (C c : symbols) {
-      Pair<List<T>, T> type = th.syms.get(c);
+    for (var c : symbols) {
+      var type = th.syms.get(c);
       if (type.first.isEmpty()) {
         lines.addAll(names.declareConstant(c, type.second));
         program.add(names.member(c, type.second));
       }
     }
-    for (C c : symbols) {
-      Pair<List<T>, T> type = th.syms.get(c);
+    for (var c : symbols) {
+      var type = th.syms.get(c);
       if (type.first.isEmpty()) {
         continue;
       }
-      StringBuilder applied = new StringBuilder("(").append(names.symbol(c));
+      var applied = new StringBuilder("(").append(names.symbol(c));
       List<String> arguments = new ArrayList<>();
       for (int i = 0; i < type.first.size(); i++) {
-        String v = "V" + (i + 1);
+        var v = "V" + (i + 1);
         applied.append(' ').append(v);
         arguments.add("(" + names.universe(type.first.get(i)) + " " + v + ")");
       }
@@ -616,9 +616,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
     List<String> rewrites = new ArrayList<>();
     List<Pair<String, Fact>> unions = new ArrayList<>();
-    for (Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>> eq : th.eqs) {
+    for (var eq : th.eqs) {
       if (eq.first == null || eq.first.isEmpty()) {
-        Fact union =
+        var union =
             new FactWriter(names)
                 .text("(union ")
                 .term(eq.second)
@@ -631,8 +631,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       Map<V, String> vars = new LinkedHashMap<>();
       List<String> universes = new ArrayList<>();
-      for (Map.Entry<V, T> v : eq.first.entrySet()) {
-        String name = Names.variable(vars.size(), v.getKey());
+      for (var v : eq.first.entrySet()) {
+        var name = Names.variable(vars.size(), v.getKey());
         vars.put(v.getKey(), name);
         universes.add("(" + names.universe(v.getValue()) + " " + name + ")");
       }
@@ -652,7 +652,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     Collections.sort(rewrites);
     lines.addAll(rewrites);
     unions.sort(Comparator.comparing((Pair<String, Fact> u) -> u.first));
-    for (Pair<String, Fact> union : unions) {
+    for (var union : unions) {
       program.add(union.second);
     }
     return program;
@@ -680,20 +680,15 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, Gen, Sk>, String> kb) {
     // egglog does not run the Java that computes a function of the type side. A constraint that
     // uses one would be chased as if the function had no definition, so it is refused.
-    Map<Sym, String> computed = eds.schema.typeSide.js.java_fns;
+    var computed = eds.schema.typeSide.js.java_fns;
     // A value that only a constraint mentions is a constant of the theory too.
-    for (ED ed : eds.eds) {
-      for (Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, Void, Void>,
-                  Term<String, String, Sym, Fk, Att, Void, Void>>>
+    for (var ed : eds.eds) {
+      for (var
           eqs : List.of(ed.Awh, ed.Ewh)) {
-        for (Pair<
-                Term<String, String, Sym, Fk, Att, Void, Void>,
-                Term<String, String, Sym, Fk, Att, Void, Void>>
+        for (var
             eq : eqs) {
-          for (Term<String, String, Sym, Fk, Att, Void, Void> side : List.of(eq.first, eq.second)) {
-            for (Sym f : side.syms()) {
+          for (var side : List.of(eq.first, eq.second)) {
+            for (var f : side.syms()) {
               if (computed.containsKey(f)) {
                 throw new RuntimeException(
                     "A constraint uses "
@@ -702,7 +697,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                         + " so egglog cannot chase this constraint; CQL's own chase can.");
               }
             }
-            for (Pair<Object, String> value : side.objs()) {
+            for (var value : side.objs()) {
               kb.syms.putIfAbsent(
                   Head.ObjHead(value.first, value.second),
                   new Pair<>(Collections.emptyList(), Chc.inLeft(value.second)));
@@ -712,12 +707,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
     String oneSided = null;
-    for (Triple<
-            Map<String, Chc<String, String>>,
-            KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String>,
-            KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String>>
+    for (var
         eq : kb.eqs) {
-      for (KBExp<Head<String, String, Sym, Fk, Att, Gen, Sk>, String> side :
+      for (var side :
           List.of(eq.second, eq.third)) {
         Sym f = computedIn(side, computed);
         if (f != null) {
@@ -731,7 +723,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (eq.first == null || oneSided != null) {
         continue;
       }
-      for (Map.Entry<String, Chc<String, String>> v : eq.first.entrySet()) {
+      for (var v : eq.first.entrySet()) {
         if (!isEntity(v.getValue())
             && !(eq.second.occurs(v.getKey()) && eq.third.occurs(v.getKey()))) {
           oneSided = eq.second + " = " + eq.third;
@@ -740,19 +732,19 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
     Program program = program(kb);
     program.oneSided = oneSided;
-    Names names = program.names;
+    var names = program.names;
     // egglog refuses a rule that it has already: two constraints whose premises apply one function
     // to one attribute make the same rule for it, and a constraint can be given twice.
     Set<String> sent = new HashSet<>(program.lines);
     int constraint = 0;
-    for (ED ed : eds.eds) {
+    for (var ed : eds.eds) {
       constraint++;
       Map<String, String> vars = new LinkedHashMap<>();
       List<Chc<String, String>> universals = new ArrayList<>();
       List<String> premise = new ArrayList<>();
-      StringBuilder applied = new StringBuilder();
-      for (Map.Entry<String, Chc<String, String>> v : ed.As.entrySet()) {
-        String name = Names.variable(vars.size(), v.getKey());
+      var applied = new StringBuilder();
+      for (var v : ed.As.entrySet()) {
+        var name = Names.variable(vars.size(), v.getKey());
         vars.put(v.getKey(), name);
         universals.add(v.getValue());
         applied.append(' ').append(name);
@@ -762,48 +754,42 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // attribute of every row, and a function of the type side only where something applied
       // it, so what the premise applies is applied here, to the rows the premise speaks of.
       List<Term<String, String, Sym, Fk, Att, Void, Void>> applications = new ArrayList<>();
-      for (Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      for (var
           eq : ed.Awh) {
         applications(eq.first, applications);
         applications(eq.second, applications);
       }
       Set<String> made = new LinkedHashSet<>();
-      for (Term<String, String, Sym, Fk, Att, Void, Void> application : applications) {
+      for (var application : applications) {
         List<String> rows = new ArrayList<>();
-        for (String v : new LinkedHashSet<>(application.vars())) {
+        for (var v : new LinkedHashSet<>(application.vars())) {
           rows.add("(" + names.universe(ed.As.get(v)) + " " + vars.get(v) + ")");
         }
         String text = term(names, application, vars);
         made.add(rows.isEmpty() ? text : "(rule (" + String.join(" ", rows) + ") (" + text + "))");
       }
-      for (String line : made) {
+      for (var line : made) {
         if (sent.add(line)) {
           program.lines.add(line);
         }
       }
       List<String> witnesses = new ArrayList<>();
-      for (Map.Entry<String, Chc<String, String>> v : ed.Es.entrySet()) {
-        String witness = names.declareWitness(constraint, v.getKey(), v.getValue());
+      for (var v : ed.Es.entrySet()) {
+        var witness = names.declareWitness(constraint, v.getKey(), v.getValue());
         int cost = v.getValue().left ? ATTRIBUTE_COST : 1;
         program.lines.add(constructor(names, witness, universals, v.getValue(), cost));
         vars.put(v.getKey(), "(" + witness + applied + ")");
         witnesses.add("(" + names.universe(v.getValue()) + " (" + witness + applied + "))");
       }
       List<String> equal = new ArrayList<>();
-      for (Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      for (var
           eq : ed.Awh) {
         equal.add("(= " + term(names, eq.first, vars) + " " + term(names, eq.second, vars) + ")");
       }
       Collections.sort(equal);
       premise.addAll(equal);
       List<String> unions = new ArrayList<>();
-      for (Pair<
-              Term<String, String, Sym, Fk, Att, Void, Void>,
-              Term<String, String, Sym, Fk, Att, Void, Void>>
+      for (var
           eq : ed.Ewh) {
         unions.add(
             "(union " + term(names, eq.first, vars) + " " + term(names, eq.second, vars) + ")");
@@ -817,7 +803,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (premise.isEmpty()) {
         program.lines.addAll(conclusion);
       } else {
-        String rule =
+        var rule =
             "(rule (" + String.join(" ", premise) + ") (" + String.join(" ", conclusion) + "))";
         if (sent.add(rule)) {
           program.lines.add(rule);
@@ -865,33 +851,33 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (!schema.typeSide.eqs.isEmpty()) {
         return null;
       }
-      Stops stops = new Stops(names);
-      List<String> lines = stops.lines;
+      var stops = new Stops(names);
+      var lines = stops.lines;
       lines.add("(relation " + FLAG + " ())");
       // A type in which two constants are one value once computed is left out: CQL's type algebra
       // holds those as one value, so the check once egglog has ended decides, as before. Two
       // constants that are two values by Java's equals, such as 1.0 and 1.00, keep their type in.
       Set<String> types = new LinkedHashSet<>();
-      for (String ty : schema.typeSide.tys) {
+      for (var ty : schema.typeSide.tys) {
         if (!twins(names, schema, ty)) {
           types.add(ty);
         }
       }
       boolean functions = false;
-      for (Map.Entry<Sym, Pair<List<String>, String>> f : schema.typeSide.syms.entrySet()) {
+      for (var f : schema.typeSide.syms.entrySet()) {
         functions =
             functions
                 || (!f.getValue().first.isEmpty()
                     && !schema.typeSide.js.java_fns.containsKey(f.getKey()));
       }
       if (!functions) {
-        for (String ty : types) {
+        for (var ty : types) {
           Chc<String, String> sort = Chc.inLeft(ty);
           if (names.constantsOf(sort) < 2) {
             continue;
           }
-          String constants = names.constants(sort);
-          String pairs = "D" + constants.substring(1);
+          var constants = names.constants(sort);
+          var pairs = "D" + constants.substring(1);
           stops.found.put(pairs, constants);
           lines.add("(relation " + pairs + " (i64 i64))");
           lines.add(
@@ -908,12 +894,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         return stops.found.isEmpty() ? null : stops;
       }
       lines.add("(sort " + TAGS + ")");
-      for (String ty : types) {
+      for (var ty : types) {
         Chc<String, String> sort = Chc.inLeft(ty);
-        String constants = names.constants(sort);
-        String tag = TAGS + constants;
-        String has = "G" + constants.substring(1);
-        String pairs = "D" + constants.substring(1);
+        var constants = names.constants(sort);
+        var tag = TAGS + constants;
+        var has = "G" + constants.substring(1);
+        var pairs = "D" + constants.substring(1);
         stops.found.put(pairs, constants);
         stops.tagged.put(tag, constants);
         lines.add("(constructor " + tag + " (i64) " + TAGS + ")");
@@ -931,28 +917,28 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + FLAG
                 + ")))");
       }
-      for (Map.Entry<Sym, Pair<List<String>, String>> f : schema.typeSide.syms.entrySet()) {
-        List<String> arguments = f.getValue().first;
+      for (var f : schema.typeSide.syms.entrySet()) {
+        var arguments = f.getValue().first;
         if (arguments.isEmpty()
             || schema.typeSide.js.java_fns.containsKey(f.getKey())
             || !types.contains(f.getValue().second)
             || !types.containsAll(arguments)) {
           continue;
         }
-        String name = names.symbol(Head.SymHead(f.getKey()));
-        String tag = TAGS + name;
+        var name = names.symbol(Head.SymHead(f.getKey()));
+        var tag = TAGS + name;
         stops.tagged.put(tag, name);
-        StringBuilder applied = new StringBuilder("(").append(name);
-        StringBuilder tags = new StringBuilder("(").append(tag);
-        StringBuilder premise = new StringBuilder();
+        var applied = new StringBuilder("(").append(name);
+        var tags = new StringBuilder("(").append(tag);
+        var premise = new StringBuilder();
         for (int i = 0; i < arguments.size(); i++) {
-          String has = "G" + names.constants(Chc.inLeft(arguments.get(i))).substring(1);
+          var has = "G" + names.constants(Chc.inLeft(arguments.get(i))).substring(1);
           applied.append(" V").append(2 * i + 1);
           tags.append(" V").append(2 * i + 2);
           premise.append(" (").append(has).append(" V").append(2 * i + 1);
           premise.append(" V").append(2 * i + 2).append(")");
         }
-        String has = "G" + names.constants(Chc.inLeft(f.getValue().second)).substring(1);
+        var has = "G" + names.constants(Chc.inLeft(f.getValue().second)).substring(1);
         lines.add(
             "(constructor "
                 + tag
@@ -971,7 +957,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private static boolean twins(
         Names names, Schema<String, String, Sym, Fk, Att> schema, String ty) {
       Set<Object> values = new HashSet<>();
-      for (Object constant : names.numbered.get(names.constants(Chc.inLeft(ty)))) {
+      for (var constant : names.numbered.get(names.constants(Chc.inLeft(ty)))) {
         Head<?, ?, ?, ?, ?, ?, ?> h = (Head<?, ?, ?, ?, ?, ?, ?>) constant;
         Term<String, String, Sym, Fk, Att, Void, Void> term =
             h.obj() != null
@@ -991,9 +977,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         return;
       }
       String first = null;
-      try (TempFiles files = new TempFiles()) {
-        for (Map.Entry<String, String> pairs : found.entrySet()) {
-          Path file = files.file(pairs.getKey(), ".csv");
+      try (var files = new TempFiles()) {
+        for (var pairs : found.entrySet()) {
+          var file = files.file(pairs.getKey(), ".csv");
           egglog.run(
               List.of(
                   "(print-function "
@@ -1001,8 +987,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                       + " :file "
                       + Session.quoted(file.toString())
                       + " :mode csv)"));
-          for (Sexp row : Sexp.rows(file, pairs.getKey(), 2)) {
-            String text =
+          for (var row : Sexp.rows(file, pairs.getKey(), 2)) {
+            var text =
                 shown(row.args.get(0), pairs.getValue())
                     + " = "
                     + shown(row.args.get(1), pairs.getValue());
@@ -1036,12 +1022,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (term.bare) {
         return Term.Head((Head) names.numbered.get(constants).get(term.number()), List.of());
       }
-      String name = tagged.get(term.head);
+      var name = tagged.get(term.head);
       if (names.numbered.containsKey(name)) {
         return Term.Head((Head) names.numbered.get(name).get(term.args.get(0).number()), List.of());
       }
       List arguments = new ArrayList<>();
-      for (Sexp argument : term.args) {
+      for (var argument : term.args) {
         arguments.add(term(argument, null));
       }
       return Term.Head((Head) names.named.get(name), arguments);
@@ -1058,7 +1044,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         && computed.containsKey(f)) {
       return f;
     }
-    for (KBExp<C, V> arg : term.getArgs()) {
+    for (var arg : term.getArgs()) {
       Sym f = computedIn(arg, computed);
       if (f != null) {
         return f;
@@ -1080,7 +1066,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
   private static String constructor(
       Names names, String name, List<?> arguments, Object result, int cost) {
-    StringBuilder sb = new StringBuilder("(constructor ").append(name).append(" (");
+    var sb = new StringBuilder("(constructor ").append(name).append(" (");
     for (int i = 0; i < arguments.size(); i++) {
       sb.append(i == 0 ? "" : " ").append(names.sort(arguments.get(i)));
     }
@@ -1098,7 +1084,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
   /** A term in egglog's syntax; vars gives the text that stands for each variable. */
   private static <C, V> String term(Names names, KBExp<C, V> e, Map<V, String> vars) {
-    StringBuilder sb = new StringBuilder();
+    var sb = new StringBuilder();
     term(sb, names, e, vars);
     return sb.toString();
   }
@@ -1106,20 +1092,20 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
   private static <C, V> void term(
       StringBuilder sb, Names names, KBExp<C, V> e, Map<V, String> vars) {
     if (e.isVar()) {
-      String v = vars.get(e.getVar());
+      var v = vars.get(e.getVar());
       if (v == null) {
         throw new RuntimeException("The variable " + e.getVar() + " is not in the context.");
       }
       sb.append(v);
       return;
     }
-    String constant = names.constant(e.f());
+    var constant = names.constant(e.f());
     if (constant != null) {
       sb.append(constant);
       return;
     }
     sb.append('(').append(names.symbol(e.f()));
-    for (KBExp<C, V> arg : e.getArgs()) {
+    for (var arg : e.getArgs()) {
       sb.append(' ');
       term(sb, names, arg, vars);
     }
@@ -1165,7 +1151,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** Names a sort, and returns the commands that declare it, its constants and its universe. */
     List<String> declareSort(Object sort) {
-      String name = "S" + sorts.size() + kept(sort);
+      var name = "S" + sorts.size() + kept(sort);
       sorts.put(sort, name);
       numbered.put(constants(sort), new ArrayList<>());
       results.put(constants(sort), sort);
@@ -1176,7 +1162,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     String declareSymbol(Object symbol, Object result) {
-      String name = "F" + symbols.size() + kept(symbol);
+      var name = "F" + symbols.size() + kept(symbol);
       symbols.put(symbol, name);
       named.put(name, symbol);
       results.put(name, result);
@@ -1191,7 +1177,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      */
     List<String> declareConstant(Object constant, Object sort) {
       boolean labelledNull = constant instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.sk() != null;
-      String constructor = labelledNull ? "N" + sort(sort).substring(1) : constants(sort);
+      var constructor = labelledNull ? "N" + sort(sort).substring(1) : constants(sort);
       List<String> commands = new ArrayList<>();
       if (!numbered.containsKey(constructor)) {
         numbered.put(constructor, new ArrayList<>());
@@ -1205,7 +1191,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + LABELLED_NULL_COST
                 + ")");
       }
-      List<Object> others = numbered.get(constructor);
+      var others = numbered.get(constructor);
       constants.put(constant, new Constant(constructor, others.size()));
       others.add(constant);
       return commands;
@@ -1213,7 +1199,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** The fact that a constant is in the universe of its sort. */
     Fact member(Object constant, Object sort) {
-      Constant c = constants.get(constant);
+      var c = constants.get(constant);
       return new Fact(
           List.of("(" + universe(sort) + " (" + c.constructor() + " ", "))"),
           new int[] {c.number()});
@@ -1231,7 +1217,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** The witness of an existential variable of the n-th constraint, shown as CQL did: R2x. */
     String declareWitness(int constraint, String variable, Object result) {
-      String name = "K" + witnesses.size() + kept(variable);
+      var name = "K" + witnesses.size() + kept(variable);
       witnesses.put(name, "R" + constraint + variable);
       results.put(name, result);
       return name;
@@ -1242,7 +1228,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     String sort(Object sort) {
-      String name = sorts.get(sort);
+      var name = sorts.get(sort);
       if (name == null) {
         throw new RuntimeException("The sort " + sort + " is not in the theory given to egglog.");
       }
@@ -1268,7 +1254,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** The term of a constant, or null for a symbol that takes arguments. */
     String constant(Object symbol) {
-      Constant c = constants.get(symbol);
+      var c = constants.get(symbol);
       return c == null ? null : c.term();
     }
 
@@ -1283,7 +1269,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     String symbol(Object symbol) {
-      String name = symbols.get(symbol);
+      var name = symbols.get(symbol);
       if (name == null) {
         throw new RuntimeException(
             "The symbol " + symbol + " is not in the theory given to egglog.");
@@ -1303,7 +1289,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     /** The CQL symbol at the head of a term that egglog printed; null for a witness. */
     Object cql(Sexp term) {
       if (isConstant(term)) {
-        List<Object> others = numbered.get(term.head);
+        var others = numbered.get(term.head);
         int n = term.args.size() == 1 ? term.args.get(0).number() : -1;
         if (n >= 0 && n < others.size()) {
           return others.get(n);
@@ -1318,11 +1304,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** A term that egglog printed, as CQL writes it: a, works(a), R2m(d). */
     String shown(Sexp term) {
-      Object symbol = cql(term);
+      var symbol = cql(term);
       if (isConstant(term)) {
         return String.valueOf(symbol);
       }
-      StringBuilder sb = new StringBuilder(symbol == null ? witnesses.get(term.head) : "" + symbol);
+      var sb = new StringBuilder(symbol == null ? witnesses.get(term.head) : "" + symbol);
       for (int i = 0; i < term.args.size(); i++) {
         sb.append(i == 0 ? "(" : ", ").append(shown(term.args.get(i)));
       }
@@ -1336,9 +1322,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** An underscore and the letters and digits that tell a person which CQL name this was. */
     private static String kept(Object named) {
-      String s =
+      var s =
           String.valueOf(named instanceof Chc<?, ?> sort ? (sort.left ? sort.l : sort.r) : named);
-      StringBuilder sb = new StringBuilder("_");
+      var sb = new StringBuilder("_");
       for (int i = 0; i < s.length() && sb.length() <= KEPT; i++) {
         char ch = s.charAt(i);
         if (ch < 128 && Character.isLetterOrDigit(ch)) {
@@ -1389,7 +1375,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     Model(Session egglog, Names names, Schema<String, String, Sym, Fk, Att> schema) {
       this.names = names;
       this.schema = schema;
-      try (TempFiles files = new TempFiles()) {
+      try (var files = new TempFiles()) {
         read(egglog, files);
       } catch (IOException e) {
         throw new RuntimeException("CQL cannot exchange files with egglog: " + e.getMessage(), e);
@@ -1399,24 +1385,24 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private void read(Session egglog, TempFiles files) throws IOException {
       Map<String, Path> tableFiles = new HashMap<>();
       List<Chc<String, String>> sorts = new ArrayList<>();
-      for (String ty : schema.typeSide.tys) {
+      for (var ty : schema.typeSide.tys) {
         sorts.add(Chc.inLeft(ty));
       }
-      for (String en : schema.ens) {
+      for (var en : schema.ens) {
         sorts.add(Chc.inRight(en));
       }
 
       // The rows of each sort, and a number for each.
       List<String> commands = new ArrayList<>();
-      for (Chc<String, String> sort : sorts) {
+      for (var sort : sorts) {
         commands.add(write(names.universe(sort), files, tableFiles));
       }
       egglog.run(commands);
       commands = new ArrayList<>();
       Map<List<String>, List<int[]>> numbered = new LinkedHashMap<>();
-      for (Chc<String, String> sort : sorts) {
+      for (var sort : sorts) {
         List<Sexp> terms = new ArrayList<>();
-        for (Sexp row : Sexp.rows(tableFiles.get(names.universe(sort)), names.universe(sort), 1)) {
+        for (var row : Sexp.rows(tableFiles.get(names.universe(sort)), names.universe(sort), 1)) {
           if (row.args.get(0).bare) {
             throw new RuntimeException("egglog has no term for a row of " + sort + ".");
           }
@@ -1424,11 +1410,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         }
         terms.sort(Comparator.comparing(Sexp::text));
         rows.put(sort, terms);
-        String number = names.rowNumber(sort);
+        var number = names.rowNumber(sort);
         commands.add("(function " + number + " (" + names.sort(sort) + ") i64 :no-merge)");
         Map<String, Integer> numbers = new HashMap<>();
         for (int i = 0; i < terms.size(); i++) {
-          Fact fact =
+          var fact =
               new FactWriter(names)
                   .text("(set (" + number + " ")
                   .term(terms.get(i))
@@ -1450,21 +1436,21 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
       // The table of each foreign key and attribute.
       Map<Object, Pair<Chc<String, String>, Chc<String, String>>> functions = new LinkedHashMap<>();
-      for (Map.Entry<Fk, Pair<String, String>> fk : schema.fks.entrySet()) {
+      for (var fk : schema.fks.entrySet()) {
         Object head = Head.FkHead(fk.getKey());
         functions.put(
             head, new Pair<>(Chc.inRight(fk.getValue().first), Chc.inRight(fk.getValue().second)));
       }
-      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
+      for (var att : schema.atts.entrySet()) {
         Object head = Head.AttHead(att.getKey());
         functions.put(
             head, new Pair<>(Chc.inRight(att.getValue().first), Chc.inLeft(att.getValue().second)));
       }
       commands = new ArrayList<>();
       commands.add("(ruleset " + TABLES + ")");
-      for (Map.Entry<Object, Pair<Chc<String, String>, Chc<String, String>>> f :
+      for (var f :
           functions.entrySet()) {
-        String table = names.table(f.getKey());
+        var table = names.table(f.getKey());
         commands.add("(relation " + table + " (i64 i64))");
         commands.add(
             "(rule ((= V1 ("
@@ -1480,17 +1466,17 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                 + ")");
       }
       commands.add("(run " + TABLES + " 1)");
-      for (Object f : functions.keySet()) {
+      for (var f : functions.keySet()) {
         commands.add(write(names.table(f), files, tableFiles));
       }
       egglog.run(commands);
-      for (Map.Entry<Object, Pair<Chc<String, String>, Chc<String, String>>> f :
+      for (var f :
           functions.entrySet()) {
         int[] to = new int[rows.get(f.getValue().first).size()];
         Arrays.fill(to, -1);
         int targets = rows.get(f.getValue().second).size();
-        String table = names.table(f.getKey());
-        for (Sexp row : Sexp.rows(tableFiles.get(table), table, 2)) {
+        var table = names.table(f.getKey());
+        for (var row : Sexp.rows(tableFiles.get(table), table, 2)) {
           int from = row.args.get(0).number();
           int target = row.args.get(1).number();
           if (from < 0 || from >= to.length || target < 0 || target >= targets || to[from] != -1) {
@@ -1509,23 +1495,23 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // Each application of a function of the type side, and each constant of a type with two or
       // more, whose value egglog prints as some other term: an equation between values.
       Map<String, Integer> applied = new LinkedHashMap<>();
-      for (Map.Entry<Sym, Pair<List<String>, String>> sym : schema.typeSide.syms.entrySet()) {
+      for (var sym : schema.typeSide.syms.entrySet()) {
         if (!sym.getValue().first.isEmpty()) {
           applied.put(names.symbol(Head.SymHead(sym.getKey())), sym.getValue().first.size());
         }
       }
-      for (String ty : schema.typeSide.tys) {
+      for (var ty : schema.typeSide.tys) {
         if (names.constantsOf(Chc.inLeft(ty)) > 1) {
           applied.put(names.constants(Chc.inLeft(ty)), 1);
         }
       }
       commands = new ArrayList<>();
-      for (String table : applied.keySet()) {
+      for (var table : applied.keySet()) {
         commands.add(write(table, files, tableFiles));
       }
       egglog.run(commands);
-      for (Map.Entry<String, Integer> table : applied.entrySet()) {
-        for (Sexp[] row :
+      for (var table : applied.entrySet()) {
+        for (var row :
             Sexp.values(tableFiles.get(table.getKey()), table.getKey(), table.getValue())) {
           if (!row[0].text().equals(row[1].text())) {
             equations.add(row);
@@ -1535,9 +1521,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
       // The rows that the terms inside the values of attributes, and of those equations, stand for.
       Map<String, Set<String>> asked = new LinkedHashMap<>();
-      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
-        List<Sexp> values = rows.get(Chc.inLeft(att.getValue().second));
-        BitSet seen = new BitSet();
+      for (var att : schema.atts.entrySet()) {
+        var values = rows.get(Chc.inLeft(att.getValue().second));
+        var seen = new BitSet();
         for (int value : cells.get(Head.AttHead(att.getKey()))) {
           if (!seen.get(value)) {
             seen.set(value);
@@ -1545,22 +1531,22 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           }
         }
       }
-      for (Sexp[] equation : equations) {
+      for (var equation : equations) {
         rowsInside(equation[0], asked);
         rowsInside(equation[1], asked);
       }
       commands = new ArrayList<>();
-      for (Map.Entry<String, Set<String>> en : asked.entrySet()) {
-        for (String term : en.getValue()) {
+      for (var en : asked.entrySet()) {
+        for (var term : en.getValue()) {
           commands.add(
               "(extract (" + names.rowNumber(Chc.inRight(en.getKey())) + " " + term + "))");
         }
       }
-      List<List<String>> printed = egglog.ask(commands);
+      var printed = egglog.ask(commands);
       int n = 0;
-      for (Map.Entry<String, Set<String>> en : asked.entrySet()) {
-        for (String term : en.getValue()) {
-          List<String> answer = printed.get(n++);
+      for (var en : asked.entrySet()) {
+        for (var term : en.getValue()) {
+          var answer = printed.get(n++);
           if (answer.size() != 1) {
             throw new RuntimeException("CQL cannot read what egglog printed: " + answer);
           }
@@ -1570,9 +1556,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
       // A generator for each row of each entity, named by its term.
       Set<String> used = new HashSet<>();
-      for (String en : schema.ens) {
-        List<Sexp> terms = rows.get(Chc.inRight(en));
-        String[] gens = new String[terms.size()];
+      for (var en : schema.ens) {
+        var terms = rows.get(Chc.inRight(en));
+        var gens = new String[terms.size()];
         for (int i = 0; i < gens.length; i++) {
           gens[i] = unused(names.shown(terms.get(i)), used);
         }
@@ -1586,7 +1572,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      */
     private static String write(String table, TempFiles files, Map<String, Path> tableFiles)
         throws IOException {
-      Path file = files.file(table, ".csv");
+      var file = files.file(table, ".csv");
       tableFiles.put(table, file);
       return "(print-function "
           + table
@@ -1599,13 +1585,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private void rowsInside(Sexp value, Map<String, Set<String>> asked) {
       if (!names.isConstant(value) && names.cql(value) instanceof Head<?, ?, ?, ?, ?, ?, ?> h) {
         if (h.att() != null) {
-          String en = schema.atts.get(h.att()).first;
-          String row = value.args.get(0).text();
+          var en = schema.atts.get(h.att()).first;
+          var row = value.args.get(0).text();
           if (!rowOf.get(en).containsKey(row)) {
             asked.computeIfAbsent(en, x -> new LinkedHashSet<>()).add(row);
           }
         } else {
-          for (Sexp arg : value.args) {
+          for (var arg : value.args) {
             rowsInside(arg, asked);
           }
         }
@@ -1613,7 +1599,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     private static String unused(String name, Set<String> used) {
-      String ret = name;
+      var ret = name;
       for (int i = 2; used.contains(ret); i++) {
         ret = name + "#" + i;
       }
@@ -1682,15 +1668,15 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       schema = model.schema;
       generators = model.generators;
       int rowsBefore = 0;
-      for (String en : schema.ens) {
-        String[] gens = generators.get(en);
+      for (var en : schema.ens) {
+        var gens = generators.get(en);
         first.put(en, rowsBefore);
         for (int i = 0; i < gens.length; i++) {
           rowOfGenerator.put(gens[i], rowsBefore + i);
         }
         rowsBefore += gens.length;
       }
-      for (Map.Entry<Fk, Pair<String, String>> fk : schema.fks.entrySet()) {
+      for (var fk : schema.fks.entrySet()) {
         int[] to = model.cells.get(Head.FkHead(fk.getKey()));
         int offset = first.get(fk.getValue().second);
         int[] rows = new int[to.length];
@@ -1702,8 +1688,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // The value of each row of a type that is the value of an attribute, as a term.
       Map<String, List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
           made = new HashMap<>();
-      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
-        List<Sexp> terms = model.rows.get(Chc.inLeft(att.getValue().second));
+      for (var att : schema.atts.entrySet()) {
+        var terms = model.rows.get(Chc.inLeft(att.getValue().second));
         var done =
             made.computeIfAbsent(
                 att.getValue().second,
@@ -1718,9 +1704,9 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // A labelled null of the instance that is the value of no attribute is a value of the result
       // all the same, as in CQL's own chase, and so is the witness of a constraint: every row of a
       // type that egglog prints as one or the other.
-      for (String ty : schema.typeSide.tys) {
-        for (Sexp term : model.rows.get(Chc.inLeft(ty))) {
-          Object head = model.names.cql(term);
+      for (var ty : schema.typeSide.tys) {
+        for (var term : model.rows.get(Chc.inLeft(ty))) {
+          var head = model.names.cql(term);
           if (head == null || (head instanceof Head<?, ?, ?, ?, ?, ?, ?> h && h.sk() != null)) {
             value(model, term);
           }
@@ -1735,7 +1721,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
                   Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>,
                   Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>>>
           equations = new ArrayList<>();
-      for (Sexp[] equation : model.equations) {
+      for (var equation : model.equations) {
         equations.add(new Pair<>(value(model, equation[0]), value(model, equation[1])));
       }
       define(equations);
@@ -1747,7 +1733,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           }
         }
       }
-      for (Map.Entry<Att, Pair<String, String>> att : schema.atts.entrySet()) {
+      for (var att : schema.atts.entrySet()) {
         var done = made.get(att.getValue().second);
         int[] to = model.cells.get(Head.AttHead(att.getKey()));
         List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> column =
@@ -1759,7 +1745,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
 
       // The other equations are the type algebra's, apart from those that the type side proves.
-      CqlOptions options =
+      var options =
           new CqlOptions(
               new CqlOptions(ops, CqlOption.prover, prover), CqlOption.completion_precedence, null);
       var free =
@@ -1907,7 +1893,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         if (closed != null) {
           continue;
         }
-        String text = shown(equation.first) + " = " + shown(equation.second);
+        var text = shown(equation.first) + " = " + shown(equation.second);
         if (first == null) {
           first = text;
         }
@@ -1915,7 +1901,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           closed = text;
         }
       }
-      String size = count == 1 ? "1 equation" : count + " equations";
+      var size = count == 1 ? "1 equation" : count + " equations";
       throw new RuntimeException(
           (closed != null
                   ? "The chase makes "
@@ -1951,7 +1937,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       Head<String, String, Sym, Fk, Att, ?, ?> h =
           (Head<String, String, Sym, Fk, Att, ?, ?>) model.names.cql(value);
       if (h == null || h.sk() != null) {
-        String sk = nulls.get(value.text());
+        var sk = nulls.get(value.text());
         if (sk == null) {
           sk = Model.unused(model.names.shown(value), nullsUsed);
           nulls.put(value.text(), sk);
@@ -1963,13 +1949,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       } else if (h.sym() != null) {
         List<Term<String, Void, Sym, Void, Void, Void, Chc<String, Pair<Integer, Att>>>> args =
             new ArrayList<>();
-        for (Sexp arg : model.names.isConstant(value) ? List.<Sexp>of() : value.args) {
+        for (var arg : model.names.isConstant(value) ? List.<Sexp>of() : value.args) {
           args.add(value(model, arg));
         }
         return Term.Sym(h.sym(), args);
       } else if (h.att() != null) {
-        String en = schema.atts.get(h.att()).first;
-        Integer row = model.rowOf.get(en).get(value.args.get(0).text());
+        var en = schema.atts.get(h.att()).first;
+        var row = model.rowOf.get(en).get(value.args.get(0).text());
         Chc<String, Pair<Integer, Att>> y = Chc.inRight(new Pair<>(first.get(en) + row, h.att()));
         talg.sks.put(y, schema.atts.get(h.att()).second);
         return Term.Sk(y);
@@ -1995,7 +1981,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     @Override
     public Integer gen(String gen) {
-      Integer x = rowOfGenerator.get(gen);
+      var x = rowOfGenerator.get(gen);
       if (x == null) {
         throw new RuntimeException("The result of the chase has no generator " + gen + ".");
       }
@@ -2155,7 +2141,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      */
     static List<Sexp> rows(Path file, String table, int columns) throws IOException {
       List<Sexp> ret = new ArrayList<>();
-      for (Sexp[] row : table(file, table, columns, false)) {
+      for (var row : table(file, table, columns, false)) {
         ret.add(row[0]);
       }
       return ret;
@@ -2174,15 +2160,15 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private static List<Sexp[]> table(Path file, String table, int columns, boolean valued)
         throws IOException {
       List<Sexp[]> ret = new ArrayList<>();
-      try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+      try (var in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
         for (CSVRecord record : CSVFormat.RFC4180.parse(in)) {
-          List<String> fields = record.toList();
-          List<String> row = fields.subList(0, Math.min(fields.size(), columns + 1));
-          String line = "(" + String.join(" ", row) + ")";
+          var fields = record.toList();
+          var row = fields.subList(0, Math.min(fields.size(), columns + 1));
+          var line = "(" + String.join(" ", row) + ")";
           if (fields.size() != columns + 2 && (valued || fields.size() != columns + 1)) {
             throw unreadable(line);
           }
-          Sexp parsed = read(line);
+          var parsed = read(line);
           if (!parsed.head.equals(table) || parsed.args.size() != columns) {
             throw unreadable(line);
           }
@@ -2193,7 +2179,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           }
           Sexp value = null;
           if (valued) {
-            String column = fields.get(columns + 1);
+            var column = fields.get(columns + 1);
             value = read(column);
             if (!value.text().equals(column)) {
               throw unreadable(line + " -> " + column);
@@ -2219,7 +2205,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (end == start) {
         throw unreadable(line);
       }
-      String head = line.substring(start, end);
+      var head = line.substring(start, end);
       at[0] = end;
       if (bare) {
         return new Sexp(head, List.of(), true, line, from, end);
@@ -2274,7 +2260,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** A new, empty temporary file, whose name begins with that of what it will hold. */
     Path file(String name, String suffix) throws IOException {
-      Path file = Files.createTempFile("cql-egglog-" + name + "-", suffix).toAbsolutePath();
+      var file = Files.createTempFile("cql-egglog-" + name + "-", suffix).toAbsolutePath();
       IN_USE.add(file);
       files.add(file);
       return file;
@@ -2286,7 +2272,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      */
     @Override
     public void close() {
-      for (Path file : files) {
+      for (var file : files) {
         try {
           Files.deleteIfExists(file);
           IN_USE.remove(file);
@@ -2304,7 +2290,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** Deletes the files in use, when Java ends. */
     private static void deleteInUse() {
-      for (Path file : IN_USE) {
+      for (var file : IN_USE) {
         try {
           Files.deleteIfExists(file);
         } catch (IOException e) {
@@ -2361,20 +2347,20 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       commands =
           new BufferedWriter(
               new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8));
-      BlockingQueue<Object> out = answers;
-      Complaints err = complaints;
+      var out = answers;
+      var err = complaints;
       follow(process.getInputStream(), "egglog-output", out::add, () -> out.add(END));
       follow(process.getErrorStream(), "egglog-errors", err::add, err::end);
     }
 
     /** Neither thread refers to the session, so a prover that nothing uses can be collected. */
     private static void follow(InputStream in, String name, Consumer<String> each, Runnable end) {
-      Thread thread =
+      var thread =
           new Thread(
               () -> {
-                try (BufferedReader reader =
+                try (var reader =
                     new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                  for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+                  for (var line = reader.readLine(); line != null; line = reader.readLine()) {
                     each.accept(line);
                   }
                 } catch (IOException e) {
@@ -2404,7 +2390,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (program.facts.isEmpty()) {
         return;
       }
-      try (TempFiles files = new TempFiles()) {
+      try (var files = new TempFiles()) {
         run(program.input(files));
       } catch (IOException e) {
         throw new RuntimeException("CQL cannot write the facts for egglog: " + e.getMessage(), e);
@@ -2416,7 +2402,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      * a newline and a tab written {@code \n} and {@code \t}.
      */
     static String quoted(String s) {
-      StringBuilder sb = new StringBuilder("\"");
+      var sb = new StringBuilder("\"");
       for (int i = 0; i < s.length(); i++) {
         char ch = s.charAt(i);
         switch (ch) {
@@ -2442,13 +2428,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private List<List<String>> ask(List<String> lines, boolean keep) {
       List<List<String>> ret = new ArrayList<>(keep ? lines.size() : 0);
       for (int from = 0; from < lines.size(); from += BATCH) {
-        List<String> batch = lines.subList(from, Math.min(from + BATCH, lines.size()));
+        var batch = lines.subList(from, Math.min(from + BATCH, lines.size()));
         long before = complaints.count();
         send(batch);
-        for (String command : batch) {
+        for (var command : batch) {
           List<String> printed = keep ? new ArrayList<>() : null;
           if (!answer(printed)) {
-            String said = complaints.since(before);
+            var said = complaints.since(before);
             close();
             throw new RuntimeException(
                 "egglog refused a command of CQL's: "
@@ -2471,7 +2457,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     private void send(List<String> lines) {
       try {
-        for (String line : lines) {
+        for (var line : lines) {
           commands.write(line);
           commands.write('\n');
         }
@@ -2506,7 +2492,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     private RuntimeException ended() {
-      String said = complaints.atEnd();
+      var said = complaints.atEnd();
       close();
       return new RuntimeException(
           "egglog ("
@@ -2518,7 +2504,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** Ends egglog; what a prover that is no longer used runs. It does not refer to the session. */
     Runnable stopper() {
-      Process p = process;
+      var p = process;
       return p::destroy;
     }
 

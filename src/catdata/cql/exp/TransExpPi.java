@@ -110,7 +110,7 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
                   Chc<String, String>>,
               Y2>>
       type(CqlTyping G) {
-    Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<GEn, Sk2, X2, Y2>> x = t.type(G);
+    var x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).first)) {
       throw new RuntimeException(
           "In "
@@ -141,7 +141,7 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
           Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
           Y2>
       eval0(CqlEnv env, boolean isC) {
-    QueryExp q = new QueryExpDeltaCoEval(F, Util.toList(options1));
+    var q = new QueryExpDeltaCoEval(F, Util.toList(options1));
     return new TransExpEval<>(q, t, Util.toList(options2)).eval0(env, isC);
   }
 

@@ -165,7 +165,7 @@ class UtilTest {
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})
     void stripsNestedChoices() {
-      Pair<java.util.function.Function, Object> p = Util.stripChcs(Chc.inLeft(Chc.inRight("x")));
+      var p = Util.stripChcs(Chc.inLeft(Chc.inRight("x")));
       assertEquals("x", p.second);
       assertEquals(Chc.inLeft(Chc.inRight("y")), p.first.apply("y"));
       assertEquals("z", Util.stripChcs("z").second);
@@ -211,10 +211,10 @@ class UtilTest {
     /** Bitsy reads the properties file of its graph with Commons Configuration. */
     @Test
     void escapesAPropertyThatHoldsAWindowsPath(@TempDir Path dir) throws Exception {
-      String windowsPath = "C:\\Users\\me\\tempfile0.yaml";
-      Path file = dir.resolve("remote.properties");
+      var windowsPath = "C:\\Users\\me\\tempfile0.yaml";
+      var file = dir.resolve("remote.properties");
       Files.writeString(file, "clusterFile=" + Util.escapeProperty(windowsPath) + "\n");
-      PropertiesConfiguration read = new Configurations().properties(file.toFile());
+      var read = new Configurations().properties(file.toFile());
       assertEquals(windowsPath, read.getString("clusterFile"));
     }
   }
@@ -243,14 +243,14 @@ class UtilTest {
 
     @Test
     void readsAFile() throws Exception {
-      File f = Files.writeString(dir.resolve("x.txt"), "hello").toFile();
+      var f = Files.writeString(dir.resolve("x.txt"), "hello").toFile();
       assertEquals("hello", Util.readFile2(f));
     }
 
     /** The built-in examples write their input files into a subdirectory of their own (#180). */
     @Test
     void writesAFileInDirectoriesThatDoNotExistYet() throws Exception {
-      Path file = dir.resolve("a").resolve("b").resolve("x.csv");
+      var file = dir.resolve("a").resolve("b").resolve("x.csv");
       Util.writeFile("pId\n0", file.toString());
       assertEquals("pId\n0", Files.readString(file));
     }

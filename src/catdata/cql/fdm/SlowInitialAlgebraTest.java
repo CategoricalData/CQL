@@ -122,7 +122,7 @@ class SlowInitialAlgebraTest {
 
     @SuppressWarnings("unchecked")
     private static Frozen<String, String, Sym, Fk, Att> frozen(String en) throws Exception {
-      CqlMultiDriver d =
+      var d =
           new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       var q = d.env.defs.qs.get("Q");

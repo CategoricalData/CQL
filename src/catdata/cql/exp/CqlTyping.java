@@ -19,7 +19,7 @@ public class CqlTyping {
 
   @Override
   public String toString() {
-    StringBuffer sb = new StringBuffer();
+    var sb = new StringBuffer();
 
     if (!defs.gs.isEmpty()) {
       sb.append("graph " + Util.sep(defs.gs.keySet(), "\ngraph ") + "\n");
@@ -110,10 +110,10 @@ public class CqlTyping {
 
   public CqlTyping(Program<Exp<?>> prog, boolean continue0) {
     this.prog = prog;
-    for (String s : prog.order) {
+    for (var s : prog.order) {
       try {
         Exp<?> e = prog.exps.get(s);
-        for (Entry<String, String> k : e.options().entrySet()) {
+        for (var k : e.options().entrySet()) {
           if (!e.allowedOptions().contains(CqlOption.valueOf(k.getKey()))) {
             throw new RuntimeException(
                 "Option not allowed: "
@@ -143,7 +143,7 @@ public class CqlTyping {
             defs.qs.put(s, new Pair<>(p.first, p.second));
             continue;
           case SCHEMA:
-            TyExp qq = ((SchExp) e).type(this);
+            var qq = ((SchExp) e).type(this);
             defs.schs.put(s, qq);
             continue;
           case TRANSFORM:
@@ -152,7 +152,7 @@ public class CqlTyping {
             defs.trans.put(s, new Pair<>(q.first, q.second));
             continue;
           case TYPESIDE:
-            Unit tt = (Unit) ((TyExp) e).type(this);
+            var tt = (Unit) ((TyExp) e).type(this);
             defs.tys.put(s, tt);
             continue;
           case GRAPH:

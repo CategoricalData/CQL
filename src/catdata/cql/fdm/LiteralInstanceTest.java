@@ -166,11 +166,11 @@ class LiteralInstanceTest {
   private static Algebra<String, String, String, String, String, String, String, String, String>
       createEmptyAlgebra(Schema<String, String, String, String, String> schema) {
     Map<String, Collection<String>> ensMap = new HashMap<>();
-    for (String en : schema.ens) {
+    for (var en : schema.ens) {
       ensMap.put(en, Collections.emptyList());
     }
     Map<String, Collection<String>> tysMap = new HashMap<>();
-    for (String ty : schema.typeSide.tys) {
+    for (var ty : schema.typeSide.tys) {
       tysMap.put(ty, Collections.emptyList());
     }
     return new ImportAlgebra<>(

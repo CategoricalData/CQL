@@ -24,7 +24,7 @@ class CqlInACanTest {
 
   @Test
   void rendersEachDefinition() {
-    String html = CqlInACan.openCan(PROGRAM);
+    var html = CqlInACan.openCan(PROGRAM);
     assertTrue(html.startsWith("<!DOCTYPE html><html><head>"), html);
     assertTrue(html.endsWith("</body></html>"), html);
     assertTrue(html.contains("<h2>Ty = </h2><pre>"), html);
@@ -35,7 +35,7 @@ class CqlInACanTest {
 
   @Test
   void refusesToRunACommand() {
-    String html = CqlInACan.openCan(PROGRAM + "command c = exec_js { \"1\" }\n");
+    var html = CqlInACan.openCan(PROGRAM + "command c = exec_js { \"1\" }\n");
     assertEquals("ERROR Commands disabled in web-CQL", html);
   }
 
@@ -46,8 +46,8 @@ class CqlInACanTest {
 
   @Test
   void mainPrintsThePage() {
-    PrintStream out = System.out;
-    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    var out = System.out;
+    var buf = new ByteArrayOutputStream();
     System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
     try {
       CqlInACan.main(PROGRAM);
@@ -60,9 +60,9 @@ class CqlInACanTest {
   /** Without an argument main fails on args[0] and prints the stack trace. */
   @Test
   void mainWithoutAProgramPrintsNothing() {
-    PrintStream out = System.out;
-    PrintStream err = System.err;
-    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    var out = System.out;
+    var err = System.err;
+    var buf = new ByteArrayOutputStream();
     System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
     System.setErr(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
     try {

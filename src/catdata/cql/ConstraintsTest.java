@@ -83,7 +83,7 @@ class ConstraintsTest {
 
   private static Map<String, Chc<String, String>> rows(String en, String... vars) {
     Map<String, Chc<String, String>> m = new LinkedHashMap<>();
-    for (String x : vars) {
+    for (var x : vars) {
       m.put(x, Chc.inRight(en));
     }
     return m;
@@ -244,7 +244,7 @@ class ConstraintsTest {
 
     @Test
     void keepsAnEdWithoutUniqueness() {
-      Constraints c = of(KEYED, key());
+      var c = of(KEYED, key());
       assertEquals(List.of(key()), c.eds);
       assertSame(KEYED, c.schema);
       assertEquals(1, c.size());
@@ -255,11 +255,11 @@ class ConstraintsTest {
     /** exists unique e becomes exists e, plus: two such e are equal. */
     @Test
     void splitsAUniqueEdIntoExistenceAndUniqueness() {
-      Constraints c = of(DEPTS, everyD(true));
+      var c = of(DEPTS, everyD(true));
       assertEquals(2, c.eds.size());
       assertEquals(everyD(false), c.eds.get(0));
-      ED uniqueness = c.eds.get(1);
-      Map<String, Chc<String, String>> as = rows(D, "d");
+      var uniqueness = c.eds.get(1);
+      var as = rows(D, "d");
       as.putAll(rows(E, "e", "e_des_0"));
       assertEquals(as, uniqueness.As);
       assertTrue(uniqueness.Es.isEmpty());
@@ -271,13 +271,13 @@ class ConstraintsTest {
 
     @Test
     void separatesEdsByABlankLine() {
-      Constraints c = of(DEPTS, everyD(true));
+      var c = of(DEPTS, everyD(true));
       assertEquals(c.eds.get(0) + "\n\n" + c.eds.get(1), c.toString());
     }
 
     @Test
     void canHaveNoEds() {
-      Constraints c = new Constraints(ops(), KEYED);
+      var c = new Constraints(ops(), KEYED);
       assertTrue(c.eds.isEmpty());
       assertSame(KEYED, c.schema);
       assertEquals("", c.toString());
@@ -290,7 +290,7 @@ class ConstraintsTest {
     @SuppressWarnings("unlikely-arg-type")
 	@Test
     void comparesTheEdsInOrderAndTheSchema() {
-      ED valueKey =
+      var valueKey =
           new ED(
               rows(E, "x", "y"),
               Map.of(),
@@ -298,12 +298,12 @@ class ConstraintsTest {
               Set.of(is(v("x"), v("y"))),
               false,
               ops());
-      ED anyE = new ED(rows(E, "x"), Map.of(), Set.of(), Set.of(is(v("x"), v("x"))), false, ops());
+      var anyE = new ED(rows(E, "x"), Map.of(), Set.of(), Set.of(is(v("x"), v("x"))), false, ops());
       assertEquals(of(KEYED, key(), valueKey), of(KEYED, key(), valueKey));
       assertEquals(of(KEYED, key()).hashCode(), of(KEYED, key()).hashCode());
       assertNotEquals(of(KEYED, key(), valueKey), of(KEYED, valueKey, key()));
       assertNotEquals(of(KEYED, anyE), of(DEPTS, anyE));
-      Constraints c = of(KEYED, key());
+      var c = of(KEYED, key());
       assertTrue(c.equals(c));
       assertFalse(c.equals(null));
       assertFalse(c.equals(key()));
@@ -325,8 +325,8 @@ class ConstraintsTest {
                       Chc<Integer, Term<String, String, Sym, Fk, Att, String, String>>,
                       Chc<String, String>>>>
           t = of(KEYED, key()).triggers(i, ops());
-      Integer e1 = i.algebra().gen("e1");
-      Integer e2 = i.algebra().gen("e2");
+      var e1 = i.algebra().gen("e1");
+      var e2 = i.algebra().gen("e2");
       Set<List<Integer>> found = new HashSet<>();
       for (var p : t) {
         assertEquals(0, p.first);
@@ -361,7 +361,7 @@ class ConstraintsTest {
     @Test
     void compareValuesWithTheDecisionProcedure() {
       var i = colored();
-      CqlOptions keep = new CqlOptions(ops(), CqlOption.query_remove_redundancy, false);
+      var keep = new CqlOptions(ops(), CqlOption.query_remove_redundancy, false);
       var t = new Constraints(i.schema(), List.of(everyColorUsed(keep)), keep).triggers(i, keep);
       assertEquals(1, t.size(), "" + t);
       assertEquals(Term.Sym(GREEN, List.of()), t.iterator().next().second.get("c").r);
@@ -374,8 +374,8 @@ class ConstraintsTest {
     @Test
     void failForAValueVariableOnlyTheConclusionConstrains() {
       var i = colored();
-      Constraints c = new Constraints(i.schema(), List.of(everyColorUsed(ops())), ops());
-      String m = assertThrows(RuntimeException.class, () -> c.triggers(i, ops())).getMessage();
+      var c = new Constraints(i.schema(), List.of(everyColorUsed(ops())), ops());
+      var m = assertThrows(RuntimeException.class, () -> c.triggers(i, ops())).getMessage();
       assertTrue(
           m.startsWith(
               "In transform for foreign key unit, In c, the labelled null c has no associated"
@@ -391,13 +391,13 @@ class ConstraintsTest {
     @Test
     void mergesTheRowsThatShareAKey() {
       var i = keyed();
-      Constraints c = of(KEYED, key());
+      var c = of(KEYED, key());
       var r = c.chase(i, ops());
       assertEquals(2, r.first.algebra().size(E));
       assertTrue(c.triggers(r.first, ops()).isEmpty());
-      Object e1 = r.second.repr(E, i.algebra().gen("e1"));
-      Object e2 = r.second.repr(E, i.algebra().gen("e2"));
-      Object e3 = r.second.repr(E, i.algebra().gen("e3"));
+      var e1 = r.second.repr(E, i.algebra().gen("e1"));
+      var e2 = r.second.repr(E, i.algebra().gen("e2"));
+      var e3 = r.second.repr(E, i.algebra().gen("e3"));
       assertEquals(e1, e2);
       assertNotEquals(e1, e3);
     }
@@ -405,7 +405,7 @@ class ConstraintsTest {
     @Test
     void addsTheMissingWitnessAndMergesTheExtraOnes() {
       var i = depts();
-      Constraints c = of(DEPTS, everyD(true));
+      var c = of(DEPTS, everyD(true));
       var r = c.chase(i, ops());
       assertEquals(2, r.first.algebra().size(D));
       assertEquals(2, r.first.algebra().size(E));
@@ -416,8 +416,8 @@ class ConstraintsTest {
     @Test
     void addsARowForAValueWithoutOne() {
       var i = colored();
-      CqlOptions keep = new CqlOptions(ops(), CqlOption.query_remove_redundancy, false);
-      Constraints c = new Constraints(i.schema(), List.of(everyColorUsed(keep)), keep);
+      var keep = new CqlOptions(ops(), CqlOption.query_remove_redundancy, false);
+      var c = new Constraints(i.schema(), List.of(everyColorUsed(keep)), keep);
       var r = c.chase(i, keep);
       assertEquals(3, r.first.algebra().size(E));
       assertTrue(c.triggers(r.first, keep).isEmpty());
@@ -426,7 +426,7 @@ class ConstraintsTest {
     @Test
     void returnsASatisfyingInstanceUnchanged() {
       var i = keyedOk();
-      Constraints c = of(KEYED, key());
+      var c = of(KEYED, key());
       assertNull(c.step(i, ops()));
       var r = c.chase(i, ops());
       assertSame(i, r.first);
@@ -448,7 +448,7 @@ class ConstraintsTest {
       assertThrows(NullPointerException.class, () -> Constraints.pushout(j, k, ops()));
       a.hashCode();
       b.hashCode();
-      String m =
+      var m =
           assertThrows(RuntimeException.class, () -> Constraints.pushout(j, k, ops())).getMessage();
       assertTrue(m.startsWith("Source of \n"), m);
     }
@@ -459,8 +459,8 @@ class ConstraintsTest {
 
     @Test
     void tptpWritesOneFormulaPerEdAfterAnOptionalPreamble() {
-      Constraints c = of(KEYED, key(), kv());
-      KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, Object, Object>, String> kb =
+      var c = of(KEYED, key(), kv());
+      var kb =
           KEYED.collage().toKB();
       String with = c.tptp("axiom", true, kb);
       assertTrue(with.startsWith("fof(sort"), with);
@@ -474,8 +474,8 @@ class ConstraintsTest {
     /** Both numberings are static counters, so the names depend on earlier calls. */
     @Test
     void tptpNamesKeepCountingAcrossCalls() {
-      Constraints c = of(KEYED, key());
-      KBTheory<Chc<String, String>, Head<String, String, Sym, Fk, Att, Object, Object>, String> kb =
+      var c = of(KEYED, key());
+      var kb =
           KEYED.collage().toKB();
       assertNotEquals(c.tptp("axiom", false, kb), c.tptp("axiom", false, kb));
       String first = c.tptpSorted("axiom", KEYED);
@@ -487,14 +487,14 @@ class ConstraintsTest {
 
     @Test
     void asTransformsGivesOneTransformPerEd() {
-      Constraints c = of(DEPTS, nKey(), everyD(false));
+      var c = of(DEPTS, nKey(), everyD(false));
       assertEquals(2, c.asTransforms(DEPTS).size());
     }
 
     @Test
     void toSqlWritesOneBlockPerEd() {
-      Constraints c = of(DEPTS, everyD(false));
-      String sql = c.toSql(DEPTS);
+      var c = of(DEPTS, everyD(false));
+      var sql = c.toSql(DEPTS);
       assertEquals(c.eds.get(0).toSql(DEPTS) + "\n", sql);
       assertEquals("", new Constraints(ops(), DEPTS).toSql(DEPTS));
     }

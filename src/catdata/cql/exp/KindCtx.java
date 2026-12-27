@@ -184,7 +184,7 @@ public class KindCtx<V, G, T, S, I, H, F, Q, P, C, SC, ED, AT, AI, AM, ASch, AMa
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    KindCtx other = (KindCtx) obj;
+    var other = (KindCtx) obj;
     if (cs == null) {
       if (other.cs != null) return false;
     } else if (!cs.equals(other.cs)) return false;

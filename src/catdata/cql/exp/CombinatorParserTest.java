@@ -160,7 +160,7 @@ class CombinatorParserTest {
 
     @Test
     void namesTheKindOfEachDeclaration() throws Exception {
-      Program<Exp<?>> p = PARSER.parseProgram("schema X = unit : Ty\ninstance Y = core I");
+      var p = PARSER.parseProgram("schema X = unit : Ty\ninstance Y = core I");
       assertEquals("schema", p.kind("X"));
       assertEquals("instance", p.kind("Y"));
     }
@@ -188,7 +188,7 @@ class CombinatorParserTest {
 
     @Test
     void parsesAnEquationWithAndWithoutAContext() throws Exception {
-      Triple<List<Pair<String, String>>, RawTerm, RawTerm> eq =
+      var eq =
           PARSER.parseEq("forall x : A, y. x = y");
       assertEquals(List.of(new Pair<>("x", "A"), new Pair<>("y", null)), eq.first);
       assertEquals("x", eq.second.toString());
@@ -200,7 +200,7 @@ class CombinatorParserTest {
 
     @Test
     void parsesATermWithAndWithoutAContext() throws Exception {
-      Pair<List<Pair<String, String>>, RawTerm> t = PARSER.parseTermInCtx("lambda x : A. g(x, x)");
+      var t = PARSER.parseTermInCtx("lambda x : A. g(x, x)");
       assertEquals(List.of(new Pair<>("x", "A")), t.first);
       assertEquals("g(x, x)", t.second.toString());
       assertEquals(List.of(), PARSER.parseTermInCtx("f(x)").first);
@@ -211,7 +211,7 @@ class CombinatorParserTest {
 
     @Test
     void parsesAnEgglogTerm() throws Exception {
-      RawTerm t = PARSER.parseEgglogRawTerm("(f (g) (h (a)))");
+      var t = PARSER.parseEgglogRawTerm("(f (g) (h (a)))");
       assertEquals("f", t.head);
       assertEquals(2, t.args.size());
       assertEquals("h", t.args.get(1).head);
@@ -237,17 +237,17 @@ class CombinatorParserTest {
 
     @Test
     void parsesTheLinksOfAWarehouse() {
-      Links<String, String> links =
+      var links =
           CombinatorParser.parseLinks(
               "entity_isomorphisms i : S.A -> T.B equations e : forall x : S.A, x.n = x.m"
                   + " constraints c : forall a:A -> where a = a");
       assertEquals(Map.of("i", new Quad<>("S", "A", "T", "B")), links.enLinks);
-      Quad<String, Pair<String, String>, RawTerm, RawTerm> e = links.colLinks.get("e");
+      var e = links.colLinks.get("e");
       assertEquals("x", e.first);
       assertEquals(new Pair<>("S", "A"), e.second);
       assertEquals("x.n", e.third.toString());
       assertEquals("x.m", e.fourth.toString());
-      EdExpRaw c = links.rowLinks.get("c");
+      var c = links.rowLinks.get("c");
       assertEquals("a : A", c.raw().get("forall").get(0).toString());
     }
 

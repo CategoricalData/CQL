@@ -111,7 +111,7 @@ public abstract class MorExp extends Exp<Mor<String, Sym, String, Sym>> {
       if (this == obj) return true;
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
-      MorExpVar other = (MorExpVar) obj;
+      var other = (MorExpVar) obj;
       return var.equals(other.var);
     }
 

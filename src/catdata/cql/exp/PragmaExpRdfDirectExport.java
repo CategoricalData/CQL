@@ -42,7 +42,7 @@ public class PragmaExpRdfDirectExport<X, Y> extends PragmaExp {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    PragmaExpRdfDirectExport other = (PragmaExpRdfDirectExport) obj;
+    var other = (PragmaExpRdfDirectExport) obj;
     if (I == null) {
       if (other.I != null) return false;
     } else if (!I.equals(other.I)) return false;
@@ -106,17 +106,17 @@ public class PragmaExpRdfDirectExport<X, Y> extends PragmaExp {
 
   @Override
   public synchronized Pragma eval0(CqlEnv env, boolean isC) {
-    CqlOptions op = new CqlOptions(options, env.defaults);
+    var op = new CqlOptions(options, env.defaults);
     if (isC) {
       throw new IgnoreException();
     }
-    Instance<String, String, Sym, Fk, Att, String, String, X, Y> I0 = I.eval(env, isC);
+    var I0 = I.eval(env, isC);
 
     Map<String, String> map1 = new THashMap<>();
     Map<String, Function<Object, String>> map2 = new THashMap<>();
     ext = new catdata.cql.ExternalCodeUtils();
-    String lang = (String) op.getOrDefault(CqlOptions.CqlOption.graal_language);
-    for (Entry<String, Pair<String, String>> k : tycons.entrySet()) {
+    var lang = (String) op.getOrDefault(CqlOptions.CqlOption.graal_language);
+    for (var k : tycons.entrySet()) {
       Function<Object, String> f = x -> ext.invoke(lang, String.class, k.getValue().second, x);
       map1.put((k.getKey()), k.getValue().first);
       map2.put((k.getKey()), f);
@@ -154,7 +154,7 @@ public class PragmaExpRdfDirectExport<X, Y> extends PragmaExp {
   // TODO: add map
   @Override
   public String toString() {
-    final StringBuilder sb =
+    final var sb =
         new StringBuilder()
             .append("export_rdf_direct_xml ")
             .append(I)

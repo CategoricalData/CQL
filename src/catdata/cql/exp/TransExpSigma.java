@@ -89,7 +89,7 @@ public final class TransExpSigma<Gen1, Gen2, Sk1, Sk2, X1, Y1, X2, Y2>
           InstExp<Gen1, Sk1, Integer, Chc<Sk1, Pair<Integer, Att>>>,
           InstExp<Gen2, Sk2, Integer, Chc<Sk2, Pair<Integer, Att>>>>
       type(CqlTyping G) {
-    Pair<InstExp<Gen1, Sk1, X1, Y1>, InstExp<Gen2, Sk2, X2, Y2>> x = t.type(G);
+    var x = t.type(G);
     if (!G.eq(x.first.type(G), F.type(G).first)) {
       throw new RuntimeException(
           "In "

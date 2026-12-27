@@ -41,8 +41,8 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
   @Override
   public Set<Pair<SchExp, SchExp>> gotos(ColimSchExp ths) {
     Set<Pair<SchExp, SchExp>> ret = new THashSet<>();
-    SchExp t = new SchExpColim(ths);
-    SchExp s = new SchExpColim(colim);
+    var t = new SchExpColim(ths);
+    var s = new SchExpColim(colim);
     ret.add(new Pair<>(s, t));
     return ret;
   }
@@ -85,7 +85,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
     if (this == obj) return true;
     if (obj == null) return false;
     if (getClass() != obj.getClass()) return false;
-    ColimSchExpSimplify other = (ColimSchExpSimplify) obj;
+    var other = (ColimSchExpSimplify) obj;
     if (colim == null) {
       if (other.colim != null) return false;
     } else if (!colim.equals(other.colim)) return false;
@@ -97,13 +97,13 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder();
+    final var sb = new StringBuilder();
     sb.append("simplify ").append(colim).append(" {\n");
 
     if (!options.isEmpty()) {
       sb.append("\toptions");
       List<String> temp = new LinkedList<>();
-      for (Entry<String, String> sym : options.entrySet()) {
+      for (var sym : options.entrySet()) {
         temp.add(sym.getKey() + " = " + sym.getValue());
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -114,7 +114,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
 
   @Override
   public synchronized ColimitSchema<String> eval0(CqlEnv env, boolean isC) {
-    ColimitSchema<String> colim0 = colim.eval(env, isC);
+    var colim0 = colim.eval(env, isC);
     boolean shorten =
         (boolean) new CqlOptions(options, env.defaults).getOrDefault(CqlOption.simplify_names);
     return extracted(shorten, colim0).first;
@@ -124,7 +124,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       boolean shorten, ColimitSchema<N> colim0x) {
     Triple<ColimitSchema<N>, Mapping, Mapping> colim0 =
         new Triple<>(colim0x, Mapping.id(colim0x.schemaStr), Mapping.id(colim0x.schemaStr));
-    for (String en : Util.alphabetical(colim0x.schemaStr.ens)) {
+    for (var en : Util.alphabetical(colim0x.schemaStr.ens)) {
       var x = Util.reverseAlphabetical(colim0x.schemaStr.fksFrom(en));
       if (x.size() < 2) {
         continue;
@@ -144,7 +144,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
           }
         }
       }
-      Map<Fk, Fk> mins = uf.toRep((s1, s2) -> s1.str.compareTo(s2.str) <= 0);
+      var mins = uf.toRep((s1, s2) -> s1.str.compareTo(s2.str) <= 0);
       for (var fk1 : x) {
         var fk2 = mins.get(fk1);
         if (!fk2.equals(fk1)) {
@@ -158,7 +158,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       }
     }
 
-    for (String en : Util.alphabetical(colim0.first.schemaStr.ens)) {
+    for (var en : Util.alphabetical(colim0.first.schemaStr.ens)) {
       var x = Util.reverseAlphabetical(colim0.first.schemaStr.attsFrom(en));
       if (x.size() < 2) {
         continue;
@@ -178,7 +178,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
           }
         }
       }
-      Map<Att, Att> mins = uf.toRep((s1, s2) -> s1.str.compareTo(s2.str) >= 0);
+      var mins = uf.toRep((s1, s2) -> s1.str.compareTo(s2.str) >= 0);
       for (var fk1 : x) {
         var fk2 = mins.get(fk1);
         if (!fk2.equals(fk1)) {
@@ -197,16 +197,16 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
     }
 
     Map<String, List<Pair<N, String>>> nodeMapPreIm = new HashMap<>();
-    for (N n : Util.alphabetical(colim0.first.nodes.keySet())) {
-      Schema<String, String, Sym, Fk, Att> sch = colim0.first.nodes.get(n);
-      for (String en : Util.alphabetical(sch.ens)) {
-        String en2 = colim0.first.mappingsStr.get(n).ens.get(en);
+    for (var n : Util.alphabetical(colim0.first.nodes.keySet())) {
+      var sch = colim0.first.nodes.get(n);
+      for (var en : Util.alphabetical(sch.ens)) {
+        var en2 = colim0.first.mappingsStr.get(n).ens.get(en);
         nodeMapPreIm.putIfAbsent(en2, new LinkedList<>());
         nodeMapPreIm.get(en2).add(new Pair<N, String>(n, en));
-        for (Att fk : Util.reverseAlphabetical(sch.attsFrom(en))) {
-          Att fkCand = Att.Att(en2, n + "_" + en + "_" + fk.str);
+        for (var fk : Util.reverseAlphabetical(sch.attsFrom(en))) {
+          var fkCand = Att.Att(en2, n + "_" + en + "_" + fk.str);
           if (colim0.first.schemaStr.atts.containsKey(fkCand)) {
-            Att fkCand2 = Att.Att(en2, fk.str);
+            var fkCand2 = Att.Att(en2, fk.str);
             if (!colim0.first.schemaStr.atts.containsKey(fkCand2)) {
               var w = colim0.first.renameAtt(fkCand, fkCand2, false);
               colim0 =
@@ -217,11 +217,11 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
             }
           }
         }
-        for (Fk fk : Util.reverseAlphabetical(sch.fksFrom(en))) {
-          Fk fkCand = Fk.Fk(en2, n + "_" + en + "_" + fk.str);
-          Att fkCandX = Att.Att(en2, n + "_" + en + "_" + fk.str);
+        for (var fk : Util.reverseAlphabetical(sch.fksFrom(en))) {
+          var fkCand = Fk.Fk(en2, n + "_" + en + "_" + fk.str);
+          var fkCandX = Att.Att(en2, n + "_" + en + "_" + fk.str);
           if (colim0.first.schemaStr.fks.containsKey(fkCand)) {
-            Fk fkCand2 = Fk.Fk(en2, fk.str);
+            var fkCand2 = Fk.Fk(en2, fk.str);
             if (!colim0.first.schemaStr.fks.containsKey(fkCand2)
                 && !colim0.first.schemaStr.atts.containsKey(fkCandX)) {
               var w = colim0.first.renameFk(fkCand, fkCand2, false);
@@ -236,7 +236,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       }
     }
     for (var kv : nodeMapPreIm.entrySet()) {
-      List<Pair<N, String>> l = kv.getValue();
+      var l = kv.getValue();
       l.sort(
           new Comparator<Pair<N, String>>() {
             @Override
