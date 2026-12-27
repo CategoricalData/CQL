@@ -52,8 +52,12 @@ public class ProcPragma extends Pragma {
 
     private final String cmd;
 
-    Thread out, err;
-    InputStream outs, errs;
+    Thread out;
+
+	Thread err;
+    InputStream outs;
+
+	InputStream errs;
 
     private ProcHandler(String str) {
       cmd = str;

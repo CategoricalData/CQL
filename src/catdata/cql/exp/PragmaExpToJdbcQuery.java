@@ -17,7 +17,11 @@ import java.util.function.Consumer;
 @SuppressWarnings("hiding")
 public class PragmaExpToJdbcQuery extends PragmaExp {
 
-  public final String jdbcString, prefixSrc, prefixDst;
+  public final String jdbcString;
+
+  public final String prefixSrc;
+
+  public final String prefixDst;
 
   @Override
   protected void allowedOptions(Set<CqlOption> set) {

@@ -575,10 +575,7 @@ public interface Collage<Ty, En, Sym, Fk, Att, Gen, Sk> {
     }
 
     Head<Ty, En, Sym, Fk, Att, Gen, Sk> head = Head.mkHead(lhs);
-    if (!rhs.contains(head)) {
-      return true;
-    }
-    return false;
+    return !rhs.contains(head) ? true : false;
   }
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> List<String> getVarArgsUnique(

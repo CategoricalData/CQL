@@ -913,15 +913,15 @@ public class Util {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   public static Pair<Function, Object> stripChcs(Object o) {
-    if (o instanceof Chc c) {
-      if (c.left) {
+    if (!(o instanceof Chc c)) {
+		return new Pair<>(x -> x, o);
+	}
+	if (c.left) {
         var p = stripChcs(c.l);
         return new Pair<>(x -> Chc.inLeftNC(p.first.apply(x)), p.second);
       }
-      var p = stripChcs(c.r);
-      return new Pair<>(x -> Chc.inRightNC(p.first.apply(x)), p.second);
-    }
-    return new Pair<>(x -> x, o);
+	var p = stripChcs(c.r);
+	return new Pair<>(x -> Chc.inRightNC(p.first.apply(x)), p.second);
   }
 
   public static <X> List<List<X>> prod(List<Set<X>> in1) {
@@ -991,10 +991,7 @@ public class Util {
   }
 
   public static <Ty> Collection<Ty> alphaMaybe(boolean b, Collection<Ty> tys) {
-    if (b) {
-      return alphabetical(tys);
-    }
-    return tys;
+    return b ? alphabetical(tys) : tys;
   }
 
   /*
@@ -1216,14 +1213,13 @@ public class Util {
 
   public static String readFile(Reader r) throws IOException {
     try (var reader = new BufferedReader(r)) {
-      String line;
       var stringBuilder = new StringBuilder();
       var ls = System.getProperty("line.separator");
 
-      while ((line = reader.readLine()) != null) {
+      reader.lines().forEach(line -> {
         stringBuilder.append(line);
         stringBuilder.append(ls); // always adds trailing
-      }
+      });
 
       return stringBuilder.toString();
     }
@@ -1528,10 +1524,7 @@ public class Util {
         x = y;
       }
     }
-    if (x == null) {
-      return Util.anomaly();
-    }
-    return x;
+    return x == null ? Util.anomaly() : x;
   }
 
   public static Optional<Boolean> stringPrefix(Optional<String> pre, Optional<String> s) {

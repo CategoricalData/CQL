@@ -819,13 +819,13 @@ public final class RawTerm {
   }
 
   public RawTerm filter(Set<String> s) {
-    if (s.contains(head)) {
-      if (args.size() != 1) {
+    if (!s.contains(head)) {
+		return new RawTerm(head, args.stream().map(x -> x.filter(s)).collect(Collectors.toList()));
+	}
+	if (args.size() != 1) {
         throw new RuntimeException("Warehousing pattern isomorphism name collision");
       }
-      return args.get(0).filter(s);
-    }
-    return new RawTerm(head, args.stream().map(x -> x.filter(s)).collect(Collectors.toList()));
+	return args.get(0).filter(s);
   }
 
   public RawTerm inferFrom(String m) {

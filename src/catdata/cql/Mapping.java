@@ -666,7 +666,8 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     if (!doNotCheckEquations) {
       for (var
           eq : src.eqs) {
-        Term<Ty, En2, Sym, Fk2, Att2, Void, Void> lhs = trans(eq.second), rhs = trans(eq.third);
+        Term<Ty, En2, Sym, Fk2, Att2, Void, Void> lhs = trans(eq.second);
+		Term<Ty, En2, Sym, Fk2, Att2, Void, Void> rhs = trans(eq.third);
         boolean ok =
             dst.dp.eq(
                 Collections.singletonMap(eq.first.first, Chc.inRight(ens.get(eq.first.second))),

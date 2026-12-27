@@ -484,7 +484,8 @@ public abstract class ApgMapExp extends Exp<ApgMapping<Object, Object>> {
   }
 
   public static final class ApgMapExpCompose extends ApgMapExp {
-    public final ApgMapExp h1, h2;
+    public final ApgMapExp h1;
+	public final ApgMapExp h2;
 
     @Override
     public String toString() {

@@ -87,10 +87,7 @@ public abstract class Exp<X> {
     }
 
     var z = x.toString().substring(x.toString().indexOf("Exp") + 3, x.toString().length());
-    if (z.contains("Var")) {
-      return kind() + "_var";
-    }
-    return z.toLowerCase();
+    return z.contains("Var") ? kind() + "_var" : z.toLowerCase();
   }
 
   public Object getOrDefault(CqlEnv env, CqlOption option) {

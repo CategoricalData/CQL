@@ -129,15 +129,16 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
   public void showGotoDialog2() {
     var selected = getClickedWord().trim();
     // synchronized (parsed_prog_lock) {
-    if (parsed_prog != null) {
-      int line = parsed_prog.getLine(selected);
-      if (line != -1) {
+	// }
+	if (parsed_prog == null) {
+		return;
+	}
+	int line = parsed_prog.getLine(selected);
+	if (line != -1) {
         setCaretPos(line);
       } else {
         showGotoDialog();
       }
-    }
-    // }
   }
   
   
@@ -245,11 +246,12 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     }
 
     // synchronized (parsed_prog_lock) {
-    if (parsed_prog != null) {
-      Integer line = parsed_prog.getLine(selected);
-      setCaretPos(line);
-    }
-    // }
+	// }
+	if (parsed_prog == null) {
+		return;
+	}
+	Integer line = parsed_prog.getLine(selected);
+	setCaretPos(line);
   }
 
   public void copyAsRtf() {
@@ -1303,8 +1305,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
       if (obj == null) return false;
       if (getClass() != obj.getClass()) return false;
       var other = (TreeLabel) obj;
-      if (!s.equals(other.s)) return false;
-      return true;
+      return !s.equals(other.s) ? false : true;
     }
 
     public String toString() {

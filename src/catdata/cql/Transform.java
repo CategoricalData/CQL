@@ -110,7 +110,8 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
     src()
         .eqs(
             (aa, bb) -> {
-              Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> lhs = trans(aa), rhs = trans(bb);
+              Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> lhs = trans(aa);
+			  Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> rhs = trans(bb);
               var a = dst().type(lhs);
               var b = dst().type(rhs);
               if (!a.equals(b)) {
@@ -130,7 +131,8 @@ public abstract class Transform<Ty, En, Sym, Fk, Att, Gen1, Sk1, Gen2, Sk2, X1, 
       src()
           .eqs(
               (a, b) -> {
-                Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> lhs = trans(a), rhs = trans(b);
+                Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> lhs = trans(a);
+				Term<Ty, En, Sym, Fk, Att, Gen2, Sk2> rhs = trans(b);
                 if (!dst().type(lhs).equals(dst().type(rhs))) {
                   throw new RuntimeException(
                       "(Target) Cannot equate terms at different type: " + lhs + " and " + rhs);

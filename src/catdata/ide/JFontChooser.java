@@ -390,19 +390,18 @@ public class JFontChooser extends JComponent {
 
     @Override
     public void valueChanged(ListSelectionEvent e) {
-      if (e.getValueIsAdjusting() == false) {
-        var list = (JList) e.getSource();
-        var selectedValue = (String) list.getSelectedValue();
-
-        var oldValue = textComponent.getText();
-        textComponent.setText(selectedValue);
-        if (!oldValue.equalsIgnoreCase(selectedValue)) {
-          textComponent.selectAll();
-          textComponent.requestFocus();
-        }
-
-        updateSampleFont();
-      }
+      if (e.getValueIsAdjusting() != false) {
+		return;
+	  }
+	  var list = (JList) e.getSource();
+	  var selectedValue = (String) list.getSelectedValue();
+	  var oldValue = textComponent.getText();
+	  textComponent.setText(selectedValue);
+	  if (!oldValue.equalsIgnoreCase(selectedValue)) {
+	    textComponent.selectAll();
+	    textComponent.requestFocus();
+	  }
+	  updateSampleFont();
     }
   }
 
@@ -488,19 +487,19 @@ public class JFontChooser extends JComponent {
         e.printStackTrace();
       }
 
-      if (newValue.length() > 0) {
-        int index = targetList.getNextMatch(newValue, 0, Position.Bias.Forward);
-        if (index < 0) {
-          index = 0;
-        }
-        targetList.ensureIndexIsVisible(index);
-
-        var matchedName = targetList.getModel().getElementAt(index).toString();
-        boolean condition = newValue.equalsIgnoreCase(matchedName) && index != targetList.getSelectedIndex();
-		if (condition) {
-            SwingUtilities.invokeLater(new ListSelector(index));
-          }
-      }
+      if (newValue.length() <= 0) {
+		return;
+	}
+	  int index = targetList.getNextMatch(newValue, 0, Position.Bias.Forward);
+	  if (index < 0) {
+	    index = 0;
+	  }
+	  targetList.ensureIndexIsVisible(index);
+	  var matchedName = targetList.getModel().getElementAt(index).toString();
+	  boolean condition = newValue.equalsIgnoreCase(matchedName) && index != targetList.getSelectedIndex();
+	  if (condition) {
+	      SwingUtilities.invokeLater(new ListSelector(index));
+	    }
     }
 
     public class ListSelector implements Runnable {

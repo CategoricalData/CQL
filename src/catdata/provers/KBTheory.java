@@ -470,7 +470,8 @@ public class KBTheory<T, C, V> {
     return String.format("%s(%s)", INHABITED_PREDICATE, convertT(ty));
   }
 
-  private static final String INHABITED_PREDICATE = "inhabited", TYPE_TYPE = "$tType";
+  private static final String INHABITED_PREDICATE = "inhabited";
+  private static final String TYPE_TYPE = "$tType";
 
   //                              FORMULA_TYPE = "$o";
 

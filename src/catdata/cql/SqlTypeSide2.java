@@ -44,11 +44,11 @@ public class SqlTypeSide2<Ty> {
   }
 
   public static final Sym /* TRUE_SYM = null , FALSE_SYM = null/*SqlTypeSide.f, */
-      NOT_SYM = Sym.Sym("not", SqlTypeSide.boolSort1),
-      IS_TRUE_SYM = Sym.Sym("isTrue", SqlTypeSide.boolSort1),
-      IS_FALSE_SYM = Sym.Sym("isFalse", SqlTypeSide.boolSort1),
-      AND_SYM = Sym.Sym("and", SqlTypeSide.boolSort2),
-      OR_SYM = Sym.Sym("or", SqlTypeSide.boolSort2);
+      NOT_SYM = Sym.Sym("not", SqlTypeSide.boolSort1);
+  public static final Sym IS_TRUE_SYM = Sym.Sym("isTrue", SqlTypeSide.boolSort1);
+  public static final Sym IS_FALSE_SYM = Sym.Sym("isFalse", SqlTypeSide.boolSort1);
+  public static final Sym AND_SYM = Sym.Sym("and", SqlTypeSide.boolSort2);
+  public static final Sym OR_SYM = Sym.Sym("or", SqlTypeSide.boolSort2);
 
   public Set<Ty> tys(TypeSide<Ty, Sym> parent) {
     return Util.union(parent.tys, Collections.singleton(boolTy));

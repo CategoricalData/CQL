@@ -254,18 +254,18 @@ public class NraViewer {
     for (var m : s) {
       Map n = new HashMap<>();
       for (var k : t.t.entrySet()) {
-        if (k.getValue().isPresent()) {
+        k.getValue().ifPresentOrElse(value -> {
           var u =
-              temp.computeIfAbsent(k.getValue().get(), k1 -> new HashMap<>());
+              temp.computeIfAbsent(value, k1 -> new HashMap<>());
           int z = ref[0]++;
           // tempX.put(m, z);
           u.put(z, (Set<Map>) m.get(k.getKey()));
           n.put(k.getKey(), Integer.toString(z));
           nw.put(k.getKey(), Optional.empty());
-        } else {
+        }, () -> {
           n.put(k.getKey(), m.get(k.getKey()));
           nw.put(k.getKey(), Optional.empty());
-        }
+        });
       }
       ret.add(n);
     }

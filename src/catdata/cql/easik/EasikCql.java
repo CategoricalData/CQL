@@ -56,7 +56,8 @@ public class EasikCql {
     var post = "\n</sketches><views/>" + "\n</easketch_overview>";
 
     List<String> l = new LinkedList<>();
-    int x0 = 0, y0 = 0;
+    int x0 = 0;
+	int y0 = 0;
     for (var s : in.defs.schs.keySet()) {
       @SuppressWarnings("unchecked")
       String x = cqlToEasik(s, in.defs.schs.get(s), x0, y0, 400, warnings);
@@ -107,7 +108,8 @@ public class EasikCql {
     }
 
     str += "\n<entities>";
-    int x0 = 0, y0 = 0;
+    int x0 = 0;
+	int y0 = 0;
     for (var en : schema.ens) {
       str += "\n<entity name=\"" + en.toString() + "\" x=\"" + x0 + "\" y=\"" + y0 + "\">";
       for (var att : schema.attsFrom(en)) {
@@ -394,7 +396,10 @@ public class EasikCql {
           continue;
         } else if (m.getNodeName().equals("pullbackconstraint")) {
           name = "pullback";
-          Pair<List<String>, String> f1 = null, f2 = null, g1 = null, g2 = null;
+          Pair<List<String>, String> f1 = null;
+		  Pair<List<String>, String> f2 = null;
+		  Pair<List<String>, String> g1 = null;
+		  Pair<List<String>, String> g2 = null;
           for (int i = 0; i < m.getChildNodes().getLength(); i++) {
             var x = m.getChildNodes().item(i);
             if (x.getNodeName().equals("path")) {
@@ -443,7 +448,8 @@ public class EasikCql {
            */
         } else if (m.getNodeName().equals("productconstraint")) {
           name = "product";
-          Pair<List<String>, String> f = null, g = null;
+          Pair<List<String>, String> f = null;
+		  Pair<List<String>, String> g = null;
           for (int i = 0; i < m.getChildNodes().getLength(); i++) {
             var x = m.getChildNodes().item(i);
             if (x.getNodeName().equals("path")) {
@@ -476,7 +482,9 @@ public class EasikCql {
           edExps.add(ed1);
 
         } else if (m.getNodeName().equals("equalizerconstraint")) {
-          List<String> h = null, f = null, g = null;
+          List<String> h = null;
+		  List<String> f = null;
+		  List<String> g = null;
           for (int i = 0; i < m.getChildNodes().getLength(); i++) {
             var x = m.getChildNodes().item(i);
             if (x.getNodeName().equals("path")) {

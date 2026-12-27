@@ -839,15 +839,15 @@ public abstract class Algebra<
     boolean condition = (emitNulls && sqlty == Types.VARCHAR
         || sqlty == Types.LONGVARCHAR
         || sqlty == Types.NVARCHAR) && term.sk() != null;
-	//	System.out.println("ret null");
-    if (condition) {
-        if (forSql.containsKey(term.sk())) {
-          return "?" + forSql.get(term.sk());
-        }
-		forSql.put(term.sk(), forSql.size());
-          return "?" + forSql.get(term.sk());
-      }
-    return null;
+	//System.out.println("ret null");
+	if (!condition) {
+		return null;
+	}
+	if (forSql.containsKey(term.sk())) {
+	  return "?" + forSql.get(term.sk());
+	}
+	forSql.put(term.sk(), forSql.size());
+	return "?" + forSql.get(term.sk());
   }
 
   @Override

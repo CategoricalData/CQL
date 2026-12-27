@@ -41,17 +41,18 @@ class CqlExamplesTest {
         CqlTester.deleteFilesCreatedDuring(
             CqlTester::doSelfTestSilent);
 
-    if (!failures.isEmpty()) {
-      var sb = new StringBuilder("CQL example failures:\n");
-      for (var entry : failures.entrySet()) {
+    if (failures.isEmpty()) {
+		return;
+	}
+	var sb = new StringBuilder("CQL example failures:\n");
+	for (var entry : failures.entrySet()) {
         sb.append("  - ")
             .append(entry.getKey())
             .append(": ")
             .append(entry.getValue().getMessage())
             .append("\n");
       }
-      fail(sb.toString());
-    }
+	fail(sb.toString());
   }
 
   @Test

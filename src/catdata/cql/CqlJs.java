@@ -22,7 +22,9 @@ public class CqlJs<Ty, Sym> {
 
   private final ExternalCodeUtils external;
 
-  private final String languageId, languageName;
+  private final String languageId;
+
+  private final String languageName;
 
   @SuppressWarnings("resource")
 public CqlJs(

@@ -222,20 +222,20 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
 
       private String helper(
           String v, Chc<X, Term<String, String, Sym, Fk, Att, String, String>> x, ED ed) {
-        if (x.left) {
-          var z = ed.As.get(v);
-          if (z.left) {
+        if (!(x.left)) {
+			return x.r.toString();
+		}
+		var z = ed.As.get(v);
+		if (z.left) {
             return x.r.toString();
           }
-          var en = z.r;
-          List<String> w = new LinkedList<>();
-          var xx = x.l;
-          for (var att : J.schema().attsFrom(en)) {
+		var en = z.r;
+		List<String> w = new LinkedList<>();
+		var xx = x.l;
+		for (var att : J.schema().attsFrom(en)) {
             w.add(att + ":" + J.algebra().reprT(J.algebra().att(att, xx)).toString());
           }
-          return (String) J.algebra().printX(en, xx) + "  [" + Util.sep(w, ", ") + "]";
-        }
-        return x.r.toString();
+		return (String) J.algebra().printX(en, xx) + "  [" + Util.sep(w, ", ") + "]";
       }
 
       private String printTriggers(

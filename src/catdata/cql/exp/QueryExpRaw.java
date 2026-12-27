@@ -196,7 +196,11 @@ public class QueryExpRaw extends QueryExp implements Raw {
 
     public final List<Pair<RawTerm, RawTerm>> leqs;
 
-    public final RawTerm ret, zero, op;
+    public final RawTerm ret;
+
+	public final RawTerm zero;
+
+	public final RawTerm op;
 
     public PreAgg(
         List<Pair<String, String>> lgens,

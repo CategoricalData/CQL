@@ -78,18 +78,18 @@ public class CollageSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk> {
     Set<Eq<Ty, En, Sym, Fk, Att, Gen, Sk>> neweqs = new THashSet<>(simplified.eqs().size());
     Head<Ty, En, Sym, Fk, Att, Gen, Sk> head = Head.mkHead(lhs);
 
-    if (!rhs.contains(head)) {
-      simplified.remove(head);
-      list.add(new Triple<>(head, vars, rhs));
-      for (var eq : simplified.eqs()) {
+    if (rhs.contains(head)) {
+		return false;
+	}
+	simplified.remove(head);
+	list.add(new Triple<>(head, vars, rhs));
+	for (var eq : simplified.eqs()) {
         neweqs.add(
             new Eq<>(
                 eq.ctx, eq.lhs.replaceHead(head, vars, rhs), eq.rhs.replaceHead(head, vars, rhs)));
       }
-      simplified.eqs().clear();
-      simplified.eqs().addAll(neweqs);
-      return true;
-    }
-    return false;
+	simplified.eqs().clear();
+	simplified.eqs().addAll(neweqs);
+	return true;
   }
 }

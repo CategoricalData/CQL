@@ -558,20 +558,23 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
   }
 
   private void asTree(DefaultMutableTreeNode root, Exp<?> e) {
-    if (e instanceof Raw) {
-      var T = (Raw) e;
-      for (var k : T.raw().keySet()) {
+    if (!(e instanceof Raw)) {
+		return;
+	}
+	var T = (Raw) e;
+	for (var k : T.raw().keySet()) {
         var v = T.raw().get(k);
         add(root, v, k, t -> t);
       }
-    }
   }
 
   private <X, Y, Z> void add(DefaultMutableTreeNode root, Collection<X> x, Y y, Function<X, Z> f) {
-    if (x.size() > 0) {
-      var n = new DefaultMutableTreeNode();
-      n.setUserObject(y);
-      for (var t : Util.alphaMaybe(outline_alphabetical, x)) {
+    if (x.size() <= 0) {
+		return;
+	}
+	var n = new DefaultMutableTreeNode();
+	n.setUserObject(y);
+	for (var t : Util.alphaMaybe(outline_alphabetical, x)) {
         var m = new DefaultMutableTreeNode();
         m.setUserObject(f.apply(t));
         if (t instanceof Exp) {
@@ -584,8 +587,7 @@ public final class CqlCodeEditor extends CodeEditor<Program<Exp<?>>, CqlEnv, Cql
         }
         n.add(m);
       }
-      root.add(n);
-    }
+	root.add(n);
   }
 
   protected DefaultListModel<String> foo() {

@@ -100,12 +100,14 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
       }
       throw new RuntimeException("Cannot create directory: " + file);
     }
-    if (file.isDirectory()) {
-      var files = file.listFiles();
-      if (files == null) {
+    if (!file.isDirectory()) {
+		return;
+	}
+	var files = file.listFiles();
+	if (files == null) {
         throw new RuntimeException("Anomaly: please report");
       }
-      for (var f : files) {
+	for (var f : files) {
         if (f.isDirectory()) {
           throw new RuntimeException("Cannot delete directory: " + f);
         }
@@ -113,7 +115,6 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
           throw new RuntimeException("Cannot delete file: " + f);
         }
       }
-    }
   }
 
   @Override

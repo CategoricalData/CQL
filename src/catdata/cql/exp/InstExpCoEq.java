@@ -24,7 +24,8 @@ import java.util.function.Consumer;
 public final class InstExpCoEq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     extends InstExp<Gen2, Sk2, Integer, Chc<Sk2, Pair<Integer, Att>>> {
 
-  public final TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t1, t2;
+  public final TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t1;
+  public final TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t2;
 
   public <R, P, E extends Exception> R accept(P param, InstExpVisitor<R, P, E> v) throws E {
     return v.visit(param, this);

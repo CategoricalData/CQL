@@ -366,25 +366,24 @@ public class CoprodInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           return Util.anomaly();
         }
         // print
-        //	System.out.println("eq " + lhs + " = " + rhs);
-        if (lhs.hasTypeType()) {
-          if (schema().typeSide.js.java_tys.isEmpty()) {
+		//System.out.println("eq " + lhs + " = " + rhs);
+		if (!lhs.hasTypeType()) {
+			return algebra().intoX(rhs).equals(algebra().intoX(lhs));
+		}
+		if (schema().typeSide.js.java_tys.isEmpty()) {
             boolean b = algebra().intoY(rhs).equals(algebra().intoY(lhs));
             // System.out.println(" " + b);
             return b;
           }
           //		System.out.println("rew " + rewriteIsNull(lhs) + " = " + rewriteIsNull(rhs));
-
-          boolean b =
+		boolean b =
               schema()
                   .typeSide
                   .js
                   .reduce(algebra().intoY(rewriteIsNull(rhs)))
                   .equals(schema().typeSide.js.reduce(algebra().intoY(rewriteIsNull(lhs))));
-          //		 System.out.println(" " + b);
+		//		 System.out.println(" " + b);
           return b;
-        }
-        return algebra().intoX(rhs).equals(algebra().intoX(lhs));
       }
     };
   }

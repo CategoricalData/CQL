@@ -29,7 +29,9 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   private final InnerAlgebra inner_alg;
   private final InnerDP inner_dp;
 
-  boolean requireConsistency, allowUnsafeJava;
+  boolean requireConsistency;
+
+  boolean allowUnsafeJava;
 
   // private final Map<Y, Term<Ty, En, Sym, Fk, Att, X, Y>> reprT_extra;
 

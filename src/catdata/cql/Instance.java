@@ -179,22 +179,23 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
   public final void validate() {
     validateNoTalg();
-    if (requireConsistency() && !algebra().hasFreeTypeAlgebra()) {
-      var ex =
+    // toString();
+	//}
+	//+ algebra().talg());
+	// Type algebra is\n\n"
+	// allow_java_eqs_unsafe=true, change the equations, or contact support at info@catinf.com.
+	//"Unsafe use of java - CQL's behavior is undefined.  Possible solution: add
+	//throw new RuntimeException(
+	//if (!allowUnsafeJava() && !algebra().hasFreeTypeAlgebraOnJava()) {
+	if (!(requireConsistency() && !algebra().hasFreeTypeAlgebra())) {
+		return;
+	}
+	var ex =
           new RuntimeException(
               "Not necessarily conservative over the typeside (type algebra has equations).  This isn't necessarily an error, but is unusual.  Set require_consistency=false to proceed.  Type algebra is\n\n"
                   + algebra().talg());
-      ex.printStackTrace();
-      throw ex;
-    }
-    //		if (!allowUnsafeJava() && !algebra().hasFreeTypeAlgebraOnJava()) {
-    //			throw new RuntimeException(
-    //					"Unsafe use of java - CQL's behavior is undefined.  Possible solution: add
-    // allow_java_eqs_unsafe=true, change the equations, or contact support at info@catinf.com.
-    // Type algebra is\n\n"
-    //							+ algebra().talg());
-    //		}
-    // toString();
+	ex.printStackTrace();
+	throw ex;
   }
 
   public final synchronized Term<Ty, En, Sym, Fk, Att, Gen, Sk> reprT(

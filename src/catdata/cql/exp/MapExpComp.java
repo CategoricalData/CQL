@@ -26,7 +26,8 @@ public final class MapExpComp extends MapExp {
   @Override
   protected void allowedOptions(Set<CqlOption> set) {}
 
-  public final MapExp m1, m2;
+  public final MapExp m1;
+  public final MapExp m2;
 
   @Override
   public Map<String, String> options() {

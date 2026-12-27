@@ -95,7 +95,8 @@ public abstract class KBFO<S, C, V> {
   }
 
   public static class Implies<S, C, V> extends KBFO<S, C, V> {
-    private final KBFO<S, C, V> a, c;
+    private final KBFO<S, C, V> a;
+	private final KBFO<S, C, V> c;
 
     public Implies(KBFO<S, C, V> a, KBFO<S, C, V> c) {
       this.a = a;
@@ -304,7 +305,8 @@ public abstract class KBFO<S, C, V> {
   }
 
   public static class Eq<S, C, V> extends KBFO<S, C, V> {
-    private final KBExp<C, V> l, r;
+    private final KBExp<C, V> l;
+	private final KBExp<C, V> r;
 
     public Eq(KBExp<C, V> l, KBExp<C, V> r) {
       this.l = l;
@@ -362,10 +364,11 @@ public abstract class KBFO<S, C, V> {
         var v = r.getVar(); // can't be in cur, otherwise wouldn't be null
         cur.put(v, s0);
       }
-      if (s0 == null && s1 != null) {
-        var v = l.getVar(); // can't be in cur, otherwise wouldn't be null
-        cur.put(v, s1);
-      }
+      if (!(s0 == null && s1 != null)) {
+		return;
+	}
+	  var v = l.getVar(); // can't be in cur, otherwise wouldn't be null
+	  cur.put(v, s1);
     }
 
     @Override

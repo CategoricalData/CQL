@@ -9,7 +9,8 @@ public class ExcelExample extends Example {
     this.links = links;
   }
 
-  private String sources, links;
+  private String sources;
+  private String links;
 
   @Override
   public String getOptions() {

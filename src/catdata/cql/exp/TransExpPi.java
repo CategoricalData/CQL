@@ -35,7 +35,8 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
     t.map(f);
   }
 
-  public final Map<String, String> options1, options2; // TODO cql options weirdness
+  public final Map<String, String> options1; // TODO cql options weirdness
+  public final Map<String, String> options2;
 
   @Override
   public Map<String, String> options() {

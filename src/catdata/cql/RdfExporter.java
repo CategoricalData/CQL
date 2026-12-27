@@ -64,14 +64,14 @@ public class RdfExporter {
     if (t.obj() instanceof String) {
       return ResourceFactory.createPlainLiteral((String) t.obj());
     }
-    if (t.obj() instanceof Optional<?>) {
-      Optional<?> o = (Optional<?>) t.obj();
-      if (o.isEmpty()) {
+    if (!(t.obj() instanceof Optional<?>)) {
+		return Util.anomaly();
+	}
+	Optional<?> o = (Optional<?>) t.obj();
+	if (o.isEmpty()) {
         return ResourceFactory.createResource();
       }
-      return ResourceFactory.createPlainLiteral((String) o.get());
-    }
-    return Util.anomaly();
+	return ResourceFactory.createPlainLiteral((String) o.get());
   }
 
   private static <Y> Property skToNode0(

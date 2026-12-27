@@ -25,7 +25,8 @@ import java.util.function.Consumer;
 
 public class EdsExpInfer extends EdsExp {
   SchExp ST;
-  EdsExp S, T;
+  EdsExp S;
+  EdsExp T;
   List<Quad<String, String, String, String>> maps;
 
   public EdsExpInfer(

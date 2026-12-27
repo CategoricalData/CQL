@@ -115,11 +115,11 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
 
   @Override
   public synchronized DP<Ty, En1, Sym, Fk1, Att1, String, String> dp() {
-    if (dp == null) {
-      dp = CqlProver.createInstance(options, collage(), schema);
-      return dp;
-    }
-    return dp;
+    if (dp != null) {
+		return dp;
+	}
+	dp = CqlProver.createInstance(options, collage(), schema);
+	return dp;
   }
 
   private SlowInitialAlgebra<Ty, En1, Sym, Fk1, Att1, String, String, ID> hidden;
@@ -177,7 +177,8 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     vl.add(plan.get(0));
     for (int i = 1; i < plan.size() - 1; i++) {
       var vr = plan.get(i);
-      float cost2, sel;
+      float cost2;
+	  float sel;
       if (sks.containsKey(plan.get(i))) {
         cost2 = Integer.MAX_VALUE / 4;
         sel = 1;

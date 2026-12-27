@@ -320,10 +320,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
     }
     var d = QueryExpReformulate.hom(e4x, e3x);
 
-    if (d == null) {
-      return null;
-    }
-    return new Pair(a, d);
+    return d == null ? null : new Pair(a, d);
   }
 
   @SuppressWarnings("unused")
@@ -357,11 +354,7 @@ private boolean tauto(
       return false;
     }
     var d = QueryExpReformulate.hom(e4x, e3x);
-    if (d == null) {
-      return false;
-    }
-
-    return true;
+    return d == null ? false : true;
   }
 
   private Set<UPair<Term<String, String, Sym, Fk, Att, Void, Void>>> mkW(

@@ -326,10 +326,7 @@ public class ApgTerm<L, E> {
       return this.convert();
     }
     if (var != null) {
-      if (from.equals(var)) {
-        return to;
-      }
-      return this.convert();
+      return from.equals(var) ? to : this.convert();
     }
     if (head != null) {
       return ApgTermApp(this.head, Util.map(this.args, x -> x.subst(from, to)));
@@ -399,8 +396,10 @@ public class ApgTerm<L, E> {
     if (var != null) {
       return var.equals(v);
     }
-    if (cases != null) {
-      for (var x : cases.entrySet()) {
+    if (cases == null) {
+		return Util.anomaly();
+	}
+	for (var x : cases.entrySet()) {
         if (x.getValue().first.equals(v)) {
           continue;
         }
@@ -408,9 +407,7 @@ public class ApgTerm<L, E> {
           return true;
         }
       }
-      return a.isFree(v);
-    }
-    return Util.anomaly();
+	return a.isFree(v);
   }
 
   private static int i = 0;
@@ -436,10 +433,7 @@ public class ApgTerm<L, E> {
       return ApgTerm.ApgTermProj(this.proj, a.rename(from, to));
     }
     if (var != null) {
-      if (var.equals(from)) {
-        return ApgTerm.ApgTermVar(to);
-      }
-      return this;
+      return var.equals(from) ? ApgTerm.ApgTermVar(to) : this;
     }
     if (cases != null) {
       return ApgTerm.ApgTermCase(

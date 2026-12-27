@@ -26,52 +26,31 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     implements KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> {
 
   public Sym sym() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.sym();
+    return _head == null ? null : _head.sym();
   }
 
   public Fk fk() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.fk();
+    return _head == null ? null : _head.fk();
   }
 
   public Att att() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.att();
+    return _head == null ? null : _head.att();
   }
 
   public Gen gen() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.gen();
+    return _head == null ? null : _head.gen();
   }
 
   public Sk sk() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.sk();
+    return _head == null ? null : _head.sk();
   }
 
   public Object obj() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.obj();
+    return _head == null ? null : _head.obj();
   }
 
   public Ty ty() {
-    if (_head == null) {
-      return null;
-    }
-    return _head.ty();
+    return _head == null ? null : _head.ty();
   }
 
   public <X> X visit(
@@ -663,10 +642,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     } else if (obj() != null) {
       if (obj() instanceof Optional) {
         Optional<?> o = (Optional<?>) obj();
-        if (o.isPresent()) {
-          return "'" + o.get().toString() + "'";
-        }
-        return ""; // TODO mark
+        return o.isPresent() ? "'" + o.get().toString() + "'" : "";
       }
       return obj().toString(); // + "@" + ty;
     }
@@ -747,10 +723,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
         Optional<?> o = (Optional<?>) obj();
         if (o.isPresent()) {
 
-          if (quote) {
-            return Util.nice(o.get().toString());
-          }
-          return o.get().toString();
+          return quote ? Util.nice(o.get().toString()) : o.get().toString();
         }
         return ""; // TODO mark
       }
@@ -979,19 +952,18 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
           return null;
         });
     var ret = replacee.get(Head.mkHead(this));
-    if (ret != null) {
-      if (vars == null) {
+    if (ret == null) {
+		return make(this, args);
+	}
+	if (vars == null) {
         return make(ret, args);
       }
-      Map<String, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> map = new THashMap<>(vars.size());
-      int i = 0;
-      for (var var : vars) {
+	Map<String, Term<Ty, En, Sym, Fk, Att, Gen, Sk>> map = new THashMap<>(vars.size());
+	int i = 0;
+	for (var var : vars) {
         map.put(var, args.get(i++));
       }
-      return ret.subst(map);
-    }
-
-    return make(this, args);
+	return ret.subst(map);
   }
 
   private int argSize() {
@@ -1042,11 +1014,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     if (fk() != null) {
       return Term.Fk(fk(), args2.get(0));
     }
-    if (att() != null) {
-      return Term.Att(att(), args2.get(0));
-    }
-
-    return Util.anomaly();
+    return att() != null ? Term.Att(att(), args2.get(0)) : Util.anomaly();
   }
 
   private boolean equalsH(Head<Ty, En, Sym, Fk, Att, Gen, Sk> o) {
@@ -1060,10 +1028,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
     }
     if (var != null) {
       var z = map.get(var);
-      if (z != null) {
-        return z;
-      }
-      return this;
+      return z != null ? z : this;
     }
     var args = (new ArrayList<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>(args().size()));
     for (var x : args()) {     

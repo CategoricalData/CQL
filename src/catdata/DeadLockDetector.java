@@ -24,28 +24,28 @@ public class DeadLockDetector {
 
     @Override
     public void handleDeadlock(final ThreadInfo[] deadlockedThreads) {
-      if (deadlockedThreads != null) {
-        JOptionPane.showMessageDialog(null, "Deadlock!");
-        System.err.println("Deadlock detected!");
+      if (deadlockedThreads == null) {
+		return;
+	  }
+	  JOptionPane.showMessageDialog(null, "Deadlock!");
+	  System.err.println("Deadlock detected!");
+	  //        Map<Thread, StackTraceElement[]> stackTraceMap = Thread.getAllStackTraces();
+	  for (var threadInfo : deadlockedThreads) {
 
-        //        Map<Thread, StackTraceElement[]> stackTraceMap = Thread.getAllStackTraces();
-        for (var threadInfo : deadlockedThreads) {
+	    if (threadInfo != null) {
 
-          if (threadInfo != null) {
+	      for (var thread : Thread.getAllStackTraces().keySet()) {
 
-            for (var thread : Thread.getAllStackTraces().keySet()) {
+	        if (thread.getId() == threadInfo.getThreadId()) {
+	          System.err.println(threadInfo.toString().trim());
 
-              if (thread.getId() == threadInfo.getThreadId()) {
-                System.err.println(threadInfo.toString().trim());
-
-                for (var ste : thread.getStackTrace()) {
-                  System.err.println("\t" + ste.toString().trim());
-                }
-              }
-            }
-          }
-        }
-      }
+	          for (var ste : thread.getStackTrace()) {
+	            System.err.println("\t" + ste.toString().trim());
+	          }
+	        }
+	      }
+	    }
+	  }
     }
   }
 
@@ -63,12 +63,12 @@ public class DeadLockDetector {
 
           long[] deadlockedThreadIds = DeadLockDetector.this.mbean.findDeadlockedThreads();
 
-          if (deadlockedThreadIds != null) {
-            ThreadInfo[] threadInfos =
-                DeadLockDetector.this.mbean.getThreadInfo(deadlockedThreadIds);
-
-            DeadLockDetector.this.deadlockHandler.handleDeadlock(threadInfos);
-          }
+          if (deadlockedThreadIds == null) {
+			return;
+		}
+		  ThreadInfo[] threadInfos =
+		      DeadLockDetector.this.mbean.getThreadInfo(deadlockedThreadIds);
+		  DeadLockDetector.this.deadlockHandler.handleDeadlock(threadInfos);
         }
       };
 

@@ -113,8 +113,6 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     inst.map(f);
-    if (inst2.isPresent()) {
-      inst2.get().map(f);
-    }
+    inst2.ifPresent(value -> value.map(f));
   }
 }

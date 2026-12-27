@@ -13,7 +13,8 @@ import java.util.function.Consumer;
 public class TransExpSubseteq<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
     extends TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> {
 
-  public final QueryExp Q1, Q2;
+  public final QueryExp Q1;
+  public final QueryExp Q2;
 
   public TransExpSubseteq(QueryExp q1, QueryExp q2) {
     Q1 = q1;

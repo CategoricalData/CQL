@@ -32,7 +32,8 @@ import java.util.function.Consumer;
 
 public final class QueryExpRext extends QueryExp {
 
-  public final QueryExp Q1, Q2;
+  public final QueryExp Q1;
+  public final QueryExp Q2;
   public final Map<String, String> options;
 
   @Override

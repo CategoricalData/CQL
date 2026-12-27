@@ -112,7 +112,8 @@ public class WarehouseUI<N, T> {
   Map<WarehouseTreeNode, JComponent> cache = new HashMap<>();
 
   public class WarehouseTreeNode {
-    public final String name, name2;
+    public final String name;
+	public final String name2;
     public final WarehouseWhich w;
 
     @Override

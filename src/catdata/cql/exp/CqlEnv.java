@@ -64,8 +64,16 @@ public final class CqlEnv {
 
   Map<Exp<?>, Object> cache = Util.mk();
 
-  public long fd = Long.MAX_VALUE, md = Long.MAX_VALUE, ud = Long.MAX_VALUE; // memory deltas
-  public long fl = Long.MAX_VALUE, mh = Long.MIN_VALUE, uh = Long.MIN_VALUE;
+  public long fd = Long.MAX_VALUE; // memory deltas
+
+  public long md = Long.MAX_VALUE;
+
+  public long ud = Long.MAX_VALUE;
+  public long fl = Long.MAX_VALUE;
+
+  public long mh = Long.MIN_VALUE;
+
+  public long uh = Long.MIN_VALUE;
 
   public Semantics get(Kind k, String s) {
     return (Semantics) defs.get(s, k);

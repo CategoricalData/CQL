@@ -463,16 +463,16 @@ public EvalAlgebra(
         (a, b) -> {
           if (a.fk() != null && a.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs = trans1(tuple, a, i2, q2, done);
-            if (rhs.isPresent()) {
-              var x = i2.algebra().nf(rhs.get().convert());
+            rhs.ifPresent(value -> {
+              var x = i2.algebra().nf(value.convert());
               ret.add(new Pair<>(a.fk(), x));
-            }
+            });
           } else if (b.fk() != null && b.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs = trans1(tuple, b, i2, q2, done);
-            if (lhs.isPresent()) {
-              var x = i2.algebra().nf(lhs.get().convert());
+            lhs.ifPresent(value -> {
+              var x = i2.algebra().nf(value.convert());
               ret.add(new Pair<>(b.fk(), x));
-            }
+            });
           }
         });
     return ret;
@@ -490,21 +490,21 @@ public EvalAlgebra(
         (a, b) -> {
           if (a.att() != null && a.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs = trans1(tuple, b, i2, q2, done);
-            if (rhs.isPresent()) {
-              var x = i2.algebra().intoY(rhs.get().convert());
+            rhs.ifPresent(value -> {
+              var x = i2.algebra().intoY(value.convert());
               if (x.obj() != null) {
                 ret.add(new Pair<>(a.att(), x.obj()));
               }
-            }
+            });
           } else if (b.att() != null && b.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs = trans1(tuple, a, i2, q2, done);
-            if (lhs.isPresent()) {
+            lhs.ifPresent(value -> {
 
-              var x = i2.algebra().intoY(lhs.get().convert());
+              var x = i2.algebra().intoY(value.convert());
               if (x.obj() != null) {
                 ret.add(new Pair<>(b.att(), x.obj()));
               }
-            }
+            });
           }
         });
     return ret;

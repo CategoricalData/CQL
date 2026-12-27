@@ -96,8 +96,6 @@ public final class QueryExpId extends QueryExp {
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     sch.map(f);
-    if (sch2.isPresent()) {
-      sch2.get().map(f);
-    }
+    sch2.ifPresent(value -> value.map(f));
   }
 }

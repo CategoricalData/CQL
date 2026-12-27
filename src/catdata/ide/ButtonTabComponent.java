@@ -86,15 +86,16 @@ class ButtonTabComponent extends JPanel {
     @Override
     public void actionPerformed(ActionEvent e) {
       int i = pane.indexOfTabComponent(ButtonTabComponent.this);
-      if (i != -1) {
-        @SuppressWarnings("rawtypes")
-        var c = ((CodeEditor) pane.getComponentAt(i));
-        if (c.abortBecauseDirty()) {
-          return;
-        }
-        // pane.remove(i); //done by GUI
-        callback.apply(c);
-      }
+      if (!(i != -1)) {
+		return;
+	}
+	  @SuppressWarnings("rawtypes")
+	  var c = ((CodeEditor) pane.getComponentAt(i));
+	  if (c.abortBecauseDirty()) {
+	    return;
+	  }
+	  // pane.remove(i); //done by GUI
+	  callback.apply(c);
     }
 
     // we don't want to update UI for this button

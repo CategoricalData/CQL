@@ -12,9 +12,11 @@ import java.util.Optional;
 
 public class VampireProver<T, C, V> extends DPKB<T, C, V> {
 
-  private static final String TRUE = "% SZS status Theorem",
-      FALSE = "% SZS status CounterSatisfiable",
-      FAILURE = "% Exception";
+  private static final String TRUE = "% SZS status Theorem";
+
+  private static final String FALSE = "% SZS status CounterSatisfiable";
+
+  private static final String FAILURE = "% Exception";
 
   private final long seconds;
   private final String exePath;

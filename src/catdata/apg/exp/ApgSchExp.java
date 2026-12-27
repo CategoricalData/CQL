@@ -512,7 +512,8 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
   public static final class ApgSchExpTimes extends ApgSchExp {
 
-    public final ApgSchExp l, r;
+    public final ApgSchExp l;
+	public final ApgSchExp r;
 
     public ApgSchExpTimes(ApgSchExp l, ApgSchExp r) {
       this.l = l;
@@ -588,7 +589,8 @@ public abstract class ApgSchExp extends Exp<ApgSchema<Object>> {
 
   public static final class ApgSchExpPlus extends ApgSchExp {
 
-    public final ApgSchExp l, r;
+    public final ApgSchExp l;
+	public final ApgSchExp r;
 
     public ApgSchExpPlus(ApgSchExp l, ApgSchExp r) {
       this.l = l;

@@ -83,10 +83,7 @@ public final class TyExpAdt extends TyExp implements Raw {
   }
 
   private static String quote(String s) {
-    if (s.contains(" ")) {
-      return "\"" + s + "\"";
-    }
-    return s;
+    return s.contains(" ") ? "\"" + s + "\"" : s;
   }
 
   private static class Cat {

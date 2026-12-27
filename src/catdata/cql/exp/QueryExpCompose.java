@@ -28,7 +28,8 @@ import java.util.function.Function;
 
 public final class QueryExpCompose extends QueryExp {
 
-  public final QueryExp Q1, Q2;
+  public final QueryExp Q1;
+  public final QueryExp Q2;
   public final Map<String, String> options;
 
   @Override

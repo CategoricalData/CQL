@@ -246,10 +246,7 @@ public class Constraints implements Semantics {
               if (a.left != e.left) {
                 Util.anomaly();
               }
-              if (a.left) {
-                return a.l.equals(e.l);
-              }
-              return I.dp().eq(null, a.r, e.r);
+              return a.left ? a.l.equals(e.l) : I.dp().eq(null, a.r, e.r);
             };
     int i = 0;
     for (var ed : eds) {
@@ -381,8 +378,8 @@ public class Constraints implements Semantics {
                     Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>,
                     Chc<String, String>>>,
             Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>>>
-        nodesA = Util.mk(),
-        nodesE = Util.mk();
+        nodesA = Util.mk();
+	Map<Pair<Integer, Row<String, Chc<X, Term<String, String, Sym, Fk, Att, Gen, Sk>>, Chc<String, String>>>, Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>>> nodesE = Util.mk();
 
     Map<
             Pair<

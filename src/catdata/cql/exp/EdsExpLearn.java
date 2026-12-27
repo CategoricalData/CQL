@@ -20,7 +20,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public class EdsExpLearn<Gen, Sk, X, Y> extends EdsExp {
-  InstExp<Gen, Sk, X, Y> I, J;
+  InstExp<Gen, Sk, X, Y> I;
+  InstExp<Gen, Sk, X, Y> J;
 
   public EdsExpLearn(InstExp<Gen, Sk, X, Y> i, InstExp<Gen, Sk, X, Y> j) {
     I = i;

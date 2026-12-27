@@ -16,7 +16,8 @@ import java.util.function.Consumer;
 
 public final class SchExpDiff extends SchExp {
 
-  private final SchExp S, T;
+  private final SchExp S;
+  private final SchExp T;
 
   @Override
   public Collection<Pair<String, Kind>> deps() {

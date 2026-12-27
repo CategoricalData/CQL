@@ -26,7 +26,9 @@ public class LiteralInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   private final Algebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> alg;
 
-  boolean requireConsistency, allowUnsafeJava;
+  boolean requireConsistency;
+
+  boolean allowUnsafeJava;
 
   public LiteralInstance(
       Schema<Ty, En, Sym, Fk, Att> schema,

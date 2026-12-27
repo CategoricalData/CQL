@@ -29,8 +29,10 @@ public class TransExpCoEval<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2>
 
   public final QueryExp Q;
   public final TransExp<Gen1, Sk1, Gen2, Sk2, X1, Y1, X2, Y2> t;
-  private final Map<String, String> options1, options2;
-  private final List<Pair<String, String>> o1, o2;
+  private final Map<String, String> options1;
+  private final Map<String, String> options2;
+  private final List<Pair<String, String>> o1;
+  private final List<Pair<String, String>> o2;
 
   @Override
   public Map<String, String> options() {

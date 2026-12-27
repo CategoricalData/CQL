@@ -222,8 +222,8 @@ public class InstExpColim<Gen, Sk, X, Y>
       var reqdSrc = nodes.get(g.edges.get(e).first);
       var reqdDst = nodes.get(g.edges.get(e).second);
 
-      InstExp<Gen, Sk, X, Y> givenSrc = edges.get(e).type(G).first,
-          givenDst = edges.get(e).type(G).second;
+      InstExp<Gen, Sk, X, Y> givenSrc = edges.get(e).type(G).first;
+	  InstExp<Gen, Sk, X, Y> givenDst = edges.get(e).type(G).second;
 
       if (!reqdSrc.equals(givenSrc)) {
         throw new RuntimeException(

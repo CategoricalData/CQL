@@ -552,7 +552,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
   public static final class ApgInstExpTimes extends ApgInstExp {
 
-    public final ApgInstExp l, r;
+    public final ApgInstExp l;
+	public final ApgInstExp r;
 
     public ApgInstExpTimes(ApgInstExp l, ApgInstExp r) {
       this.l = l;
@@ -631,7 +632,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
   public static final class ApgInstExpPlus extends ApgInstExp {
 
-    public final ApgInstExp l, r;
+    public final ApgInstExp l;
+	public final ApgInstExp r;
 
     public ApgInstExpPlus(ApgInstExp l, ApgInstExp r) {
       this.l = l;
@@ -710,7 +712,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
   public static final class ApgInstExpEqualize extends ApgInstExp {
 
-    public final ApgTransExp l, r;
+    public final ApgTransExp l;
+	public final ApgTransExp r;
 
     @Override
     public String toString() {
@@ -789,7 +792,8 @@ public abstract class ApgInstExp extends Exp<ApgInstance<Object, Object>> {
 
   public static final class ApgInstExpCoEqualize extends ApgInstExp {
 
-    public final ApgTransExp l, r;
+    public final ApgTransExp l;
+	public final ApgTransExp r;
 
     @Override
     public String toString() {

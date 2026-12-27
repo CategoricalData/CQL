@@ -103,7 +103,9 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
   // order matters
   private List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> E;
-  private final List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> R, G;
+  private final List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> R;
+
+  private final List<Triple<KBExp<C, V>, KBExp<C, V>, Map<V, T>>> G;
 
   private final Iterator<V> fresh;
 
@@ -638,10 +640,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     var lhs0 = lhs.substitute(s0);
     var rhs0 = rhs.substitute(s0);
 
-    if (gt_lpo(gt, lhs0, rhs0)) {
-      return rhs0;
-    }
-    return null;
+    return gt_lpo(gt, lhs0, rhs0) ? rhs0 : null;
   }
 
   //////////////////////////////////////////////////////////////////////////////////////////////
@@ -976,7 +975,8 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
 
     var s0 = st.first;
     var t0 = st.second;
-    KBExp<C, V> a, b;
+    KBExp<C, V> a;
+	KBExp<C, V> b;
     boolean oriented = false;
     if (gt_lpo(this::gtX, s0, t0)) {
       a = s0;
@@ -1100,24 +1100,23 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     if (!allUnorientable()) {
       return false;
     }
-    if ((options.semantic_ac && allCpsConfluent(false, true)) || allCpsConfluent(false, false)) {
-      // Ordered rewriting applies an equation only in a direction that leaves no variable unbound.
+    if (!((options.semantic_ac && allCpsConfluent(false, true)) || allCpsConfluent(false, false))) {
+		return false;
+	}
+	// Ordered rewriting applies an equation only in a direction that leaves no variable unbound.
       // Where a variable is on one side only, as in u1(x) = u1(y), the instances that need the
       // other direction, such as u1(u2(c)) -> u1(c), are never applied, so while such an equation
       // remains, equal normal forms still prove an equation, and different ones prove nothing.
       oneSided = null;
-      for (var e : E) {
+	for (var e : E) {
         if (!e.first.getVars().equals(e.second.getVars())) {
           oneSided = e;
           break;
         }
       }
-      isComplete = false;
-      isCompleteGround = true;
-      return true;
-    }
-
-    return false;
+	isComplete = false;
+	isCompleteGround = true;
+	return true;
   }
 
   private boolean allUnorientable() {
@@ -1385,7 +1384,8 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     if (ss.isEmpty()) {
       return false;
     }
-    KBExp<C, V> s0 = ss.get(0), t0 = tt.get(0);
+    KBExp<C, V> s0 = ss.get(0);
+	KBExp<C, V> t0 = tt.get(0);
     return gt_lpo(gt, s0, t0)
         || s0.equals(t0) && gt_lpo_lex(gt, ss.subList(1, ss.size()), tt.subList(1, tt.size()));
   }
@@ -1472,10 +1472,7 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
   }
 
   private static <X, V> Set<DAG<X>> eq(KBExp<X, V> s, KBExp<X, V> t) {
-    if (s.equals(t)) {
-      return tru();
-    }
-    return fals();
+    return s.equals(t) ? tru() : fals();
   }
 
   private static <X> Set<DAG<X>> gtInfer(X lhs, X rhs) {
@@ -1528,7 +1525,8 @@ public class LPOUKB<T, C, V> extends DPKB<T, C, V> {
     if (ss.isEmpty()) {
       return fals();
     }
-    KBExp<X, V> s0 = ss.get(0), t0 = tt.get(0);
+    KBExp<X, V> s0 = ss.get(0);
+	KBExp<X, V> t0 = tt.get(0);
     return or(
         gt_lpoInfer(s0, t0),
         and(eq(s0, t0), gt_lpo_lexInfer(ss.subList(1, ss.size()), tt.subList(1, tt.size()))));

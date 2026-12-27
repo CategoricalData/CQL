@@ -194,231 +194,247 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static void tyExp() {
-    Parser<TyExp> var = ident.map(TyExpVar::new),
-        sql = token("sql").map(x -> new TyExpSql()),
-        rdf = token("rdf").map(x -> new TyExpRdf()),
-        excel = token("excel").map(x -> new TyExpExcel()),
-        sql2 = Parsers.tuple(token("sqlNull"), ty_ref.lazy()).map(x -> new TyExpSqlNull(x.b)),
-        empty = token("empty").map(x -> new TyExpEmpty()),
-        sch = Parsers.tuple(token("typesideOf"), sch_ref.lazy()).map(x -> new TyExpSch(x.b)),
-        ret = Parsers.or(sch, empty, sql, tyExpRaw(), excel, var, rdf, sql2, parens(ty_ref));
+    Parser<TyExp> var = ident.map(TyExpVar::new);
+	Parser<TyExp> sql = token("sql").map(x -> new TyExpSql());
+	Parser<TyExp> rdf = token("rdf").map(x -> new TyExpRdf());
+	Parser<TyExp> excel = token("excel").map(x -> new TyExpExcel());
+	Parser<TyExp> sql2 = Parsers.tuple(token("sqlNull"), ty_ref.lazy()).map(x -> new TyExpSqlNull(x.b));
+	Parser<TyExp> empty = token("empty").map(x -> new TyExpEmpty());
+	Parser<TyExp> sch = Parsers.tuple(token("typesideOf"), sch_ref.lazy()).map(x -> new TyExpSch(x.b));
+	Parser<TyExp> ret = Parsers.or(sch, empty, sql, tyExpRaw(), excel, var, rdf, sql2, parens(ty_ref));
 
     ty_ref.set(ret);
   }
 
   private static void apgTyExp() {
-    Parser<ApgTyExp> var = ident.map(ApgTyExpVar::new),
-        ret = Parsers.or(apgTyExpRaw(), var, parens(apg_ty_ref));
+    Parser<ApgTyExp> var = ident.map(ApgTyExpVar::new);
+	Parser<ApgTyExp> ret = Parsers.or(apgTyExpRaw(), var, parens(apg_ty_ref));
 
     apg_ty_ref.set(ret);
   }
 
   private static void apgInstExp() {
-    Parser<ApgInstExp> var = ident.map(ApgInstExpVar::new),
-        coeq =
-            Parsers.tuple(token("coequalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
-                .map(x -> new ApgInstExpCoEqualize(x.b, x.c)),
-        delta =
-            Parsers.tuple(token("delta"), apg_map_ref.lazy(), apg_inst_ref.lazy())
-                .map(x -> new ApgInstExpDelta(x.b, x.c)),
-        eq =
-            Parsers.tuple(token("equalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
-                .map(x -> new ApgInstExpEqualize(x.b, x.c)),
-        empty =
-            Parsers.tuple(token("empty"), apg_sch_ref.lazy()).map(x -> new ApgInstExpInitial(x.b)),
-        sing =
-            Parsers.tuple(token("unit"), apg_ty_ref.lazy()).map(x -> new ApgInstExpTerminal(x.b)),
-        times =
-            Parsers.tuple(apg_inst_ref.lazy(), token("*"), apg_inst_ref.lazy())
-                .between(token("("), token(")"))
-                .map(x -> new ApgInstExpTimes(x.a, x.c)),
-        plus =
-            Parsers.tuple(apg_inst_ref.lazy(), token("+"), apg_inst_ref.lazy())
-                .between(token("<"), token(">"))
-                .map(x -> new ApgInstExpPlus(x.a, x.c)),
-        ret =
-            Parsers.or(
-                delta,
-                eq,
-                coeq,
-                empty,
-                sing,
-                times,
-                plus,
-                apgInstExpRaw(),
-                var,
-                parens(apg_inst_ref));
+    Parser<ApgInstExp> var = ident.map(ApgInstExpVar::new);
+	Parser<ApgInstExp> coeq =
+	    Parsers.tuple(token("coequalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
+	        .map(x -> new ApgInstExpCoEqualize(x.b, x.c));
+	Parser<ApgInstExp> delta =
+	    Parsers.tuple(token("delta"), apg_map_ref.lazy(), apg_inst_ref.lazy())
+	        .map(x -> new ApgInstExpDelta(x.b, x.c));
+	Parser<ApgInstExp> eq =
+	    Parsers.tuple(token("equalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
+	        .map(x -> new ApgInstExpEqualize(x.b, x.c));
+	Parser<ApgInstExp> empty =
+	    Parsers.tuple(token("empty"), apg_sch_ref.lazy()).map(x -> new ApgInstExpInitial(x.b));
+	Parser<ApgInstExp> sing =
+	    Parsers.tuple(token("unit"), apg_ty_ref.lazy()).map(x -> new ApgInstExpTerminal(x.b));
+	Parser<ApgInstExp> times =
+	    Parsers.tuple(apg_inst_ref.lazy(), token("*"), apg_inst_ref.lazy())
+	        .between(token("("), token(")"))
+	        .map(x -> new ApgInstExpTimes(x.a, x.c));
+	Parser<ApgInstExp> plus =
+	    Parsers.tuple(apg_inst_ref.lazy(), token("+"), apg_inst_ref.lazy())
+	        .between(token("<"), token(">"))
+	        .map(x -> new ApgInstExpPlus(x.a, x.c));
+	Parser<ApgInstExp> ret =
+	    Parsers.or(
+	        delta,
+	        eq,
+	        coeq,
+	        empty,
+	        sing,
+	        times,
+	        plus,
+	        apgInstExpRaw(),
+	        var,
+	        parens(apg_inst_ref));
 
     apg_inst_ref.set(ret);
   }
 
   private static void apgMapExp() {
-    Parser<ApgMapExp> var = ident.map(ApgMapExpVar::new),
-        ret = Parsers.or(var, apgMapExpRaw(), parens(apg_map_ref));
+    Parser<ApgMapExp> var = ident.map(ApgMapExpVar::new);
+	Parser<ApgMapExp> ret = Parsers.or(var, apgMapExpRaw(), parens(apg_map_ref));
 
     apg_map_ref.set(ret);
   }
 
   private static void apgSchExp() {
-    Parser<ApgSchExp> var = ident.map(ApgSchExpVar::new),
-        empty =
-            Parsers.tuple(token("empty"), apg_ty_ref.lazy()).map(x -> new ApgSchExpInitial(x.b)),
-        sing = Parsers.tuple(token("unit"), apg_ty_ref.lazy()).map(x -> new ApgSchExpTerminal(x.b)),
-        times =
-            Parsers.tuple(apg_sch_ref.lazy(), token("*"), apg_sch_ref.lazy())
-                .between(token("("), token(")"))
-                .map(x -> new ApgSchExpTimes(x.a, x.c)),
-        plus =
-            Parsers.tuple(apg_sch_ref.lazy(), token("+"), apg_sch_ref.lazy())
-                .between(token("<"), token(">"))
-                .map(x -> new ApgSchExpPlus(x.a, x.c)),
-        ret = Parsers.or(empty, sing, times, plus, apgSchExpRaw(), var, parens(apg_sch_ref));
+    Parser<ApgSchExp> var = ident.map(ApgSchExpVar::new);
+	Parser<ApgSchExp> empty =
+	    Parsers.tuple(token("empty"), apg_ty_ref.lazy()).map(x -> new ApgSchExpInitial(x.b));
+	Parser<ApgSchExp> sing = Parsers.tuple(token("unit"), apg_ty_ref.lazy()).map(x -> new ApgSchExpTerminal(x.b));
+	Parser<ApgSchExp> times =
+	    Parsers.tuple(apg_sch_ref.lazy(), token("*"), apg_sch_ref.lazy())
+	        .between(token("("), token(")"))
+	        .map(x -> new ApgSchExpTimes(x.a, x.c));
+	Parser<ApgSchExp> plus =
+	    Parsers.tuple(apg_sch_ref.lazy(), token("+"), apg_sch_ref.lazy())
+	        .between(token("<"), token(">"))
+	        .map(x -> new ApgSchExpPlus(x.a, x.c));
+	Parser<ApgSchExp> ret = Parsers.or(empty, sing, times, plus, apgSchExpRaw(), var, parens(apg_sch_ref));
 
     apg_sch_ref.set(ret);
   }
 
   private static void apgTransExp() {
-    Parser<ApgTransExp> var = ident.map(ApgTransExpVar::new),
-        eq =
-            Parsers.tuple(token("equalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
-                .map(x -> new ApgTransExpEqualize(x.b, x.c)),
-        eq2 =
-            Parsers.tuple(
-                    token("equalize_u"),
-                    apg_trans_ref.lazy(),
-                    apg_trans_ref.lazy(),
-                    apg_trans_ref.lazy())
-                .map(x -> new ApgTransExpEqualizeU(x.b, x.c, x.d)),
-        coeq =
-            Parsers.tuple(token("coequalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
-                .map(x -> new ApgTransExpCoEqualize(x.b, x.c)),
-        coeq2 =
-            Parsers.tuple(
-                    token("coequalize_u"),
-                    apg_trans_ref.lazy(),
-                    apg_trans_ref.lazy(),
-                    apg_trans_ref.lazy())
-                .map(x -> new ApgTransExpCoEqualizeU(x.b, x.c, x.d)),
-        delta =
-            Parsers.tuple(token("delta"), apg_map_ref.lazy(), apg_trans_ref.lazy())
-                .map(x -> new ApgTransExpDelta(x.b, x.c)),
-        id = Parsers.tuple(token("identity"), apg_inst_ref.lazy()).map(x -> new ApgTransExpId(x.b)),
-        empty =
-            Parsers.tuple(token("empty"), apg_inst_ref.lazy())
-                .map(x -> new ApgTransExpInitial(x.b)),
-        sing =
-            Parsers.tuple(token("unit"), apg_inst_ref.lazy())
-                .map(x -> new ApgTransExpTerminal(x.b)),
-        times =
-            Parsers.tuple(apg_trans_ref.lazy(), token(","), apg_trans_ref.lazy())
-                .between(token("("), token(")"))
-                .map(x -> new ApgTransExpPair(x.a, x.c)),
-        plus =
-            Parsers.tuple(apg_trans_ref.lazy(), token("|"), apg_trans_ref.lazy())
-                .between(token("<"), token(">"))
-                .map(x -> new ApgTransExpCase(x.a, x.c)),
-        comp =
-            Parsers.tuple(apg_trans_ref.lazy(), token(";"), apg_trans_ref.lazy())
-                .between(token("["), token("]"))
-                .map(x -> new ApgTransExpCompose(x.a, x.c)),
-        fst =
-            Parsers.tuple(token("fst"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
-                .map(x -> new ApgTransExpFst(x.b, x.c)),
-        snd =
-            Parsers.tuple(token("snd"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
-                .map(x -> new ApgTransExpSnd(x.b, x.c)),
-        inl =
-            Parsers.tuple(token("inl"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
-                .map(x -> new ApgTransExpInl(x.b, x.c)),
-        inr =
-            Parsers.tuple(token("inr"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
-                .map(x -> new ApgTransExpInr(x.b, x.c)),
-        ret =
-            Parsers.or(
-                delta,
-                eq,
-                eq2,
-                coeq,
-                coeq2,
-                id,
-                empty,
-                sing,
-                times,
-                plus,
-                comp,
-                fst,
-                snd,
-                inl,
-                inr,
-                apgTransExpRaw(),
-                var,
-                parens(apg_trans_ref));
+    Parser<ApgTransExp> var = ident.map(ApgTransExpVar::new);
+	Parser<ApgTransExp> eq =
+	    Parsers.tuple(token("equalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
+	        .map(x -> new ApgTransExpEqualize(x.b, x.c));
+	Parser<ApgTransExp> eq2 =
+	    Parsers.tuple(
+	            token("equalize_u"),
+	            apg_trans_ref.lazy(),
+	            apg_trans_ref.lazy(),
+	            apg_trans_ref.lazy())
+	        .map(x -> new ApgTransExpEqualizeU(x.b, x.c, x.d));
+	Parser<ApgTransExp> coeq =
+	    Parsers.tuple(token("coequalize"), apg_trans_ref.lazy(), apg_trans_ref.lazy())
+	        .map(x -> new ApgTransExpCoEqualize(x.b, x.c));
+	Parser<ApgTransExp> coeq2 =
+	    Parsers.tuple(
+	            token("coequalize_u"),
+	            apg_trans_ref.lazy(),
+	            apg_trans_ref.lazy(),
+	            apg_trans_ref.lazy())
+	        .map(x -> new ApgTransExpCoEqualizeU(x.b, x.c, x.d));
+	Parser<ApgTransExp> delta =
+	    Parsers.tuple(token("delta"), apg_map_ref.lazy(), apg_trans_ref.lazy())
+	        .map(x -> new ApgTransExpDelta(x.b, x.c));
+	Parser<ApgTransExp> id = Parsers.tuple(token("identity"), apg_inst_ref.lazy()).map(x -> new ApgTransExpId(x.b));
+	Parser<ApgTransExp> empty =
+	    Parsers.tuple(token("empty"), apg_inst_ref.lazy())
+	        .map(x -> new ApgTransExpInitial(x.b));
+	Parser<ApgTransExp> sing =
+	    Parsers.tuple(token("unit"), apg_inst_ref.lazy())
+	        .map(x -> new ApgTransExpTerminal(x.b));
+	Parser<ApgTransExp> times =
+	    Parsers.tuple(apg_trans_ref.lazy(), token(","), apg_trans_ref.lazy())
+	        .between(token("("), token(")"))
+	        .map(x -> new ApgTransExpPair(x.a, x.c));
+	Parser<ApgTransExp> plus =
+	    Parsers.tuple(apg_trans_ref.lazy(), token("|"), apg_trans_ref.lazy())
+	        .between(token("<"), token(">"))
+	        .map(x -> new ApgTransExpCase(x.a, x.c));
+	Parser<ApgTransExp> comp =
+	    Parsers.tuple(apg_trans_ref.lazy(), token(";"), apg_trans_ref.lazy())
+	        .between(token("["), token("]"))
+	        .map(x -> new ApgTransExpCompose(x.a, x.c));
+	Parser<ApgTransExp> fst =
+	    Parsers.tuple(token("fst"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
+	        .map(x -> new ApgTransExpFst(x.b, x.c));
+	Parser<ApgTransExp> snd =
+	    Parsers.tuple(token("snd"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
+	        .map(x -> new ApgTransExpSnd(x.b, x.c));
+	Parser<ApgTransExp> inl =
+	    Parsers.tuple(token("inl"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
+	        .map(x -> new ApgTransExpInl(x.b, x.c));
+	Parser<ApgTransExp> inr =
+	    Parsers.tuple(token("inr"), apg_inst_ref.lazy(), apg_inst_ref.lazy())
+	        .map(x -> new ApgTransExpInr(x.b, x.c));
+	Parser<ApgTransExp> ret =
+	    Parsers.or(
+	        delta,
+	        eq,
+	        eq2,
+	        coeq,
+	        coeq2,
+	        id,
+	        empty,
+	        sing,
+	        times,
+	        plus,
+	        comp,
+	        fst,
+	        snd,
+	        inl,
+	        inr,
+	        apgTransExpRaw(),
+	        var,
+	        parens(apg_trans_ref));
 
     apg_trans_ref.set(ret);
   }
 
   private static void schExp() {
     @SuppressWarnings("unchecked")
-    Parser<SchExp> var = ident.map(SchExpVar::new),
-        empty =
-            Parsers.tuple(token("empty"), token(":"), ty_ref.get()).map(x -> new SchExpEmpty(x.c)),
-        unit = Parsers.tuple(token("unit"), token(":"), ty_ref.get()).map(x -> new SchExpUnit(x.c)),
-        pivot =
-            Parsers.tuple(
-                    token("pivot"),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new SchExpPivot<>(x.b, x.c == null ? Collections.emptyList() : x.c)),
-        inst = Parsers.tuple(token("schemaOf"), inst_ref.lazy()).map(x -> new SchExpInst<>(x.b)),
-        colim = Parsers.tuple(token("getSchema"), colim_ref.lazy()).map(x -> new SchExpColim(x.b)),
-        cod = Parsers.tuple(token("cod_q"), query_ref.lazy()).map(x -> new SchExpCod(x.b)),
-        dom = Parsers.tuple(token("dom_q"), query_ref.lazy()).map(x -> new SchExpDom(x.b)),
-        cod2 = Parsers.tuple(token("cod_m"), map_ref.lazy()).map(x -> new SchExpDst(x.b)),
-        dom2 = Parsers.tuple(token("dom_m"), map_ref.lazy()).map(x -> new SchExpSrc(x.b)),
-        diff =
-            Parsers.tuple(token("except"), sch_ref.lazy(), sch_ref.lazy())
-                .map(x -> new SchExpDiff(x.b, x.c)),
-
-        // rdf = token("rdf").map(x -> new SchExpRdf())
-        rdf =
-            Parsers.tuple(token("rdf").followedBy(token(":")), ty_ref.lazy())
-                .map(x -> new SchExpRdf(x.b)),
-        prefix =
-            Parsers.tuple(token("prefix"), sch_ref.lazy(), ident)
-                .map(x -> new SchExpPrefix(x.b, x.c)),
-        front =
-            Parsers.tuple(token("front"), eds_ref.lazy(), ident)
-                .map(x -> new SchExpFront(x.b, x.c)),
-        spanify = Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new SchExpSpan(x.b)),
-        csv =
-            Parsers.tuple(
-                    token("import_csv"),
-                    ident.followedBy(token(":")),
-                    ty_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new SchExpCsv(x.b, x.d == null ? Collections.emptyList() : x.d, x.c)),
-        tp = (token("tinkerpop")).map(x -> new SchExpTinkerpop()),
-        ret =
-            Parsers.or(
-                inst,
-                csv,
-                empty,
-                unit,
-                rdf,
-                diff,
-                front,
-                spanify,
-                prefix,
-                schExpRaw(),
-                var,
-                colim,
-                parens(sch_ref),
-                pivot,
-                tp,
-                cod,
-                dom,
-                cod2,
-                dom2);
+    Parser<SchExp> var = ident.map(SchExpVar::new);
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> empty =
+	    Parsers.tuple(token("empty"), token(":"), ty_ref.get()).map(x -> new SchExpEmpty(x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> unit = Parsers.tuple(token("unit"), token(":"), ty_ref.get()).map(x -> new SchExpUnit(x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> pivot =
+	    Parsers.tuple(
+	            token("pivot"),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new SchExpPivot<>(x.b, x.c == null ? Collections.emptyList() : x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> inst = Parsers.tuple(token("schemaOf"), inst_ref.lazy()).map(x -> new SchExpInst<>(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> colim = Parsers.tuple(token("getSchema"), colim_ref.lazy()).map(x -> new SchExpColim(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> cod = Parsers.tuple(token("cod_q"), query_ref.lazy()).map(x -> new SchExpCod(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> dom = Parsers.tuple(token("dom_q"), query_ref.lazy()).map(x -> new SchExpDom(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> cod2 = Parsers.tuple(token("cod_m"), map_ref.lazy()).map(x -> new SchExpDst(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> dom2 = Parsers.tuple(token("dom_m"), map_ref.lazy()).map(x -> new SchExpSrc(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> diff =
+	    Parsers.tuple(token("except"), sch_ref.lazy(), sch_ref.lazy())
+	        .map(x -> new SchExpDiff(x.b, x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> // rdf = token("rdf").map(x -> new SchExpRdf())
+	rdf =
+	    Parsers.tuple(token("rdf").followedBy(token(":")), ty_ref.lazy())
+	        .map(x -> new SchExpRdf(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> prefix =
+	    Parsers.tuple(token("prefix"), sch_ref.lazy(), ident)
+	        .map(x -> new SchExpPrefix(x.b, x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> front =
+	    Parsers.tuple(token("front"), eds_ref.lazy(), ident)
+	        .map(x -> new SchExpFront(x.b, x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> spanify = Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new SchExpSpan(x.b));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> csv =
+	    Parsers.tuple(
+	            token("import_csv"),
+	            ident.followedBy(token(":")),
+	            ty_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new SchExpCsv(x.b, x.d == null ? Collections.emptyList() : x.d, x.c));
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> tp = (token("tinkerpop")).map(x -> new SchExpTinkerpop());
+	@SuppressWarnings("unchecked")
+	Parser<SchExp> ret =
+	    Parsers.or(
+	        inst,
+	        csv,
+	        empty,
+	        unit,
+	        rdf,
+	        diff,
+	        front,
+	        spanify,
+	        prefix,
+	        schExpRaw(),
+	        var,
+	        colim,
+	        parens(sch_ref),
+	        pivot,
+	        tp,
+	        cod,
+	        dom,
+	        cod2,
+	        dom2);
 
     sch_ref.set(ret);
   }
@@ -436,162 +452,162 @@ public class CombinatorParser implements ICqlParser {
                     .many())
             .map(x -> x.b);
 
-    Parser<PragmaExp> var = ident.map(PragmaExpVar::new),
-        jsonInst =
-            Parsers.tuple(
-                    token("export_json_instance"),
-                    inst_ref.lazy(),
-                    ident,
-                    Parsers.tuple(java_typs.optional(), options.optional())
-                        .between(token("{"), token("}"))
-                        .optional())
-                .map(
-                    x ->
-                        new PragmaExpJsonInstExport(
-                            x.b,
-                            x.c,
-                            x.d == null ? Collections.emptyList() : x.d.b,
-                            x.d == null ? Collections.emptyList() : x.d.a)),
-        rdfInst =
-            Parsers.tuple(
-                    token("export_rdf_instance_xml"),
-                    inst_ref.lazy(),
-                    ident,
-                    Parsers.tuple(java_typs.optional(), options.optional())
-                        .between(token("{"), token("}"))
-                        .optional())
-                .map(
-                    x ->
-                        new PragmaExpRdfInstExport(
-                            x.b,
-                            x.c,
-                            x.d == null ? Collections.emptyList() : x.d.b,
-                            x.d == null ? Collections.emptyList() : x.d.a)),
-        rdfInst2 =
-            Parsers.tuple(
-                    token("export_rdf_direct_xml"),
-                    inst_ref.lazy(),
-                    ident,
-                    Parsers.tuple(java_typs.optional(), options.optional())
-                        .between(token("{"), token("}"))
-                        .optional())
-                .map(
-                    x ->
-                        new PragmaExpRdfDirectExport(
-                            x.b,
-                            x.c,
-                            x.d == null ? Collections.emptyList() : x.d.b,
-                            x.d == null ? Collections.emptyList() : x.d.a)),
-        csvInst =
-            Parsers.tuple(
-                    token("export_csv_instance"),
-                    inst_ref.lazy(),
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpToCsvInst(
-                            x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-       /* excelInst =
-            Parsers.tuple(
-                    token("export_excel_instance"),
-                    inst_ref.lazy(),
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpToExcelInst(
-                            x.b, x.c, x.d == null ? Collections.emptyList() : x.d)), */
-        csvTrans =
-            Parsers.tuple(
-                    token("export_csv_transform"),
-                    trans_ref.lazy(),
-                    ident,
-                    options.between(token("{"), token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpToCsvTrans(
-                            x.b,
-                            x.c,
-                            x.d == null ? Collections.emptyList() : x.d,
-                            x.e == null ? Collections.emptyList() : x.e)),
-        sql =
-            Parsers.tuple(token("exec_jdbc"), ident, p)
-                .map(x -> new PragmaExpSql(x.b, x.c.a, x.c.b)),
-        js = Parsers.tuple(token("exec_js"), p).map(x -> new PragmaExpJs(x.b.a, x.b.b)),
-        bitsy =
-            Parsers.tuple(token("spawn_bitsy"), options.between(token("{"), token("}")).optional())
-                .map(x -> new PragmaExpBitsy(x.b == null ? Collections.emptyList() : x.b)),
-        tp =
-            Parsers.tuple(token("exec_tinkerpop"), p)
-                .map(x -> new PragmaExpTinkerpop(x.b.a, x.b.b)),
-        tpe =
-            Parsers.tuple(
-                    Parsers.tuple(token("export_tinkerpop_instance"), inst_ref.lazy()),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpTinkerpopInstExport(
-                            x.a.b, x.b == null ? Collections.emptyList() : x.b)),
-        proc = Parsers.tuple(token("exec_cmdline"), p).map(x -> new PragmaExpProc(x.b.a, x.b.b)),
-        jdbcInst =
-            Parsers.tuple(
-                    Parsers.tuple(token("export_jdbc_instance"), inst_ref.lazy()),
-                    ident,
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpToJdbcInst(
-                            x.a.b, x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-        jdbcQuery =
-            Parsers.tuple(
-                    Parsers.tuple(token("export_jdbc_query"), query_ref.lazy()),
-                    Parsers.tuple(ident, ident, ident),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new PragmaExpToJdbcQuery(
-                            x.a.b,
-                            x.b.a,
-                            x.b.b,
-                            x.b.c,
-                            x.c == null ? Collections.emptyList() : x.c)),
-        check =
-            Parsers.tuple(
-                    token("check"),
-                    edsExp(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x -> new PragmaExpCheck(x.c, x.b, x.d == null ? Collections.emptyList() : x.d)),
-        check2 =
-            Parsers.tuple(token("check_query"), query_ref.lazy(), edsExp(), edsExp())
-                .map(x -> new PragmaExpCheck2(x.b, x.c, x.d)),
-        cons =
-            Parsers.tuple(token("assert_consistent"), inst_ref.lazy())
-                .map(x -> new PragmaExpConsistent(x.b)),
-        ret =
-            Parsers.or(
-                jdbcQuery,
-                rdfInst2,
-                check,
-                check2,
-                jsonInst,
-                csvInst,
-                cons,
-                bitsy,
-                csvTrans,
-                var,
-                sql,
-                js,
-                proc,
-                jdbcInst,
-                rdfInst,
-                tp,
-                tpe,
-                parens(pragma_ref));
+    Parser<PragmaExp> var = ident.map(PragmaExpVar::new);
+	Parser<PragmaExp> jsonInst =
+	    Parsers.tuple(
+	            token("export_json_instance"),
+	            inst_ref.lazy(),
+	            ident,
+	            Parsers.tuple(java_typs.optional(), options.optional())
+	                .between(token("{"), token("}"))
+	                .optional())
+	        .map(
+	            x ->
+	                new PragmaExpJsonInstExport(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? Collections.emptyList() : x.d.b,
+	                    x.d == null ? Collections.emptyList() : x.d.a));
+	Parser<PragmaExp> rdfInst =
+	    Parsers.tuple(
+	            token("export_rdf_instance_xml"),
+	            inst_ref.lazy(),
+	            ident,
+	            Parsers.tuple(java_typs.optional(), options.optional())
+	                .between(token("{"), token("}"))
+	                .optional())
+	        .map(
+	            x ->
+	                new PragmaExpRdfInstExport(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? Collections.emptyList() : x.d.b,
+	                    x.d == null ? Collections.emptyList() : x.d.a));
+	Parser<PragmaExp> rdfInst2 =
+	    Parsers.tuple(
+	            token("export_rdf_direct_xml"),
+	            inst_ref.lazy(),
+	            ident,
+	            Parsers.tuple(java_typs.optional(), options.optional())
+	                .between(token("{"), token("}"))
+	                .optional())
+	        .map(
+	            x ->
+	                new PragmaExpRdfDirectExport(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? Collections.emptyList() : x.d.b,
+	                    x.d == null ? Collections.emptyList() : x.d.a));
+	Parser<PragmaExp> csvInst =
+	    Parsers.tuple(
+	            token("export_csv_instance"),
+	            inst_ref.lazy(),
+	            ident,
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new PragmaExpToCsvInst(
+	                    x.b, x.c, x.d == null ? Collections.emptyList() : x.d));
+	Parser<PragmaExp> /* excelInst =
+	    Parsers.tuple(
+	            token("export_excel_instance"),
+	            inst_ref.lazy(),
+	            ident,
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new PragmaExpToExcelInst(
+	                    x.b, x.c, x.d == null ? Collections.emptyList() : x.d)), */
+	csvTrans =
+	    Parsers.tuple(
+	            token("export_csv_transform"),
+	            trans_ref.lazy(),
+	            ident,
+	            options.between(token("{"), token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new PragmaExpToCsvTrans(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? Collections.emptyList() : x.d,
+	                    x.e == null ? Collections.emptyList() : x.e));
+	Parser<PragmaExp> sql =
+	    Parsers.tuple(token("exec_jdbc"), ident, p)
+	        .map(x -> new PragmaExpSql(x.b, x.c.a, x.c.b));
+	Parser<PragmaExp> js = Parsers.tuple(token("exec_js"), p).map(x -> new PragmaExpJs(x.b.a, x.b.b));
+	Parser<PragmaExp> bitsy =
+	    Parsers.tuple(token("spawn_bitsy"), options.between(token("{"), token("}")).optional())
+	        .map(x -> new PragmaExpBitsy(x.b == null ? Collections.emptyList() : x.b));
+	Parser<PragmaExp> tp =
+	    Parsers.tuple(token("exec_tinkerpop"), p)
+	        .map(x -> new PragmaExpTinkerpop(x.b.a, x.b.b));
+	Parser<PragmaExp> tpe =
+	    Parsers.tuple(
+	            Parsers.tuple(token("export_tinkerpop_instance"), inst_ref.lazy()),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new PragmaExpTinkerpopInstExport(
+	                    x.a.b, x.b == null ? Collections.emptyList() : x.b));
+	Parser<PragmaExp> proc = Parsers.tuple(token("exec_cmdline"), p).map(x -> new PragmaExpProc(x.b.a, x.b.b));
+	Parser<PragmaExp> jdbcInst =
+	    Parsers.tuple(
+	            Parsers.tuple(token("export_jdbc_instance"), inst_ref.lazy()),
+	            ident,
+	            ident,
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new PragmaExpToJdbcInst(
+	                    x.a.b, x.b, x.c, x.d == null ? Collections.emptyList() : x.d));
+	Parser<PragmaExp> jdbcQuery =
+	    Parsers.tuple(
+	            Parsers.tuple(token("export_jdbc_query"), query_ref.lazy()),
+	            Parsers.tuple(ident, ident, ident),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new PragmaExpToJdbcQuery(
+	                    x.a.b,
+	                    x.b.a,
+	                    x.b.b,
+	                    x.b.c,
+	                    x.c == null ? Collections.emptyList() : x.c));
+	Parser<PragmaExp> check =
+	    Parsers.tuple(
+	            token("check"),
+	            edsExp(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x -> new PragmaExpCheck(x.c, x.b, x.d == null ? Collections.emptyList() : x.d));
+	Parser<PragmaExp> check2 =
+	    Parsers.tuple(token("check_query"), query_ref.lazy(), edsExp(), edsExp())
+	        .map(x -> new PragmaExpCheck2(x.b, x.c, x.d));
+	Parser<PragmaExp> cons =
+	    Parsers.tuple(token("assert_consistent"), inst_ref.lazy())
+	        .map(x -> new PragmaExpConsistent(x.b));
+	Parser<PragmaExp> ret =
+	    Parsers.or(
+	        jdbcQuery,
+	        rdfInst2,
+	        check,
+	        check2,
+	        jsonInst,
+	        csvInst,
+	        cons,
+	        bitsy,
+	        csvTrans,
+	        var,
+	        sql,
+	        js,
+	        proc,
+	        jdbcInst,
+	        rdfInst,
+	        tp,
+	        tpe,
+	        parens(pragma_ref));
 
     pragma_ref.set(ret);
   }
@@ -612,86 +628,85 @@ public class CombinatorParser implements ICqlParser {
                 options.between(token("{"), token("}")).optional())
             .map(x -> new InstExpCoProdFull(x.b, x.d, Util.newIfNull(x.e)));
 
-    Parser<InstExp<?, ?, ?, ?>> var = ident.map(InstExpVar::new),
-        empty =
-            Parsers.tuple(token("empty"), token(":"), sch_ref.get())
-                .map(x -> new InstExpEmpty(x.c)),
-        pi =
-            Parsers.tuple(
-                    token("pi"),
-                    map_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new InstExpPi(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        except =
-            Parsers.tuple(token("except"), inst_ref.lazy(), inst_ref.lazy())
-                .map(x -> new InstExpDiff(x.b, x.c)),
-        spanify =
-            Parsers.tuple(
-                    token("spanify"),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new InstExpSpanify(x.b, x.c == null ? new LinkedList() : x.c)),
-        sigma =
-            Parsers.tuple(
-                    token("sigma"),
-                    map_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new InstExpSigma(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        frozen =
-            Parsers.tuple(token("frozen"), query_ref.lazy(), ident)
-                .map(x -> new InstExpFrozen(x.b, x.c)),
-        delta =
-            Parsers.tuple(token("delta"), map_ref.lazy(), inst_ref.lazy())
-                .map(x -> new InstExpDelta(x.b, x.c)),
-        skolem = Parsers.tuple(token("skolem"), inst_ref.lazy()).map(x -> new InstExpSkolem(x.b)),
-
-        // excel = Parsers.tuple(token("import_excel"), ident, ident).map(x -> new
-        // InstExpExcel(x.b, x.c)),
-        core = Parsers.tuple(token("core"), inst_ref.lazy()).map(x -> new InstExpCore(x.b)),
-        distinct =
-            Parsers.tuple(token("distinct"), inst_ref.lazy()).map(x -> new InstExpDistinct(x.b)),
-        anon =
-            Parsers.tuple(token("anonymize"), inst_ref.lazy()).map(x -> new InstExpAnonymize(x.b)),
-        pivot =
-            Parsers.tuple(
-                    token("pivot"),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new InstExpPivot(x.b, x.c == null ? new LinkedList() : x.c)),
-        include =
-            Parsers.tuple(token("include"), inst_ref.lazy(), token(":"), sch_ref.lazy())
-                .map(x -> new InstExpInclude(x.b, x.d)),
-        eval =
-            Parsers.tuple(
-                    token("eval"),
-                    query_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new InstExpEval(x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-        dom = Parsers.tuple(token("dom_t"), trans_ref.lazy()).map(x -> new InstExpDom(x.b)),
-        cod = Parsers.tuple(token("cod_t"), trans_ref.lazy()).map(x -> new InstExpCod(x.b)),
-        chase =
-            Parsers.tuple(
-                    token("chase"),
-                    edsExp(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new InstExpChase(x.b, x.c, x.d == null ? Collections.emptyList() : x.d)),
-        coeval =
-            Parsers.tuple(
-                    token("coeval"),
-                    query_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new InstExpCoEval(x.b, x.c, x.d == null ? Collections.emptyList() : x.d));
+    Parser<InstExp<?, ?, ?, ?>> var = ident.map(InstExpVar::new);
+	Parser<InstExp<?, ?, ?, ?>> empty =
+	    Parsers.tuple(token("empty"), token(":"), sch_ref.get())
+	        .map(x -> new InstExpEmpty(x.c));
+	Parser<InstExp<?, ?, ?, ?>> pi =
+	    Parsers.tuple(
+	            token("pi"),
+	            map_ref.lazy(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new InstExpPi(
+	                    x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d)));
+	Parser<InstExp<?, ?, ?, ?>> except =
+	    Parsers.tuple(token("except"), inst_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new InstExpDiff(x.b, x.c));
+	Parser<InstExp<?, ?, ?, ?>> spanify =
+	    Parsers.tuple(
+	            token("spanify"),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new InstExpSpanify(x.b, x.c == null ? new LinkedList() : x.c));
+	Parser<InstExp<?, ?, ?, ?>> sigma =
+	    Parsers.tuple(
+	            token("sigma"),
+	            map_ref.lazy(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new InstExpSigma(
+	                    x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d)));
+	Parser<InstExp<?, ?, ?, ?>> frozen =
+	    Parsers.tuple(token("frozen"), query_ref.lazy(), ident)
+	        .map(x -> new InstExpFrozen(x.b, x.c));
+	Parser<InstExp<?, ?, ?, ?>> delta =
+	    Parsers.tuple(token("delta"), map_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new InstExpDelta(x.b, x.c));
+	Parser<InstExp<?, ?, ?, ?>> skolem = Parsers.tuple(token("skolem"), inst_ref.lazy()).map(x -> new InstExpSkolem(x.b));
+	Parser<InstExp<?, ?, ?, ?>> // excel = Parsers.tuple(token("import_excel"), ident, ident).map(x -> new
+	// InstExpExcel(x.b, x.c)),
+	core = Parsers.tuple(token("core"), inst_ref.lazy()).map(x -> new InstExpCore(x.b));
+	Parser<InstExp<?, ?, ?, ?>> distinct =
+	    Parsers.tuple(token("distinct"), inst_ref.lazy()).map(x -> new InstExpDistinct(x.b));
+	Parser<InstExp<?, ?, ?, ?>> anon =
+	    Parsers.tuple(token("anonymize"), inst_ref.lazy()).map(x -> new InstExpAnonymize(x.b));
+	Parser<InstExp<?, ?, ?, ?>> pivot =
+	    Parsers.tuple(
+	            token("pivot"),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new InstExpPivot(x.b, x.c == null ? new LinkedList() : x.c));
+	Parser<InstExp<?, ?, ?, ?>> include =
+	    Parsers.tuple(token("include"), inst_ref.lazy(), token(":"), sch_ref.lazy())
+	        .map(x -> new InstExpInclude(x.b, x.d));
+	Parser<InstExp<?, ?, ?, ?>> eval =
+	    Parsers.tuple(
+	            token("eval"),
+	            query_ref.lazy(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new InstExpEval(x.b, x.c, x.d == null ? Collections.emptyList() : x.d));
+	Parser<InstExp<?, ?, ?, ?>> dom = Parsers.tuple(token("dom_t"), trans_ref.lazy()).map(x -> new InstExpDom(x.b));
+	Parser<InstExp<?, ?, ?, ?>> cod = Parsers.tuple(token("cod_t"), trans_ref.lazy()).map(x -> new InstExpCod(x.b));
+	Parser<InstExp<?, ?, ?, ?>> chase =
+	    Parsers.tuple(
+	            token("chase"),
+	            edsExp(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new InstExpChase(x.b, x.c, x.d == null ? Collections.emptyList() : x.d));
+	Parser<InstExp<?, ?, ?, ?>> coeval =
+	    Parsers.tuple(
+	            token("coeval"),
+	            query_ref.lazy(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new InstExpCoEval(x.b, x.c, x.d == null ? Collections.emptyList() : x.d));
 
     Parser ret =
         Parsers.or(
@@ -735,8 +750,8 @@ public class CombinatorParser implements ICqlParser {
 
   // @SuppressWarnings({"unchecked"})
   private static void graphExp() {
-    Parser<GraphExp> var = ident.map(GraphExpVar::new),
-        ret = Parsers.or(var, graphExpRaw(), parens(graph_ref));
+    Parser<GraphExp> var = ident.map(GraphExpVar::new);
+	Parser<GraphExp> ret = Parsers.or(var, graphExpRaw(), parens(graph_ref));
 
     graph_ref.set(ret);
   }
@@ -788,186 +803,186 @@ public class CombinatorParser implements ICqlParser {
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private static void mapExp() {
-    Parser<MapExp> var = ident.map(MapExpVar::new),
-        id2 =
-            Parsers.tuple(token("include"), sch_ref.lazy(), sch_ref.lazy())
-                .map(x -> new MapExpId(x.b, x.c)),
-        id = Parsers.tuple(token("identity"), sch_ref.lazy()).map(x -> new MapExpId(x.b)),
-        colim =
-            Parsers.tuple(token("getMapping"), colim_ref.lazy(), ident)
-                .map(x -> new MapExpColim(x.c, x.b)),
-        pseudo =
-            Parsers.tuple(token("getPseudo"), colim_ref.lazy()).map(x -> new MapExpPseudo(x.b)),
-        toprefix =
-            Parsers.tuple(token("to_prefix"), sch_ref.lazy(), ident)
-                .map(x -> new MapExpToPrefix(x.b, x.c)),
-        frompreix =
-            Parsers.tuple(token("from_prefix"), sch_ref.lazy(), ident)
-                .map(x -> new MapExpFromPrefix(x.b, x.c)),
-        comp =
-            Parsers.tuple(token("["), map_ref.lazy(), token(";"), map_ref.lazy(), token("]"))
-                .map(x -> new MapExpComp(x.b, x.d)),
-        pivot =
-            Parsers.tuple(
-                    token("pivot"),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new MapExpPivot(x.b, x.c == null ? Collections.emptyList() : x.c)),
-        ret =
-            Parsers.or(
-                id,
-                id2,
-                mapExpRaw(),
-                var,
-                pseudo,
-                pivot,
-                colim,
-                frompreix,
-                toprefix,
-                comp,
-                parens(map_ref));
+    Parser<MapExp> var = ident.map(MapExpVar::new);
+	Parser<MapExp> id2 =
+	    Parsers.tuple(token("include"), sch_ref.lazy(), sch_ref.lazy())
+	        .map(x -> new MapExpId(x.b, x.c));
+	Parser<MapExp> id = Parsers.tuple(token("identity"), sch_ref.lazy()).map(x -> new MapExpId(x.b));
+	Parser<MapExp> colim =
+	    Parsers.tuple(token("getMapping"), colim_ref.lazy(), ident)
+	        .map(x -> new MapExpColim(x.c, x.b));
+	Parser<MapExp> pseudo =
+	    Parsers.tuple(token("getPseudo"), colim_ref.lazy()).map(x -> new MapExpPseudo(x.b));
+	Parser<MapExp> toprefix =
+	    Parsers.tuple(token("to_prefix"), sch_ref.lazy(), ident)
+	        .map(x -> new MapExpToPrefix(x.b, x.c));
+	Parser<MapExp> frompreix =
+	    Parsers.tuple(token("from_prefix"), sch_ref.lazy(), ident)
+	        .map(x -> new MapExpFromPrefix(x.b, x.c));
+	Parser<MapExp> comp =
+	    Parsers.tuple(token("["), map_ref.lazy(), token(";"), map_ref.lazy(), token("]"))
+	        .map(x -> new MapExpComp(x.b, x.d));
+	Parser<MapExp> pivot =
+	    Parsers.tuple(
+	            token("pivot"),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new MapExpPivot(x.b, x.c == null ? Collections.emptyList() : x.c));
+	Parser<MapExp> ret =
+	    Parsers.or(
+	        id,
+	        id2,
+	        mapExpRaw(),
+	        var,
+	        pseudo,
+	        pivot,
+	        colim,
+	        frompreix,
+	        toprefix,
+	        comp,
+	        parens(map_ref));
 
     map_ref.set(ret);
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private static void transExp() {
-    Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> var = ident.map(TransExpVar::new),
-        id = Parsers.tuple(token("identity"), inst_ref.lazy()).map(x -> new TransExpId(x.b)),
-        id1 =
-            Parsers.tuple(token("include"), inst_ref.lazy(), inst_ref.lazy())
-                .map(x -> new TransExpId(x.b, x.c)),
-        distinct_return =
-            Parsers.tuple(token("distinct_return"), inst_ref.lazy())
-                .map(x -> new TransExpDistinct2(x.b)),
-        frozen =
-            Parsers.tuple(
-                    Parsers.tuple(token("frozen"), query_ref.lazy().followedBy(token("lambda")))
-                        .map(x -> x.b),
-                    ident.followedBy(token(":")),
-                    ident.followedBy(token(".")),
-                    term().followedBy(token(":")),
-                    ident)
-                .map(x -> new TransExpFrozen(x.a, x.b, x.c, x.d, x.e)),
-        pi =
-            Parsers.tuple(
-                    token("pi"),
-                    map_ref.lazy(),
-                    trans_ref.lazy(),
-                    options.between(token("{"), token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpPi(
-                            x.b,
-                            x.c,
-                            x.d == null ? new HashMap() : Util.toMapSafely(x.d),
-                            x.e == null ? new HashMap() : Util.toMapSafely(x.e))),
-        sigma =
-            Parsers.tuple(
-                    token("sigma"),
-                    map_ref.lazy(),
-                    trans_ref.lazy(),
-                    options.between(token("{"), token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpSigma(
-                            x.b,
-                            x.c,
-                            x.d == null ? new HashMap() : Util.toMapSafely(x.d),
-                            x.e == null ? new HashMap() : Util.toMapSafely(x.e))),
-        delta =
-            Parsers.tuple(token("delta"), map_ref.lazy(), trans_ref.lazy())
-                .map(x -> new TransExpDelta(x.b, x.c)),
-        unit =
-            Parsers.tuple(
-                    token("unit"),
-                    map_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpSigmaDeltaUnit(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        counit =
-            Parsers.tuple(
-                    token("counit"),
-                    map_ref.lazy(),
-                    inst_ref.lazy(),
-                    options.between(token("{"), token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpSigmaDeltaCounit(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        distinct =
-            Parsers.tuple(token("distinct"), trans_ref.lazy()).map(x -> new TransExpDistinct(x.b)),
-        eval =
-            Parsers.tuple(
-                    token("eval"),
-                    query_ref.lazy(),
-                    trans_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpEval(
-                            x.b, x.c, x.d == null ? new LinkedList() : Util.newIfNull(x.d))),
-        except =
-            Parsers.tuple(token("except_return"), inst_ref.lazy(), inst_ref.lazy())
-                .map(x -> new TransExpDiffReturn(x.b, x.c)),
-        except2 =
-            Parsers.tuple(token("except"), trans_ref.lazy(), inst_ref.lazy())
-                .map(x -> new TransExpDiff(x.c, x.b)),
-        coeval =
-            Parsers.tuple(
-                    token("coeval"),
-                    query_ref.lazy(),
-                    trans_ref.lazy(),
-                    options.between(token("{"), token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpCoEval(
-                            x.b,
-                            x.c,
-                            x.d == null ? new LinkedList() : x.d,
-                            x.e == null ? new LinkedList() : x.e)),
-        unitq =
-            Parsers.tuple(
-                    token("unit_query"),
-                    query_ref.lazy(),
-                    inst_ref.lazy(),
-                    // options.between(token("{"),
-                    // token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpCoEvalEvalUnit(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        counitq =
-            Parsers.tuple(
-                    token("counit_query"),
-                    query_ref.lazy(),
-                    inst_ref.lazy(),
-                    // options.between(token("{"),
-                    // token("}")).optional(),
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new TransExpCoEvalEvalCoUnit(
-                            x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d))),
-        chase_return =
-            Parsers.tuple(token("chase_return"), eds_ref.lazy(), inst_ref.lazy())
-                .map(x -> new TransExpChaseReturn(x.b, x.c)),
-        skolem = Parsers.tuple(token("skolem"), inst_ref.lazy()).map(x -> new TransExpSkolem(x.b)),
-        comp =
-            Parsers.tuple(token("["), trans_ref.lazy(), token(";"), trans_ref.lazy(), token("]"))
-                .map(x -> new TransExpCompose(x.b, x.d)),
-        subseteq =
-            Parsers.tuple(token("subseteq"), query_ref.lazy(), query_ref.lazy())
-                .map(x -> new TransExpSubseteq(x.b, x.c));
+    Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> var = ident.map(TransExpVar::new);
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> id = Parsers.tuple(token("identity"), inst_ref.lazy()).map(x -> new TransExpId(x.b));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> id1 =
+	    Parsers.tuple(token("include"), inst_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new TransExpId(x.b, x.c));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> distinct_return =
+	    Parsers.tuple(token("distinct_return"), inst_ref.lazy())
+	        .map(x -> new TransExpDistinct2(x.b));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> frozen =
+	    Parsers.tuple(
+	            Parsers.tuple(token("frozen"), query_ref.lazy().followedBy(token("lambda")))
+	                .map(x -> x.b),
+	            ident.followedBy(token(":")),
+	            ident.followedBy(token(".")),
+	            term().followedBy(token(":")),
+	            ident)
+	        .map(x -> new TransExpFrozen(x.a, x.b, x.c, x.d, x.e));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> pi =
+	    Parsers.tuple(
+	            token("pi"),
+	            map_ref.lazy(),
+	            trans_ref.lazy(),
+	            options.between(token("{"), token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpPi(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? new HashMap() : Util.toMapSafely(x.d),
+	                    x.e == null ? new HashMap() : Util.toMapSafely(x.e)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> sigma =
+	    Parsers.tuple(
+	            token("sigma"),
+	            map_ref.lazy(),
+	            trans_ref.lazy(),
+	            options.between(token("{"), token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpSigma(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? new HashMap() : Util.toMapSafely(x.d),
+	                    x.e == null ? new HashMap() : Util.toMapSafely(x.e)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> delta =
+	    Parsers.tuple(token("delta"), map_ref.lazy(), trans_ref.lazy())
+	        .map(x -> new TransExpDelta(x.b, x.c));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> unit =
+	    Parsers.tuple(
+	            token("unit"),
+	            map_ref.lazy(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpSigmaDeltaUnit(
+	                    x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> counit =
+	    Parsers.tuple(
+	            token("counit"),
+	            map_ref.lazy(),
+	            inst_ref.lazy(),
+	            options.between(token("{"), token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpSigmaDeltaCounit(
+	                    x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> distinct =
+	    Parsers.tuple(token("distinct"), trans_ref.lazy()).map(x -> new TransExpDistinct(x.b));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> eval =
+	    Parsers.tuple(
+	            token("eval"),
+	            query_ref.lazy(),
+	            trans_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpEval(
+	                    x.b, x.c, x.d == null ? new LinkedList() : Util.newIfNull(x.d)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> except =
+	    Parsers.tuple(token("except_return"), inst_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new TransExpDiffReturn(x.b, x.c));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> except2 =
+	    Parsers.tuple(token("except"), trans_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new TransExpDiff(x.c, x.b));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> coeval =
+	    Parsers.tuple(
+	            token("coeval"),
+	            query_ref.lazy(),
+	            trans_ref.lazy(),
+	            options.between(token("{"), token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpCoEval(
+	                    x.b,
+	                    x.c,
+	                    x.d == null ? new LinkedList() : x.d,
+	                    x.e == null ? new LinkedList() : x.e));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> unitq =
+	    Parsers.tuple(
+	            token("unit_query"),
+	            query_ref.lazy(),
+	            inst_ref.lazy(),
+	            // options.between(token("{"),
+	            // token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpCoEvalEvalUnit(
+	                    x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> counitq =
+	    Parsers.tuple(
+	            token("counit_query"),
+	            query_ref.lazy(),
+	            inst_ref.lazy(),
+	            // options.between(token("{"),
+	            // token("}")).optional(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new TransExpCoEvalEvalCoUnit(
+	                    x.b, x.c, x.d == null ? new HashMap() : Util.toMapSafely(x.d)));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> chase_return =
+	    Parsers.tuple(token("chase_return"), eds_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new TransExpChaseReturn(x.b, x.c));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> skolem = Parsers.tuple(token("skolem"), inst_ref.lazy()).map(x -> new TransExpSkolem(x.b));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> comp =
+	    Parsers.tuple(token("["), trans_ref.lazy(), token(";"), trans_ref.lazy(), token("]"))
+	        .map(x -> new TransExpCompose(x.b, x.d));
+	Parser<TransExp<?, ?, ?, ?, ?, ?, ?, ?>> subseteq =
+	    Parsers.tuple(token("subseteq"), query_ref.lazy(), query_ref.lazy())
+	        .map(x -> new TransExpSubseteq(x.b, x.c));
 
     Parser ret =
         Parsers.or(
@@ -1696,42 +1711,42 @@ public class CombinatorParser implements ICqlParser {
   }
 
   private static Parser<EdsExp> edsExp() {
-    Parser<EdsExp> var = ident.map(EdsExpVar::new),
-        empty =
-            Parsers.tuple(token("empty"), token(":"), sch_ref.lazy())
-                .map(
-                    x ->
-                        new EdsExpRaw(
-                            x.c, Collections.emptyList(), Collections.emptyList(), Unit.unit)),
-        fc = Parsers.tuple(token("fromSchema"), sch_ref.lazy()).map(x -> new EdsExpSch(x.b)),
-        sql = Parsers.tuple(token("sql"), sch_ref.lazy()).map(x -> new EdsExpSql(x.b)),
-        sqlNull = Parsers.tuple(token("sqlNull"), ty_ref.lazy()).map(x -> new EdsExpSqlNull(x.b)),
-        tp = (token("tinkerpop")).map(x -> new EdsExpTinkerpop()),
-        edsSigma =
-            Parsers.tuple(token("sigma"), map_ref.lazy(), eds_ref.lazy())
-                .map(x -> new EdsExpSigma(x.b, x.c)),
-        learn =
-            Parsers.tuple(token("learn"), inst_ref.lazy(), inst_ref.lazy())
-                .map(x -> new EdsExpLearn(x.b, x.c)),
-        all =
-            Parsers.tuple(token("all"), inst_ref.lazy(), sch_ref.lazy())
-                .map(x -> new EdsExpAll(x.b, x.c)),
-        infer =
-            Parsers.tuple(
-                    token("infer"),
-                    eds_ref.lazy().followedBy(token("->")),
-                    eds_ref.lazy().followedBy(token(":")),
-                    sch_ref.lazy(),
-                    tinyQuad().many().between(token("{"), token("}")))
-                .map(x -> new EdsExpInfer(x.b, x.c, x.d, x.e)),
-        incl =
-            Parsers.tuple(
-                    token("include"),
-                    sch_ref.lazy(),
-                    ident,
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new EdsExpInclude(x.b, x.c, x.d, Util.newIfNull(x.e)));
+    Parser<EdsExp> var = ident.map(EdsExpVar::new);
+	Parser<EdsExp> empty =
+	    Parsers.tuple(token("empty"), token(":"), sch_ref.lazy())
+	        .map(
+	            x ->
+	                new EdsExpRaw(
+	                    x.c, Collections.emptyList(), Collections.emptyList(), Unit.unit));
+	Parser<EdsExp> fc = Parsers.tuple(token("fromSchema"), sch_ref.lazy()).map(x -> new EdsExpSch(x.b));
+	Parser<EdsExp> sql = Parsers.tuple(token("sql"), sch_ref.lazy()).map(x -> new EdsExpSql(x.b));
+	Parser<EdsExp> sqlNull = Parsers.tuple(token("sqlNull"), ty_ref.lazy()).map(x -> new EdsExpSqlNull(x.b));
+	Parser<EdsExp> tp = (token("tinkerpop")).map(x -> new EdsExpTinkerpop());
+	Parser<EdsExp> edsSigma =
+	    Parsers.tuple(token("sigma"), map_ref.lazy(), eds_ref.lazy())
+	        .map(x -> new EdsExpSigma(x.b, x.c));
+	Parser<EdsExp> learn =
+	    Parsers.tuple(token("learn"), inst_ref.lazy(), inst_ref.lazy())
+	        .map(x -> new EdsExpLearn(x.b, x.c));
+	Parser<EdsExp> all =
+	    Parsers.tuple(token("all"), inst_ref.lazy(), sch_ref.lazy())
+	        .map(x -> new EdsExpAll(x.b, x.c));
+	Parser<EdsExp> infer =
+	    Parsers.tuple(
+	            token("infer"),
+	            eds_ref.lazy().followedBy(token("->")),
+	            eds_ref.lazy().followedBy(token(":")),
+	            sch_ref.lazy(),
+	            tinyQuad().many().between(token("{"), token("}")))
+	        .map(x -> new EdsExpInfer(x.b, x.c, x.d, x.e));
+	Parser<EdsExp> incl =
+	    Parsers.tuple(
+	            token("include"),
+	            sch_ref.lazy(),
+	            ident,
+	            ident,
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new EdsExpInclude(x.b, x.c, x.d, Util.newIfNull(x.e)));
     Parser<EdsExp> ret =
         Parsers.or(
             var,
@@ -2189,116 +2204,135 @@ public class CombinatorParser implements ICqlParser {
 
   private static void queryExp() {
     @SuppressWarnings({"unchecked"})
-    Parser<QueryExp> var = ident.map(QueryExpVar::new),
-        deltaQueryEval =
-            Parsers.tuple(
-                    token("toQuery"),
-                    map_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new QueryExpDeltaEval(x.b, Util.newIfNull(x.c))),
-        deltaQueryCoEval =
-            Parsers.tuple(
-                    token("toCoQuery"),
-                    map_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new QueryExpDeltaCoEval(x.b, Util.newIfNull(x.c))),
-        fi =
-            Parsers.tuple(token("fromInstance"), inst_ref.lazy())
-                .map(x -> new QueryExpFromInst(x.b)),
-        comp =
-            Parsers.tuple(
-                    token("["),
-                    query_ref.lazy(),
-                    token(";"),
-                    query_ref.lazy().followedBy(token("]")),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new QueryExpCompose(x.b, x.d, Util.newIfNull(x.e))),
-        spanify =
-            Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new QueryExpSpanify(x.b)),
-        sm =
-            Parsers.tuple(token("spanify_mapping"), map_ref.lazy())
-                .map(x -> new QueryExpMapToSpanQuery(x.b)),
-        delta =
-            Parsers.tuple(token("delta"), map_ref.lazy(), query_ref.lazy())
-                .map(x -> new QueryExpDeltaMigrate(x.b, x.c)),
-        rext =
-            Parsers.tuple(
-                    token("rext"),
-                    query_ref.lazy(),
-                    query_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new QueryExpRext(x.b, x.c, Util.newIfNull(x.d))),
-        fromCoSpan =
-            Parsers.tuple(
-                    token("fromCoSpan"),
-                    map_ref.lazy(),
-                    map_ref.lazy(),
-                    options.between(token("{"), token("}")).optional())
-                .map(x -> new QueryExpFromCoSpan(x.b, x.c, Util.newIfNull(x.d))),
-        front =
-            Parsers.tuple(
-                    token("back"),
-                    eds_ref.lazy(),
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new QueryExpFront(
-                            x.b, x.c, true, x.d == null ? Collections.emptyList() : x.d)),
-        back =
-            Parsers.tuple(
-                    token("front"),
-                    eds_ref.lazy(),
-                    ident,
-                    options.between(token("{"), token("}")).optional())
-                .map(
-                    x ->
-                        new QueryExpFront(
-                            x.b, x.c, false, x.d == null ? Collections.emptyList() : x.d)),
-        id = Parsers.tuple(token("identity"), sch_ref.lazy()).map(x -> new QueryExpId(x.b)),
-        id2 =
-            Parsers.tuple(token("include"), sch_ref.lazy(), sch_ref.lazy())
-                .map(x -> new QueryExpId(x.b, x.c)),
-        fromConstraints =
-            Parsers.tuple(token("fromConstraints"), ident, eds_ref.lazy())
-                .map(x -> new QueryExpFromEds(x.c, Integer.parseInt(x.b))),
-        chase =
-            Parsers.tuple(token("chase"), eds_ref.lazy(), query_ref.lazy())
-                .map(x -> new QueryExpChase(x.c, x.b)),
-        star =
-            Parsers.tuple(token("select_star"), query_ref.lazy())
-                .map(x -> new QueryExpSelectStar(x.b)),
-        refl =
-            Parsers.tuple(
-                    token("reformulate"), eds_ref.lazy(), query_ref.lazy(), sch_ref.lazy(), ident)
-                .map(x -> new QueryExpReformulate(x.c, x.b, x.d, x.e)),
-        fkeys =
-            Parsers.tuple(token("foreign_keys"), sch_ref.lazy(), foreignKeysBlock())
-                .map(x -> new QueryExpForeignKeys(x.b, x.c.first, x.c.second, x.c.third)),
-        ret =
-            Parsers.or(
-                id,
-                fi,
-                id2,
-                rext,
-                sm,
-                fromCoSpan,
-                spanify,
-                front,
-                back,
-                fromConstraints,
-                queryExpRaw(),
-                queryExpRawSimple(),
-                var,
-                deltaQueryEval,
-                delta,
-                deltaQueryCoEval,
-                comp,
-                chase,
-                star,
-                refl,
-                fkeys,
-                parens(query_ref));
+    Parser<QueryExp> var = ident.map(QueryExpVar::new);
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> deltaQueryEval =
+	    Parsers.tuple(
+	            token("toQuery"),
+	            map_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new QueryExpDeltaEval(x.b, Util.newIfNull(x.c)));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> deltaQueryCoEval =
+	    Parsers.tuple(
+	            token("toCoQuery"),
+	            map_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new QueryExpDeltaCoEval(x.b, Util.newIfNull(x.c)));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> fi =
+	    Parsers.tuple(token("fromInstance"), inst_ref.lazy())
+	        .map(x -> new QueryExpFromInst(x.b));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> comp =
+	    Parsers.tuple(
+	            token("["),
+	            query_ref.lazy(),
+	            token(";"),
+	            query_ref.lazy().followedBy(token("]")),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new QueryExpCompose(x.b, x.d, Util.newIfNull(x.e)));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> spanify =
+	    Parsers.tuple(token("spanify"), sch_ref.lazy()).map(x -> new QueryExpSpanify(x.b));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> sm =
+	    Parsers.tuple(token("spanify_mapping"), map_ref.lazy())
+	        .map(x -> new QueryExpMapToSpanQuery(x.b));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> delta =
+	    Parsers.tuple(token("delta"), map_ref.lazy(), query_ref.lazy())
+	        .map(x -> new QueryExpDeltaMigrate(x.b, x.c));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> rext =
+	    Parsers.tuple(
+	            token("rext"),
+	            query_ref.lazy(),
+	            query_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new QueryExpRext(x.b, x.c, Util.newIfNull(x.d)));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> fromCoSpan =
+	    Parsers.tuple(
+	            token("fromCoSpan"),
+	            map_ref.lazy(),
+	            map_ref.lazy(),
+	            options.between(token("{"), token("}")).optional())
+	        .map(x -> new QueryExpFromCoSpan(x.b, x.c, Util.newIfNull(x.d)));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> front =
+	    Parsers.tuple(
+	            token("back"),
+	            eds_ref.lazy(),
+	            ident,
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new QueryExpFront(
+	                    x.b, x.c, true, x.d == null ? Collections.emptyList() : x.d));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> back =
+	    Parsers.tuple(
+	            token("front"),
+	            eds_ref.lazy(),
+	            ident,
+	            options.between(token("{"), token("}")).optional())
+	        .map(
+	            x ->
+	                new QueryExpFront(
+	                    x.b, x.c, false, x.d == null ? Collections.emptyList() : x.d));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> id = Parsers.tuple(token("identity"), sch_ref.lazy()).map(x -> new QueryExpId(x.b));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> id2 =
+	    Parsers.tuple(token("include"), sch_ref.lazy(), sch_ref.lazy())
+	        .map(x -> new QueryExpId(x.b, x.c));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> fromConstraints =
+	    Parsers.tuple(token("fromConstraints"), ident, eds_ref.lazy())
+	        .map(x -> new QueryExpFromEds(x.c, Integer.parseInt(x.b)));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> chase =
+	    Parsers.tuple(token("chase"), eds_ref.lazy(), query_ref.lazy())
+	        .map(x -> new QueryExpChase(x.c, x.b));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> star =
+	    Parsers.tuple(token("select_star"), query_ref.lazy())
+	        .map(x -> new QueryExpSelectStar(x.b));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> refl =
+	    Parsers.tuple(
+	            token("reformulate"), eds_ref.lazy(), query_ref.lazy(), sch_ref.lazy(), ident)
+	        .map(x -> new QueryExpReformulate(x.c, x.b, x.d, x.e));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> fkeys =
+	    Parsers.tuple(token("foreign_keys"), sch_ref.lazy(), foreignKeysBlock())
+	        .map(x -> new QueryExpForeignKeys(x.b, x.c.first, x.c.second, x.c.third));
+	@SuppressWarnings({ "unchecked" })
+	Parser<QueryExp> ret =
+	    Parsers.or(
+	        id,
+	        fi,
+	        id2,
+	        rext,
+	        sm,
+	        fromCoSpan,
+	        spanify,
+	        front,
+	        back,
+	        fromConstraints,
+	        queryExpRaw(),
+	        queryExpRawSimple(),
+	        var,
+	        deltaQueryEval,
+	        delta,
+	        deltaQueryCoEval,
+	        comp,
+	        chase,
+	        star,
+	        refl,
+	        fkeys,
+	        parens(query_ref));
 
     query_ref.set(ret);
   }
@@ -2360,10 +2394,10 @@ public class CombinatorParser implements ICqlParser {
             .map(
                 x -> new ColimSchExpRaw(x.a.b, x.a.d, Util.newIfNull(x.b.b), Util.newIfNull(x.b.c), x.b.d));
 
-    Parser<ColimSchExp> ret2 = ident.map(ColimSchExpVar::new),
-        ret3 =
-            Parsers.tuple(token("wrap"), colim_ref.lazy(), map_ref.lazy(), map_ref.lazy())
-                .map(x -> new ColimSchExpWrap(x.b, x.c, x.d));
+    Parser<ColimSchExp> ret2 = ident.map(ColimSchExpVar::new);
+	Parser<ColimSchExp> ret3 =
+	    Parsers.tuple(token("wrap"), colim_ref.lazy(), map_ref.lazy(), map_ref.lazy())
+	        .map(x -> new ColimSchExpWrap(x.b, x.c, x.d));
 
     Parser<ColimSchExp> simpl =
         Parsers.tuple(

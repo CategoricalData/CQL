@@ -54,18 +54,18 @@ public class Triple<S1, S2, S3> implements Comparable<Triple<S1, S2, S3>> {
     var x = (Comparable) first;
     var y = (Comparable) o.first;
     int c = x.compareTo(y);
-    if (c == 0) {
-      var a = (Comparable) second;
-      var b = (Comparable) o.second;
-      c = a.compareTo(b);
-      if (c == 0) {
+    if (c != 0) {
+		return c;
+	}
+	var a = (Comparable) second;
+	var b = (Comparable) o.second;
+	c = a.compareTo(b);
+	if (c == 0) {
         var i = (Comparable) third;
         var j = (Comparable) o.third;
         return i.compareTo(j);
       }
-      return c;
-    }
-    return c;
+	return c;
   }
 
   public static <K, A, B, C>

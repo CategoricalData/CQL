@@ -214,7 +214,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
       return s + "\n}";
     }
 
-    public final ApgInstExp src, dst;
+    public final ApgInstExp src;
+	public final ApgInstExp dst;
     public final Set<ApgTransExp> imports;
     public final Map<String, String> Es;
     public final Map<String, String> Ls;
@@ -481,7 +482,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpFst extends ApgTransExp {
-    public final ApgInstExp G1, G2;
+    public final ApgInstExp G1;
+	public final ApgInstExp G2;
 
     @Override
     public String toString() {
@@ -556,7 +558,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpSnd extends ApgTransExp {
-    public final ApgInstExp G1, G2;
+    public final ApgInstExp G1;
+	public final ApgInstExp G2;
 
     @Override
     public int hashCode() {
@@ -631,7 +634,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpPair extends ApgTransExp {
-    public final ApgTransExp h1, h2;
+    public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     @Override
     public int hashCode() {
@@ -706,7 +710,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpInl extends ApgTransExp {
-    public final ApgInstExp G1, G2;
+    public final ApgInstExp G1;
+	public final ApgInstExp G2;
 
     @Override
     public int hashCode() {
@@ -781,7 +786,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpInr extends ApgTransExp {
-    public final ApgInstExp G1, G2;
+    public final ApgInstExp G1;
+	public final ApgInstExp G2;
 
     public ApgTransExpInr(ApgInstExp g1, ApgInstExp g2) {
       G1 = g1;
@@ -856,7 +862,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpCase extends ApgTransExp {
-    public final ApgTransExp h1, h2;
+    public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     @Override
     public int hashCode() {
@@ -997,7 +1004,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpCompose extends ApgTransExp {
-    public final ApgTransExp h1, h2;
+    public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     @Override
     public String toString() {
@@ -1073,7 +1081,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpEqualize extends ApgTransExp {
-    public final ApgTransExp h1, h2;
+    public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     public ApgTransExpEqualize(ApgTransExp h1, ApgTransExp h2) {
       this.h1 = h1;
@@ -1151,7 +1160,9 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpEqualizeU extends ApgTransExp {
-    public final ApgTransExp h, h1, h2;
+    public final ApgTransExp h;
+	public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     public ApgTransExpEqualizeU(ApgTransExp h1, ApgTransExp h2, ApgTransExp h) {
       this.h = h;
@@ -1241,7 +1252,8 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpCoEqualize extends ApgTransExp {
-    public final ApgTransExp h1, h2;
+    public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     public ApgTransExpCoEqualize(ApgTransExp h1, ApgTransExp h2) {
       this.h1 = h1;
@@ -1319,7 +1331,9 @@ public abstract class ApgTransExp extends Exp<ApgTransform<Object, Object, Objec
   }
 
   public static final class ApgTransExpCoEqualizeU extends ApgTransExp {
-    public final ApgTransExp h, h1, h2;
+    public final ApgTransExp h;
+	public final ApgTransExp h1;
+	public final ApgTransExp h2;
 
     public ApgTransExpCoEqualizeU(ApgTransExp h1, ApgTransExp h2, ApgTransExp h) {
       this.h = h;

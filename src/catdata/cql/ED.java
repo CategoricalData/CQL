@@ -207,8 +207,8 @@ public class ED {
     validate(sch);
     LiteralInstance<
             String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
-        I = front(sch),
-        J = back(sch);
+        I = front(sch);
+	LiteralInstance<String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>> J = back(sch);
 
     return new LiteralTransform<>((x, t) -> Term.Gen(x), (x, t) -> Term.Sk(x), I, J, true);
   }
@@ -372,7 +372,8 @@ public class ED {
     return x;
   }
 
-  public static final String FRONT = ("front"), BACK = ("back");
+  public static final String FRONT = ("front");
+  public static final String BACK = ("back");
   public static final Fk UNIT = Fk.Fk(BACK, "unit");
 
   public final boolean isUnique;

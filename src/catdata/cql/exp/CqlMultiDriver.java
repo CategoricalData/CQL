@@ -291,18 +291,19 @@ public final class CqlMultiDriver implements Callable<Unit> {
     }
     barrier();
 
-    if (!exn.isEmpty()) {
-      for (var t : exn) {
+    if (exn.isEmpty()) {
+		return;
+	}
+	for (var t : exn) {
         if (!(t instanceof RuntimeInterruptedException)) {
           env.exn = t;
         }
       }
-      if (env.exn == null) {
+	if (env.exn == null) {
         env.exn = new RuntimeException("Anomaly: please report");
       }
       // when uncommented, partial results will not appear
       // throw env.exn;
-    }
   }
 
   private final Map<String, Boolean> changed = Collections.synchronizedMap(new THashMap<>());

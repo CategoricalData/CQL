@@ -49,7 +49,8 @@ public final class TransExpDiffReturn<Gen, Sk, X, Y> extends TransExp<X, Y, Gen,
     return true;
   }
 
-  public final InstExp<Gen, Sk, X, Y> I, J;
+  public final InstExp<Gen, Sk, X, Y> I;
+  public final InstExp<Gen, Sk, X, Y> J;
 
   @Override
   public Map<String, String> options() {

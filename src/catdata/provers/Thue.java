@@ -412,10 +412,7 @@ public class Thue<X> {
           delete(ret2, i, rule.first.size());
           add(ret2, i, rule.second.list);
           ConsList<X> ret = ConsList.new0(ret2, false);
-          if (!e.equals(ret)) {
-            return normal_form(ret);
-          }
-          return e;
+          return !e.equals(ret) ? normal_form(ret) : e;
         }
       }
       // t.nf_cache.put(e, e);

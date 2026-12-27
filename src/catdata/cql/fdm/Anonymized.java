@@ -19,8 +19,12 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   private final Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> I;
 
   int fresh = 0;
-  private final Map<String, String> iso_string_1 = Util.mk(), iso_string_2 = Util.mk();
-  private final Map<Integer, Integer> iso_int_1 = Util.mk(), iso_int_2 = Util.mk();
+  private final Map<String, String> iso_string_1 = Util.mk();
+
+  private final Map<String, String> iso_string_2 = Util.mk();
+  private final Map<Integer, Integer> iso_int_1 = Util.mk();
+
+  private final Map<Integer, Integer> iso_int_2 = Util.mk();
 
   private Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>.InnerAlgebra algebra;
 
@@ -156,11 +160,11 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       }
       return iso_int_1.get(obj);
     }
-    if (obj instanceof Optional) {
-      if (((Optional) obj).isEmpty()) return obj;
-      return Optional.of(iso1(((Optional) obj).get(), ty));
-    }
-    return obj;
+    if (!(obj instanceof Optional)) {
+		return obj;
+	}
+	if (((Optional) obj).isEmpty()) return obj;
+	return Optional.of(iso1(((Optional) obj).get(), ty));
   }
 
   private Object iso2(Object obj, Ty ty) {

@@ -114,16 +114,18 @@ class ShortestPath<N, E> {
 
   // relax edge e and update pq if changed
   private void relax(DirectedEdge<N, E> e) {
-    N v = e.from, w = e.to;
-    if (distTo.get(w) > distTo.get(v) + e.weight) {
-      distTo.put(w, distTo.get(v) + e.weight);
-      edgeTo.put(w, e);
-      if (pq.contains(w)) {
+    N v = e.from;
+	N w = e.to;
+    if (!(distTo.get(w) > distTo.get(v) + e.weight)) {
+		return;
+	}
+	distTo.put(w, distTo.get(v) + e.weight);
+	edgeTo.put(w, e);
+	if (pq.contains(w)) {
         pq.decreaseKey(w, distTo.get(w));
       } else {
         pq.insert(w, distTo.get(w));
       }
-    }
   }
 
   public double distTo(N v) {

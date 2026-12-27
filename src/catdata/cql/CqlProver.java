@@ -182,9 +182,10 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         && dpkb.supportsTrivialityCheck()) {
       List<Chc<Ty, En>> trivial = Util.list();
       try {
-        String x = (Util.uniqueName()), y = (Util.uniqueName());
-        KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> l = dpkb.kb.factory.KBVar(x),
-            r = dpkb.kb.factory.KBVar(y);
+        String x = (Util.uniqueName());
+		String y = (Util.uniqueName());
+        KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> l = dpkb.kb.factory.KBVar(x);
+		KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> r = dpkb.kb.factory.KBVar(y);
         for (var sort : dpkb.kb.inhabGen()) {
           Map<String, Chc<Ty, En>> m = Util.mk();
           m.put(x, sort);

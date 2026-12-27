@@ -113,7 +113,8 @@ public final class DAG<N> {
     }
   }
 
-  private final MultiMap<N, N> fOut, fIn;
+  private final MultiMap<N, N> fOut;
+  private final MultiMap<N, N> fIn;
 
   /**
    * Adds a directed edge from <code>origin to target. The vertices are not

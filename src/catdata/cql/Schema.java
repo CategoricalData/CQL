@@ -538,7 +538,8 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
             .filter(x -> !type(x.first, x.second).left)
             .map(
                 x -> {
-                  List<Fk> l = new LinkedList<>(), r = new LinkedList<>();
+                  List<Fk> l = new LinkedList<>();
+				  List<Fk> r = new LinkedList<>();
                   x.second.toFkList(l);
                   x.third.toFkList(r);
 
@@ -715,17 +716,11 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
   }
 
   public synchronized String truncate(Chc<Fk, Att> x, boolean b) {
-    if (!b) {
-      return x.toStringMash();
-    }
-    return convert(x);
+    return !b ? x.toStringMash() : convert(x);
   }
 
   public synchronized String truncate(En x, boolean b) {
-    if (!b) {
-      return x.toString();
-    }
-    return convert(x);
+    return !b ? x.toString() : convert(x);
   }
 
   static int constraint_static = 0;

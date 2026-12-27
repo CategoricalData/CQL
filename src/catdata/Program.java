@@ -181,7 +181,8 @@ public class Program<X> implements Prog {
 
   private Location conv(int i) {
     int c = 1;
-    int line = 1, col = 1;
+    int line = 1;
+	int col = 1;
     while (c++ <= i) {
       if (text.charAt(c) == '\n') {
         ++line;

@@ -34,7 +34,9 @@ import java.util.stream.Collectors;
 public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Semantics {
 
 	public static class Agg<Ty, En1, Sym, Fk1, Att1> {
-		public final Term<Ty, En1, Sym, Fk1, Att1, String, String> zero, op;
+		public final Term<Ty, En1, Sym, Fk1, Att1, String, String> zero;
+
+		public final Term<Ty, En1, Sym, Fk1, Att1, String, String> op;
 
 		public final Pair<String, String> ctx;
 
@@ -404,8 +406,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				var eqs = (new ArrayList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>(
 						b.ens.get(en).second.size()));
 				for (var eq : b.ens.get(en).second) {
-					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replace(third, Term.Gen(v)),
-							r = eq.rhs.replace(third, Term.Gen(v));
+					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replace(third, Term.Gen(v));
+					Term<Ty, En1, Sym, Fk1, Att1, String, String> r = eq.rhs.replace(third, Term.Gen(v));
 					if (!l.equals(r)) {
 						eqs.add(new Eq<>(null, l, r));
 					}
@@ -483,8 +485,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				var eqs = (new LinkedList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>());
 				for (var eq : b.ens.get(en).second) {
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replaceHead(Head.GenHead(v),
-							(Collections.emptyList()), term.convert()),
-							r = eq.rhs.replaceHead(Head.GenHead(v), (Collections.emptyList()), term.convert());
+							(Collections.emptyList()), term.convert());
+					Term<Ty, En1, Sym, Fk1, Att1, String, String> r = eq.rhs.replaceHead(Head.GenHead(v), (Collections.emptyList()), term.convert());
 					l = l.replaceHead(Head.SkHead(v), (Collections.emptyList()), term.convert());
 					r = r.replaceHead(Head.SkHead(v), (Collections.emptyList()), term.convert());
 

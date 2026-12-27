@@ -77,12 +77,13 @@ public class ThueSlow<Y, Z> {
   // ///////////////////////////////////////////////////////////////////////////////////////////
 
   private static <X> void orient(Pair<List<X>, List<X>> rule) {
-    if (rule.second.size() > rule.first.size()) {
-      var old_first = rule.first;
-      var old_second = rule.second;
-      rule.setFirst(old_second);
-      rule.setSecond(old_first);
-    }
+    if (rule.second.size() <= rule.first.size()) {
+		return;
+	}
+	var old_first = rule.first;
+	var old_second = rule.second;
+	rule.setFirst(old_second);
+	rule.setSecond(old_first);
   }
 
   private static <X> void orient(List<Pair<List<X>, List<X>>> t) {

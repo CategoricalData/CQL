@@ -72,7 +72,9 @@ public class TransExpFrozen
   }
 
   public final QueryExp Q;
-  public final String src, dst, var;
+  public final String src;
+  public final String dst;
+  public final String var;
   public final RawTerm term;
 
   @Override

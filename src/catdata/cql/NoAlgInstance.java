@@ -54,11 +54,11 @@ public class NoAlgInstance
 
   @Override
   public synchronized DP<String, String, Sym, Fk, Att, String, String> dp() {
-    if (dp == null) {
-      dp = CqlProver.createInstance(options, col, schema);
-      return dp;
-    }
-    return dp;
+    if (dp != null) {
+		return dp;
+	}
+	dp = CqlProver.createInstance(options, col, schema);
+	return dp;
   }
 
   @Override

@@ -8,7 +8,8 @@ import java.util.Map;
 
 public class Eq<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
-  public final Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs, rhs;
+  public final Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs;
+  public final Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs;
   public final Map<String, Chc<Ty, En>> ctx;
   private int code;
 

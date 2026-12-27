@@ -103,8 +103,6 @@ public final class MapExpId extends MapExp {
   @Override
   public void mapSubExps(Consumer<Exp<?>> f) {
     sch.map(f);
-    if (sch2.isPresent()) {
-      sch2.get().map(f);
-    }
+    sch2.ifPresent(value -> value.map(f));
   }
 }

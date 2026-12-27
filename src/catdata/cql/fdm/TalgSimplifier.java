@@ -26,7 +26,10 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   class Step {
     @SuppressWarnings("hiding")
-    public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> in, out;
+    public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> in;
+
+	@SuppressWarnings("hiding")
+	public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> out;
 
     @SuppressWarnings("hiding")
     // public final Map<Head<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X,
@@ -76,8 +79,8 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
                     Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>>
                 x,
             Set<String> errs) {
-      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> l = simpl(x.first),
-          r = simpl(x.second);
+      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> l = simpl(x.first);
+	  Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r = simpl(x.second);
 
       if (l.equals(r)) {
         return Optional.empty();
@@ -130,13 +133,12 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         return false;
       }
       var r = simpl(eq.second);
-      if (r.sk() != null && out.sks.containsKey(r.sk()) && !l.contains(Head.SkHead(r.sk()))) {
-        out.sks.remove(r.sk());
-        compose(r.sk(), l);
-        return true;
-      }
-
-      return false; // !l.equals(eq.lhs) || !r.equals(eq.rhs);
+      if (!(r.sk() != null && out.sks.containsKey(r.sk()) && !l.contains(Head.SkHead(r.sk())))) {
+		return false; // !l.equals(eq.lhs) || !r.equals(eq.rhs);
+	}
+	  out.sks.remove(r.sk());
+	  compose(r.sk(), l);
+	  return true;
     }
 
     @SuppressWarnings("unchecked")

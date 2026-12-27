@@ -71,12 +71,10 @@ public class ToJdbcPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends P
     List<String> missing = new LinkedList<>();
     for (var e :
         I.algebra().sqlColumnTypes(dialect, len).entrySet()) {
-      if (e.getValue().isPresent()) {
-        ret.put(e.getKey(), e.getValue().get());
-      } else {
+      e.getValue().ifPresentOrElse(value -> ret.put(e.getKey(), value), () -> {
         var t = I.schema().atts.get(e.getKey());
         missing.add(e.getKey() + " : " + t.first + " -> " + t.second);
-      }
+      });
     }
     if (!missing.isEmpty()) {
       throw new RuntimeException(
