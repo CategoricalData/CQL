@@ -104,7 +104,7 @@ public class QueryExpSpanify extends QueryExp {
               Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", ("Dom"))));
       eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen(("c"))), Term.Obj(en, ("Dom"))));
       LinkedHashMap<String, Chc<String, String>> xxx =
-          new LinkedHashMap<String, Chc<String, String>>();
+          new LinkedHashMap<>();
       xxx.put("c", Chc.inLeft(("R")));
       ens.put(en, new Triple<>(xxx, eqs, ops));
       atts.put(Att.Att(en, "subject"), Chc.inLeft(Term.Att(subatt, Term.Gen(("c")))));
@@ -182,9 +182,9 @@ public class QueryExpSpanify extends QueryExp {
     }
 
     Schema<String, String, Sym, Fk, Att> dst =
-        new Schema<String, String, Sym, Fk, Att>(src.typeSide, col, ops);
+        new Schema<>(src.typeSide, col, ops);
 
-    return new Query<String, String, Sym, Fk, Att, String, Fk, Att>(
+    return new Query<>(
        ens, atts, fks, fks2, src, dst, ops);
   }
 

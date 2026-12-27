@@ -164,7 +164,7 @@ public class QueryExpReformulate extends QueryExp {
       }
     }
 
-    return new Frozen<String, String, Sym, Fk, Att>(
+    return new Frozen<>(
         gens, eqs, i.schema, i.options, order);
   }
 

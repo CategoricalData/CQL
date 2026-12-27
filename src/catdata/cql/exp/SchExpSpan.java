@@ -186,7 +186,7 @@ public class SchExpSpan extends SchExp {
       fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
     }
 
-    return new Schema<String, String, Sym, Fk, Att>(src.typeSide, col, ops);
+    return new Schema<>(src.typeSide, col, ops);
   }
 
   @Override

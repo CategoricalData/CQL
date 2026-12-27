@@ -156,7 +156,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     var sch2 = new Schema<String, String, Sym, Fk, Att>(xx, sch, op);
 
     ImportAlgebra<String, String, Sym, Fk, Att, String, String> alg =
-        new ImportAlgebra<String, String, Sym, Fk, Att, String, String>(
+        new ImportAlgebra<>(
             sch2,
             en -> data.get(en).keySet(),
             tys0,
@@ -168,7 +168,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
             Collections.emptySet());
 
     SaturatedInstance<String, String, Sym, Fk, Att, String, String, String, String> x =
-        new SaturatedInstance<String, String, Sym, Fk, Att, String, String, String, String>(
+        new SaturatedInstance<>(
             alg,
             alg,
             (Boolean) op.getOrDefault(CqlOption.require_consistency),

@@ -33,7 +33,7 @@ class RefTest {
     r.set(new Ref<>("v"));
     assertEquals("v", r.x);
     var s = new Ref<String>();
-    s.set(new Ref<String>());
+    s.set(new Ref<>());
     assertFalse(s.isSet());
     assertThrows(RuntimeException.class, () -> s.set((Ref<String>) null));
   }

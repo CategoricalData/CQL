@@ -1359,7 +1359,7 @@ public class ColimitSchema<N> implements Semantics {
       ensX.add(n);
     }
     ColimitSchema<N> other =
-        new ColimitSchema<N>(
+        new ColimitSchema<>(
             nodes.keySet(),
             ty,
             this.nodes,
@@ -1431,7 +1431,7 @@ public class ColimitSchema<N> implements Semantics {
     }
 
     ColimitSchema<N> otherZ =
-        new ColimitSchema<N>(
+        new ColimitSchema<>(
             nodes.keySet(), ty, this.nodes, ensX, eqsX, Collections.emptySet(), options);
 
     fromPsuedo = new Mapping<>(ens0, atts0, fks0, schemaStr, otherZ.schemaStr, true);

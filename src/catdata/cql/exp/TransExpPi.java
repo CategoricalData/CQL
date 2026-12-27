@@ -122,23 +122,7 @@ public final class TransExpPi<Gen1, Sk1, GEn, Sk2, X1, Y1, X2, Y2>
     }
     InstExpPi<Gen1, Sk1, X1, Y1> a = new InstExpPi<>(F, x.first, options1);
     InstExpPi<GEn, Sk2, X2, Y2> b = new InstExpPi<>(F, x.second, options2);
-    return new Pair<
-        InstExp<
-            Row<
-                String,
-                Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
-                Chc<String, String>>,
-            Y1,
-            Row<
-                String,
-                Chc<X1, Term<String, String, Sym, Fk, Att, Gen1, Sk1>>,
-                Chc<String, String>>,
-            Y1>,
-        InstExp<
-            Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
-            Y2,
-            Row<String, Chc<X2, Term<String, String, Sym, Fk, Att, GEn, Sk2>>, Chc<String, String>>,
-            Y2>>(a, b);
+    return new Pair<>(a, b);
   }
 
   @Override

@@ -78,7 +78,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     }
     int i = 0;
     StringBuffer sb2 = new StringBuffer();
-    Set<String> sb3 = new HashSet<String>();
+    Set<String> sb3 = new HashSet<>();
 
     Function<Att2, En2> fk1 = (k) -> dst.atts.get(k).first;
     Function<Fk2, En2> fk2 = (k) -> dst.fks.get(k).first;

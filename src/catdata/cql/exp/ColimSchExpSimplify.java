@@ -129,7 +129,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       if (x.size() < 2) {
         continue;
       }
-      UnionFind<Fk> uf = new UnionFind<Fk>(x.size(), x);
+      UnionFind<Fk> uf = new UnionFind<>(x.size(), x);
       Term<String, String, Sym, Fk, Att, Void, Void> v = Term.Var("v");
       Map<String, Chc<String, String>> ctx = Collections.singletonMap("v", Chc.inRight(en));
       for (var fk1 : x) {
@@ -163,7 +163,7 @@ public final class ColimSchExpSimplify extends ColimSchExp implements Raw {
       if (x.size() < 2) {
         continue;
       }
-      UnionFind<Att> uf = new UnionFind<Att>(x.size(), x);
+      UnionFind<Att> uf = new UnionFind<>(x.size(), x);
       Term<String, String, Sym, Fk, Att, Void, Void> v = Term.Var("v");
       Map<String, Chc<String, String>> ctx = Collections.singletonMap("v", Chc.inRight(en));
       for (var fk1 : x) {

@@ -278,7 +278,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     }
 
     TAlg<Ty, Sym, Pair<X, Att>> theTalg =
-        new TAlg<Ty, Sym, Pair<X, Att>>(Instance.imapToMapNoScan(sks()), eqs);
+        new TAlg<>(Instance.imapToMapNoScan(sks()), eqs);
 
     return new Algebra<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>>() {
 

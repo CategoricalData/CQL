@@ -60,7 +60,7 @@ public final class SchExpDiff extends SchExp {
     for (Fk fk : t.fks.keySet()) {
       fks.remove(fk);
     }
-    return new Schema<String, String, Sym, Fk, Att>(
+    return new Schema<>(
         s.typeSide, ens, atts, fks, Collections.emptySet(), s.dp, true);
   }
 

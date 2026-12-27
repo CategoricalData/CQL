@@ -33,7 +33,7 @@ public class QueryExpFromInst extends QueryExp {
   @Override
   public Pair<SchExp, SchExp> type(CqlTyping G) {
     var x = I.type(G);
-    return new Pair<SchExp, SchExp>(x, new SchExpUnit(x.type(G)));
+    return new Pair<>(x, new SchExpUnit(x.type(G)));
   }
 
   @Override
@@ -96,7 +96,7 @@ public class QueryExpFromInst extends QueryExp {
     m.put("", new Triple<>(gens, eqs, ops));
 
     Query<Ty, En1, Sym, Fk1, Att1, String, Fk2, Att2> ret =
-        new Query<Ty, En1, Sym, Fk1, Att1, String, Fk2, Att2>(
+        new Query<>(
             m,
             Collections.emptyMap(),
             Collections.emptyMap(),

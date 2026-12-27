@@ -112,7 +112,7 @@ public abstract class Warehouse<N, T> {
   /////////////////////////////////////////////////////////////////////////////////
 
   protected final Links<N, T> links =
-      new Links<N, T>(new HashMap<>(), new HashMap<>(), new HashMap<>());
+      new Links<>(new HashMap<>(), new HashMap<>(), new HashMap<>());
 
   public void addLinks(Links<N, T> newLinks) {
     links.add(newLinks);

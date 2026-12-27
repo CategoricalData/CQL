@@ -297,7 +297,7 @@ public final class Schema<Ty, En, Sym, Fk, Att> implements Semantics {
     }
     int i = 0;
     StringBuffer sb2 = new StringBuffer();
-    Set<String> sb3 = new HashSet<String>();
+    Set<String> sb3 = new HashSet<>();
 
     Function<Att, En> fk1 = (k) -> atts.get(k).first;
     Function<Fk, En> fk2 = (k) -> fks.get(k).first;

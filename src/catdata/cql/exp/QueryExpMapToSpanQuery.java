@@ -95,7 +95,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
 
       List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
       LinkedHashMap<String, Chc<String, String>> xxx =
-          new LinkedHashMap<String, Chc<String, String>>();
+          new LinkedHashMap<>();
       xxx.put("c", Chc.inLeft(relMap.ens.get(en)));
       ens.put(en, new Triple<>(xxx, eqs, ops));
       atts.put(
@@ -223,7 +223,7 @@ public class QueryExpMapToSpanQuery extends QueryExp {
       atts.put(Att.Att(enX, "object"), Chc.inLeft(Term.Att(att2, Term.Gen(("rt")))));
     }
 
-    return new Query<String, String, Sym, Fk, Att, String, Fk, Att>(
+    return new Query<>(
         ens, atts, fks, fks2, dst, src, ops);
   }
 

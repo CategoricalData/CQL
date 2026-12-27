@@ -697,7 +697,7 @@ public abstract class Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> implements S
 
     gens().entrySet((g, e) -> m1.put(g, new Pair<>(i.i++, e)));
     sks().entrySet((g, e) -> m2.put(g, new Pair<>(i.i++, e)));
-    unf = new LinkedHashMap<String, Chc<En, Ty>>();
+    unf = new LinkedHashMap<>();
     for (var x : m1.entrySet()) {
       unf.put("v" + x.getValue().first, Chc.inLeft(x.getValue().second));
     }

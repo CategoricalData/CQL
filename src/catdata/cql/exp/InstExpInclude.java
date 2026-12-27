@@ -176,7 +176,7 @@ public final class InstExpInclude<Gen, Sk, X, Y> extends InstExp<Gen, Sk, X, Y> 
         it = new LinkedList<>();
     i.eqs((x, y) -> it.add(new Pair<>(x, y)));
 
-    return new LiteralInstance<String, String, Sym, Fk, Att, Gen, Sk, X, Y>(
+    return new LiteralInstance<>(
         s,
         Instance.imapToMapNoScan(i.gens()),
         Instance.imapToMapNoScan(i.sks()),

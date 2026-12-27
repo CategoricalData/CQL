@@ -33,7 +33,7 @@ public class SqlTypeSide2<Ty> {
       throw new RuntimeException("Cannot nullify java typesides");
     }
     System.out.println(tys(parent));
-    return new TypeSide<Ty, Sym>(
+    return new TypeSide<>(
         tys(parent),
         syms(parent),
         eqs(parent),

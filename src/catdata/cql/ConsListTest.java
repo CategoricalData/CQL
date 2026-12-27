@@ -81,7 +81,7 @@ class ConsListTest {
     ConsList<String> c = ConsList.new0(l, true);
     assertEquals(4, c.size());
     assertFalse(c.isEmpty());
-    assertTrue(ConsList.new0(new ArrayList<String>(), true).isEmpty());
+    assertTrue(ConsList.new0(new ArrayList<>(), true).isEmpty());
     assertEquals(l.get(1), c.get(1));
     assertEquals(0, c.indexOf(l.get(0)));
     assertEquals(3, c.lastIndexOf(l.get(0)));

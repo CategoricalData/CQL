@@ -114,7 +114,7 @@ public class SchExpFront extends SchExp {
             return lhs.equals(rhs);
           }
         };
-    return new Schema<String, String, Sym, Fk, Att>(
+    return new Schema<>(
         eds0.schema.typeSide,
         ens,
         atts,

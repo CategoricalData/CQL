@@ -148,7 +148,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
 
         Iterable<X> xs = I.algebra().en(en);
         if (!order.trim().isBlank()) {
-          List<X> vs0 = new LinkedList<X>();
+          List<X> vs0 = new LinkedList<>();
           for (var x : xs) {
             vs0.add(x);
           }
