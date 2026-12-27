@@ -1015,7 +1015,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 			for (String v : gens.keySet()) {
 				temp.add(tick + src.truncate(gens.get(v), truncate) + tick + " as " + v);
-				tempL.add(v.toString() + "." + tick + idCol + tick + " as " + v);
+				tempL.add(v + "." + tick + idCol + tick + " as " + v);
 			}
 
 			toString2 += Util.sep(temp, ", ");

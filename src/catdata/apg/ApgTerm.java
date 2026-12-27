@@ -274,7 +274,7 @@ public class ApgTerm<L, E> {
           + Util.sep(cases, " -> ", " \n ", x -> "lambda " + x.first + ". " + x.second);
     }
     if (var != null) {
-      return var.toString();
+      return var;
     }
     if (deref != null) {
       return "!" + deref + "(" + a + ")";

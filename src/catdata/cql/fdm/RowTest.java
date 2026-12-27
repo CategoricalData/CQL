@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import java.util.Collections;
 
 class RowTest {
 
@@ -153,7 +154,7 @@ class RowTest {
 
     @Test
     void mkRowFallsBackToCtx3ForType() {
-      List<String> order = Arrays.asList("a");
+      List<String> order = Collections.singletonList("a");
       Map<String, Integer> values = new HashMap<>();
       values.put("a", 5);
       Map<String, String> types1 = new HashMap<>();

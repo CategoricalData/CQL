@@ -55,7 +55,7 @@ public final class TyExpSql extends TyExp {
 
   @Override
   public boolean equals(Object o) {
-    return (o != null && o instanceof TyExpSql);
+    return (o instanceof TyExpSql);
   }
 
   @Override

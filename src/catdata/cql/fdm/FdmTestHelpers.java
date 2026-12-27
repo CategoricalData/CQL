@@ -55,7 +55,7 @@ class FdmTestHelpers {
   }
 
   static TypeSide<String, String> simpleTypeSide() {
-    Set<String> tys = new HashSet<>(Arrays.asList("String"));
+    Set<String> tys = new HashSet<>(Collections.singletonList("String"));
     Map<String, String> javaTys = new HashMap<>();
     javaTys.put("String", "java.lang.String");
     Map<String, String> javaParsers = new HashMap<>();

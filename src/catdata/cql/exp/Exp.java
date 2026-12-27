@@ -83,7 +83,7 @@ public abstract class Exp<X> {
     } else if (t.startsWith("<")) {
       return kind() + "_coproduct";
     } else if (t.contains(" ")) {
-      return t.toString().substring(0, t.indexOf(" "));
+      return t.substring(0, t.indexOf(" "));
     }
 
     String z = x.toString().substring(x.toString().indexOf("Exp") + 3, x.toString().length());

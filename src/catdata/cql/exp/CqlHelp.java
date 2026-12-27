@@ -549,7 +549,7 @@ public class CqlHelp {
         isFirstK = false;
         syntax.append("<h3>" + k + "</h3>");
         List<Pair<CqlTyping, Exp<?>>> ee = new ArrayList<>(z.get(k));
-        Collections.sort(ee, (x, y) -> x.second.getKeyword().compareTo(y.second.getKeyword()));
+        ee.sort((x, y) -> x.second.getKeyword().compareTo(y.second.getKeyword()));
 
         //URL l = ClassLoader.getSystemResource("docs");
 

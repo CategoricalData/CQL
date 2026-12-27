@@ -80,7 +80,7 @@ public class CqlInACan {
           "<table id=\"table"
               + i
               + "\" style=\"float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px\" border=\"1\"  cellpadding=\"3\">";
-      ret += "<caption><b>" + t.toString() + "</b></caption>";
+      ret += "<caption><b>" + t + "</b></caption>";
       List<String> cols = tables.get(t).first;
       cols.remove(0);
       cols.add(0, "ID");

@@ -118,7 +118,7 @@ public class ApgTy<L> {
     if (l != null) {
       return l.toString();
     } else if (b != null) {
-      return b.toString();
+      return b;
     }
     if (all) {
       return "(" + Util.sep(m, ":", " * ") + ")";

@@ -558,7 +558,7 @@ public class Util {
 
   public static String maybeQuote(String s) {
     for (int i = 0; i <= 9; i++)
-      if (s.startsWith("" + i)) {
+      if (s.startsWith(Integer.toString(i))) {
         String z = StringEscapeUtils.escapeJson(s);
         return "\"" + z + "\"";
       }
@@ -1554,7 +1554,7 @@ public class Util {
     if (pre.isEmpty() || s.isEmpty()) {
       return Optional.empty();
     }
-    boolean b = pre.get().indexOf(s.get()) != -1 || s.get().indexOf(pre.get()) != -1;
+    boolean b = pre.get().contains(s.get()) || s.get().contains(pre.get());
     // System.out.println("On " + pre + " and " + s + " is " + b);
     return Optional.of(b);
   }

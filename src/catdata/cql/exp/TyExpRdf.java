@@ -70,7 +70,7 @@ public final class TyExpRdf extends TyExp {
 
   @Override
   public boolean equals(Object o) {
-    return (o != null && o instanceof TyExpRdf);
+    return (o instanceof TyExpRdf);
   }
 
   @Override

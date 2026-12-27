@@ -275,7 +275,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
 
   @Override
   public synchronized boolean hasFreeTypeAlgebra() {
-    if (col.eqs().size() == 0) {
+    if (col.eqs().isEmpty()) {
       return true;
     }
     if (b != null) {
@@ -301,7 +301,7 @@ public class SlowInitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk, X>
   }
 
   public boolean hasFreeTypeAlgebraOnJava() {
-    if (col.eqs().size() == 0) {
+    if (col.eqs().isEmpty()) {
       return true;
     }
     return talg().eqsNoDefns().stream()

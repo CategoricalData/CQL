@@ -157,7 +157,7 @@ public class ToCsvPragmaInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> extends Pr
           for (String x : xx) {
             String[] yy = x.split("\\.");
             if (yy[0].trim().equals(en.toString())) {
-              xxx.add(catdata.cql.exp.Att.Att(en.toString(), yy[1].toString()));
+              xxx.add(catdata.cql.exp.Att.Att(en.toString(), yy[1]));
             }
           }
 

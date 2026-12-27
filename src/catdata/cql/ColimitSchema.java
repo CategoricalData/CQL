@@ -733,8 +733,7 @@ public class ColimitSchema<N> implements Semantics {
     private void doFksAndAtts(N s1, N s2) {
       // System.out.println(s1 + " and " + s2);
       List<Pair<N, Fk>> x = new ArrayList<>(col.fks().keySet());
-      Collections.sort(
-          x,
+      x.sort(
           (l, r) -> {
             if (l.first.equals(s1) && l.first.equals(s1)) {
               return Util.ToStringComparator.compare(l, r);
@@ -763,8 +762,7 @@ public class ColimitSchema<N> implements Semantics {
       }
 
       List<Pair<N, Att>> y = new ArrayList<>(col.atts().keySet());
-      Collections.sort(
-          x,
+      x.sort(
           (l, r) -> {
             if (l.first.equals(s1) && l.first.equals(s1)) {
               return Util.ToStringComparator.compare(l, r);
@@ -1050,7 +1048,7 @@ public class ColimitSchema<N> implements Semantics {
         }
         List<String> l = new ArrayList<>(eqc.size());
         for (Pair<N, String> x : eqc) {
-          l.add(x.second.toString());
+          l.add(x.second);
         }
         //				String s = Util.longestCommonPrefix(l);
         // if (s.length() < 1 || m2.containsKey(s) || !shorten) {

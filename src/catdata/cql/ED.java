@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public class ED {
 
   private static String conv(Schema<String, String, Sym, Fk, Att> sch, Chc<String, String> x) {
-    return x.left ? x.l.toString() : Schema.conv(x.r);
+    return x.left ? x.l : Schema.conv(x.r);
   }
 
   public synchronized <X, Y> String tptp(
@@ -60,7 +60,7 @@ public class ED {
               As,
               ":",
               ", ",
-              x -> x.left ? x.l.toString() : Schema.conv(x.r),
+              x -> x.left ? x.l : Schema.conv(x.r),
               x -> Term.sqlVar((String) x)));
       sb.append("] : ");
       for (String v : As.keySet()) {
@@ -94,7 +94,7 @@ public class ED {
               Es,
               ":",
               ", ",
-              x -> x.left ? x.l.toString() : Schema.conv(x.r),
+              x -> x.left ? x.l : Schema.conv(x.r),
               x -> Term.sqlVar((String) x)));
       sb.append("] : ");
       for (String v : Es.keySet()) {

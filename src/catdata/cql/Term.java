@@ -611,7 +611,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   public String toStringSql(Schema sch, String tick, boolean convert) {
     if (var != null) {
-      return var.toString();
+      return var;
     } else if (sym() != null) {
       if (args.isEmpty()) {
         var ret = sym().toString();
@@ -708,7 +708,7 @@ public final class Term<Ty, En, Sym, Fk, Att, Gen, Sk>
   public String toString(
       Function<Sk, String> sk_printer, Function<Gen, String> gen_printer, boolean quote) {
     if (var != null) {
-      return var.toString();
+      return var;
     } else if (sym() != null) {
       if (args == null || args.isEmpty()) {
         return sym().toString();

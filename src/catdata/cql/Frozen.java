@@ -139,8 +139,8 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
             sks,
             eqs,
             new It(),
-            x -> x.toString(),
-            x -> x.toString(),
+            x -> x,
+            x -> x,
             options);
     return hidden;
   }

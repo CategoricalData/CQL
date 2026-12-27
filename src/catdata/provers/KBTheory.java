@@ -101,7 +101,6 @@ public class KBTheory<T, C, V> {
       Collection<T> tys,
       Map<C, Pair<List<T>, T>> syms,
       Iterable<Triple<Map<V, T>, KBExp<C, V>, KBExp<C, V>>> eqs) {
-    super();
     this.factory = factory;
     this.tys = tys;
     this.syms = syms;

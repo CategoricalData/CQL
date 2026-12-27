@@ -97,7 +97,7 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     String content = topArea.getText();
     int caretPosition = topArea.getCaretPosition();
     try {
-      if (content.length() == 0) {
+      if (content.isEmpty()) {
         return "";
       }
       // replace non breaking character with space
@@ -1291,7 +1291,6 @@ public abstract class CodeEditor<Progg extends Prog, Env, DDisp extends Disp> ex
     public final String name;
 
     public TreeLabel(String s, String name) {
-      super();
       Util.assertNotNull(s);
       this.s = s;
       this.name = name;
