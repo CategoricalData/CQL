@@ -4,7 +4,7 @@
 
 This inventory lists every binary jar in `lib/`. The second column copies license attributes from each jar's manifest. `Not declared in manifest` means that no license attribute was found there; it does not mean the library has no license. Consult each project's license files and published metadata for a complete redistribution review.
 
-Generated from 88 jar files. Regenerate with:
+Generated from 89 jar files. Regenerate with:
 
 ```bash
 python3 tools/generate_third_party.py
@@ -32,6 +32,7 @@ python3 tools/generate_third_party.py
 | `commons-text-1.13.0.jar` | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | `core-3.1.0.jar` | http://www.gnu.org/licenses/lgpl-2.1.html |
 | `curvesapi-1.08.jar` | Not declared in manifest |
+| `EASIK.jar` | Not declared in manifest |
 | `failureaccess-1.0.3.jar` | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | `flatlaf-3.6-no-natives.jar` | Not declared in manifest |
 | `graal-sdk-24.2.0.jar` | Not declared in manifest |
@@ -50,6 +51,7 @@ python3 tools/generate_third_party.py
 | `jackson-databind-2.18.3.jar` | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | `jakarta.json-2.0.1.jar` | https://projects.eclipse.org/license/epl-2.0, https://projects.eclipse.org/license/secondary-gpl-2.0-cp |
 | `javatuples-1.2.jar` | Not declared in manifest |
+| `javax.json-api-1.1.4.jar` | https://oss.oracle.com/licenses/CDDL+GPL-1.1 |
 | `jena-arq-5.3.0.jar` | Not declared in manifest |
 | `jena-base-5.3.0.jar` | Not declared in manifest |
 | `jena-core-5.3.0.jar` | Not declared in manifest |
@@ -59,6 +61,7 @@ python3 tools/generate_third_party.py
 | `js-language-24.2.0.jar` | Not declared in manifest |
 | `js-scriptengine-24.2.0.jar` | Not declared in manifest |
 | `json-20250107.jar` | https://github.com/stleary/JSON-java/blob/master/LICENSE |
+| `json2rdf-1.0.9.jar` | Not declared in manifest |
 | `jung-algorithms-2.1.1.jar` | Not declared in manifest |
 | `jung-api-2.1.1.jar` | Not declared in manifest |
 | `jung-graph-impl-2.1.1.jar` | Not declared in manifest |
@@ -76,9 +79,7 @@ python3 tools/generate_third_party.py
 | `opencsv-5.10.jar` | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | `opentest4j-1.3.0.jar` | The Apache License, Version 2.0 |
 | `picocli-4.7.6.jar` | Not declared in manifest |
-| `poi-5.4.0.jar` | Not declared in manifest |
 | `poi-5.4.1.jar` | Not declared in manifest |
-| `poi-ooxml-5.4.0.jar` | Not declared in manifest |
 | `poi-ooxml-5.4.1.jar` | Not declared in manifest |
 | `poi-ooxml-lite-5.4.1.jar` | Not declared in manifest |
 | `polyglot-24.2.0.jar` | Not declared in manifest |
