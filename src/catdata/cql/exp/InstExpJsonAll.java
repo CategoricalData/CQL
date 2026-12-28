@@ -7,10 +7,16 @@ import catdata.Util;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
-import com.atomgraph.etl.json.JSON2RDF;
+import com.atomgraph.etl.json.JsonStreamRDFWriter;
+import jakarta.json.Json;
+import java.io.BufferedReader;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -20,7 +26,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
-import picocli.CommandLine;
+import javax.json.stream.JsonLocation;
+import javax.json.stream.JsonParser;
+import org.apache.jena.riot.system.StreamRDFLib;
 
 public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
 
@@ -71,13 +79,7 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
     try (var inputStream = new FileInputStream(jdbcString)) {
       out = TemporaryFiles.file("jsonload", ".ttl");
       try (var outs = Files.newOutputStream(out)) {
-        var json2rdf = new JSON2RDF(inputStream, outs);
-
-        var parseResult =
-            new CommandLine(json2rdf).parseArgs("cql://json");
-        if (!CommandLine.printHelpIfRequested(parseResult)) {
-          json2rdf.convert();
-        }
+        writeTurtle(inputStream, outs);
       }
       return new InstExpRdfAll(out.toString(), Collections.emptyList(), ty).eval(env, isC);
     } catch (Exception e) {
@@ -85,6 +87,71 @@ public class InstExpJsonAll extends InstExp<String, Null<?>, String, Null<?>> {
       throw new RuntimeException(e.getMessage());
     } finally {
       TemporaryFiles.delete(out);
+    }
+  }
+
+  private static void writeTurtle(InputStream in, OutputStream out) throws IOException {
+    if (in.available() == 0) {
+      throw new IllegalStateException("JSON input not provided");
+    }
+    var reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+    try (var parser = new JakartaParser(Json.createParser(reader))) {
+      // json2rdf percent-encodes keys, but CQL programs name predicates by the key as written
+      new JsonStreamRDFWriter(parser, StreamRDFLib.writer(out), "cql://json") {
+        @Override
+        protected String encodeUriComponent(String key) {
+          return key;
+        }
+      }.convert();
+    }
+  }
+
+  /** Lets json2rdf, which takes a {@code javax.json} parser, read with CQL's jakarta.json one. */
+  private record JakartaParser(jakarta.json.stream.JsonParser parser) implements JsonParser {
+
+    @Override
+    public boolean hasNext() {
+      return parser.hasNext();
+    }
+
+    @Override
+    public Event next() {
+      return Event.valueOf(parser.next().name());
+    }
+
+    @Override
+    public String getString() {
+      return parser.getString();
+    }
+
+    @Override
+    public boolean isIntegralNumber() {
+      return parser.isIntegralNumber();
+    }
+
+    @Override
+    public int getInt() {
+      return parser.getInt();
+    }
+
+    @Override
+    public long getLong() {
+      return parser.getLong();
+    }
+
+    @Override
+    public BigDecimal getBigDecimal() {
+      return parser.getBigDecimal();
+    }
+
+    @Override
+    public JsonLocation getLocation() {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void close() {
+      parser.close();
     }
   }
 
