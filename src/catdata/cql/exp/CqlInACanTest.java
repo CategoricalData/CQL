@@ -33,6 +33,26 @@ class CqlInACanTest {
     assertTrue(html.contains("<table"), html);
   }
 
+  /** A row has a number, a foreign key shows the number of its row, and nulls are ?0, ?1, ... */
+  @Test
+  void numbersRowsAndLabelledNullsInOrder() {
+    var html =
+        CqlInACan.openCan(
+            """
+            typeside Ty = literal { types String }
+            schema S = literal : Ty {
+              entities A foreign_keys f : A -> A attributes n : A -> String
+            }
+            instance I = literal : S { generators a b c : A equations a.f = b b.f = c c.f = c }
+            """);
+    assertTrue(
+        html.contains(
+            "<tr><td>0</td><td>?0</td><td>1</td></tr>"
+                + "<tr><td>1</td><td>?1</td><td>2</td></tr>"
+                + "<tr><td>2</td><td>?2</td><td>2</td></tr>"),
+        html);
+  }
+
   @Test
   void refusesToRunACommand() {
     var html = CqlInACan.openCan(PROGRAM + "command c = exec_js { \"1\" }\n");

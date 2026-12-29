@@ -1031,8 +1031,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
               var t = alg.att(att0, x);
               for (var y : t.sks()) {
                 // X z = alg.gen(g);
-                referredTo2.putIfAbsent(y, fresh);
-                fresh++;
+                if (!referredTo2.containsKey(y)) {
+                  referredTo2.put(y, fresh++);
+                }
                 var v = nulls.get(en);
                 if (v == null) {
                   v = new THashSet<>();
@@ -1055,8 +1056,9 @@ public final class CqlViewer implements SemanticsVisitor<Unit, JTabbedPane, Runt
             if (y == null) {
               Util.anomaly();
             }
-            referredTo.putIfAbsent(y, fresh);
-            fresh++;
+            if (!referredTo.containsKey(y)) {
+              referredTo.put(y, fresh++);
+            }
             set.add(y);
             row.add(y);
           }
