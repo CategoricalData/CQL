@@ -405,7 +405,10 @@ public final class InstExpRaw
     for (var gen : col.gens().entrySet()) {
       for (var att : sch.attsFrom(gen.getValue())) {
         var zz = atts0x.get(gen.getValue()).get(gen.getKey());
-        zz.putIfAbsent(att, objectToSk(sch, null, gen.getKey(), att, tys0, null, false, false));
+        // objectToSk also adds a labelled null to tys0, so only for an attribute without a value
+        if (!zz.containsKey(att)) {
+          zz.put(att, objectToSk(sch, null, gen.getKey(), att, tys0, null, false, false));
+        }
       }
     }
 
