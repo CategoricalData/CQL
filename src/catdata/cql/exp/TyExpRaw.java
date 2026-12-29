@@ -188,11 +188,11 @@ public final class TyExpRaw extends TyExp implements Raw {
     raw.put("equations", e);
 
     List<InteriorLabel<Object>> jt = new LinkedList<>();
-    raw.put("java_types", jt);
+    raw.put("external_types", jt);
     for (var p : java_tys_string) {
       jt.add(
           new InteriorLabel<>(
-                  "java_types",
+                  "external_types",
                   new Pair<>(p.first.str, p.second),
                   p.first.loc,
                   x -> x.first + " = " + x.second)
@@ -212,11 +212,11 @@ public final class TyExpRaw extends TyExp implements Raw {
     raw.put("external_constants", jc);
 
     List<InteriorLabel<Object>> jf = new LinkedList<>();
-    raw.put("java_functions", jf);
+    raw.put("external_functions", jf);
     for (var p : java_fns_string) {
       jf.add(
           new InteriorLabel<>(
-                  "java_functions",
+                  "external_functions",
                   new Triple<>(p.first.str, p.second.first, p.second.second),
                   p.first.loc,
                   x -> x.first + " : " + Util.sep(x.second, ",") + " -> " + x.third)
