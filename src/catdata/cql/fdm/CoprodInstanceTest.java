@@ -110,8 +110,7 @@ class CoprodInstanceTest {
     private CoprodInstance<String, String, Sym, Fk, Att, String, String, Object, Object> coproduct()
         throws Exception {
       if (k == null) {
-        var d =
-            new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
+        var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
         d.start();
         Object o = d.env.defs.insts.get("K");
         assertInstanceOf(CoprodInstance.class, o);

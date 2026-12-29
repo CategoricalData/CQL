@@ -59,31 +59,34 @@ public class CqlTokenMaker extends AbstractTokenMaker {
             currentTokenStart = i;
             currentTokenType = TokenTypes.NULL;
             addToken(
-                text, currentTokenStart, i, TokenTypes.OPERATOR, newStartOffset + currentTokenStart);
+                text,
+                currentTokenStart,
+                i,
+                TokenTypes.OPERATOR,
+                newStartOffset + currentTokenStart);
 
             continue outer;
           }
         }
       }
-      boolean condition = (currentTokenType == TokenTypes.WHITESPACE
-          || currentTokenType == TokenTypes.IDENTIFIER
-          || currentTokenType == TokenTypes.OPERATOR
-          || currentTokenType == TokenTypes.NULL) && (c == '{' || c == '}');
-	  if (condition) {
-	    if (currentTokenType != TokenTypes.OPERATOR && currentTokenType != TokenTypes.NULL) {
-	      addToken(
-	          text,
-	          currentTokenStart,
-	          i - 1,
-	          currentTokenType,
-	          newStartOffset + currentTokenStart);
-	    }
-	    currentTokenStart = i;
-	    currentTokenType = TokenTypes.NULL;
-	    addToken(text, currentTokenStart, i, TokenTypes.SEPARATOR, newStartOffset + currentTokenStart);
+      boolean condition =
+          (currentTokenType == TokenTypes.WHITESPACE
+                  || currentTokenType == TokenTypes.IDENTIFIER
+                  || currentTokenType == TokenTypes.OPERATOR
+                  || currentTokenType == TokenTypes.NULL)
+              && (c == '{' || c == '}');
+      if (condition) {
+        if (currentTokenType != TokenTypes.OPERATOR && currentTokenType != TokenTypes.NULL) {
+          addToken(
+              text, currentTokenStart, i - 1, currentTokenType, newStartOffset + currentTokenStart);
+        }
+        currentTokenStart = i;
+        currentTokenType = TokenTypes.NULL;
+        addToken(
+            text, currentTokenStart, i, TokenTypes.SEPARATOR, newStartOffset + currentTokenStart);
 
-	    continue outer;
-	  }
+        continue outer;
+      }
 
       switch (currentTokenType) {
         // case Token.SEPARATOR:
@@ -137,132 +140,162 @@ public class CqlTokenMaker extends AbstractTokenMaker {
     } // End of for (int i=offset; i<end; i++).
 
     switch (currentTokenType) {
-	case TokenTypes.LITERAL_STRING_DOUBLE_QUOTE -> addToken(
-	    text, currentTokenStart, end - 1, currentTokenType, newStartOffset + currentTokenStart);
-	case TokenTypes.NULL -> addNullToken();
-	case TokenTypes.SEPARATOR -> addNullToken();
-	default -> {
-		addToken(
+      case TokenTypes.LITERAL_STRING_DOUBLE_QUOTE ->
+          addToken(
+              text,
+              currentTokenStart,
+              end - 1,
+              currentTokenType,
+              newStartOffset + currentTokenStart);
+      case TokenTypes.NULL -> addNullToken();
+      case TokenTypes.SEPARATOR -> addNullToken();
+      default -> {
+        addToken(
             text, currentTokenStart, end - 1, currentTokenType, newStartOffset + currentTokenStart);
-		addNullToken();
-	}
-	}
+        addNullToken();
+      }
+    }
     return firstToken;
   }
 
   private int literalNumber(Segment text, int newStartOffset, int i, char c) {
-    currentTokenType = switch (c) {
-	case ' ', '\t' -> {
-		addToken(
-            text,
-            currentTokenStart,
-            i - 1,
-            TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
-            newStartOffset + currentTokenStart);
-		currentTokenStart = i;
-		yield TokenTypes.WHITESPACE;
-	}
-	case '"' -> {
-		addToken(
-            text,
-            currentTokenStart,
-            i - 1,
-            TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
-            newStartOffset + currentTokenStart);
-		currentTokenStart = i;
-		yield TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
-	}
-	default -> {
-		if (RSyntaxUtilities.isDigit(c)) {
-           // Still a literal number.
-        }
-		// Otherwise, remember this was a number and start over.
-        addToken(
-            text,
-            currentTokenStart,
-            i - 1,
-            TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
-            newStartOffset + currentTokenStart);
-		i--;
-		yield TokenTypes.NULL;
-	}
-	};
+    currentTokenType =
+        switch (c) {
+          case ' ', '\t' -> {
+            addToken(
+                text,
+                currentTokenStart,
+                i - 1,
+                TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
+                newStartOffset + currentTokenStart);
+            currentTokenStart = i;
+            yield TokenTypes.WHITESPACE;
+          }
+          case '"' -> {
+            addToken(
+                text,
+                currentTokenStart,
+                i - 1,
+                TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
+                newStartOffset + currentTokenStart);
+            currentTokenStart = i;
+            yield TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+          }
+          default -> {
+            if (RSyntaxUtilities.isDigit(c)) {
+              // Still a literal number.
+            }
+            // Otherwise, remember this was a number and start over.
+            addToken(
+                text,
+                currentTokenStart,
+                i - 1,
+                TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
+                newStartOffset + currentTokenStart);
+            i--;
+            yield TokenTypes.NULL;
+          }
+        };
     return i;
   }
 
   private void identifier(Segment text, int newStartOffset, int i, char c) {
     switch (c) {
-	case '"' -> {
-		addToken(
-            text, currentTokenStart, i - 1, TokenTypes.IDENTIFIER, newStartOffset + currentTokenStart);
-		currentTokenStart = i;
-		currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
-	}
-	default -> {
-		if (Character.isWhitespace(c)) {
+      case '"' -> {
+        addToken(
+            text,
+            currentTokenStart,
+            i - 1,
+            TokenTypes.IDENTIFIER,
+            newStartOffset + currentTokenStart);
+        currentTokenStart = i;
+        currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+      }
+      default -> {
+        if (Character.isWhitespace(c)) {
           addToken(
-              text, currentTokenStart, i - 1, TokenTypes.IDENTIFIER, newStartOffset + currentTokenStart);
+              text,
+              currentTokenStart,
+              i - 1,
+              TokenTypes.IDENTIFIER,
+              newStartOffset + currentTokenStart);
           currentTokenStart = i;
           currentTokenType = TokenTypes.WHITESPACE;
         } else if (RSyntaxUtilities.isLetterOrDigit(c) || c == '/' || c == '_') {
           break; // Still an identifier of some type.
         }
-		addToken(
-            text, currentTokenStart, i - 1, TokenTypes.IDENTIFIER, newStartOffset + currentTokenStart);
-		currentTokenStart = i;
+        addToken(
+            text,
+            currentTokenStart,
+            i - 1,
+            TokenTypes.IDENTIFIER,
+            newStartOffset + currentTokenStart);
+        currentTokenStart = i;
         // start(c);
-	}
-	}
+      }
+    }
   }
 
   private void whitespace(Segment text, int newStartOffset, int i, char c) {
     switch (c) {
-	case '"' -> {
-		addToken(
-            text, currentTokenStart, i - 1, TokenTypes.WHITESPACE, newStartOffset + currentTokenStart);
-		currentTokenStart = i;
-		currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
-	}
-	case '#' -> {
-		addToken(
-            text, currentTokenStart, i - 1, TokenTypes.WHITESPACE, newStartOffset + currentTokenStart);
-		currentTokenStart = i;
-		currentTokenType = TokenTypes.COMMENT_EOL;
-	}
-	default -> {
-		addToken(
-            text, currentTokenStart, i - 1, TokenTypes.WHITESPACE, newStartOffset + currentTokenStart);
-		currentTokenStart = i;
-		if (RSyntaxUtilities.isDigit(c)) {
+      case '"' -> {
+        addToken(
+            text,
+            currentTokenStart,
+            i - 1,
+            TokenTypes.WHITESPACE,
+            newStartOffset + currentTokenStart);
+        currentTokenStart = i;
+        currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+      }
+      case '#' -> {
+        addToken(
+            text,
+            currentTokenStart,
+            i - 1,
+            TokenTypes.WHITESPACE,
+            newStartOffset + currentTokenStart);
+        currentTokenStart = i;
+        currentTokenType = TokenTypes.COMMENT_EOL;
+      }
+      default -> {
+        addToken(
+            text,
+            currentTokenStart,
+            i - 1,
+            TokenTypes.WHITESPACE,
+            newStartOffset + currentTokenStart);
+        currentTokenStart = i;
+        if (RSyntaxUtilities.isDigit(c)) {
           currentTokenType = TokenTypes.LITERAL_NUMBER_DECIMAL_INT;
           break;
         } else if (Character.isWhitespace(c)) {
           currentTokenType = TokenTypes.WHITESPACE;
           break;
         }
-		// Anything not currently handled - mark as identifier
+        // Anything not currently handled - mark as identifier
         currentTokenType = TokenTypes.IDENTIFIER;
-	}
-	}
+      }
+    }
   }
 
   private void start(char c) {
 
     switch (c) {
-	case '"' -> currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
-	case '#' -> currentTokenType = TokenTypes.COMMENT_EOL;
-	default -> {
-		if (RSyntaxUtilities.isDigit(c)) {
+      case '"' -> currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+      case '#' -> currentTokenType = TokenTypes.COMMENT_EOL;
+      default -> {
+        if (RSyntaxUtilities.isDigit(c)) {
           currentTokenType = TokenTypes.LITERAL_NUMBER_DECIMAL_INT;
           break;
         } else if (Character.isWhitespace(c)) {
           currentTokenType = TokenTypes.WHITESPACE;
           break;
         }
-		// Anything not currently handled - mark as an identifier
+        // Anything not currently handled - mark as an identifier
         currentTokenType = TokenTypes.IDENTIFIER;
-	}
-	}
+      }
+    }
   }
 
   @Override

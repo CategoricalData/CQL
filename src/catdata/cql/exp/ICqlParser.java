@@ -11,20 +11,16 @@ import java.util.List;
 
 public interface ICqlParser {
 
-  public static final String[] ops =
-      {
-    ",", ".", ";", ":", "(", ")", "=", "->", "@", "(*", "*)", "+", "[", "]", "<-", "*", "<",
-    ">", "|", "!"
+  public static final String[] ops = {
+    ",", ".", ";", ":", "(", ")", "=", "->", "@", "(*", "*)", "+", "[", "]", "<-", "*", "<", ">",
+    "|", "!"
   };
 
-  public static final char[] opsC =
-      {
-    ',', '.', ';', ':', '(', ')', '=', '-', '@', '(', ')', '+', '[', ']', '*', '<', '>', '|',
-    '!'
+  public static final char[] opsC = {
+    ',', '.', ';', ':', '(', ')', '=', '-', '@', '(', ')', '+', '[', ']', '*', '<', '>', '|', '!'
   };
 
-  public static final String[] res =
-      {
+  public static final String[] res = {
     "skolem",
     "tinkerpop",
     "import_tinkerpop_all",
@@ -41,7 +37,7 @@ public interface ICqlParser {
     "import_jdbc_direct",
     "spanify_mapping",
     "export_rdf_direct_xml",
-//        "import_md",
+    //        "import_md",
     "import_xml_all",
     "import_json_ld_all",
     "export_json_instance",
@@ -118,10 +114,10 @@ public interface ICqlParser {
     "toCoQuery",
     "anonymize",
     "excel",
-//        "import_excel",
+    //        "import_excel",
     "frozen",
     "external_parsers",
-//        "export_excel_instance",
+    //        "export_excel_instance",
     "external_functions",
     "options",
     "entities",

@@ -24,7 +24,6 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -110,8 +109,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     col.java_tys().putAll(conv3(Util.toMapSafely(this.java_tys)));
     col.tys().addAll(col.java_tys().keySet());
     col.java_parsers().putAll(conv3(Util.toMapSafely(this.java_parser)));
-    for (var kv :
-        Util.toMapSafely(this.java_fns).entrySet()) {
+    for (var kv : Util.toMapSafely(this.java_fns).entrySet()) {
       List<String> l1 = kv.getValue().first.stream().map(x -> x).collect(Collectors.toList());
       var zzz = new Pair<>(l1, kv.getValue().second);
       var s = Sym.Sym(kv.getKey(), zzz);
@@ -382,8 +380,7 @@ public final class TyExpRaw extends TyExp implements Raw {
 
     for (var eq : eqs) {
       try {
-        var
-            tr = infer1x(yyy(eq.first), eq.second, eq.third, null, col, "", js);
+        var tr = infer1x(yyy(eq.first), eq.second, eq.third, null, col, "", js);
         col.eqs().add(new Eq<>(tr.first, tr.second, tr.third));
       } catch (Exception ex) {
         ex.printStackTrace();
@@ -404,7 +401,7 @@ public final class TyExpRaw extends TyExp implements Raw {
                 .collect(Collectors.toSet());
 
     return new TypeSide<>(
-	    col.tys(), col.syms(), eqs0, col.java_tys(), col.java_parsers(), col.java_fns(), ops);
+        col.tys(), col.syms(), eqs0, col.java_tys(), col.java_parsers(), col.java_fns(), ops);
   }
 
   private static Map<String, String> xxx(Map<String, Chc<String, Void>> x) {
@@ -431,9 +428,9 @@ public final class TyExpRaw extends TyExp implements Raw {
 
   @Override
   public Object type(CqlTyping G) {
-	  for (var x : imports) {
-		  x.type(G);
-	  }
+    for (var x : imports) {
+      x.type(G);
+    }
     return Unit.unit;
   }
 

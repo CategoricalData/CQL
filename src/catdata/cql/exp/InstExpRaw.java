@@ -7,7 +7,6 @@ import catdata.LocStr;
 import catdata.Null;
 import catdata.Pair;
 import catdata.Raw;
-import catdata.Triple;
 import catdata.Util;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
@@ -33,7 +32,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -241,8 +239,7 @@ public final class InstExpRaw
           (Instance<String, String, Sym, Fk, Att, String, String, ID, Chc<String, Pair<ID, Att>>>)
               k.eval(env, isC);
       col.addAll(v.collage());
-      v.eqs(
-          (a, b) -> eqs0.add(new Pair<>(a, b)));
+      v.eqs((a, b) -> eqs0.add(new Pair<>(a, b)));
     }
 
     for (var p : gens) {
@@ -261,11 +258,10 @@ public final class InstExpRaw
 
     for (var eq : eqs) {
       try {
-        var
-            eq0 =
-                RawTerm.infer1x(
-                        Collections.emptyMap(), eq.first, eq.second, null, col, "", sch.typeSide.js)
-                    .first3();
+        var eq0 =
+            RawTerm.infer1x(
+                    Collections.emptyMap(), eq.first, eq.second, null, col, "", sch.typeSide.js)
+                .first3();
 
         eqs0.add(new Pair<>(eq0.second, eq0.third));
         col.eqs().add(new Eq<>(null, eq0.second, eq0.third));
@@ -332,8 +328,7 @@ public final class InstExpRaw
           CqlOptions strat,
           boolean dont_check_closure) {
     @SuppressWarnings({"unchecked"})
-    var ens0 =
-        (Map<String, Collection<String>>) (Object) Util.newSetsFor(col.getEns());
+    var ens0 = (Map<String, Collection<String>>) (Object) Util.newSetsFor(col.getEns());
 
     if (!col.sks().isEmpty()) {
       throw new RuntimeException("Cannot have generating labelled nulls with import_as_theory");
@@ -364,8 +359,7 @@ public final class InstExpRaw
           .put(gen.getKey(), new THashMap<>(sch.attsFrom(gen.getValue()).size(), 2));
     }
 
-    for (var
-        e : eqs0) {
+    for (var e : eqs0) {
       var lhs = e.first;
       var rhs = e.second;
       if (rhs.gen() != null && lhs.fk() != null && lhs.arg.gen() != null) {
@@ -410,8 +404,7 @@ public final class InstExpRaw
 
     for (var gen : col.gens().entrySet()) {
       for (var att : sch.attsFrom(gen.getValue())) {
-        var zz =
-            atts0x.get(gen.getValue()).get(gen.getKey());
+        var zz = atts0x.get(gen.getValue()).get(gen.getKey());
         zz.putIfAbsent(att, objectToSk(sch, null, gen.getKey(), att, tys0, null, false, false));
       }
     }
@@ -428,14 +421,14 @@ public final class InstExpRaw
             dont_check_closure,
             Collections.emptySet());
     // Instance<String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer,
-	// Att>>>
-	return new SaturatedInstance<>(
-	    alg,
-	    alg,
-	    (Boolean) strat.getOrDefault(CqlOption.require_consistency),
-	    (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
-	    true,
-	    null);
+    // Att>>>
+    return new SaturatedInstance<>(
+        alg,
+        alg,
+        (Boolean) strat.getOrDefault(CqlOption.require_consistency),
+        (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe),
+        true,
+        null);
   }
 
   private static Term<String, Void, Sym, Void, Void, Void, Null<?>> objectToSk(
@@ -524,7 +517,7 @@ public final class InstExpRaw
       if (z.kind() != Kind.INSTANCE) {
         throw new RuntimeException("Import of wrong kind: " + z);
       }
-       ((InstExp) z).type(G);
+      ((InstExp) z).type(G);
     }
     return schema;
   }

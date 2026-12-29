@@ -102,10 +102,12 @@ class CqlMultiDriverTest {
               .redirectErrorStream(true)
               .start();
       try (var pp = process.getInputStream()) {
-      var output = new String(pp.readAllBytes(), StandardCharsets.UTF_8);
-      assertTrue(process.waitFor(60, TimeUnit.SECONDS), "bare import check timed out");
-      assertEquals(0, process.exitValue(), output); } catch (Exception ex) { ex.printStackTrace(); }
-
+        var output = new String(pp.readAllBytes(), StandardCharsets.UTF_8);
+        assertTrue(process.waitFor(60, TimeUnit.SECONDS), "bare import check timed out");
+        assertEquals(0, process.exitValue(), output);
+      } catch (Exception ex) {
+        ex.printStackTrace();
+      }
     }
 
     @Test
@@ -272,8 +274,7 @@ class CqlMultiDriverTest {
     @Test
     void recomputesADefinitionWhoseDependencyChanged() throws Exception {
       var first = run(PROGRAM, null);
-      var second =
-          run(PROGRAM.replace("types String", "types String Integer"), first.env);
+      var second = run(PROGRAM.replace("types String", "types String Integer"), first.env);
       assertNotSame(first.env.defs.schs.get("S"), second.env.defs.schs.get("S"));
     }
 
