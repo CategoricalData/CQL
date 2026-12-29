@@ -12,12 +12,10 @@ group = 'org.categoricaldata'
 version = providers.gradleProperty('releaseVersion').getOrElse('dev')
 
 java {
+    // The one Java level of the build: the sources use it, so CQL needs it to run.
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
-    // Keep producing Java 17 bytecode for runtime compatibility.
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
