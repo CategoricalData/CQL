@@ -25,13 +25,12 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class CqlSyntaxTest {
 
-  /** Expression classes without a constant: eleven that the parser builds, then the rest. */
+  /** Expression classes without a constant: ten that the parser builds, then the rest. */
   private static final Set<String> WITHOUT_A_CONSTANT =
       Set.of(
           "EdsExpSql",
           "EdsExpSqlNull",
           "InstExpSkolem",
-          "PragmaExpToExcelInst",
           "QueryExpDeltaMigrate",
           "QueryExpSelectStar",
           "SchExpCsv",
@@ -113,9 +112,9 @@ class CqlSyntaxTest {
     assertEquals(Set.of("InstExpMarkdown"), unnamed);
   }
 
-  /** Issue 70: the first eleven have a keyword and no syntax page in the generated help. */
+  /** Issue 70: the first ten have a keyword and no syntax page in the generated help. */
   @Test
-  void leavesOutTwentySevenExpressionClasses() throws IOException, URISyntaxException {
+  void leavesOutTwentySixExpressionClasses() throws IOException, URISyntaxException {
     Set<String> missing = new HashSet<>(expressionClasses());
     missing.removeAll(constants());
     assertEquals(WITHOUT_A_CONSTANT, missing);

@@ -1,9 +1,9 @@
 package catdata.cql.easik;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -20,7 +20,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import catdata.ParseException;
 import catdata.cql.Constraints;
 import catdata.cql.ED;
 import catdata.cql.Kind;
@@ -39,7 +38,7 @@ import catdata.cql.exp.Sym;
  */
 class EasikCqlTest {
 
-  private static final String WARNINGS = "/* Warnings:";
+  private static final String WARNINGS = "# Warnings:";
 
   /** A built-in EASIK example, as EASIK saves it. */
   private static String example(String name) throws IOException {
@@ -100,16 +99,6 @@ class EasikCqlTest {
     return sb.append("</path>").toString();
   }
 
-  /** The program with its warnings block rewritten as {@code #} comments, which CQL parses. */
-  private static String withLineComments(String cql) {
-    int i = cql.indexOf(WARNINGS);
-    if (i < 0) {
-      return cql;
-    }
-    var warnings = cql.substring(i + 2, cql.length() - 2);
-    return cql.substring(0, i) + warnings.replaceAll("(?m)^", "# ");
-  }
-
   @Nested
   class EasikToCql {
 
@@ -127,10 +116,7 @@ class EasikCqlTest {
       assertEquals(2, c.eds.size());
     }
 
-    /**
-     * The warnings are written as a {@code /* ... *\/} block, which CQL does not parse, so the
-     * program EASIK opens in CQL fails at the first character of the block.
-     */
+    /** The warnings are line comments, so the program EASIK opens in CQL parses. */
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -139,26 +125,24 @@ class EasikCqlTest {
           "demo.easik",
           "sampleOverview.easik"
         })
-    void writesWarningsInACommentCqlCannotParse(String file) throws Exception {
+    void writesWarningsAsLineComments(String file) throws Exception {
       var cql = EasikCql.easikToCql(example(file));
-      assertTrue(cql.endsWith("*/"), cql);
-      ParseException e = assertThrows(ParseException.class, () -> ExpTestHelpers.parse(cql));
-      int line =
-          (int) cql.substring(0, cql.indexOf(WARNINGS)).chars().filter(c -> c == '\n').count();
-      assertEquals(line + 1, e.line);
+      var warnings = cql.substring(cql.indexOf(WARNINGS));
+      assertTrue(warnings.lines().allMatch(l -> l.isEmpty() || l.startsWith("#")), warnings);
+      assertDoesNotThrow(() -> ExpTestHelpers.parse(cql));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"constraintOverview.easik", "constraints.easik", "demo.easik"})
-    void convertsTheOtherSamplesOnceTheWarningsAreLineComments(String file) throws Exception {
-      var d = ExpTestHelpers.run(withLineComments(EasikCql.easikToCql(example(file))));
+    void convertsSamplesWithWarningsToProgramsThatRun(String file) throws Exception {
+      var d = ExpTestHelpers.run(EasikCql.easikToCql(example(file)));
       assertNull(d.env.exn, String.valueOf(d.env.exn));
     }
 
     /** Easik.database.types.DoublePrecision becomes DoublePrecision, not Double precision. */
     @Test
     void namesTypesTheSqlTypesideLacks() throws Exception {
-      var cql = withLineComments(EasikCql.easikToCql(example("sampleOverview.easik")));
+      var cql = EasikCql.easikToCql(example("sampleOverview.easik"));
       var msg = ExpTestHelpers.error(cql);
       assertTrue(
           msg.contains("On symbol Airport_towerfreq, the return Type inl DoublePrecision is not"),
@@ -214,7 +198,7 @@ class EasikCqlTest {
       assertTrue(
           cql.contains("Not exported - partial edges.  Their CQL semantics is unclear"), cql);
       Schema<String, String, Sym, Fk, Att> s =
-          ExpTestHelpers.eval(withLineComments(cql), "My_Sketch_schema", Kind.SCHEMA);
+          ExpTestHelpers.eval(cql, "My_Sketch_schema", Kind.SCHEMA);
       assertTrue(s.fks.containsKey(Fk.Fk("A", "f")), s.fks.toString());
     }
 
@@ -362,12 +346,12 @@ class EasikCqlTest {
       var warnings = cql.substring(cql.indexOf(WARNINGS));
       assertEquals(
           """
-          /* Warnings:
+          # Warnings:
 
-          Cannot export views - CQL does not currently support views\s
-          limit constraints not exported - if you see this, please report
-          sum constraints not exported - CQL does not currently support sum constraints
-          */""",
+          #Cannot export views - CQL does not currently support views\s
+          #limit constraints not exported - if you see this, please report
+          #sum constraints not exported - CQL does not currently support sum constraints
+          """,
           warnings);
     }
 
