@@ -128,10 +128,11 @@ class LazySetTest {
 
     @Test
     void iteratorReturnsAllElements() {
-      var set = lazyOf("x", "y", "z");
-      List<String> result = new ArrayList<>();
-      result.addAll(set);
-      assertEquals(List.of("x", "y", "z"), result);
+      var it = lazyOf("x", "y", "z").iterator();
+      assertEquals("x", it.next());
+      assertEquals("y", it.next());
+      assertEquals("z", it.next());
+      assertFalse(it.hasNext());
     }
   }
 
