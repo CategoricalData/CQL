@@ -183,7 +183,7 @@ public class CqlTokenMaker extends AbstractTokenMaker {
           }
           default -> {
             if (RSyntaxUtilities.isDigit(c)) {
-              // Still a literal number.
+              yield currentTokenType; // Still a literal number.
             }
             // Otherwise, remember this was a number and start over.
             addToken(
