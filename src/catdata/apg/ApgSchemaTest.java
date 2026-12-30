@@ -10,6 +10,7 @@ import catdata.cql.Kind;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -98,9 +99,7 @@ class ApgSchemaTest {
 
     @Test
     void keySetDelegates() {
-      var schema = singleLabelSchema();
-      assertTrue(schema.containsKey("Person"));
-      assertEquals(1, schema.size());
+      assertEquals(Set.of("Person"), singleLabelSchema().keySet());
     }
   }
 

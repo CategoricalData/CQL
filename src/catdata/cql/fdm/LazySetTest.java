@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Nested;
@@ -129,10 +128,11 @@ class LazySetTest {
 
     @Test
     void iteratorReturnsAllElements() {
-      var set = lazyOf("x", "y", "z");
-      List<String> result = new ArrayList<>();
-      result.addAll(set);
-      assertEquals(List.of("x", "y", "z"), result);
+      var it = lazyOf("x", "y", "z").iterator();
+      assertEquals("x", it.next());
+      assertEquals("y", it.next());
+      assertEquals("z", it.next());
+      assertFalse(it.hasNext());
     }
   }
 

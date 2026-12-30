@@ -110,8 +110,7 @@ class CoprodInstanceTest {
     private CoprodInstance<String, String, Sym, Fk, Att, String, String, Object, Object> coproduct()
         throws Exception {
       if (k == null) {
-        var d =
-            new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
+        var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
         d.start();
         Object o = d.env.defs.insts.get("K");
         assertInstanceOf(CoprodInstance.class, o);
@@ -178,7 +177,8 @@ class CoprodInstanceTest {
       for (var arg : List.of(n("I", "a"), s)) {
         assertFalse(c.dp().eq(null, isNull(arg), bool(false)), arg.toString());
         assertFalse(c.dp().eq(null, isNull(arg), bool(true)), arg.toString());
-        var head = c.rewriteIsNull(isNull(arg)).sym();
+        // Object and not var: with the type Sym javac adds a cast, which fails on the Term
+        Object head = c.rewriteIsNull(isNull(arg)).sym();
         assertInstanceOf(Term.class, head);
         assertEquals("false", head.toString());
       }
