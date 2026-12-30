@@ -1,0 +1,51 @@
+# After each run of CI on a push to master: while CI fails there, one issue stays open, naming the
+# commit, the jobs and steps that failed and the tests that fail. Each later push that makes
+# something else fail adds a comment, and the issue closes when CI passes again (#208). Nothing
+# waits for this workflow, and commits land as before.
+name: Master checks
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+# One run at a time, so that two pushes never open two issues.
+concurrency:
+  group: master-checks
+  cancel-in-progress: false
+
+jobs:
+  issue:
+    name: Issue while CI fails on master
+    if: >-
+      github.repository == 'CategoricalData/CQL'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      # A test job that stopped before its tests uploads no reports.
+      - name: Download the JUnit reports
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-*
+          path: junit
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Open, update or close the issue
+        run: python3 -B .github/scripts/master_checks.py junit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ASSIGNEE: esteban-dotcom
