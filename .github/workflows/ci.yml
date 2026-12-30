@@ -77,6 +77,16 @@ jobs:
         if: ${{ !matrix.coverage }}
         run: ./gradlew test
 
+      # The Master checks workflow reads these after a push to master (#208).
+      - name: Upload the JUnit reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.system }}
+          path: build/test-results/test/*.xml
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Upload test results
         if: always() && matrix.coverage
         uses: actions/upload-artifact@v4
