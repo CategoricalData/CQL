@@ -65,9 +65,8 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
   private final Map<Sk, Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>>>
       nulls = new HashMap<>();
 
-  /** For each entity, its rows as terms over the generators. */
-  private final Map<String, List<Term<Void, String, Void, Fk, Void, Gen, Void>>> terms =
-      new HashMap<>();
+  /** Each row, by its number, as a term over the generators. */
+  private final List<Term<Void, String, Void, Fk, Void, Gen, Void>> terms = new ArrayList<>();
 
   private final Function<Gen, Object> printGen;
   private final BiFunction<String, Sk, Object> printSk;
@@ -82,11 +81,9 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
     this.printGen = printGen;
     this.printSk = printSk;
     for (var en : schema().ens) {
-      List<Term<Void, String, Void, Fk, Void, Gen, Void>> rows = new ArrayList<>(size(en));
       for (var row : model.rows.get(Chc.<String, String>inRight(en))) {
-        rows.add(cograph.term(row));
+        terms.add(cograph.term(row));
       }
-      terms.put(en, rows);
     }
     var instance = cograph.I;
     instance
@@ -168,9 +165,10 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
     return value;
   }
 
+  /** The entity is not used, since an aggregate asks for a row without it. */
   @Override
   public Term<Void, String, Void, Fk, Void, Gen, Void> repr(String en, Integer x) {
-    return terms.get(en).get(en(en).indexOf(x));
+    return terms.get(x);
   }
 
   @Override
