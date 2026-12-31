@@ -12,6 +12,7 @@ import catdata.cql.Query;
 import catdata.cql.Schema;
 import catdata.cql.SqlTypeSide;
 import catdata.cql.Term;
+import catdata.provers.EgglogEval;
 import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.THashMap;
@@ -232,8 +233,10 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     boolean safe =
         I.algebra().talg().sks.isEmpty() && I.algebra().talg().eqsNoDefns().isEmpty()
             || allowUnsafeSql();
+    boolean useEgglog = (boolean) options.getOrDefault(CqlOption.use_egglog_for_eval);
     boolean useSql =
-        I.size() >= minSizeForSql()
+        !useEgglog
+            && I.size() >= minSizeForSql()
             && safe
             && SqlTypeSide.tys().containsAll(I.schema().typeSide.tys)
             && SqlTypeSide.syms()
@@ -259,8 +262,16 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
         conn = I.algebra().createAndLoad(xx, J, vlen);
       }
     }
+    var egglog =
+        useEgglog
+            ? EgglogEval.eval(
+                (String) options.getOrDefault(CqlOption.egglog_path), this.Q, I, options)
+            : null;
     for (var en2 : Q.ens.keySet()) {
-      var x = eval(en2, this.Q.ens.get(en2), conn, sql, chaseActiveDomain);
+      var x =
+          egglog != null
+              ? egglog.rows(en2)
+              : eval(en2, this.Q.ens.get(en2), conn, sql, chaseActiveDomain);
       order.put(en2, x.first);
       ens.put(en2, x);
     }
@@ -520,7 +531,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     return ret;
   }
 
-  static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, X, Y>
+  public static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, X, Y>
       Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> trans1x(
           Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> tuple,
           Term<Ty, En1, Sym, Fk1, Att1, String, String> first,

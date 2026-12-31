@@ -30,6 +30,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -1338,8 +1339,15 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return results.get(term.head);
     }
 
+    /** By name, so that the same mapping or query is the same program in every run. */
+    static <N> List<N> sorted(Collection<N> names) {
+      List<N> ret = new ArrayList<>(names);
+      ret.sort(Comparator.comparing(String::valueOf));
+      return ret;
+    }
+
     /** An underscore and the letters and digits that tell a person which CQL name this was. */
-    private static String kept(Object named) {
+    static String kept(Object named) {
       var s = String.valueOf(named instanceof Chc<?, ?> sort ? sort.left ? sort.l : sort.r : named);
       var sb = new StringBuilder("_");
       for (int i = 0; i < s.length() && sb.length() <= KEPT; i++) {
@@ -1857,6 +1865,35 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       List<Sexp> ret = new ArrayList<>();
       for (var row : table(file, table, columns, false)) {
         ret.add(row[0]);
+      }
+      return ret;
+    }
+
+    /**
+     * The rows of a table of numbers to {@code Unit}, which egglog writes as the name of the table
+     * and the numbers: the i-th number of each is at the i-th of the places given.
+     */
+    static List<int[]> numbers(Path file, String table, int... places) throws IOException {
+      List<int[]> ret = new ArrayList<>();
+      try (var in = Files.newBufferedReader(file, StandardCharsets.US_ASCII)) {
+        for (var line = in.readLine(); line != null; line = in.readLine()) {
+          int[] row = new int[places.length];
+          int to = line.startsWith(table) ? table.length() : line.length() + 1;
+          try {
+            for (int place : places) {
+              int from = to + 1;
+              to = line.indexOf(',', from);
+              to = to == -1 ? line.length() : to;
+              row[place] = Integer.parseInt(line, from, to, 10);
+            }
+          } catch (IndexOutOfBoundsException | NumberFormatException e) {
+            throw unreadable(line);
+          }
+          if (to != line.length()) {
+            throw unreadable(line);
+          }
+          ret.add(row);
+        }
       }
       return ret;
     }
