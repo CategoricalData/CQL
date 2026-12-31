@@ -1,6 +1,7 @@
 package catdata.cql.fdm;
 
 import catdata.Chc;
+import catdata.Util;
 import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
 import catdata.cql.Query;
@@ -83,7 +84,17 @@ public class EvalTransform<
               fn = (z, t) -> z.left ? Chc.inLeft(h.repr(t.l, z.l)) : Chc.inRight(h.trans(z.r));
           Row<En2, Chc<X2, Term<Ty, En1, Sym, Fk1, Att1, Gen2, Sk2>>, Chc<En1, Ty>> r =
               gen1.map(fn);
-          return Term.Gen(r);
+          if (src.order(e).equals(dst.order(e))) {
+            return Term.Gen(r);
+          }
+          // the rows of the two instances can come from joins in different orders
+          return Term.Gen(
+              Row.mkRow(
+                  dst.order(e),
+                  r.asMap(),
+                  e,
+                  Util.inLeft(Q.ens.get(e).gens),
+                  Util.inRight(Q.ens.get(e).sks)));
         };
     sks = (sk1, t) -> h.dst().algebra().intoY(h.reprT(sk1)).convert();
 

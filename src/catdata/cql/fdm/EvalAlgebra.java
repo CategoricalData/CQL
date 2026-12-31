@@ -241,11 +241,14 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
                 .containsAll(I.schema().typeSide.syms.keySet()) /* && !q.hasAgg() should be fine */;
     int vlen = (int) options.getOrDefault(CqlOption.varchar_length);
     boolean chaseActiveDomain = (boolean) options.getOrDefault(CqlOption.active_domain);
+    this.Q = q;
+    Map<En2, String> sql = null;
     if (useSql) {
-      this.Q = q.unnest();
+      var unnested = q.unnest();
+      sql = unnested.toSQL("", true);
       Map<En1, List<String>> xx = Collections.emptyMap();
       if (useIndices()) {
-        var l = this.Q.fksAndAttsOfWhere();
+        var l = unnested.fksAndAttsOfWhere();
         xx = I.schema().toSQL_srcIdxs(l);
       }
       int startId = (Integer) options.getOrDefault(CqlOption.start_ids_at);
@@ -255,11 +258,10 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
       } else {
         conn = I.algebra().createAndLoad(xx, J, vlen);
       }
-    } else {
-      this.Q = q;
     }
     for (var en2 : Q.ens.keySet()) {
-      var x = eval(en2, this.Q.ens.get(en2), conn, useSql, chaseActiveDomain);
+      var x = eval(en2, this.Q.ens.get(en2), conn, sql, chaseActiveDomain);
+      order.put(en2, x.first);
       ens.put(en2, x);
     }
     aggs = new THashMap<>();
@@ -373,11 +375,10 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
           En2 en2,
           Frozen<Ty, En1, Sym, Fk1, Att1> q,
           Connection conn,
-          boolean useSql,
+          Map<En2, String> sql,
           boolean useActiveDomain) {
     // Integer k = maxTempSize();
     if (q.gens.isEmpty() && q.sks.isEmpty()) {
-      order.put(en2, Collections.emptyList());
       // There is no row to extend, which is where the others have their conditions checked
       for (var eq : q.eqsAsIterable()) {
         if (!I.dp().eq(null, trans1x(null, eq.first, I, q), trans1x(null, eq.second, I, q))) {
@@ -386,15 +387,18 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
       }
       return new Pair<>(Collections.emptyList(), Collections.singletonList(new Row<>(en2)));
     }
-    if (useSql) {
+    if (sql != null) {
       for (var z : Q.ens.values()) {
         if (!z.sks().isEmpty()) {
           throw new RuntimeException("FROM clauses can't bind types in SQL.  Given: " + q);
         }
       }
-      order.put(en2, q.order);
       return evalSql(
-          en2, q, I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)), conn);
+          en2,
+          q,
+          I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)),
+          conn,
+          sql.get(en2));
     }
 
     Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
@@ -413,7 +417,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     }
     // System.out.println("plan " + plan);
     // System.out.println("order " + Q.ens.get(en2).order);
-    order.put(en2, plan);
     return new Pair<>(plan, ret);
   }
 
@@ -424,12 +427,14 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
           En2 en2,
           Frozen<Ty, En1, Sym, Fk1, Att1> q,
           Pair<TObjectIntMap<X>, TIntObjectMap<X>> pair,
-          Connection conn) {
+          Connection conn,
+          String sql) {
 
+    // The SQL has a variable more for each path of foreign keys, which the rows do not get
     var order = new LinkedList<String>();
     q.gens().keySet(order::add);
     try (var stmt = conn.createStatement()) {
-      var rs = stmt.executeQuery(Q.toSQL("", true).get(en2));
+      var rs = stmt.executeQuery(sql);
       var ret =
           new LinkedList<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>>();
       // ResultSetMetaData rsmd = rs.getMetaData();
