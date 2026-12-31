@@ -54,6 +54,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import java.util.regex.Pattern;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 
@@ -1373,6 +1374,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     private void read(Session egglog, TempFiles files) throws IOException {
       Map<String, Path> tableFiles = new HashMap<>();
+      var empty = empty(egglog);
       List<Chc<String, String>> sorts = new ArrayList<>();
       for (var ty : schema.typeSide.tys) {
         sorts.add(Chc.inLeft(ty));
@@ -1384,18 +1386,23 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // The rows of each sort, and a number for each.
       List<String> commands = new ArrayList<>();
       for (var sort : sorts) {
-        commands.add(write(names.universe(sort), files, tableFiles));
+        if (!empty.contains(names.universe(sort))) {
+          commands.add(write(names.universe(sort), files, tableFiles));
+        }
       }
       egglog.run(commands);
       commands = new ArrayList<>();
       Map<List<String>, List<int[]>> numbered = new LinkedHashMap<>();
       for (var sort : sorts) {
         List<Sexp> terms = new ArrayList<>();
-        for (var row : Sexp.rows(tableFiles.get(names.universe(sort)), names.universe(sort), 1)) {
-          if (row.args.get(0).bare) {
-            throw new RuntimeException("egglog has no term for a row of " + sort + ".");
+        var universe = tableFiles.get(names.universe(sort));
+        if (universe != null) {
+          for (var row : Sexp.rows(universe, names.universe(sort), 1)) {
+            if (row.args.get(0).bare) {
+              throw new RuntimeException("egglog has no term for a row of " + sort + ".");
+            }
+            terms.add(row.args.get(0));
           }
-          terms.add(row.args.get(0));
         }
         terms.sort(Comparator.comparing(Sexp::text));
         rows.put(sort, terms);
@@ -1492,6 +1499,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           applied.put(names.constants(Chc.inLeft(ty)), 1);
         }
       }
+      applied.keySet().removeAll(empty);
       commands = new ArrayList<>();
       for (var table : applied.keySet()) {
         commands.add(write(table, files, tableFiles));
@@ -1552,6 +1560,24 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         }
         generators.put(en, gens);
       }
+    }
+
+    /** A table without rows, in what egglog prints for {@code (print-size)}. */
+    private static final Pattern EMPTY = Pattern.compile("\\((\\w+) 0\\)");
+
+    /**
+     * The tables that hold nothing, which CQL does not ask for. Before it writes a table of terms,
+     * egglog goes through all the terms that it holds, and most tables of a type side such as
+     * SQL's, which has some forty types and a hundred functions, are empty.
+     */
+    private static Set<String> empty(Session egglog) {
+      Set<String> ret = new HashSet<>();
+      for (var line : egglog.ask(List.of("(print-size)")).get(0)) {
+        for (var table = EMPTY.matcher(line); table.find(); ) {
+          ret.add(table.group(1));
+        }
+      }
+      return ret;
     }
 
     /**

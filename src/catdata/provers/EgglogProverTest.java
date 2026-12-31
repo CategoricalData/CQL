@@ -661,12 +661,18 @@ class EgglogProverTest {
       return tables(persons, names, CONSTANTS);
     }
 
+    private String tables(String persons, String names, String constants) throws Exception {
+      return tables(persons, names, constants, "");
+    }
+
     /**
      * A stand-in that writes the two names, the rows of Person, the rows of the table of name and
-     * the values of the constants of String as given, each to the file that the line names, and
-     * that finds no check to hold. It is named chase1, chase2 and so on.
+     * the values of the constants of String as given, each to the file that the line names, that
+     * prints the sizes of its tables as given, and that finds no check to hold. It is named chase1,
+     * chase2 and so on.
      */
-    private String tables(String persons, String names, String constants) throws Exception {
+    private String tables(String persons, String names, String constants, String sizes)
+        throws Exception {
       return script(
           "chase" + (++stubs),
           """
@@ -682,12 +688,13 @@ class EgglogProverTest {
               "(print-function U1_Person :file "*) printf '%%s' '%s' > "$file" ;;
               "(print-function T0_name :file "*) printf '%%s' '%s' > "$file" ;;
               "(print-function C0_String :file "*) printf '%%s' '%s' > "$file" ;;
+              "(print-size)") printf '%%s' '%s' ;;
               "(check"*) echo "(error)"; continue ;;
             esac
             echo "(done)"
           done
           """
-              .formatted(READ, persons, names, constants));
+              .formatted(READ, persons, names, constants, sizes));
     }
 
     private CqlMultiDriver run(String path) throws Exception {
@@ -789,6 +796,7 @@ class EgglogProverTest {
                   (run R1 1)
                   (run-schedule (saturate (run :until (Z))))
                   (check (Z))
+                  (print-size)
                   (print-function U0_String :file FILE :mode csv)
                   (print-function U1_Person :file FILE :mode csv)
                   (function I0_String (S0_String) i64 :no-merge)
@@ -819,6 +827,25 @@ class EgglogProverTest {
         assertTrue(file.getFileName().toString().startsWith("cql-egglog-"), file.toString());
         assertFalse(Files.exists(file), file.toString());
       }
+    }
+
+    /** CQL does not ask for the terms of a table that holds nothing, which cost egglog the most. */
+    @Test
+    void asksOnlyForTheTablesThatHoldSomething() throws Exception {
+      var sizes =
+          """
+          ((C0_String 2)
+           (C1_Person 0)
+           (U0_String 2)
+           (U1_Person 0))
+          """;
+      var d = run(tables(PERSONS, "", CONSTANTS, sizes));
+      assertNull(d.env.exn);
+      assertEquals(List.of(), shown(d));
+      var sent = input("chase1");
+      assertTrue(sent.contains("(print-function U0_String "), sent);
+      assertTrue(sent.contains("(print-function C0_String "), sent);
+      assertFalse(sent.contains("(print-function U1_Person "), sent);
     }
 
     /** A row that is the witness of a constraint is named as CQL named it before: R2q(a). */
