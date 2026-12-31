@@ -90,6 +90,12 @@ class InstExpCsvTest {
     }
 
     @Test
+    void doesNotTreatABareSuffixAsAnExtension() throws Exception {
+      write("notcsv", "k\nz\n");
+      assertFalse(instance(program("")).contains("no_0.k = z"));
+    }
+
+    @Test
     void readsOnlyTheFilesWithTheExtension() throws Exception {
       write("B.txt", "k\nz\n");
       assertFalse(instance(program("")).contains("B_0"));

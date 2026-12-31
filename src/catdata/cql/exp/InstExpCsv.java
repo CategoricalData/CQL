@@ -207,11 +207,8 @@ public class InstExpCsv
       throw new RuntimeException("Expects folder of CSV files.");
     }
 
-    for (var en : dir.listFiles()) {
-      var ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
-      if (!en.getName().toLowerCase().endsWith(ext)) {
-        continue;
-      }
+    var ext = (String) op.getOrDefault(CqlOption.csv_file_extension);
+    for (var en : csvFiles(dir, ext)) {
       try {
         var r = csvReader(makeURL(en.getAbsolutePath()));
         m.put(en.getName().substring(0, en.getName().length() - ext.length() - 1), r);
@@ -234,6 +231,25 @@ public class InstExpCsv
     }
 
     return ret;
+  }
+
+  /** Schema and instance imports must discover the same tables, even below ./ or ../. */
+  static File[] csvFiles(File dir, String extension) {
+    var suffix = "." + extension;
+    var files =
+        dir.listFiles(
+            file -> {
+              var name = file.getName();
+              int end = name.length() - suffix.length();
+              return end > 0
+                  && !name.startsWith(".")
+                  && name.regionMatches(true, end, suffix, 0, suffix.length())
+                  && file.isFile();
+            });
+    if (files == null) {
+      throw new RuntimeException("Cannot list CSV directory: " + dir);
+    }
+    return files;
   }
 
   /** Ignore a UTF-8 BOM only at the start of the stream, before parsing any CSV fields. */

@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link SchExpCsv}, {@code schema S = import_csv "folder" : T}, which declares an
- * entity per file of the folder and a String attribute per column of its header.
+ * entity per matching file of the folder and a String attribute per column of its header.
  */
 class SchExpCsvTest {
 
@@ -119,31 +119,40 @@ class SchExpCsvTest {
       assertEquals(Set.of("People"), s.ens);
     }
 
-    /** The extension is only stripped, never filtered on, so any other file is an entity too. */
     @Test
-    void makesAnEntityOfAFileWithAnotherExtension() throws Exception {
-      var s = schema(folder("People.csv", "id\n", "README.txt", "notes\n"), "");
-      assertEquals(Set.of("People", "README.txt"), s.ens);
-      assertEquals("String", atts(s).get("README.txt.notes"));
+    void schemaAndInstanceSelectOnlyMatchingFiles() throws Exception {
+      var dir =
+          folder(
+              "People.TxT", "id\n1\n", "README.csv", "notes\n", ".gitkeep", "",
+              ".hidden.txt", "id\n", "notxt", "id\n");
+      Files.createDirectory(dir.resolve("sub.txt"));
+      var options = "{ options csv_file_extension = \"TXT\" }";
+      var run =
+          ExpTestHelpers.run(
+              program(dir, options)
+                  + "instance I = import_csv \""
+                  + inCqlString(dir)
+                  + "\" : Ty "
+                  + options
+                  + "\n");
+      Schema<String, String, Sym, Fk, Att> s = ExpTestHelpers.value(run, "S", Kind.SCHEMA);
+      Instance<String, String, Sym, Fk, Att, ?, ?, ?, ?> i =
+          ExpTestHelpers.value(run, "I", Kind.INSTANCE);
+      assertEquals(Set.of("People"), s.ens);
+      assertEquals(Map.of("People.id", "String"), atts(s));
+      assertEquals(s.ens, i.schema().ens);
+      assertEquals(s.atts, i.schema().atts);
     }
 
-    /** Hidden files are tested by their full path, so they are read like any other file. */
     @Test
-    void readsAHiddenFile() throws Exception {
-      var dir = folder("People.csv", "id\n", ".gitkeep", "");
-      var msg = ExpTestHelpers.error(program(dir, ""));
-      assertTrue(msg.contains("No header in: " + dir.resolve(".gitkeep")), msg);
-    }
-
-    /** Every path below a folder given as ./ or ../ starts with a dot, so every file is skipped. */
-    @Test
-    void readsNothingFromARelativePathStartingWithADot() throws Exception {
+    void readsTheSameSchemaFromADotRelativePath() throws Exception {
       var dir = folder("People.csv", "id\n");
       var cwd = Path.of("").toAbsolutePath();
       assumeTrue(cwd.getRoot().equals(dir.getRoot()), "the temporary folder is on another drive");
-      var relative = cwd.relativize(dir);
-      assertTrue(relative.toString().startsWith(".."), relative.toString());
-      assertTrue(schema(relative, "").ens.isEmpty());
+      var relative = Path.of(".").resolve(cwd.relativize(dir));
+      var s = schema(relative, "");
+      assertEquals(Set.of("People"), s.ens);
+      assertEquals(atts(schema(dir, "")), atts(s));
     }
 
     @Test
@@ -155,9 +164,6 @@ class SchExpCsvTest {
       assertTrue(
           ExpTestHelpers.error(program(dir.resolve("People.csv"), ""))
               .contains("Not a directory: " + dir.resolve("People.csv")));
-      Files.createDirectory(dir.resolve("sub"));
-      var msg = ExpTestHelpers.error(program(dir, ""));
-      assertTrue(msg.contains("sub"), msg);
     }
 
     @Test
