@@ -14,6 +14,7 @@ import catdata.cql.Instance;
 import catdata.cql.Mapping;
 import catdata.cql.Schema;
 import catdata.cql.Term;
+import catdata.provers.EgglogSigma;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -38,13 +39,9 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
 
     Collage<Ty, En2, Sym, Fk2, Att2, Gen, Sk> col = new CCollage<>();
 
-    I.sks()
-        .entrySet(
-            (k, v) -> col.sks().put(k, v));
+    I.sks().entrySet((k, v) -> col.sks().put(k, v));
 
-    I.gens()
-        .keySet(
-            gen -> col.gens().put(gen, F.ens.get(I.gens().get(gen))));
+    I.gens().keySet(gen -> col.gens().put(gen, F.ens.get(I.gens().get(gen))));
 
     List<Pair<Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>, Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk>>> l =
         new ArrayList<>(col.eqs().size());
@@ -64,8 +61,25 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
             I.algebra()
                 .sk(x)
                 .toString(z -> I.algebra().printY(y, z).toString(), Util.voidFn(), false);
-    InitialAlgebra<Ty, En2, Sym, Fk2, Att2, Gen, Sk> initial =
-        new InitialAlgebra<>(strat, schema(), col, printGen, printSk);
+    Algebra<Ty, En2, Sym, Fk2, Att2, Gen, Sk, Integer, Chc<Sk, Pair<Integer, Att2>>> algebra;
+    DP<Ty, En2, Sym, Fk2, Att2, Gen, Sk> dp;
+    if ((Boolean) strat.getOrDefault(CqlOption.use_egglog_for_sigma)) {
+      // The warning that InitialAlgebra gives of a sigma that may have no end.
+      InitialAlgebra.checkTermination(
+          schema(),
+          col.gens().size(),
+          (int) l.stream().filter(eq -> !eq.first.hasTypeType()).count(),
+          (Boolean) strat.getOrDefault(CqlOption.diverge_warn),
+          (Integer) strat.getOrDefault(CqlOption.diverge_limit));
+      var path = (String) strat.getOrDefault(CqlOption.egglog_path);
+      var sigma = EgglogSigma.sigma(path, F, I, strat, printGen, printSk);
+      algebra = sigma.first;
+      dp = sigma.second;
+    } else {
+      var initial = new InitialAlgebra<>(strat, schema(), col, printGen, printSk);
+      algebra = initial;
+      dp = initial.dp();
+    }
 
     J =
         new LiteralInstance<>(
@@ -73,8 +87,8 @@ public class SigmaInstance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, 
             col.gens(),
             col.sks(),
             l,
-            initial.dp(),
-            initial,
+            dp,
+            algebra,
             (Boolean) strat.getOrDefault(CqlOption.require_consistency),
             (Boolean) strat.getOrDefault(CqlOption.allow_java_eqs_unsafe));
     validate();

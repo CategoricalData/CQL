@@ -107,8 +107,7 @@ class CqlOptionsTest {
           Arrays.stream(CqlOption.values())
               .filter(op -> op.toString().contains("unsafe") && Boolean.TRUE.equals(dflt(op)))
               .collect(Collectors.toSet());
-      assertEquals(
-          Set.of(CqlOption.allow_java_eqs_unsafe), on);
+      assertEquals(Set.of(CqlOption.allow_java_eqs_unsafe), on);
     }
   }
 
@@ -314,8 +313,8 @@ class CqlOptionsTest {
     @Test
     void proverOptionNamesListsEachOptionOnce() {
       List<CqlOption> names = new ArrayList<>(CqlOptions.proverOptionNames());
-      assertEquals(22, names.size());
-      assertEquals(22, new HashSet<>(names).size());
+      assertEquals(23, names.size());
+      assertEquals(23, new HashSet<>(names).size());
       assertEquals(1, names.stream().filter(op -> op == CqlOption.egglog_bound).count());
       assertEquals(1, names.stream().filter(op -> op == CqlOption.egglog_path).count());
       assertTrue(names.contains(CqlOption.prover));
@@ -327,7 +326,7 @@ class CqlOptionsTest {
   class Equality {
 
     @SuppressWarnings("unlikely-arg-type")
-	@Test
+    @Test
     void comparesTheOptions() {
       var a = new CqlOptions(ProverName.free);
       var b = new CqlOptions(ProverName.free);

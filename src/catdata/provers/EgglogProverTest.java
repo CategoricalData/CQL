@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.RuntimeInterruptedException;
-import catdata.cql.Constraints;
 import catdata.cql.Head;
 import catdata.cql.Instance;
 import catdata.cql.Term;
@@ -28,10 +27,11 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -137,8 +137,7 @@ class EgglogProverTest {
   /** The files that a stand-in was told to read or write. */
   private List<Path> files(String name) throws Exception {
     List<Path> files = new ArrayList<>();
-    var m =
-        Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
+    var m = Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
     while (m.find()) {
       files.add(Path.of(m.group(1)));
     }
@@ -153,8 +152,7 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({})
   void appliesWhatAPremiseApplies() throws Exception {
-    var d =
-        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
     d.start();
     assertNull(d.env.exn);
     var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
@@ -238,8 +236,7 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({})
   void sendsEachRuleOnce() throws Exception {
-    var d =
-        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
     d.start();
     assertNull(d.env.exn);
     var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
@@ -337,8 +334,7 @@ class EgglogProverTest {
     var kb = kb();
     Map<String, Chc<String, Void>> ctx = Map.of("v", Chc.inLeft("T"));
     @SuppressWarnings("unchecked")
-    var v =
-        (KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String>) (Object) Term.Var("v");
+    var v = (KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String>) (Object) Term.Var("v");
     assertTrue(new EgglogProver<>(stub("yes", "(done)"), kb, 3).eq(ctx, v, c("a")));
     assertFalse(new EgglogProver<>(stub("no", "(error)"), kb, 3).eq(ctx, v, c("a")));
     var asked =
@@ -667,12 +663,18 @@ class EgglogProverTest {
       return tables(persons, names, CONSTANTS);
     }
 
+    private String tables(String persons, String names, String constants) throws Exception {
+      return tables(persons, names, constants, "");
+    }
+
     /**
      * A stand-in that writes the two names, the rows of Person, the rows of the table of name and
-     * the values of the constants of String as given, each to the file that the line names, and
-     * that finds no check to hold. It is named chase1, chase2 and so on.
+     * the values of the constants of String as given, each to the file that the line names, that
+     * prints the sizes of its tables as given, and that finds no check to hold. It is named chase1,
+     * chase2 and so on.
      */
-    private String tables(String persons, String names, String constants) throws Exception {
+    private String tables(String persons, String names, String constants, String sizes)
+        throws Exception {
       return script(
           "chase" + (++stubs),
           """
@@ -688,12 +690,13 @@ class EgglogProverTest {
               "(print-function U1_Person :file "*) printf '%%s' '%s' > "$file" ;;
               "(print-function T0_name :file "*) printf '%%s' '%s' > "$file" ;;
               "(print-function C0_String :file "*) printf '%%s' '%s' > "$file" ;;
+              "(print-size)") printf '%%s' '%s' ;;
               "(check"*) echo "(error)"; continue ;;
             esac
             echo "(done)"
           done
           """
-              .formatted(READ, persons, names, constants));
+              .formatted(READ, persons, names, constants, sizes));
     }
 
     private CqlMultiDriver run(String path) throws Exception {
@@ -715,8 +718,7 @@ class EgglogProverTest {
               egglog_allow_exists_without_unique = true %s }
           """
               .formatted(inCqlString(path), options);
-      var d =
-          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+      var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
     }
@@ -796,6 +798,7 @@ class EgglogProverTest {
                   (run R1 1)
                   (run-schedule (saturate (run :until (Z))))
                   (check (Z))
+                  (print-size)
                   (print-function U0_String :file FILE :mode csv)
                   (print-function U1_Person :file FILE :mode csv)
                   (function I0_String (S0_String) i64 :no-merge)
@@ -826,6 +829,25 @@ class EgglogProverTest {
         assertTrue(file.getFileName().toString().startsWith("cql-egglog-"), file.toString());
         assertFalse(Files.exists(file), file.toString());
       }
+    }
+
+    /** CQL does not ask for the terms of a table that holds nothing, which cost egglog the most. */
+    @Test
+    void asksOnlyForTheTablesThatHoldSomething() throws Exception {
+      var sizes =
+          """
+          ((C0_String 2)
+           (C1_Person 0)
+           (U0_String 2)
+           (U1_Person 0))
+          """;
+      var d = run(tables(PERSONS, "", CONSTANTS, sizes));
+      assertNull(d.env.exn);
+      assertEquals(List.of(), shown(d));
+      var sent = input("chase1");
+      assertTrue(sent.contains("(print-function U0_String "), sent);
+      assertTrue(sent.contains("(print-function C0_String "), sent);
+      assertFalse(sent.contains("(print-function U1_Person "), sent);
     }
 
     /** A row that is the witness of a constraint is named as CQL named it before: R2q(a). */
@@ -989,8 +1011,7 @@ class EgglogProverTest {
           instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
           """
               .formatted(inCqlString(stub("computed", "(done)")));
-      var d =
-          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+      var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("A constraint uses plus, which the type side computes in Java"), msg);
@@ -1928,6 +1949,49 @@ class EgglogProverTest {
       assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
       assertTrue(egg.contains("none between two terms without labelled nulls"), egg);
       assertFalse(egg.contains("The chase makes"), egg);
+    }
+
+    /**
+     * Where several terms are one value, here k(k(h(a))) and g(a), and q(c, c, c) and p(c, a), CQL
+     * keeps an equation of each with the smallest. The prover called program asks that an equation
+     * makes a term smaller and that no two of them rewrite one term, and takes these as it takes
+     * those of CQL's own chase.
+     */
+    @Test
+    void keepsEquationsThatTheProgramProverTakes() throws Exception {
+      var d =
+          run(
+              """
+              typeside Ty = literal {
+                types T functions h k g : T -> T q : T, T, T -> T p : T, T -> T }
+              schema S = literal : Ty { entities E attributes x y z : E -> T }
+              instance I = literal : S {
+                generators e : E a c d : T
+                equations e.x = a e.y = c e.z = d
+                  c = k(k(h(a))) c = g(a) d = q(c, c, c) d = p(c, a)
+                options require_consistency = false }
+              constraints C = literal : S { forall u v : E where u.x = v.x -> where u = v }
+              instance Native = chase C I {
+                options require_consistency = false second_prover = program }
+              instance Egg = chase C I {
+                options use_egglog_for_chase = true egglog_path = "%s"
+                  require_consistency = false second_prover = program }
+              """);
+      assertSameRows(d);
+      for (var chase : List.of("Native", "Egg")) {
+        assertEquals(2, instance(d, chase).algebra().talg().eqsNoDefns().size(), chase);
+      }
+      assertEquals(equations(instance(d, "Native")), equations(instance(d, "Egg")));
+    }
+
+    /** The equations of the type algebra of an instance, whichever side of one comes first. */
+    private static <X, Y> Set<Set<String>> equations(
+        Instance<String, String, Sym, Fk, Att, String, String, X, Y> i) {
+      Set<Set<String>> ret = new HashSet<>();
+      for (var equation : i.algebra().talg().eqsNoDefns()) {
+        ret.add(Set.of(equation.first.toString(), equation.second.toString()));
+      }
+      return ret;
     }
 
     /**

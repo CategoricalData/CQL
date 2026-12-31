@@ -2,7 +2,6 @@ package catdata.cql.fdm;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.Triple;
 import catdata.Util;
 import catdata.cql.Algebra;
 import catdata.cql.Collage;
@@ -17,7 +16,6 @@ import catdata.cql.Schema;
 import catdata.cql.Term;
 import catdata.cql.exp.IgnoreException;
 import catdata.graph.DAG;
-import gnu.trove.iterator.TIntIterator;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.map.hash.TIntObjectHashMap;
 import gnu.trove.map.hash.TObjectIntHashMap;
@@ -27,7 +25,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -95,8 +92,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     zzz.getEns().addAll(schema.ens);
     zzz.fks().putAll(schema.fks);
     zzz.gens().putAll(o.gens());
-    for (var
-        eq : schema.eqs) {
+    for (var eq : schema.eqs) {
       if (!schema.type(eq.first, eq.second).left) {
         zzz.eqs()
             .add(
@@ -184,8 +180,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     zzz.getEns().addAll(schema.ens);
     zzz.fks().putAll(schema.fks);
     zzz.gens().putAll(o.gens());
-    for (var
-        eq : schema.eqs) {
+    for (var eq : schema.eqs) {
       if (!schema.type(eq.first, eq.second).left) {
         zzz.eqs()
             .add(
@@ -258,7 +253,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   //  private final int code;
 
-  private void checkTermination(
+  static <Ty, En, Sym, Fk, Att> void checkTermination(
       Schema<Ty, En, Sym, Fk, Att> c, int genSize, int eqSize, boolean check, int limit) {
     if (!check || c.fks.size() > limit || genSize == 0 || c.eqs.size() > 0 || eqSize > 0) {
       return;
@@ -294,9 +289,9 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
     fks.put(x, map);
 
     boolean condition = fresh % 10000 == 0 && Thread.currentThread().isInterrupted();
-	if (condition) {
-        throw new IgnoreException();
-      }
+    if (condition) {
+      throw new IgnoreException();
+    }
     return true;
   }
 
