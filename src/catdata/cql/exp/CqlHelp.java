@@ -389,6 +389,9 @@ public class CqlHelp {
       case use_egglog_for_sigma -> {
         return "When enabled, uses the egglog equality-saturation engine to compute sigma, the left Kan extension of an instance along a mapping.";
       }
+      case use_egglog_for_eval -> {
+        return "When enabled, uses the egglog equality-saturation engine to find the rows of the result of a query on an instance, in place of CQL's own joins and of SQL.";
+      }
       case egglog_allow_exists_without_unique -> {
         return "When enabled, the egglog chase accepts a constraint written with exists and without unique.  egglog gives every row that matches such a constraint a witness of its own, whether one is there already or not, so its result can have rows that CQL's own chase does not add (the two results map into each other), and it can run without end where CQL's own chase ends.";
       }

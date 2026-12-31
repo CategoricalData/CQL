@@ -40,6 +40,7 @@ public final class CqlOptions {
     proverOptionNames.add(CqlOption.triviality_check_best_effort);
     proverOptionNames.add(CqlOption.use_egglog_for_chase);
     proverOptionNames.add(CqlOption.use_egglog_for_sigma);
+    proverOptionNames.add(CqlOption.use_egglog_for_eval);
     proverOptionNames.add(CqlOption.egglog_allow_exists_without_unique);
 
     return proverOptionNames;
@@ -157,6 +158,7 @@ public final class CqlOptions {
     triviality_check_best_effort,
     use_egglog_for_chase,
     use_egglog_for_sigma,
+    use_egglog_for_eval,
     check_command_export_file,
     jdbc_zero,
     oracle_schema_mode,
@@ -264,6 +266,7 @@ public final class CqlOptions {
       case csv_import_skolem_nulls -> false;
       case use_egglog_for_chase -> false;
       case use_egglog_for_sigma -> false;
+      case use_egglog_for_eval -> false;
       case egglog_path -> "/usr/local/bin/egglog";
       case egglog_bound -> 8;
       case egglog_allow_exists_without_unique -> false;
@@ -406,6 +409,7 @@ public final class CqlOptions {
       case csv_import_skolem_nulls -> op.getBoolean(map);
       case use_egglog_for_chase -> op.getBoolean(map);
       case use_egglog_for_sigma -> op.getBoolean(map);
+      case use_egglog_for_eval -> op.getBoolean(map);
       case egglog_path -> op.getString(map);
       case egglog_bound -> op.getInteger(map);
       case egglog_allow_exists_without_unique -> op.getBoolean(map);

@@ -17,12 +17,11 @@ import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
 import catdata.provers.EgglogProver.FactWriter;
 import catdata.provers.EgglogProver.Model;
+import catdata.provers.EgglogProver.Names;
 import catdata.provers.EgglogProver.Program;
 import catdata.provers.EgglogProver.Session;
 import catdata.provers.EgglogProver.Sexp;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -220,13 +219,13 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
       Collage<String, String, Sym, Fk, Att, Void, Void> target = new CCollage<>(F.dst.collage());
       target.eqs().removeIf(eq -> eq.ctx.values().stream().allMatch(sort -> sort.left));
       program = EgglogProver.program(target.toKB());
-      for (var c : sorted(F.src.ens)) {
+      for (var c : Names.sorted(F.src.ens)) {
         declareImages(c);
       }
       I.sks().entrySet((sk, ty) -> declareConstant(Head.SkHead(sk), ty));
 
       var A = I.algebra();
-      for (var f : sorted(F.src.fks.keySet())) {
+      for (var f : Names.sorted(F.src.fks.keySet())) {
         var from = sources.get(F.src.fks.get(f).first);
         var to = sources.get(F.src.fks.get(f).second);
         Term<String, String, Sym, Fk, Att, Void, Void> path =
@@ -235,7 +234,7 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
           union(fact -> image(fact, path, from, x), fact -> image(fact, to, A.fk(f, x)));
         }
       }
-      for (var a : sorted(F.src.atts.keySet())) {
+      for (var a : Names.sorted(F.src.atts.keySet())) {
         var from = sources.get(F.src.atts.get(a).first);
         for (var x : from.rows()) {
           var value = A.att(a, x);
@@ -256,13 +255,6 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
       for (var eq : A.talg().eqsNoDefns()) {
         union(fact -> value(fact, eq.first), fact -> value(fact, eq.second));
       }
-    }
-
-    /** By name, so that the same mapping and instance are the same program in every run. */
-    private static <N> List<N> sorted(Collection<N> names) {
-      List<N> ret = new ArrayList<>(names);
-      ret.sort(Comparator.comparing(String::valueOf));
-      return ret;
     }
 
     /** Numbers the rows of an entity of C, and puts the image of each into its universe in D. */

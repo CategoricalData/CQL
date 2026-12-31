@@ -135,5 +135,7 @@ public final class InstExpEval<Gen, Sk, X, Y>
     set.add(CqlOption.query_remove_redundancy);
     set.add(CqlOption.varchar_length);
     set.add(CqlOption.start_ids_at);
+    set.add(CqlOption.use_egglog_for_eval);
+    set.add(CqlOption.egglog_path);
   }
 }
