@@ -20,6 +20,7 @@ import catdata.provers.EgglogProver.Sexp;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -135,7 +136,8 @@ abstract class EgglogAlgebra<Gen, Sk>
 
     // The equations that the values do not show, as CQL's own chase keeps them: one that defines
     // a labelled null, or the attribute of a row, by a term without it puts that term in its
-    // place, as the type algebra of an instance does.
+    // place, as the type algebra of an instance does. The first equation that can define a value
+    // does, so the smallest terms come first.
     List<
             Pair<
                 Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>>,
@@ -146,6 +148,7 @@ abstract class EgglogAlgebra<Gen, Sk>
           new Pair<>(
               value(model, equation[0], labelledNull), value(model, equation[1], labelledNull)));
     }
+    equations.sort(Comparator.comparingInt(equation -> equation.first.size()));
     define(equations);
     for (var done : made.values()) {
       for (int i = 0; i < done.size(); i++) {
@@ -258,7 +261,9 @@ abstract class EgglogAlgebra<Gen, Sk>
   /**
    * The equations left once those that define a value are solved: those of the type algebra. An
    * equation that holds once the values are substituted, or that the type side proves, is dropped;
-   * one between two different values computed in Java is refused, as CQL refuses it.
+   * one between two different values computed in Java is refused, as CQL refuses it. Of the terms
+   * that are one value, each of the others is equal to the smallest, so that an equation makes a
+   * term smaller, as the prover called program asks, and no two of them rewrite one term.
    */
   private List<
           Pair<
@@ -277,6 +282,10 @@ abstract class EgglogAlgebra<Gen, Sk>
                 Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>>>>
         ret = new ArrayList<>();
     Set<String> contradictions = new LinkedHashSet<>();
+    Map<
+            Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>>,
+            Set<Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>>>>
+        equal = new LinkedHashMap<>();
     for (var equation : equations) {
       var l = substitute(equation.first);
       var r = substitute(equation.second);
@@ -287,12 +296,20 @@ abstract class EgglogAlgebra<Gen, Sk>
       }
       if (a.obj() != null && b.obj() != null) {
         contradictions.add(a + " = " + b);
-      } else if (!free.eq(null, l, r)) {
-        ret.add(new Pair<>(l, r));
+      } else {
+        equal.computeIfAbsent(r, value -> new LinkedHashSet<>(List.of(value))).add(l);
       }
     }
     if (!contradictions.isEmpty()) {
       throw new RuntimeException("Contradictions: \n" + String.join("\n", contradictions));
+    }
+    for (var terms : equal.values()) {
+      var smallest = Collections.min(terms, Comparator.comparingInt(Term::size));
+      for (var term : terms) {
+        if (term != smallest && !free.eq(null, term, smallest)) {
+          ret.add(new Pair<>(term, smallest));
+        }
+      }
     }
     return ret;
   }

@@ -27,8 +27,10 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -1947,6 +1949,49 @@ class EgglogProverTest {
       assertTrue(egg.contains("Not necessarily conservative over the typeside"), egg);
       assertTrue(egg.contains("none between two terms without labelled nulls"), egg);
       assertFalse(egg.contains("The chase makes"), egg);
+    }
+
+    /**
+     * Where several terms are one value, here k(k(h(a))) and g(a), and q(c, c, c) and p(c, a), CQL
+     * keeps an equation of each with the smallest. The prover called program asks that an equation
+     * makes a term smaller and that no two of them rewrite one term, and takes these as it takes
+     * those of CQL's own chase.
+     */
+    @Test
+    void keepsEquationsThatTheProgramProverTakes() throws Exception {
+      var d =
+          run(
+              """
+              typeside Ty = literal {
+                types T functions h k g : T -> T q : T, T, T -> T p : T, T -> T }
+              schema S = literal : Ty { entities E attributes x y z : E -> T }
+              instance I = literal : S {
+                generators e : E a c d : T
+                equations e.x = a e.y = c e.z = d
+                  c = k(k(h(a))) c = g(a) d = q(c, c, c) d = p(c, a)
+                options require_consistency = false }
+              constraints C = literal : S { forall u v : E where u.x = v.x -> where u = v }
+              instance Native = chase C I {
+                options require_consistency = false second_prover = program }
+              instance Egg = chase C I {
+                options use_egglog_for_chase = true egglog_path = "%s"
+                  require_consistency = false second_prover = program }
+              """);
+      assertSameRows(d);
+      for (var chase : List.of("Native", "Egg")) {
+        assertEquals(2, instance(d, chase).algebra().talg().eqsNoDefns().size(), chase);
+      }
+      assertEquals(equations(instance(d, "Native")), equations(instance(d, "Egg")));
+    }
+
+    /** The equations of the type algebra of an instance, whichever side of one comes first. */
+    private static <X, Y> Set<Set<String>> equations(
+        Instance<String, String, Sym, Fk, Att, String, String, X, Y> i) {
+      Set<Set<String>> ret = new HashSet<>();
+      for (var equation : i.algebra().talg().eqsNoDefns()) {
+        ret.add(Set.of(equation.first.toString(), equation.second.toString()));
+      }
+      return ret;
     }
 
     /**
