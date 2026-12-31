@@ -8,21 +8,16 @@ import catdata.cql.CqlOptions;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Frozen;
 import catdata.cql.Instance;
-import catdata.cql.It.ID;
 import catdata.cql.Query;
-import catdata.cql.Query.Agg;
 import catdata.cql.Schema;
 import catdata.cql.SqlTypeSide;
 import catdata.cql.Term;
-import catdata.cql.Transform;
 import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -30,7 +25,6 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Optional;
 
 public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
@@ -59,8 +53,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   @Override
   public Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> fk(
       Fk2 fk, Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> row) {
-    var
-        t = Q.fks.get(fk);
+    var t = Q.fks.get(fk);
 
     var l = ens.get(Q.dst.fks.get(fk).second).first;
     var en2 = Q.dst.fks.get(fk).second;
@@ -170,25 +163,39 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   }
 
   public void printTest() {
-	  for (var row : this.allXs0()) {
-		  printX(row.first, row.second);
-	  }
+    for (var row : this.allXs0()) {
+      printX(row.first, row.second);
+    }
   }
 
   @Override
   public Object printX(
       En2 en2, Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> x) {
-	  if (!schema().ens.contains(en2)) {
-		  throw new RuntimeException("Asked to print entity at " + en2 + " but that is not an entity in " + Util.sep(schema().ens, ","));
-	  }
-      return x.toString(
+    if (!schema().ens.contains(en2)) {
+      throw new RuntimeException(
+          "Asked to print entity at "
+              + en2
+              + " but that is not an entity in "
+              + Util.sep(schema().ens, ","));
+    }
+    return x.toString(
         (Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> z, Chc<En1, Ty> t) -> {
           if (!z.left) {
             return z.r.toString();
           }
           var en1 = t.l;
           if (!I.schema().ens.contains(en1)) {
-            throw new RuntimeException("Anomaly: " + en1 + " not found in " + Util.sep(I.schema().ens, ",") + " : " + x.t + ", " + x + " and z is " + z);
+            throw new RuntimeException(
+                "Anomaly: "
+                    + en1
+                    + " not found in "
+                    + Util.sep(I.schema().ens, ",")
+                    + " : "
+                    + x.t
+                    + ", "
+                    + x
+                    + " and z is "
+                    + z);
           }
           return I.algebra().printX(en1, z.l).toString();
         });
@@ -212,7 +219,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   public final CqlOptions options;
 
   @SuppressWarnings("resource")
-public EvalAlgebra(
+  public EvalAlgebra(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> q,
       Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I,
       CqlOptions options) {
@@ -252,13 +259,11 @@ public EvalAlgebra(
       this.Q = q;
     }
     for (var en2 : Q.ens.keySet()) {
-      var
-          x = eval(en2, this.Q.ens.get(en2), conn, useSql, chaseActiveDomain);
+      var x = eval(en2, this.Q.ens.get(en2), conn, useSql, chaseActiveDomain);
       ens.put(en2, x);
     }
     aggs = new THashMap<>();
-    for (var
-        entry : Q.atts.entrySet()) {
+    for (var entry : Q.atts.entrySet()) {
       if (entry.getValue().left) {
         continue;
       }
@@ -272,13 +277,11 @@ public EvalAlgebra(
               Term<Ty, Void, Sym, Void, Void, Void, Y>>
           map = new THashMap<>();
 
-      for (var row :
-          ens.get(en2).second) {
+      for (var row : ens.get(en2).second) {
         Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
             new LinkedList<>();
         Collection<Object> done = new THashSet<>(plan.size());
-        var ddd =
-            agg.toFrozen(Q.src, options, this.Q.ens.get(en2));
+        var ddd = agg.toFrozen(Q.src, options, this.Q.ens.get(en2));
         ret.add(row);
         done.addAll(this.Q.ens.get(en2).gens.keySet());
         for (var v : plan) {
@@ -333,16 +336,16 @@ public EvalAlgebra(
       aggs.put(entry.getKey(), map);
     }
     boolean condition = conn != null && !persistentIndices();
-	// System.out.println(aggs);
+    // System.out.println(aggs);
     if (condition) {
-        try {
-          conn.close();
-        } catch (Exception ex) {
-          ex.printStackTrace();
-        }
+      try {
+        conn.close();
+      } catch (Exception ex) {
+        ex.printStackTrace();
       }
+    }
 
-    //printTest();
+    // printTest();
   }
 
   private boolean allowUnsafeSql() {
@@ -381,10 +384,7 @@ public EvalAlgebra(
       }
       order.put(en2, q.order);
       return evalSql(
-	      en2,
-	      q,
-	      I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)),
-	      conn);
+          en2, q, I.algebra().intifyX((int) options.getOrDefault(CqlOption.start_ids_at)), conn);
     }
 
     Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
@@ -394,7 +394,8 @@ public EvalAlgebra(
     ret.add(new Row<>(en2));
     Collection<Object> done = new THashSet<>(plan.size());
     for (var v : plan) {
-      Chc<En1, Ty> x = q.gens().containsKey(v) ? Chc.inLeft(q.gens.get(v)) : Chc.inRight(q.sks.get(v));
+      Chc<En1, Ty> x =
+          q.gens().containsKey(v) ? Chc.inLeft(q.gens.get(v)) : Chc.inRight(q.sks.get(v));
       ret = EvalAlgebra.extend(ret, v, q, I, useIndices, x, done, useActiveDomain);
       // System.out.println("XXOn " + v + " have " + ret.size() + " to start");
 
@@ -422,9 +423,7 @@ public EvalAlgebra(
       return new Pair<>(Collections.emptyList(), ret);
     }
     var order = new LinkedList<String>();
-    q.gens()
-        .keySet(
-            order::add);
+    q.gens().keySet(order::add);
     try (var stmt = conn.createStatement()) {
       var rs = stmt.executeQuery(Q.toSQL("", true).get(en2));
       var ret =
@@ -462,16 +461,18 @@ public EvalAlgebra(
         (a, b) -> {
           if (a.fk() != null && a.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs = trans1(tuple, a, i2, q2, done);
-            rhs.ifPresent(value -> {
-              var x = i2.algebra().nf(value.convert());
-              ret.add(new Pair<>(a.fk(), x));
-            });
+            rhs.ifPresent(
+                value -> {
+                  var x = i2.algebra().nf(value.convert());
+                  ret.add(new Pair<>(a.fk(), x));
+                });
           } else if (b.fk() != null && b.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs = trans1(tuple, b, i2, q2, done);
-            lhs.ifPresent(value -> {
-              var x = i2.algebra().nf(value.convert());
-              ret.add(new Pair<>(b.fk(), x));
-            });
+            lhs.ifPresent(
+                value -> {
+                  var x = i2.algebra().nf(value.convert());
+                  ret.add(new Pair<>(b.fk(), x));
+                });
           }
         });
     return ret;
@@ -489,21 +490,22 @@ public EvalAlgebra(
         (a, b) -> {
           if (a.att() != null && a.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs = trans1(tuple, b, i2, q2, done);
-            rhs.ifPresent(value -> {
-              var x = i2.algebra().intoY(value.convert());
-              if (x.obj() != null) {
-                ret.add(new Pair<>(a.att(), x.obj()));
-              }
-            });
+            rhs.ifPresent(
+                value -> {
+                  var x = i2.algebra().intoY(value.convert());
+                  if (x.obj() != null) {
+                    ret.add(new Pair<>(a.att(), x.obj()));
+                  }
+                });
           } else if (b.att() != null && b.arg.equals(xxx)) {
             Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs = trans1(tuple, a, i2, q2, done);
-            lhs.ifPresent(value -> {
-
-              var x = i2.algebra().intoY(value.convert());
-              if (x.obj() != null) {
-                ret.add(new Pair<>(b.att(), x.obj()));
-              }
-            });
+            lhs.ifPresent(
+                value -> {
+                  var x = i2.algebra().intoY(value.convert());
+                  if (x.obj() != null) {
+                    ret.add(new Pair<>(b.att(), x.obj()));
+                  }
+                });
           }
         });
     return ret;
@@ -651,8 +653,7 @@ public EvalAlgebra(
         Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> row =
             new Row<>(tuple, v, x, tuple.en2(), enOrTy);
 
-        for (var
-            eq : q.eqsAsIterable()) {
+        for (var eq : q.eqsAsIterable()) {
           Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs =
               EvalAlgebra.trans1(row, eq.first, I, q, done);
           Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs =
