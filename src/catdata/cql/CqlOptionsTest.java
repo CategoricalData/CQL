@@ -313,8 +313,8 @@ class CqlOptionsTest {
     @Test
     void proverOptionNamesListsEachOptionOnce() {
       List<CqlOption> names = new ArrayList<>(CqlOptions.proverOptionNames());
-      assertEquals(22, names.size());
-      assertEquals(22, new HashSet<>(names).size());
+      assertEquals(23, names.size());
+      assertEquals(23, new HashSet<>(names).size());
       assertEquals(1, names.stream().filter(op -> op == CqlOption.egglog_bound).count());
       assertEquals(1, names.stream().filter(op -> op == CqlOption.egglog_path).count());
       assertTrue(names.contains(CqlOption.prover));

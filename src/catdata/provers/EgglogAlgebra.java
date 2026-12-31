@@ -151,12 +151,7 @@ abstract class EgglogAlgebra<Gen, Sk>
     equations.sort(Comparator.comparingInt(equation -> equation.first.size()));
     define(equations);
     for (var done : made.values()) {
-      for (int i = 0; i < done.size(); i++) {
-        if (done.get(i) != null) {
-          var t = substitute(done.get(i));
-          done.set(i, schema.typeSide.js.java_tys.isEmpty() ? t : schema.typeSide.js.reduce(t));
-        }
-      }
+      done.replaceAll(term -> term == null ? null : computed(term));
     }
     for (var att : schema.atts.entrySet()) {
       var done = made.get(att.getValue().second);
@@ -258,6 +253,19 @@ abstract class EgglogAlgebra<Gen, Sk>
     return changed ? Term.Sym(term.sym(), args) : term;
   }
 
+  /** A term with the values that equations define substituted, and computed where Java can. */
+  private Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>> computed(
+      Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>> term) {
+    var t = substitute(term);
+    return schema.typeSide.js.java_tys.isEmpty() ? t : schema.typeSide.js.reduce(t);
+  }
+
+  /** The value of this instance that a term which egglog printed for a row of a type is. */
+  final Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>> valueOf(
+      Model model, Sexp term, Function<Sexp, Sk> labelledNull) {
+    return computed(value(model, term, labelledNull));
+  }
+
   /**
    * The equations left once those that define a value are solved: those of the type algebra. An
    * equation that holds once the values are substituted, or that the type side proves, is dropped;
@@ -316,7 +324,8 @@ abstract class EgglogAlgebra<Gen, Sk>
 
   /**
    * A value as a term of the type side. A labelled null of the instance and the witness of a
-   * constraint are labelled nulls; an attribute of a row is that attribute of that row.
+   * constraint are labelled nulls; an attribute of a row is that attribute of that row. Each is a
+   * generator of the type algebra, but for those that an equation defines.
    */
   @SuppressWarnings("unchecked")
   private Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>> value(
@@ -324,9 +333,9 @@ abstract class EgglogAlgebra<Gen, Sk>
     Head<String, String, Sym, Fk, Att, ?, ?> h =
         (Head<String, String, Sym, Fk, Att, ?, ?>) model.names.cql(value);
     if (h == null || h.sk() != null) {
-      Chc<Sk, Pair<Integer, Att>> y = Chc.inLeft(labelledNull.apply(value));
-      talg.sks.put(y, ((Chc<String, String>) model.names.result(value)).l);
-      return Term.Sk(y);
+      return generator(
+          Chc.inLeft(labelledNull.apply(value)),
+          ((Chc<String, String>) model.names.result(value)).l);
     } else if (h.obj() != null) {
       return Term.Obj(h.obj(), h.ty());
     } else if (h.sym() != null) {
@@ -339,11 +348,19 @@ abstract class EgglogAlgebra<Gen, Sk>
     } else if (h.att() != null) {
       var en = schema.atts.get(h.att()).first;
       var row = model.rowOf.get(en).get(value.args.get(0).text());
-      Chc<Sk, Pair<Integer, Att>> y = Chc.inRight(new Pair<>(rows.get(en).from + row, h.att()));
-      talg.sks.put(y, schema.atts.get(h.att()).second);
-      return Term.Sk(y);
+      return generator(
+          Chc.inRight(new Pair<>(rows.get(en).from + row, h.att())),
+          schema.atts.get(h.att()).second);
     }
     throw new RuntimeException("egglog printed, as a value, " + model.names.shown(value));
+  }
+
+  private Term<String, Void, Sym, Void, Void, Void, Chc<Sk, Pair<Integer, Att>>> generator(
+      Chc<Sk, Pair<Integer, Att>> y, String ty) {
+    if (!defined.containsKey(y)) {
+      talg.sks.put(y, ty);
+    }
+    return Term.Sk(y);
   }
 
   @Override

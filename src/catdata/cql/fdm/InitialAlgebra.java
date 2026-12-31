@@ -253,7 +253,7 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   //  private final int code;
 
-  private void checkTermination(
+  static <Ty, En, Sym, Fk, Att> void checkTermination(
       Schema<Ty, En, Sym, Fk, Att> c, int genSize, int eqSize, boolean check, int limit) {
     if (!check || c.fks.size() > limit || genSize == 0 || c.eqs.size() > 0 || eqSize > 0) {
       return;

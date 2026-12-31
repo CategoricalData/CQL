@@ -46,6 +46,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
@@ -312,7 +313,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       if (stops != null) {
         stops.refuse(egglog);
       }
-      model = new Model(egglog, program.names, schema);
+      model = new Model(egglog, program.names, schema, List.of());
     }
     var ret = new Result(model, ops);
     // As CQL's own chase makes each instance on its way: one whose type algebra has equations of
@@ -488,7 +489,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   /** Writes a fact: its text, with each constant's number kept apart. */
-  private static final class FactWriter {
+  static final class FactWriter {
     private final Names names;
     private final List<String> shape = new ArrayList<>();
     private final List<Integer> numbers = new ArrayList<>();
@@ -504,21 +505,34 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
 
     <C, V> FactWriter term(KBExp<C, V> e) {
+      return term(e, part -> false);
+    }
+
+    /** A term, but for the parts that the given function writes itself, for which it says true. */
+    <C, V> FactWriter term(KBExp<C, V> e, Predicate<KBExp<C, V>> written) {
+      if (written.test(e)) {
+        return this;
+      }
       if (e.isVar()) {
         throw new RuntimeException("The variable " + e.getVar() + " is not in the context.");
       }
       var constant = names.constantOf(e.f());
       if (constant != null) {
-        text.append('(').append(constant.constructor()).append(' ');
-        return number(constant.number()).text(")");
+        return numbered(constant.constructor(), constant.number());
       }
       text.append('(').append(names.symbol(e.f()));
       for (var arg : e.getArgs()) {
         text.append(' ');
-        term(arg);
+        term(arg, written);
       }
       text.append(')');
       return this;
+    }
+
+    /** The term of a number under a constructor. */
+    FactWriter numbered(String constructor, int n) {
+      text.append('(').append(constructor).append(' ');
+      return number(n).text(")");
     }
 
     /** A term as egglog printed it. */
@@ -527,11 +541,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         text.append(term.text());
         return this;
       }
-      text.append('(').append(term.head);
       if (names.isConstant(term) && term.args.size() == 1) {
-        text.append(' ');
-        return number(term.args.get(0).number()).text(")");
+        return numbered(term.head, term.args.get(0).number());
       }
+      text.append('(').append(term.head);
       for (var arg : term.args) {
         text.append(' ');
         term(arg);
@@ -555,7 +568,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     }
   }
 
-  private static <T, C, V> Program program(KBTheory<T, C, V> th) {
+  static <T, C, V> Program program(KBTheory<T, C, V> th) {
     var program = new Program();
     var names = program.names;
     var lines = program.lines;
@@ -1100,9 +1113,11 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
    * letter, a number, and after an underscore the first letters and digits of the CQL name. For a
    * sort: S, with C for the constructor of its constants, N for that of its labelled nulls, U for
    * the relation that holds its universe and I for the function that numbers its rows. F for a
-   * symbol with arguments and T for the table of its values; K for the witness of an existential
-   * variable of a constraint; V for a variable of a rule; L for the relation that egglog reads the
-   * facts of one shape into, and M for the one that it reads the numbers of rows of one shape into.
+   * symbol with arguments, A for the function that takes the number of a row of another schema's
+   * entity to its image ({@link EgglogSigma}) and T for the table of the values of either; K for
+   * the witness of an existential variable of a constraint; V for a variable of a rule; L for the
+   * relation that egglog reads the facts of one shape into, and M for the one that it reads the
+   * numbers of rows of one shape into.
    */
   static final class Names {
 
@@ -1121,7 +1136,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     private final Map<Object, String> symbols = new HashMap<>();
     private final Map<Object, Constant> constants = new HashMap<>();
 
-    /** The CQL symbol of each name F, and the CQL symbols of each name C or N, by number. */
+    /** The CQL symbol of each name F, and what each number stands for under a name C, N or A. */
     private final Map<String, Object> named = new HashMap<>();
 
     private final Map<String, List<Object>> numbered = new HashMap<>();
@@ -1129,8 +1144,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     /** The name R2x, as CQL showed it before, of each name K. */
     private final Map<String, String> witnesses = new HashMap<>();
 
-    /** The CQL sort of what each name C, N, F or K makes. */
+    /** The CQL sort of what each name C, N, A, F or K makes. */
     private final Map<String, Object> results = new HashMap<>();
+
+    private int images = 0;
 
     /** Names a sort, and returns the commands that declare it, its constants and its universe. */
     List<String> declareSort(Object sort) {
@@ -1180,12 +1197,25 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return commands;
     }
 
+    /** Names the images in a sort of the rows of another schema's entity, given by number. */
+    String declareImages(Object entity, List<?> rows, Object sort) {
+      var name = "A" + images + kept(entity);
+      images++;
+      numbered.put(name, Collections.unmodifiableList(rows));
+      results.put(name, sort);
+      return name;
+    }
+
     /** The fact that a constant is in the universe of its sort. */
     Fact member(Object constant, Object sort) {
       var c = constants.get(constant);
+      return member(c.constructor(), c.number(), sort);
+    }
+
+    /** The fact that the term of a number under a constructor is in the universe of a sort. */
+    Fact member(String constructor, int number, Object sort) {
       return new Fact(
-          List.of("(" + universe(sort) + " (" + c.constructor() + " ", "))"),
-          new int[] {c.number()});
+          List.of("(" + universe(sort) + " (" + constructor + " ", "))"), new int[] {number});
     }
 
     /** The relation that egglog reads the facts of the n-th shape into. */
@@ -1264,7 +1294,12 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       return "T" + symbol(symbol).substring(1);
     }
 
-    /** Whether a term that egglog printed is a constant: a number under the name C or N. */
+    /** The table of the rows that the numbers under a name N or A are. */
+    String tableOf(String constructor) {
+      return "T" + constructor;
+    }
+
+    /** Whether a term that egglog printed is a number under a name C, N or A. */
     boolean isConstant(Sexp term) {
       return numbered.containsKey(term.head);
     }
@@ -1338,7 +1373,10 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     /** For each sort, a term for each row, as egglog printed them; a row's place is its number. */
     final Map<Chc<String, String>, List<Sexp>> rows = new LinkedHashMap<>();
 
-    /** For each foreign key and attribute, the number of the row each row is sent to. */
+    /**
+     * For each foreign key and attribute, the number of the row each row is sent to; and for each
+     * name N or A asked for, the number of the row that each of its numbers is.
+     */
     final Map<Object, int[]> cells = new HashMap<>();
 
     /** For each entity, the number of the row that a term stands for, by the term's text. */
@@ -1351,17 +1389,23 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
      */
     final List<Sexp[]> equations = new ArrayList<>();
 
-    Model(Session egglog, Names names, Schema<String, String, Sym, Fk, Att> schema) {
+    /** Reads the tables of a schema, and of the names N and A given: labelled nulls and images. */
+    Model(
+        Session egglog,
+        Names names,
+        Schema<String, String, Sym, Fk, Att> schema,
+        List<String> constructors) {
       this.names = names;
       this.schema = schema;
       try (var files = new TempFiles()) {
-        read(egglog, files);
+        read(egglog, constructors, files);
       } catch (IOException e) {
         throw new RuntimeException("CQL cannot exchange files with egglog: " + e.getMessage(), e);
       }
     }
 
-    private void read(Session egglog, TempFiles files) throws IOException {
+    private void read(Session egglog, List<String> constructors, TempFiles files)
+        throws IOException {
       Map<String, Path> tableFiles = new HashMap<>();
       var empty = empty(egglog);
       List<Chc<String, String>> sorts = new ArrayList<>();
@@ -1419,60 +1463,55 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       egglog.run(commands);
 
-      // The table of each foreign key and attribute.
-      Map<Object, Pair<Chc<String, String>, Chc<String, String>>> functions = new LinkedHashMap<>();
+      // The table of each foreign key and attribute, and of each name N or A asked for.
+      Map<Object, Table> tables = new LinkedHashMap<>();
       for (var fk : schema.fks.entrySet()) {
         Object head = Head.FkHead(fk.getKey());
-        functions.put(
-            head, new Pair<>(Chc.inRight(fk.getValue().first), Chc.inRight(fk.getValue().second)));
+        tables.put(
+            head, table(head, Chc.inRight(fk.getValue().first), Chc.inRight(fk.getValue().second)));
       }
       for (var att : schema.atts.entrySet()) {
         Object head = Head.AttHead(att.getKey());
-        functions.put(
-            head, new Pair<>(Chc.inRight(att.getValue().first), Chc.inLeft(att.getValue().second)));
+        tables.put(
+            head,
+            table(head, Chc.inRight(att.getValue().first), Chc.inLeft(att.getValue().second)));
+      }
+      for (var constructor : constructors) {
+        tables.put(constructor, tableOf(constructor));
       }
       commands = new ArrayList<>();
       commands.add("(ruleset " + TABLES + ")");
-      for (var f : functions.entrySet()) {
-        var table = names.table(f.getKey());
-        commands.add("(relation " + table + " (i64 i64))");
-        commands.add(
-            "(rule ((= V1 ("
-                + names.symbol(f.getKey())
-                + " V0)) (= V2 ("
-                + names.rowNumber(f.getValue().first)
-                + " V0)) (= V3 ("
-                + names.rowNumber(f.getValue().second)
-                + " V1))) (("
-                + table
-                + " V2 V3)) :ruleset "
-                + TABLES
-                + ")");
+      for (var table : tables.values()) {
+        commands.add("(relation " + table.name() + " (i64 i64))");
+        commands.add(table.rule());
       }
       commands.add("(run " + TABLES + " 1)");
-      for (var f : functions.keySet()) {
-        commands.add(write(names.table(f), files, tableFiles));
+      for (var table : tables.values()) {
+        commands.add(write(table.name(), files, tableFiles));
       }
       egglog.run(commands);
-      for (var f : functions.entrySet()) {
-        int[] to = new int[rows.get(f.getValue().first).size()];
+      for (var t : tables.entrySet()) {
+        var table = t.getValue();
+        int[] to = new int[table.rows()];
         Arrays.fill(to, -1);
-        int targets = rows.get(f.getValue().second).size();
-        var table = names.table(f.getKey());
-        for (var row : Sexp.rows(tableFiles.get(table), table, 2)) {
+        for (var row : Sexp.rows(tableFiles.get(table.name()), table.name(), 2)) {
           int from = row.args.get(0).number();
           int target = row.args.get(1).number();
-          if (from < 0 || from >= to.length || target < 0 || target >= targets || to[from] != -1) {
+          if (from < 0
+              || from >= to.length
+              || target < 0
+              || target >= table.targets()
+              || to[from] != -1) {
             throw new RuntimeException("CQL cannot read what egglog printed: " + row.text());
           }
           to[from] = target;
         }
         for (int target : to) {
           if (target == -1) {
-            throw new RuntimeException("egglog gave no value for " + f.getKey() + " on a row.");
+            throw new RuntimeException("egglog gave no value for " + t.getKey() + " on a row.");
           }
         }
-        cells.put(f.getKey(), to);
+        cells.put(t.getKey(), to);
       }
 
       // Each application of a function of the type side, and each constant of a type with two or
@@ -1538,6 +1577,51 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
           rowOf.get(en.getKey()).put(term, Sexp.read(answer.get(0)).number());
         }
       }
+    }
+
+    /**
+     * A table of numbers that a rule of egglog's fills: for each of so many rows, the one of so
+     * many targets that it is sent to.
+     */
+    private record Table(String name, String rule, int rows, int targets) {}
+
+    /** The table of a foreign key or an attribute from one sort to another. */
+    private Table table(Object symbol, Chc<String, String> from, Chc<String, String> to) {
+      var name = names.table(symbol);
+      return new Table(
+          name,
+          "(rule ((= V1 ("
+              + names.symbol(symbol)
+              + " V0)) (= V2 ("
+              + names.rowNumber(from)
+              + " V0)) (= V3 ("
+              + names.rowNumber(to)
+              + " V1))) (("
+              + name
+              + " V2 V3)) :ruleset "
+              + TABLES
+              + ")",
+          rows.get(from).size(),
+          rows.get(to).size());
+    }
+
+    /** The table of the labelled nulls, or of the images, that a constructor numbers. */
+    private Table tableOf(String constructor) {
+      var name = names.tableOf(constructor);
+      var sort = names.results.get(constructor);
+      return new Table(
+          name,
+          "(rule ((= V1 ("
+              + constructor
+              + " V2)) (= V3 ("
+              + names.rowNumber(sort)
+              + " V1))) (("
+              + name
+              + " V2 V3)) :ruleset "
+              + TABLES
+              + ")",
+          names.numbered.get(constructor).size(),
+          rows.get(sort).size());
     }
 
     /** A table without rows, in what egglog prints for {@code (print-size)}. */
