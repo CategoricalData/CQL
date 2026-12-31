@@ -11,15 +11,11 @@ import catdata.cql.Kind;
 import catdata.cql.Schema;
 import catdata.cql.SqlTypeSide;
 import catdata.cql.TypeSide;
-import com.opencsv.CSVParser;
 import com.opencsv.CSVParserBuilder;
-import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
 import com.opencsv.enums.CSVReaderNullFieldIndicator;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FilenameFilter;
-import java.io.Reader;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -114,10 +110,8 @@ public class SchExpCsv extends SchExp {
       throw new RuntimeException("Not a directory: " + str);
     }
     Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(ts.collage());
-    var files = f.listFiles();
     var vc = "String";
-    for (var xx : files) {
-      if (xx.toString().startsWith(".") || xx.toString().contains(".DS_Store")) continue;
+    for (var xx : InstExpCsv.csvFiles(f, ext)) {
       try (var dd = new FileInputStream(xx); var r = InstExpCsv.csvReader(dd);
           var reader =
               new CSVReaderBuilder(r)
@@ -130,20 +124,15 @@ public class SchExpCsv extends SchExp {
           throw new RuntimeException("No header in: " + xx.getPath());
         }
 
-        var en = xx.getName(); // .replaceAll("[\uFEFF-\uFFFF]", "").trim();
-        if (en.endsWith("." + ext)) {
-          en = en.substring(0, en.length() - (ext.length() + 1));
-        }
-        xx.list(
-            (File dir, String name) -> name.endsWith("." + ext));
-        var e = en;
-        col.getEns().add(e);
+        var name = xx.getName();
+        var en = name.substring(0, name.length() - ext.length() - 1);
+        col.getEns().add(en);
         for (var c0 : rows) {
           if (c0 == null) continue;
           var c = c0; // .replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
           var d = c;
           var att = Att.Att(en, d);
-          col.atts().put(att, new Pair<>(e, vc));
+          col.atts().put(att, new Pair<>(en, vc));
         }
       } catch (Exception ex) {
         ex.printStackTrace();
