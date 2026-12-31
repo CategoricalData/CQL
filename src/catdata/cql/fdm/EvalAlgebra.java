@@ -376,6 +376,16 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
           boolean useSql,
           boolean useActiveDomain) {
     // Integer k = maxTempSize();
+    if (q.gens.isEmpty() && q.sks.isEmpty()) {
+      order.put(en2, Collections.emptyList());
+      // There is no row to extend, which is where the others have their conditions checked
+      for (var eq : q.eqsAsIterable()) {
+        if (!I.dp().eq(null, trans1x(null, eq.first, I, q), trans1x(null, eq.second, I, q))) {
+          return new Pair<>(Collections.emptyList(), Collections.emptyList());
+        }
+      }
+      return new Pair<>(Collections.emptyList(), Collections.singletonList(new Row<>(en2)));
+    }
     if (useSql) {
       for (var z : Q.ens.values()) {
         if (!z.sks().isEmpty()) {
@@ -416,12 +426,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
           Pair<TObjectIntMap<X>, TIntObjectMap<X>> pair,
           Connection conn) {
 
-    if (q.gens.isEmpty()) {
-      Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
-          new LinkedList<>();
-      ret.add(new Row<>(en2));
-      return new Pair<>(Collections.emptyList(), ret);
-    }
     var order = new LinkedList<String>();
     q.gens().keySet(order::add);
     try (var stmt = conn.createStatement()) {

@@ -173,6 +173,38 @@ class EvalAlgebraTest {
   }
 
   /**
+   * An entity without variables has one row or none. It can also be left without variables, since
+   * CQL removes those of which the conditions say what they are. K is evaluated by SQL.
+   */
+  @Test
+  void checksTheConditionsOfAnEntityWithoutVariables() throws Exception {
+    var d =
+        run(
+            """
+            typeside Ty = sql
+            schema S = literal : Ty { entities A attributes n : A -> Varchar }
+            instance I = literal : S { generators a : A equations a.n = x }
+            schema T = literal : Ty { entities C D E }
+            query Q = literal : S -> T {
+              entity C -> { from }
+              entity D -> { from where x@Varchar = x@Varchar }
+              entity E -> { from where x@Varchar = y@Varchar } }
+            instance J = eval Q I
+            instance K = eval Q I { options eval_use_sql_above = 0 }
+            query P = literal : S -> T {
+              entity C -> { from v : Varchar where v = x@Varchar }
+              entity D -> { from v : Varchar where v = x@Varchar x@Varchar = v }
+              entity E -> { from v : Varchar where v = x@Varchar v = y@Varchar } }
+            instance L = eval P I
+            """);
+    assertEquals("", error(d));
+    for (var name : List.of("J", "K", "L")) {
+      var j = instance(d, name).algebra();
+      assertEquals(List.of(1, 1, 0), List.of(j.size("C"), j.size("D"), j.size("E")), name);
+    }
+  }
+
+  /**
    * R pairs each row of A with each Color of the instance, red, green and the null of a2, and S
    * copies A. {@code printX} prints every column with the entity of the last column of the row.
    */
