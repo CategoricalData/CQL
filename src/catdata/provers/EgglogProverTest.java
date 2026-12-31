@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.RuntimeInterruptedException;
-import catdata.cql.Constraints;
 import catdata.cql.Head;
 import catdata.cql.Instance;
 import catdata.cql.Term;
@@ -31,7 +30,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -137,8 +135,7 @@ class EgglogProverTest {
   /** The files that a stand-in was told to read or write. */
   private List<Path> files(String name) throws Exception {
     List<Path> files = new ArrayList<>();
-    var m =
-        Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
+    var m = Pattern.compile("(?:\\(input [LM][0-9]+|:file) \"([^\"\n]*)\"").matcher(input(name));
     while (m.find()) {
       files.add(Path.of(m.group(1)));
     }
@@ -153,8 +150,7 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({})
   void appliesWhatAPremiseApplies() throws Exception {
-    var d =
-        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(INITIALS), null);
     d.start();
     assertNull(d.env.exn);
     var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
@@ -238,8 +234,7 @@ class EgglogProverTest {
   @Test
   @SuppressWarnings({})
   void sendsEachRuleOnce() throws Exception {
-    var d =
-        new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
+    var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(SUCCESSORS), null);
     d.start();
     assertNull(d.env.exn);
     var text = EgglogProver.toEgglog(d.env.defs.eds.get("C"), d.env.defs.insts.get("I"));
@@ -337,8 +332,7 @@ class EgglogProverTest {
     var kb = kb();
     Map<String, Chc<String, Void>> ctx = Map.of("v", Chc.inLeft("T"));
     @SuppressWarnings("unchecked")
-    var v =
-        (KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String>) (Object) Term.Var("v");
+    var v = (KBExp<Head<String, Void, Sym, Void, Void, Void, Void>, String>) (Object) Term.Var("v");
     assertTrue(new EgglogProver<>(stub("yes", "(done)"), kb, 3).eq(ctx, v, c("a")));
     assertFalse(new EgglogProver<>(stub("no", "(error)"), kb, 3).eq(ctx, v, c("a")));
     var asked =
@@ -715,8 +709,7 @@ class EgglogProverTest {
               egglog_allow_exists_without_unique = true %s }
           """
               .formatted(inCqlString(path), options);
-      var d =
-          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+      var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       return d;
     }
@@ -989,8 +982,7 @@ class EgglogProverTest {
           instance J = chase C I { options use_egglog_for_chase = true egglog_path = "%s" }
           """
               .formatted(inCqlString(stub("computed", "(done)")));
-      var d =
-          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+      var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("A constraint uses plus, which the type side computes in Java"), msg);

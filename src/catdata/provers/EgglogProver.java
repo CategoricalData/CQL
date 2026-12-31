@@ -3,7 +3,6 @@ package catdata.provers;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.RuntimeInterruptedException;
-import catdata.Triple;
 import catdata.cql.Algebra;
 import catdata.cql.Constraints;
 import catdata.cql.CqlOptions;
@@ -11,7 +10,6 @@ import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.CqlProver;
 import catdata.cql.CqlProver.ProverName;
 import catdata.cql.DP;
-import catdata.cql.ED;
 import catdata.cql.Head;
 import catdata.cql.Instance;
 import catdata.cql.Schema;
@@ -28,7 +26,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.io.Reader;
 import java.io.Writer;
 import java.lang.ref.Cleaner;
 import java.nio.charset.StandardCharsets;
@@ -442,7 +439,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       int n = 0;
       for (var shape : facts.entrySet()) {
         var relation = relations.apply(n);
-		n++;
+        n++;
         var file = files.file(relation, ".tsv");
         try (var out = Files.newBufferedWriter(file, StandardCharsets.US_ASCII)) {
           for (int[] numbers : shape.getValue()) {
@@ -576,8 +573,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     sorts.sort(Comparator.comparing(String::valueOf));
     List<C> symbols = new ArrayList<>(th.syms.keySet());
     symbols.sort(
-        Comparator.comparing(String::valueOf)
-            .thenComparing(c -> String.valueOf(th.syms.get(c))));
+        Comparator.comparing(String::valueOf).thenComparing(c -> String.valueOf(th.syms.get(c))));
 
     for (var sort : sorts) {
       lines.addAll(names.declareSort(sort));
@@ -684,10 +680,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
     var computed = eds.schema.typeSide.js.java_fns;
     // A value that only a constraint mentions is a constant of the theory too.
     for (var ed : eds.eds) {
-      for (var
-          eqs : List.of(ed.Awh, ed.Ewh)) {
-        for (var
-            eq : eqs) {
+      for (var eqs : List.of(ed.Awh, ed.Ewh)) {
+        for (var eq : eqs) {
           for (var side : List.of(eq.first, eq.second)) {
             for (var f : side.syms()) {
               if (computed.containsKey(f)) {
@@ -708,10 +702,8 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
     }
     String oneSided = null;
-    for (var
-        eq : kb.eqs) {
-      for (var side :
-          List.of(eq.second, eq.third)) {
+    for (var eq : kb.eqs) {
+      for (var side : List.of(eq.second, eq.third)) {
         Sym f = computedIn(side, computed);
         if (f != null) {
           throw new RuntimeException(
@@ -755,8 +747,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       // attribute of every row, and a function of the type side only where something applied
       // it, so what the premise applies is applied here, to the rows the premise speaks of.
       List<Term<String, String, Sym, Fk, Att, Void, Void>> applications = new ArrayList<>();
-      for (var
-          eq : ed.Awh) {
+      for (var eq : ed.Awh) {
         applications(eq.first, applications);
         applications(eq.second, applications);
       }
@@ -783,15 +774,13 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         witnesses.add("(" + names.universe(v.getValue()) + " (" + witness + applied + "))");
       }
       List<String> equal = new ArrayList<>();
-      for (var
-          eq : ed.Awh) {
+      for (var eq : ed.Awh) {
         equal.add("(= " + term(names, eq.first, vars) + " " + term(names, eq.second, vars) + ")");
       }
       Collections.sort(equal);
       premise.addAll(equal);
       List<String> unions = new ArrayList<>();
-      for (var
-          eq : ed.Ewh) {
+      for (var eq : ed.Ewh) {
         unions.add(
             "(union " + term(names, eq.first, vars) + " " + term(names, eq.second, vars) + ")");
       }
@@ -1323,8 +1312,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
 
     /** An underscore and the letters and digits that tell a person which CQL name this was. */
     private static String kept(Object named) {
-      var s =
-          String.valueOf(named instanceof Chc<?, ?> sort ? sort.left ? sort.l : sort.r : named);
+      var s = String.valueOf(named instanceof Chc<?, ?> sort ? sort.left ? sort.l : sort.r : named);
       var sb = new StringBuilder("_");
       for (int i = 0; i < s.length() && sb.length() <= KEPT; i++) {
         char ch = s.charAt(i);
@@ -1449,8 +1437,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       }
       commands = new ArrayList<>();
       commands.add("(ruleset " + TABLES + ")");
-      for (var f :
-          functions.entrySet()) {
+      for (var f : functions.entrySet()) {
         var table = names.table(f.getKey());
         commands.add("(relation " + table + " (i64 i64))");
         commands.add(
@@ -1471,8 +1458,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
         commands.add(write(names.table(f), files, tableFiles));
       }
       egglog.run(commands);
-      for (var f :
-          functions.entrySet()) {
+      for (var f : functions.entrySet()) {
         int[] to = new int[rows.get(f.getValue().first).size()];
         Arrays.fill(to, -1);
         int targets = rows.get(f.getValue().second).size();
@@ -1548,7 +1534,7 @@ public class EgglogProver<T, C, V> extends DPKB<T, C, V> {
       for (var en : asked.entrySet()) {
         for (var term : en.getValue()) {
           var answer = printed.get(n);
-		  n++;
+          n++;
           if (answer.size() != 1) {
             throw new RuntimeException("CQL cannot read what egglog printed: " + answer);
           }
