@@ -1,7 +1,6 @@
 package catdata.cql;
 
 import catdata.Chc;
-import catdata.Pair;
 import catdata.provers.DPKB;
 import java.util.Collections;
 import java.util.Map;
@@ -104,7 +103,5 @@ public class KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk
         + "\n\n"
         + dpkb;
   }
-
-  
 }
 ;

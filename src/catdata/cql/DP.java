@@ -12,8 +12,6 @@ public interface DP<Ty, En, Sym, Fk, Att, Gen, Sk> {
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs,
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs);
 
- 
-
   static <Ty, En, Sym, Fk, Att, Gen, Sk> DP<Ty, En, Sym, Fk, Att, Gen, Sk> initial() {
     return new DP<>() {
 

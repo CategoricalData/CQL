@@ -164,8 +164,7 @@ class InitialAlgebraTest {
     /** The constructor that EgglogProver uses, given the instance's own decision procedure. */
     @Test
     void buildsTheSameRowsFromAGivenDecisionProcedure() throws Exception {
-      var i =
-          instance(run(PROGRAM));
+      var i = instance(run(PROGRAM));
       Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(i.collage());
       var alg =
           new InitialAlgebra<>(

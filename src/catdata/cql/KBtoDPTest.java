@@ -275,8 +275,7 @@ class KBtoDPTest {
       assertTrue(dp.eq(Map.of(), Y, Y));
       assertTrue(dp.eq(Map.of(), Y, Z));
       var opaque = app("opaque", Y);
-      var m =
-          assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), opaque, Z)).getMessage();
+      var m = assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), opaque, Z)).getMessage();
       assertEquals("New lhs java object: " + opaque.toStringUnambig(), m);
       assertTrue(kb.asked.isEmpty());
     }
@@ -294,7 +293,5 @@ class KBtoDPTest {
               + "\n\nrecording",
           dp(NO_JAVA, kb).toStringProver());
     }
-
-    
   }
 }
