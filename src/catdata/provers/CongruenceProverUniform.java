@@ -3,13 +3,14 @@ package catdata.provers;
 import catdata.Pair;
 import catdata.graph.UnionFind;
 import gnu.trove.map.hash.THashMap;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.apache.commons.collections4.iterators.IteratorChain;
-import org.apache.commons.collections4.iterators.IteratorIterable;
 
 public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
 
@@ -20,61 +21,58 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
 
   private Map<T, UnionFind<KBExp<C, V>>> ufs;
 
-  // in paper this doesn't check label - appears to be typo (!)
-  private boolean congruent(KBExp<C, V> u, KBExp<C, V> v) {
-    // if (!u.f().equals(v.f())) {
-    // return false;
-    // }
-    var it = v.getArgs().iterator();
-    var jt = kb.syms.get(u.f()).first.iterator();
-    for (var arg : u.getArgs()) {
-      var arg2 = it.next();
-      var t = jt.next(); // arg.type(kb.syms, Collections.emptyMap());
-      if (!ufs.get(t).connected(arg, arg2)) {
-        return false;
+  /**
+   * Makes the equations hold, and all that follows from them, after Downey, Sethi and Tarjan. When
+   * two classes become one, each term with an argument in the one that loses its number is looked
+   * up by its symbol and the classes of its arguments. If another term has the same ones, the two
+   * are equal.
+   */
+  private void close() {
+    Map<T, Map<Integer, List<KBExp<C, V>>>> uses = new HashMap<>();
+    Map<List<Object>, KBExp<C, V>> terms = new HashMap<>();
+    for (var t : pred.keySet()) {
+      Map<Integer, List<KBExp<C, V>>> ofType = new HashMap<>();
+      for (var e : pred.get(t).entrySet()) {
+        ofType.put(ufs.get(t).findNoAdd(e.getKey()), new ArrayList<>(e.getValue()));
+        terms.put(signature(e.getKey()), e.getKey());
+      }
+      uses.put(t, ofType);
+    }
+    Deque<Pair<KBExp<C, V>, KBExp<C, V>>> open = new ArrayDeque<>();
+    for (var eq : kb.eqs) {
+      open.add(new Pair<>(eq.second, eq.third));
+    }
+    while (!open.isEmpty()) {
+      var equal = open.remove();
+      var t = kb.syms.get(equal.first.f()).second;
+      var uf = ufs.get(t);
+      int a = uf.findNoAdd(equal.first);
+      int b = uf.findNoAdd(equal.second);
+      if (a == b) {
+        continue;
+      }
+      uf.union(a, b);
+      int root = uf.Find(a);
+      var moved = uses.get(t).remove(root == a ? b : a);
+      uses.get(t).get(root).addAll(moved);
+      for (var x : moved) {
+        var y = terms.putIfAbsent(signature(x), x);
+        if (y != null) {
+          open.add(new Pair<>(x, y));
+        }
       }
     }
-    return true;
   }
 
-  private void merge1(KBExp<C, V> u, KBExp<C, V> v) {
-    var t = this.kb.syms.get(u.f()).second; // u.type(this.kb.syms, Collections.emptyMap());
-    var uf = ufs.get(t);
-    if (uf.connected(u, v)) {
-      return;
+  /** The symbol of a term, and the classes of its arguments. */
+  private List<Object> signature(KBExp<C, V> x) {
+    List<Object> ret = new ArrayList<>(x.getArgs().size() + 1);
+    ret.add(x.f());
+    var types = kb.syms.get(x.f()).first.iterator();
+    for (var arg : x.getArgs()) {
+      ret.add(ufs.get(types.next()).findNoAdd(arg));
     }
-
-    IteratorChain<KBExp<C, V>> lpu = new IteratorChain<>();
-    IteratorChain<KBExp<C, V>> lpv = new IteratorChain<>();
-
-    var m = pred.get(t);
-    for (var exp : m.keySet()) {
-      Set<KBExp<C, V>> z = null;
-      if (uf.connected(u, exp)) {
-        z = m.get(exp);
-        lpu.addIterator(z.iterator());
-      }
-      if (uf.connected(v, exp)) {
-        if (z == null) {
-          z = m.get(exp);
-        }
-        lpv.addIterator(z.iterator());
-      }
-    }
-
-    uf.union(u, v);
-
-    IteratorIterable<KBExp<C, V>> qq = new IteratorIterable<>(lpv, true);
-    for (var x : new IteratorIterable<>(lpu, false)) {
-      for (var y : qq) {
-        if (x.f().equals(y.f())) {
-          var tt = kb.syms.get(x.f()).second;
-          if (!ufs.get(tt).connected(x, y) && congruent(x, y)) {
-            merge1(x, y);
-          }
-        }
-      }
-    }
+    return ret;
   }
 
   private final Map<T, Map<KBExp<C, V>, Set<KBExp<C, V>>>> pred = new THashMap<>();
@@ -129,9 +127,7 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
     for (var t : kb.tys) {
       ufs.put(t, new UnionFind<>(pred.get(t).size(), pred.get(t).keySet()));
     }
-    for (var eq : kb.eqs) {
-      merge1(eq.second, eq.third);
-    }
+    close();
     for (var t : pred.keySet()) {
       for (var x : pred.get(t).keySet()) {
         var c = x.f();
