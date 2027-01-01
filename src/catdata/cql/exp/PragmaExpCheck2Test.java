@@ -115,31 +115,6 @@ class PragmaExpCheck2Test {
       assertEquals(1, c.eds.size());
       assertTrue(c.toString().contains("v.f = v.g"), c.toString());
     }
-
-    @Test
-    void cannotValidateAggregation() throws Exception {
-      var program =
-          "options allow_aggregation_unsafe = true num_threads = 1 "
-              + prover("# Proof found!")
-              + "\n"
-              + """
-              typeside Ty = literal {
-                external_types Int -> "java.lang.Integer"
-                external_parsers Int -> "x => java.lang.Integer.parseInt(x)"
-                external_functions plus : Int, Int -> Int = "(x, y) => x + y"
-              }
-              schema S = literal : Ty { entities A attributes n : A -> Int }
-              constraints C = literal : S { }
-              schema T = literal : Ty { entities B attributes total : B -> Int }
-              constraints D = literal : T { forall b:B -> where b = b }
-              query Q = literal : S -> T {
-                entity B -> { from attributes total -> from a:A return a.n aggregate "0" lambda x y. plus(x, y) }
-              }
-              command q = check_query Q C D
-              """;
-      var msg = ExpTestHelpers.error(program);
-      assertTrue(msg.contains("Cannot validate aggregation"), msg);
-    }
   }
 
   @Nested

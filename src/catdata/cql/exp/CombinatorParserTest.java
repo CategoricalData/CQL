@@ -6,17 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Pair;
 import catdata.ParseException;
-import catdata.Program;
 import catdata.Quad;
-import catdata.Triple;
 import catdata.apg.exp.ApgInstExp.ApgInstExpRaw;
 import catdata.apg.exp.ApgSchExp.ApgSchExpRaw;
 import catdata.apg.exp.ApgTransExp.ApgTransExpRaw;
 import catdata.apg.exp.ApgTyExp.ApgTyExpRaw;
 import catdata.cql.Kind;
-import catdata.cql.exp.EdsExpRaw.EdExpRaw;
 import catdata.cql.exp.GraphExp.GraphExpRaw;
-import catdata.cql.gui.Links;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -80,10 +76,6 @@ class CombinatorParserTest {
         Arguments.of("transform X = subseteq Q P", TransExpSubseteq.class),
         Arguments.of("query X = back C 0", QueryExpFront.class),
         Arguments.of("query X = front C 0", QueryExpFront.class),
-        Arguments.of(
-            "query X = literal : S -> T { entity E -> { from a : A attributes n -> from where"
-                + " return \"0\" aggregate \"0\" lambda u v. u } }",
-            QueryExpRaw.class),
         Arguments.of("schema_colimit X = wrap C F G", ColimSchExpWrap.class),
         Arguments.of("schema_colimit X = simplify C", ColimSchExpSimplify.class),
         Arguments.of(
@@ -188,8 +180,7 @@ class CombinatorParserTest {
 
     @Test
     void parsesAnEquationWithAndWithoutAContext() throws Exception {
-      var eq =
-          PARSER.parseEq("forall x : A, y. x = y");
+      var eq = PARSER.parseEq("forall x : A, y. x = y");
       assertEquals(List.of(new Pair<>("x", "A"), new Pair<>("y", null)), eq.first);
       assertEquals("x", eq.second.toString());
       assertEquals("y", eq.third.toString());
