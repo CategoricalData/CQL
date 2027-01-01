@@ -12,6 +12,7 @@ import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -141,8 +142,23 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> replacer) {
 
       Head<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> hSk = Head.SkHead(sk);
-      subst.replaceAll((h, t) -> t.replaceHead(hSk, Collections.EMPTY_LIST, replacer));
+      // Only the definitions that mention sk change, so only those are rewritten. Rewriting every
+      // definition for each unknown that goes takes time that grows with the square of their
+      // number.
+      var changed = mentions.remove(sk);
+      if (changed == null) {
+        changed = new HashSet<>();
+      }
+      for (var defined : changed) {
+        Head<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> h = Head.SkHead(defined);
+        subst.put(h, subst.get(h).replaceHead(hSk, Collections.EMPTY_LIST, replacer));
+      }
       subst.put(hSk, replacer);
+      changed.add(sk);
+      // Each of them, and sk itself, now mentions what replacer mentions.
+      for (var unknown : replacer.sks()) {
+        mentions.computeIfAbsent(unknown, k -> new HashSet<>()).addAll(changed);
+      }
     }
 
     @Override
@@ -222,6 +238,12 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
           Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>>
       subst;
 
+  /**
+   * For each unknown that is still there, the unknowns already defined whose definitions mention
+   * it. Only the rounds of the constructor use it, and it is null once they are over.
+   */
+  private Map<Chc<Sk, Pair<X, Att>>, Set<Chc<Sk, Pair<X, Att>>>> mentions = new HashMap<>();
+
   private final Schema<Ty, En, Sym, Fk, Att> sch;
   private final Algebra<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> alg;
 
@@ -247,9 +269,10 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
     for (int i = 0; i < reduce; i++) {
       talg = new Step(talg);
       if (!talg.changed) {
-        return;
+        break;
       }
     }
+    mentions = null;
   }
 
   private synchronized void talg_h0(
