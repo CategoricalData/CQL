@@ -1,16 +1,5 @@
 package catdata.cql.exp;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Consumer;
-
 import catdata.Chc;
 import catdata.InteriorLabel;
 import catdata.LocException;
@@ -32,166 +21,183 @@ import catdata.cql.exp.QueryExpRaw.Block;
 import catdata.cql.exp.QueryExpRaw.PreBlock;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
 
 public class QueryExpRawSimple extends QueryExp implements Raw {
 
-	@Override
-	public void mapSubExps(Consumer<Exp<?>> f) {
-		src.map(f);
-	}
+  @Override
+  public void mapSubExps(Consumer<Exp<?>> f) {
+    src.map(f);
+  }
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(block, src);
-	}
+  @Override
+  public int hashCode() {
+    return Objects.hash(block, src);
+  }
 
-	public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
-		return v.visit(params, this);
-	}
+  public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
+    return v.visit(params, this);
+  }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null || !(obj instanceof QueryExpRawSimple other))
-			return false;
-		if (!Objects.equals(block, other.block)) {
-			return false;
-		}
-		if (!Objects.equals(src, other.src)) {
-			return false;
-		}
-		return true;
-	}
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj) return true;
+    if (obj == null || !(obj instanceof QueryExpRawSimple other)) return false;
+    if (!Objects.equals(block, other.block)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
+    return true;
+  }
 
-	private final SchExp src;
+  private final SchExp src;
 
-	private final Optional<Block> block;
+  private final Optional<Block> block;
 
-	public QueryExpRawSimple(SchExp src, Integer i, PreBlock block) {
-		this.src = src;
-		this.block = Optional.of(new Block(block, new LocStr(i, "Q"), block.star));
-	}
+  public QueryExpRawSimple(SchExp src, Integer i, PreBlock block) {
+    this.src = src;
+    this.block = Optional.of(new Block(block, new LocStr(i, "Q"), block.star));
+  }
 
-	public QueryExpRawSimple(SchExp src) {
-		this.src = src;
-		this.block = Optional.empty();
-	}
+  public QueryExpRawSimple(SchExp src) {
+    this.src = src;
+    this.block = Optional.empty();
+  }
 
-	public QueryExpRawSimple(SchExp src, Block block) {
-		this.src = src;
-		this.block = Optional.of(block);
-	}
+  public QueryExpRawSimple(SchExp src, Block block) {
+    this.src = src;
+    this.block = Optional.of(block);
+  }
 
-	@Override
-	public Map<String, String> options() {
-		return block.isEmpty() ? Collections.emptyMap() : block.get().options;
-	}
+  @Override
+  public Map<String, String> options() {
+    return block.isEmpty() ? Collections.emptyMap() : block.get().options;
+  }
 
-	@Override
-	public Map<String, List<InteriorLabel<Object>>> raw() {
-		return block.isEmpty() ? Collections.emptyMap() : block.get().raw;
-	}
+  @Override
+  public Map<String, List<InteriorLabel<Object>>> raw() {
+    return block.isEmpty() ? Collections.emptyMap() : block.get().raw;
+  }
 
-	@Override
-	public Pair<SchExp, SchExp> type(CqlTyping G) {
-		return new Pair<>(src, new SchExpCod(this));
-	}
+  @Override
+  public Pair<SchExp, SchExp> type(CqlTyping G) {
+    return new Pair<>(src, new SchExpCod(this));
+  }
 
-	@Override
-	public Collection<Pair<String, Kind>> deps() {
-		return src.deps();
-	}
+  @Override
+  public Collection<Pair<String, Kind>> deps() {
+    return src.deps();
+  }
 
-	// TODO cql merge with queryexpraw
-	@Override
-	public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-		var src0 = src.eval(env, isC);
-		Collage<String, String, Sym, Fk, Att, Void, Void> srcCol = src0.collage();
-		if (block.isEmpty()) {
-			Util.anomaly();
-		}
-		var ops = new CqlOptions(block.get().options, env.defaults);
+  // TODO cql merge with queryexpraw
+  @Override
+  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
+    var src0 = src.eval(env, isC);
+    Collage<String, String, Sym, Fk, Att, Void, Void> srcCol = src0.collage();
+    if (block.isEmpty()) {
+      Util.anomaly();
+    }
+    var ops = new CqlOptions(block.get().options, env.defaults);
 
-		var q = (String) ops.getOrDefault(CqlOption.simple_query_entity);
+    var q = (String) ops.getOrDefault(CqlOption.simple_query_entity);
 
-		var EEn = q;
-		block.get().en = EEn;
+    var EEn = q;
+    block.get().en = EEn;
 
-		Map<String, Triple<LinkedHashMap<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, CqlOptions>> ens0 = new THashMap<>();
-		Map<Att, Term<String, String, Sym, Fk, Att, String, String>> atts0 = new THashMap<>();
+    Map<
+            String,
+            Triple<
+                LinkedHashMap<String, Chc<String, String>>,
+                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
+                CqlOptions>>
+        ens0 = new THashMap<>();
+    Map<Att, Term<String, String, Sym, Fk, Att, String, String>> atts0 = new THashMap<>();
 
-		Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols = new THashMap<>();
+    Map<String, Collage<String, String, Sym, Fk, Att, String, String>> cols = new THashMap<>();
 
-		QueryExpRaw.processBlock(block.get().options, env, src0, ens0, cols, block.get());
+    QueryExpRaw.processBlock(block.get().options, env, src0, ens0, cols, block.get());
 
-		Collage<String, String, Sym, Fk, Att, Void, Void> colForDst = new CCollage<>(src0.typeSide.collage());
-		colForDst.getEns().add(EEn);
-		for (var p : block.get().atts) {
-				Map<String, Chc<String, String>> s = Util.inRight(cols.get(EEn).gens());
-				var term = RawTerm.infer1x(s, p.second, p.second, null, srcCol.convert(), "",
-						src0.typeSide.js).second;
-				var ty = srcCol.type(Util.map(s, Pair::new), term.convert());
-				if (!ty.left) {
-					throw new LocException(find("attributes", p),
-							"In return clause for " + p.first + ", the type is " + ty.r + ", which is an entity.");
-				}
-				colForDst.atts().put(p.first, new Pair<>(EEn, ty.l));
-			
-		}
-		if (block.get().star) {
-			for (var x : block.get().gens) {
-				if (src0.ens.contains(x.second)) {
-					for (var att : src0.attsFrom(x.second)) {
-						var ty = src0.atts.get(att).second;
-						colForDst.atts().put(Att.Att(EEn, x.first + "_" + att), new Pair<>(EEn, ty));
-						atts0.put(Att.Att(EEn, x.first + "_" + att), Term.Att(att, Term.Gen(x.first)));
-					}
-				}
-			}
-		}
+    Collage<String, String, Sym, Fk, Att, Void, Void> colForDst =
+        new CCollage<>(src0.typeSide.collage());
+    colForDst.getEns().add(EEn);
+    for (var p : block.get().atts) {
+      Map<String, Chc<String, String>> s = Util.inRight(cols.get(EEn).gens());
+      var term =
+          RawTerm.infer1x(s, p.second, p.second, null, srcCol.convert(), "", src0.typeSide.js)
+              .second;
+      var ty = srcCol.type(Util.map(s, Pair::new), term.convert());
+      if (!ty.left) {
+        throw new LocException(
+            find("attributes", p),
+            "In return clause for " + p.first + ", the type is " + ty.r + ", which is an entity.");
+      }
+      colForDst.atts().put(p.first, new Pair<>(EEn, ty.l));
+    }
+    if (block.get().star) {
+      for (var x : block.get().gens) {
+        if (src0.ens.contains(x.second)) {
+          for (var att : src0.attsFrom(x.second)) {
+            var ty = src0.atts.get(att).second;
+            colForDst.atts().put(Att.Att(EEn, x.first + "_" + att), new Pair<>(EEn, ty));
+            atts0.put(Att.Att(EEn, x.first + "_" + att), Term.Att(att, Term.Gen(x.first)));
+          }
+        }
+      }
+    }
 
-		Schema<String, String, Sym, Fk, Att> dst0 = new Schema<>(src0.typeSide, colForDst, ops);
+    Schema<String, String, Sym, Fk, Att> dst0 = new Schema<>(src0.typeSide, colForDst, ops);
 
-		for (var p : block.get().atts) {
-			Set<String> set = new THashSet<>(block.get().gens.size());
-			for (var z : block.get().gens) {
-				if (src0.typeSide.tys.contains(z.second)) {
-					set.add(z.first);
-				}
-			}
-			try {
-				QueryExpRaw.processAtt(src0, dst0, ens0, atts0, cols, p, set);
-			} catch (RuntimeException ex) {
-				ex.printStackTrace();
-				throw new LocException(find("attributes", p),
-						"In return clause for " + p.first + ", " + ex.getMessage());
-			}
-		}
+    for (var p : block.get().atts) {
+      Set<String> set = new THashSet<>(block.get().gens.size());
+      for (var z : block.get().gens) {
+        if (src0.typeSide.tys.contains(z.second)) {
+          set.add(z.first);
+        }
+      }
+      try {
+        QueryExpRaw.processAtt(src0, dst0, ens0, atts0, cols, p, set);
+      } catch (RuntimeException ex) {
+        ex.printStackTrace();
+        throw new LocException(
+            find("attributes", p), "In return clause for " + p.first + ", " + ex.getMessage());
+      }
+    }
 
-		return Query.makeQuery(ens0, atts0, Collections.emptyMap(), Collections.emptyMap(), src0, dst0, ops);
-	}
+    return Query.makeQuery(
+        ens0, atts0, Collections.emptyMap(), Collections.emptyMap(), src0, dst0, ops);
+  }
 
-	@Override
-	public String toString() {
-		final var sb = new StringBuilder().append("simple : ").append(src).append(" {\n");
-		List<String> temp = new LinkedList<>();
+  @Override
+  public String toString() {
+    final var sb = new StringBuilder().append("simple : ").append(src).append(" {\n");
+    List<String> temp = new LinkedList<>();
 
-		if (!block.isEmpty()) {
-			temp.add(block.get().toString2().trim());
-			sb.append("\t\t").append(Util.sep(temp, "\n\n\t\t")).append("\n");
-		}
+    if (!block.isEmpty()) {
+      temp.add(block.get().toString2().trim());
+      sb.append("\t\t").append(Util.sep(temp, "\n\n\t\t")).append("\n");
+    }
 
-		return sb.toString().trim() + "}";
-	}
+    return sb.toString().trim() + "}";
+  }
 
-	@Override
-	protected void allowedOptions(Set<CqlOption> set) {
-		set.add(CqlOption.dont_validate_unsafe);
-		set.add(CqlOption.query_remove_redundancy);
-		set.add(CqlOption.require_consistency);
-		set.add(CqlOption.allow_java_eqs_unsafe);
-		set.add(CqlOption.simple_query_entity);
-		set.addAll(CqlOptions.proverOptionNames());
-	}
+  @Override
+  protected void allowedOptions(Set<CqlOption> set) {
+    set.add(CqlOption.dont_validate_unsafe);
+    set.add(CqlOption.query_remove_redundancy);
+    set.add(CqlOption.require_consistency);
+    set.add(CqlOption.allow_java_eqs_unsafe);
+    set.add(CqlOption.simple_query_entity);
+    set.addAll(CqlOptions.proverOptionNames());
+  }
 }
