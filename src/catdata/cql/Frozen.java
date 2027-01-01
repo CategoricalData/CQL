@@ -226,6 +226,16 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     return lowest_plan;
   }
 
+  /**
+   * The order in which each row of a result has the variables, however the rows were found. A row
+   * prints the variable that it got last first, so this is the FROM clause from its end.
+   */
+  public List<String> orderInRows() {
+    List<String> ret = new ArrayList<>(order);
+    Collections.reverse(ret);
+    return ret;
+  }
+
   public Collection<
           Pair<
               Term<Ty, En1, Sym, Fk1, Att1, String, String>,

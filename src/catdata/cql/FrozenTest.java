@@ -104,6 +104,7 @@ class FrozenTest {
       assertEquals("A", f.gens().get("a"));
       assertEquals(VARCHAR, f.sks().get("y"));
       assertEquals(List.of("b", "a"), f.order);
+      assertEquals(List.of("a", "b"), f.orderInRows());
       assertEquals(eqs, f.eqsAsIterable());
       List<
               Pair<

@@ -252,7 +252,7 @@ class EgglogEvalTest {
       var d =
           run(
               program
-                  + "instance Own = eval Q I\n"
+                  + "instance Own = eval Q I { options eval_reorder_joins = false }\n"
                   + "instance Egg = eval Q I { options %s }\n".formatted(byEgglog()));
       assertNull(d.env.exn);
       var own = instance(d, "Own").algebra();

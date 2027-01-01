@@ -177,22 +177,22 @@ public class CqlHelp {
         return "Queries executed against instances containing nulls cannot be implemented by translation to SQL due to differences between null semantics in CQL and SQL. When enabled, CQL will execute the generated SQL anyway, leading to an undefined, but quickly computed, answer.";
       }
       case eval_join_selectivity -> {
-        return "Sets the join selectivity factor used by the cost metric heuristic for the join order chooser.";
+        return "Has no effect: see eval_reorder_joins.";
       }
       case eval_max_plan_depth -> {
-        return "If enabled, join reordering will be performed on FROM clauses with a number of variables smaller than this number (used to prevent the join ordering chooser from spending forever enumerating huge spaces of plans).";
+        return "Has no effect: choosing a join order does not enumerate the plans any more, see eval_reorder_joins.";
       }
       case eval_max_temp_size -> {
-        return "Sets the maximum size of intermediate tables when executing sub-queries.";
+        return "Has no effect.";
       }
       case eval_reorder_joins -> {
-        return "Sets whether or not it is permissible for CQL to choose a join order based on exhaustive order enumeration under a heuristic cost metric.";
+        return "Sets whether CQL chooses the order in which it joins the variables of a FROM clause: the next one is always the one that leaves the fewest rows, by count.  When false, the order is that of the FROM clause.";
       }
       case eval_sql_persistent_indices -> {
         return "Queries executed by translation to SQL can store any computed indicies for future use.";
       }
       case eval_use_indices -> {
-        return "Sets whether CQL should automatically index instances along their foreign keys and attributes, to reduce the number of intermediate tuples generated during query evaluation. Also applies to SQL-based execution method.";
+        return "Sets whether CQL looks up the rows that meet a WHERE clause, in tables that it makes for the query, instead of trying each combination of rows.  Also applies to SQL-based execution method.";
       }
       case eval_use_sql_above -> {
         return "If possible, translate CQL queries into SQL and use CQL's built-in SQL database (``H2'')) to execute the query.  The translation process incurs overhead, so this option controls how large input instances have to be before translation is used.";
