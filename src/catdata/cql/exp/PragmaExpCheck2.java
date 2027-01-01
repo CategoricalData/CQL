@@ -90,9 +90,7 @@ public class PragmaExpCheck2 extends PragmaExp {
       Constraints C0,
       Query<String, String, Sym, Fk, Att, String, Fk, Att> Q0,
       CqlOptions options) {
-    if (Q0.hasAgg()) {
-      throw new RuntimeException("Cannot validate aggregation");
-    }
+   
     // System.out.println("!!!!!!!!");
 
     for (var

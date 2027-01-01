@@ -60,7 +60,7 @@ class QueryExpRextTest {
           ExpTestHelpers.eval(PROGRAM, "R", Kind.QUERY);
       assertEquals(Set.of("A", "B"), r.ens.keySet());
       assertTrue(r.ens.get("A").gens.containsValue("A"));
-      var n = r.atts.get(Att.Att("A", "n")).l.toString();
+      var n = r.atts.get(Att.Att("A", "n")).toString();
       assertTrue(n.matches("gen\\d+\\.n"), n);
       var b = r.ens.get("B").gens.keySet().iterator().next();
       assertTrue(r.fks.get(Fk.Fk("A", "f")).gens().apply(b, "B").toString().matches("gen\\d+\\.f"));

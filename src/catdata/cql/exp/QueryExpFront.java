@@ -89,7 +89,7 @@ public final class QueryExpFront extends QueryExp {
     }
     List<Pair<LocStr, String>> gens = new LinkedList<>();
     List<Pair<Integer, Pair<RawTerm, RawTerm>>> eqs = new LinkedList<>();
-    List<Pair<LocStr, Chc<RawTerm, PreAgg>>> atts = new LinkedList<>();
+    List<Pair<LocStr, RawTerm>> atts = new LinkedList<>();
 
     if (i < 0 || i >= eds0.eds.size()) {
       throw new RuntimeException("Expected a number between zero and " + (eds0.eds.size() - 1));
@@ -115,7 +115,7 @@ public final class QueryExpFront extends QueryExp {
   static void f(
       Schema<String, String, Sym, Fk, Att> sch,
       List<Pair<LocStr, String>> gens,
-      List<Pair<LocStr, Chc<RawTerm, PreAgg>>> atts,
+      List<Pair<LocStr, RawTerm>> atts,
       Set<Entry<String, Chc<String, String>>> www,
       Set<
               Pair<
@@ -132,7 +132,7 @@ public final class QueryExpFront extends QueryExp {
       for (var att : sch.attsFrom(x.getValue().r)) {
         var term = new RawTerm(att.str, Collections.singletonList(new RawTerm(v)));
         var s = v + "_" + att.str;
-        atts.add(new Pair<>(new LocStr(0, s), Chc.inLeft(term)));
+        atts.add(new Pair<>(new LocStr(0, s), term));
       }
     }
 

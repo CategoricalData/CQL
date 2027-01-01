@@ -1,5 +1,19 @@
 package catdata.cql.exp;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.apache.commons.collections4.list.TreeList;
+
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
@@ -11,9 +25,7 @@ import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
-import catdata.cql.Mapping;
 import catdata.cql.Query;
-import catdata.cql.Query.Agg;
 import catdata.cql.Term;
 import catdata.cql.fdm.DeltaInstance;
 import catdata.cql.fdm.DeltaTransform;
@@ -24,477 +36,333 @@ import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import org.apache.commons.collections4.list.TreeList;
 
 public final class QueryExpDeltaCoEval extends QueryExp {
 
-  public final MapExp F;
-  public final Map<String, String> options;
+	public final MapExp F;
+	public final Map<String, String> options;
 
-  public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
-    return v.visit(params, this);
-  }
+	public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
+		return v.visit(params, this);
+	}
 
-  @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-    F.map(f);
-  }
+	@Override
+	public void mapSubExps(Consumer<Exp<?>> f) {
+		F.map(f);
+	}
 
-  @Override
-  public Map<String, String> options() {
-    return options;
-  }
+	@Override
+	public Map<String, String> options() {
+		return options;
+	}
 
-  @Override
-  public Collection<Pair<String, Kind>> deps() {
-    return F.deps();
-  }
+	@Override
+	public Collection<Pair<String, Kind>> deps() {
+		return F.deps();
+	}
 
-  public QueryExpDeltaCoEval(MapExp F, List<Pair<String, String>> options) {
-    this.F = F;
-    this.options = Util.toMapSafely(options);
-  }
+	public QueryExpDeltaCoEval(MapExp F, List<Pair<String, String>> options) {
+		this.F = F;
+		this.options = Util.toMapSafely(options);
+	}
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(F, options);
-  }
+	@Override
+	public int hashCode() {
+		return Objects.hash(F, options);
+	}
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) return true;
-    if (obj == null || !(obj instanceof QueryExpDeltaCoEval other)) return false;
-    if (!Objects.equals(F, other.F)) {
-      return false;
-    }
-    if (!Objects.equals(options, other.options)) {
-      return false;
-    }
-    return true;
-  }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null || !(obj instanceof QueryExpDeltaCoEval other))
+			return false;
+		if (!Objects.equals(F, other.F)) {
+			return false;
+		}
+		if (!Objects.equals(options, other.options)) {
+			return false;
+		}
+		return true;
+	}
 
-  @Override
-  public String toString() {
-    return "toCoQuery " + F;
-  }
+	@Override
+	public String toString() {
+		return "toCoQuery " + F;
+	}
 
-  @Override
-  public Pair<SchExp, SchExp> type(CqlTyping G) {
-    return new Pair<>(F.type(G).first, F.type(G).second);
-  }
+	@Override
+	public Pair<SchExp, SchExp> type(CqlTyping G) {
+		return new Pair<>(F.type(G).first, F.type(G).second);
+	}
 
-  /** only works on closed terms */
-  private static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
-      Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> applyAllSymbolsNotSk(
-          Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> J,
-          Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> set) {
-    Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> ret = new THashSet<>();
+	/** only works on closed terms */
+	private static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> applyAllSymbolsNotSk(
+			Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> J, Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> set) {
+		Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> ret = new THashSet<>();
 
-    J.gens()
-        .keySet(
-            gen -> ret.add(Term.Gen(gen)));
+		J.gens().keySet(gen -> ret.add(Term.Gen(gen)));
 
-    for (var fk : J.schema().fks.keySet()) {
-      for (var arg : set) {
-        var x = J.type(arg.convert());
-        if (x.equals(Chc.inRight(J.schema().fks.get(fk).first))) {
-          ret.add(Term.Fk(fk, arg));
-        }
-      }
-    }
-    for (var att : J.schema().atts.keySet()) {
-      for (var arg : set) {
-        var x = J.type(arg.convert());
-        if (x.equals(Chc.inRight(J.schema().atts.get(att).first))) {
-          ret.add(Term.Att(att, arg));
-        }
-      }
-    }
-    for (var sym : J.schema().typeSide.syms.keySet()) {
-      for (var args :
-          helper(J, J.schema().typeSide.syms.get(sym), set)) {
-        ret.add(Term.Sym(sym, args));
-      }
-    }
+		for (var fk : J.schema().fks.keySet()) {
+			for (var arg : set) {
+				var x = J.type(arg.convert());
+				if (x.equals(Chc.inRight(J.schema().fks.get(fk).first))) {
+					ret.add(Term.Fk(fk, arg));
+				}
+			}
+		}
+		for (var att : J.schema().atts.keySet()) {
+			for (var arg : set) {
+				var x = J.type(arg.convert());
+				if (x.equals(Chc.inRight(J.schema().atts.get(att).first))) {
+					ret.add(Term.Att(att, arg));
+				}
+			}
+		}
+		for (var sym : J.schema().typeSide.syms.keySet()) {
+			for (var args : helper(J, J.schema().typeSide.syms.get(sym), set)) {
+				ret.add(Term.Sym(sym, args));
+			}
+		}
 
-    return ret;
-  }
+		return ret;
+	}
 
-  private static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
-      List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> getForTy(
-          Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> J,
-          Chc<Ty, En> t,
-          Collection<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> set) {
-    return set.stream().filter(x -> J.type(x.convert()).equals(t)).collect(Collectors.toList());
-  }
+	private static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> getForTy(
+			Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> J, Chc<Ty, En> t,
+			Collection<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> set) {
+		return set.stream().filter(x -> J.type(x.convert()).equals(t)).collect(Collectors.toList());
+	}
 
-  private static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
-      List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> helper(
-          Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> j,
-          Pair<List<Ty>, Ty> pair,
-          Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> set) {
-    List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> ret = new TreeList<>();
-    ret.add(new TreeList<>());
+	private static <Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> helper(
+			Instance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> j, Pair<List<Ty>, Ty> pair,
+			Set<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> set) {
+		List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> ret = new TreeList<>();
+		ret.add(new TreeList<>());
 
-    for (var t : pair.first) {
-      List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> ret2 = new TreeList<>();
-      for (var l : getForTy(j, Chc.inLeft(t), set)) {
-        for (var x : ret) {
-          List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> z = new TreeList<>(x);
-          z.add(l);
-          ret2.add(z);
-        }
-      }
-      ret = ret2;
-    }
-    return ret;
-  }
+		for (var t : pair.first) {
+			List<List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> ret2 = new TreeList<>();
+			for (var l : getForTy(j, Chc.inLeft(t), set)) {
+				for (var x : ret) {
+					List<Term<Ty, En, Sym, Fk, Att, Gen, Sk>> z = new TreeList<>(x);
+					z.add(l);
+					ret2.add(z);
+				}
+			}
+			ret = ret2;
+		}
+		return ret;
+	}
 
-  @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    var F0 = F.eval(env, isC);
-    if (isC) {
-      throw new IgnoreException();
-    }
-    var ops = new CqlOptions(options, env.defaults);
+	@Override
+	public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
+		var F0 = F.eval(env, isC);
+		if (isC) {
+			throw new IgnoreException();
+		}
+		var ops = new CqlOptions(options, env.defaults);
 
-    Map<
-            String,
-            Triple<
-                LinkedHashMap<String, Chc<String, String>>,
-                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                CqlOptions>>
-        ens = new THashMap<>();
-    Map<
-            Att,
-            Chc<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Agg<String, String, Sym, Fk, Att>>>
-        atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
-        new THashMap<>();
-    Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
+		Map<String, Triple<LinkedHashMap<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, CqlOptions>> ens = new THashMap<>();
+		Map<Att,
 
-    Map<
-            String,
-            LiteralInstance<
-                String, String, Sym, Fk, Att, String, Void, Integer, Chc<Void, Pair<Integer, Att>>>>
-        ys = new THashMap<>();
-    Map<
-            String,
-            DeltaInstance<
-                String,
-                String,
-                Sym,
-                Fk,
-                Att,
-                String,
-                Void,
-                String,
-                Fk,
-                Att,
-                Integer,
-                Chc<Void, Pair<Integer, Att>>>>
-        js = new THashMap<>();
+				Term<String, String, Sym, Fk, Att, String, String>> atts = new THashMap<>();
+		Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks = new THashMap<>();
+		Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
-    Map<String, Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>>>
-        isos = new THashMap<>();
-    var v = "v";
-    Map<
-            String,
-            Map<
-                Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>>,
-                Term<String, String, Sym, Fk, Att, String, String>>>
-        surj = new THashMap<>();
+		Map<String, LiteralInstance<String, String, Sym, Fk, Att, String, Void, Integer, Chc<Void, Pair<Integer, Att>>>> ys = new THashMap<>();
+		Map<String, DeltaInstance<String, String, Sym, Fk, Att, String, Void, String, Fk, Att, Integer, Chc<Void, Pair<Integer, Att>>>> js = new THashMap<>();
 
-    Map<
-            String,
-            Pair<
-                Map<Chc<Void, Pair<Integer, Att>>, Integer>,
-                Map<Integer, Chc<Void, Pair<Integer, Att>>>>>
-        isos2 = new THashMap<>();
-    int skidx = 0;
-    for (var en2 : F0.dst.ens) {
-      Collage<String, String, Sym, Fk, Att, String, Void> col = new CCollage<>(F0.dst.collage());
-      col.gens().put(v, en2);
+		Map<String, Pair<TObjectIntMap<Pair<String, Integer>>, TIntObjectMap<Pair<String, Integer>>>> isos = new THashMap<>();
+		var v = "v";
+		Map<String, Map<Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>>, Term<String, String, Sym, Fk, Att, String, String>>> surj = new THashMap<>();
 
-      InitialAlgebra<String, String, Sym, Fk, Att, String, Void> initial =
-          new InitialAlgebra<>(ops, F0.dst, col, y -> y, (x, y) -> y);
-      LiteralInstance<
-              String, String, Sym, Fk, Att, String, Void, Integer, Chc<Void, Pair<Integer, Att>>>
-          y =
-              new LiteralInstance<>(
-                  F0.dst,
-                  col.gens(),
-                  col.sks(),
-                  col.eqsAsPairs(),
-                  initial.dp(),
-                  initial,
-                  (Boolean) ops.getOrDefault(CqlOption.require_consistency),
-                  (Boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe));
-      ys.put(en2, y);
+		Map<String, Pair<Map<Chc<Void, Pair<Integer, Att>>, Integer>, Map<Integer, Chc<Void, Pair<Integer, Att>>>>> isos2 = new THashMap<>();
+		int skidx = 0;
+		for (var en2 : F0.dst.ens) {
+			Collage<String, String, Sym, Fk, Att, String, Void> col = new CCollage<>(F0.dst.collage());
+			col.gens().put(v, en2);
 
-      DeltaInstance<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              Void,
-              String,
-              Fk,
-              Att,
-              Integer,
-              Chc<Void, Pair<Integer, Att>>>
-          J = new DeltaInstance<>(F0, y);
-      js.put(en2, J);
+			InitialAlgebra<String, String, Sym, Fk, Att, String, Void> initial = new InitialAlgebra<>(ops, F0.dst, col,
+					y -> y, (x, y) -> y);
+			LiteralInstance<String, String, Sym, Fk, Att, String, Void, Integer, Chc<Void, Pair<Integer, Att>>> y = new LiteralInstance<>(
+					F0.dst, col.gens(), col.sks(), col.eqsAsPairs(), initial.dp(), initial,
+					(Boolean) ops.getOrDefault(CqlOption.require_consistency),
+					(Boolean) ops.getOrDefault(CqlOption.allow_java_eqs_unsafe));
+			ys.put(en2, y);
 
-      var iso =
-          J.algebra().intifyX(1000); // avoid
-      // sks
-      Pair<Map<Chc<Void, Pair<Integer, Att>>, Integer>, Map<Integer, Chc<Void, Pair<Integer, Att>>>>
-          iso2 = new Pair<>(new THashMap<>(), new THashMap<>());
-      isos.put(en2, iso);
-      isos2.put(en2, iso2);
+			DeltaInstance<String, String, Sym, Fk, Att, String, Void, String, Fk, Att, Integer, Chc<Void, Pair<Integer, Att>>> J = new DeltaInstance<>(
+					F0, y);
+			js.put(en2, J);
 
-      LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
-      Collection<Eq<String, String, Sym, Fk, Att, String, String>> wh = new LinkedList<>();
+			var iso = J.algebra().intifyX(1000); // avoid
+			// sks
+			Pair<Map<Chc<Void, Pair<Integer, Att>>, Integer>, Map<Integer, Chc<Void, Pair<Integer, Att>>>> iso2 = new Pair<>(
+					new THashMap<>(), new THashMap<>());
+			isos.put(en2, iso);
+			isos2.put(en2, iso2);
 
-      for (var en1 : J.schema().ens) {
-        for (var id : J.algebra().en(en1)) {
-          fr.put("gen" + iso.first.get(id), Chc.inLeft(en1));
-        }
-      }
+			LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
+			Collection<Eq<String, String, Sym, Fk, Att, String, String>> wh = new LinkedList<>();
 
-      Map<
-              Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>>,
-              Term<String, String, Sym, Fk, Att, String, String>>
-          surjX = new THashMap<>();
-      for (var p : J.algebra().talg().sks.keySet()) {
-        Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set = new THashSet<>();
-        Term<String, String, Sym, Fk, Att, String, String> u = null;
+			for (var en1 : J.schema().ens) {
+				for (var id : J.algebra().en(en1)) {
+					fr.put("gen" + iso.first.get(id), Chc.inLeft(en1));
+				}
+			}
 
-        outer:
-        for (int i = 0; i < (int) ops.getOrDefault(CqlOption.toCoQuery_max_term_size); i++) {
-          Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set2 =
-              applyAllSymbolsNotSk((Instance) J, set);
-          for (var s : set2) {
-            if (J.type(Term.Sk(p)).equals(J.type(s.convert())) && J.dp().eq(null, Term.Sk(p), s.convert())) {
-                u = s.mapGenSk(pp -> ("gen" + iso.first.get(pp)), Util.voidFn());
-                break outer;
-              }
-          }
-          set.addAll(set2);
-        }
-        if (u == null) {
-          var vv = "sk" + skidx;
-          fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
-          iso2.first.put(p, skidx);
-          iso2.second.put(skidx, p);
-          skidx++;
-          surjX.put(Term.Sk(p), Term.Sk(vv));
-          // surjective on attributes
-        } else {
-          var vv = "sk" + skidx;
-          fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
-          iso2.first.put(p, skidx);
-          iso2.second.put(skidx, p);
-          skidx++;
-          // surjX.put(Term.Sk(p), Term.Sk(vv));
-          // wh.
+			Map<Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>>, Term<String, String, Sym, Fk, Att, String, String>> surjX = new THashMap<>();
+			for (var p : J.algebra().talg().sks.keySet()) {
+				Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set = new THashSet<>();
+				Term<String, String, Sym, Fk, Att, String, String> u = null;
 
-          wh.add(new Eq<>(Collections.emptyMap(), Term.Sk(vv), u));
-          surjX.put(Term.Sk(p), u);
-        }
-      }
-      isos2.put(en2, iso2);
-      surj.put(en2, surjX);
-      // System.out.println(surj);
-      // System.out.println("**");
+				outer: for (int i = 0; i < (int) ops.getOrDefault(CqlOption.toCoQuery_max_term_size); i++) {
+					Set<Term<String, String, Sym, Fk, Att, Pair<String, Integer>, Void>> set2 = applyAllSymbolsNotSk(
+							(Instance) J, set);
+					for (var s : set2) {
+						if (J.type(Term.Sk(p)).equals(J.type(s.convert()))
+								&& J.dp().eq(null, Term.Sk(p), s.convert())) {
+							u = s.mapGenSk(pp -> ("gen" + iso.first.get(pp)), Util.voidFn());
+							break outer;
+						}
+					}
+					set.addAll(set2);
+				}
+				if (u == null) {
+					var vv = "sk" + skidx;
+					fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
+					iso2.first.put(p, skidx);
+					iso2.second.put(skidx, p);
+					skidx++;
+					surjX.put(Term.Sk(p), Term.Sk(vv));
+					// surjective on attributes
+				} else {
+					var vv = "sk" + skidx;
+					fr.put(vv, Chc.inRight(J.algebra().talg().sks.get(p)));
+					iso2.first.put(p, skidx);
+					iso2.second.put(skidx, p);
+					skidx++;
+					// surjX.put(Term.Sk(p), Term.Sk(vv));
+					// wh.
 
-      J.eqs(
-          (a, b) -> {
-            Function<Pair<String, Integer>, String> genf = x -> ("gen" + iso.first.get(x));
+					wh.add(new Eq<>(Collections.emptyMap(), Term.Sk(vv), u));
+					surjX.put(Term.Sk(p), u);
+				}
+			}
+			isos2.put(en2, iso2);
+			surj.put(en2, surjX);
+			// System.out.println(surj);
+			// System.out.println("**");
 
-            Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>> tz =
-                a.mapGen(genf);
-            Term tt0 = tz;
-            var tt = tt0.replace(surjX);
+			J.eqs((a, b) -> {
+				Function<Pair<String, Integer>, String> genf = x -> ("gen" + iso.first.get(x));
 
-            Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>> qw =
-                b.mapGen(genf);
-            Term qw1 = qw;
+				Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>> tz = a.mapGen(genf);
+				Term tt0 = tz;
+				var tt = tt0.replace(surjX);
 
-            Term<String, String, Sym, Fk, Att, String, String> ttA = qw1.replace(surjX);
+				Term<String, String, Sym, Fk, Att, String, Chc<Void, Pair<Integer, Att>>> qw = b.mapGen(genf);
+				Term qw1 = qw;
 
-            if (!tt.equals(ttA)) {
-              wh.add(new Eq<>(null, tt, ttA));
-            }
-          });
+				Term<String, String, Sym, Fk, Att, String, String> ttA = qw1.replace(surjX);
 
-      ens.put(en2, new Triple<>(fr, wh, ops));
-    }
+				if (!tt.equals(ttA)) {
+					wh.add(new Eq<>(null, tt, ttA));
+				}
+			});
 
-    for (var fk2 : F0.dst.fks.keySet()) {
-      // Map<Var, Term<Void, En, Void, Fk, Void, Var, Void>> gens = new THashMap<>();
-      // gens.put(v, Term.Fk(fk2, Term.Gen(v)));
+			ens.put(en2, new Triple<>(fr, wh, ops));
+		}
 
-      LiteralTransform<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              Void,
-              String,
-              Void,
-              Integer,
-              Chc<Void, Pair<Integer, Att>>,
-              Integer,
-              Chc<Void, Pair<Integer, Att>>>
-          t =
-              new LiteralTransform<>(
-                  (a, b) -> Term.Fk(fk2, Term.Gen(v)),
-                  (a, b) -> Util.abort(a),
-                  ys.get(F0.dst.fks.get(fk2).second),
-                  ys.get(F0.dst.fks.get(fk2).first),
-                  (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
+		for (var fk2 : F0.dst.fks.keySet()) {
+			// Map<Var, Term<Void, En, Void, Fk, Void, Var, Void>> gens = new THashMap<>();
+			// gens.put(v, Term.Fk(fk2, Term.Gen(v)));
 
-      DeltaTransform<
-              String,
-              String,
-              Sym,
-              Fk,
-              Att,
-              String,
-              Void,
-              String,
-              Fk,
-              Att,
-              String,
-              Void,
-              Integer,
-              Chc<Void, Pair<Integer, Att>>,
-              Integer,
-              Chc<Void, Pair<Integer, Att>>>
-          h = new DeltaTransform<>(F0, t);
+			LiteralTransform<String, String, Sym, Fk, Att, String, Void, String, Void, Integer, Chc<Void, Pair<Integer, Att>>, Integer, Chc<Void, Pair<Integer, Att>>> t = new LiteralTransform<>(
+					(a, b) -> Term.Fk(fk2, Term.Gen(v)), (a, b) -> Util.abort(a), ys.get(F0.dst.fks.get(fk2).second),
+					ys.get(F0.dst.fks.get(fk2).first), (Boolean) ops.getOrDefault(CqlOption.dont_validate_unsafe));
 
-      Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new THashMap<>();
-      Map<String, Term<String, String, Sym, Fk, Att, String, String>> hh = new THashMap<>();
+			DeltaTransform<String, String, Sym, Fk, Att, String, Void, String, Fk, Att, String, Void, Integer, Chc<Void, Pair<Integer, Att>>, Integer, Chc<Void, Pair<Integer, Att>>> h = new DeltaTransform<>(
+					F0, t);
 
-      for (var u :
-          ens.get(F0.dst.fks.get(fk2).second).first.entrySet()) {
-        var iso1 =
-            isos.get(F0.dst.fks.get(fk2).first);
-        var iso2 =
-            isos.get(F0.dst.fks.get(fk2).second);
-        Function<Pair<String, Integer>, String> genf =
-            p -> {
-              Integer y1 = iso1.first.get(p);
-              return "gen" + y1;
-            };
-        Integer u0;
-        if (u.getValue().left) {
-          u0 = Integer.parseInt(u.getKey().substring(3));
-          var x = iso2.second.get(u0);
-          var y = h.repr(x.first, x);
-          Term<Void, String, Void, Fk, Void, String, Void> tt =
-              h.dst().algebra().repr(y.first, y).mapGen(genf);
-          g.put(u.getKey(), tt);
-        } else {
-          u0 = Integer.parseInt(u.getKey().substring(2));
-          var
-              iso1x = isos2.get(F0.dst.fks.get(fk2).first);
-          var
-              iso2x = isos2.get(F0.dst.fks.get(fk2).second);
+			Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new THashMap<>();
+			Map<String, Term<String, String, Sym, Fk, Att, String, String>> hh = new THashMap<>();
 
-          var x = iso2x.second.get(u0);
-          var
-              y = h.reprT(x);
+			for (var u : ens.get(F0.dst.fks.get(fk2).second).first.entrySet()) {
+				var iso1 = isos.get(F0.dst.fks.get(fk2).first);
+				var iso2 = isos.get(F0.dst.fks.get(fk2).second);
+				Function<Pair<String, Integer>, String> genf = p -> {
+					Integer y1 = iso1.first.get(p);
+					return "gen" + y1;
+				};
+				Integer u0;
+				if (u.getValue().left) {
+					u0 = Integer.parseInt(u.getKey().substring(3));
+					var x = iso2.second.get(u0);
+					var y = h.repr(x.first, x);
+					Term<Void, String, Void, Fk, Void, String, Void> tt = h.dst().algebra().repr(y.first, y)
+							.mapGen(genf);
+					g.put(u.getKey(), tt);
+				} else {
+					u0 = Integer.parseInt(u.getKey().substring(2));
+					var iso1x = isos2.get(F0.dst.fks.get(fk2).first);
+					var iso2x = isos2.get(F0.dst.fks.get(fk2).second);
 
-          Function<Chc<Void, Pair<Integer, Att>>, String> skf =
-              p -> {
-                var y1 = iso1x.first.get(p);
-                if (y1 == null) {
-                  // return surj.get(p.r.second.en).get(Term.Sk(p));
-                  throw new RuntimeException(
-                      "No attribute mapping for "
-                          + p.r
-                          + "; available:\n\n"
-                          + iso1x.first
-                          + "\n\n"
-                          + isos2);
-                }
-                return "sk" + y1;
-              };
+					var x = iso2x.second.get(u0);
+					var y = h.reprT(x);
 
-          Term<String, String, Sym, Fk, Att, String, String> tt = y.mapGenSk(genf, skf);
-          hh.put(u.getKey(), tt);
-        }
-      }
-      sks.put(fk2, hh);
-      fks.put(fk2, new Pair<>(g, ops));
-    }
+					Function<Chc<Void, Pair<Integer, Att>>, String> skf = p -> {
+						var y1 = iso1x.first.get(p);
+						if (y1 == null) {
+							// return surj.get(p.r.second.en).get(Term.Sk(p));
+							throw new RuntimeException("No attribute mapping for " + p.r + "; available:\n\n"
+									+ iso1x.first + "\n\n" + isos2);
+						}
+						return "sk" + y1;
+					};
 
-    for (var att2 : F0.dst.atts.keySet()) {
-      //      Term<Ty, En, Sym, Fk, Att, Var, Void> g = null;
+					Term<String, String, Sym, Fk, Att, String, String> tt = y.mapGenSk(genf, skf);
+					hh.put(u.getKey(), tt);
+				}
+			}
+			sks.put(fk2, hh);
+			fks.put(fk2, new Pair<>(g, ops));
+		}
 
-      var t =
-          ys.get(F0.dst.atts.get(att2).first).algebra().intoY(Term.Att(att2, Term.Gen(v)));
+		for (var att2 : F0.dst.atts.keySet()) {
+			// Term<Ty, En, Sym, Fk, Att, Var, Void> g = null;
 
-      var s =
-          js.get(F0.dst.atts.get(att2).first).reprT(t);
+			var t = ys.get(F0.dst.atts.get(att2).first).algebra().intoY(Term.Att(att2, Term.Gen(v)));
 
-      var iso1 =
-          isos.get(F0.dst.atts.get(att2).first);
+			var s = js.get(F0.dst.atts.get(att2).first).reprT(t);
 
-      Function<Pair<String, Integer>, String> genf =
-          p -> {
-            Integer y1 = iso1.first.get(p);
-            return "gen" + y1;
-          };
+			var iso1 = isos.get(F0.dst.atts.get(att2).first);
 
-      Term<String, String, Sym, Fk, Att, String, ?> tz = s.mapGen(genf);
-      Term tt0 = tz;
-      if (surj.containsKey(F0.dst.atts.get(att2).first)) {
-        tt0 = tt0.replace(surj.get(F0.dst.atts.get(att2).first));
-      }
+			Function<Pair<String, Integer>, String> genf = p -> {
+				Integer y1 = iso1.first.get(p);
+				return "gen" + y1;
+			};
 
-      atts.put(att2, Chc.inLeft(tt0));
-    }
+			Term<String, String, Sym, Fk, Att, String, ?> tz = s.mapGen(genf);
+			Term tt0 = tz;
+			if (surj.containsKey(F0.dst.atts.get(att2).first)) {
+				tt0 = tt0.replace(surj.get(F0.dst.atts.get(att2).first));
+			}
 
-    return Query.makeQuery(
-        ens,
-        atts,
-        fks,
-        sks,
-        F0.src,
-        F0.dst,
-        new CqlOptions(ops, CqlOption.dont_validate_unsafe, true));
-  }
+			atts.put(att2, tt0);
+		}
 
-  @Override
-  protected void allowedOptions(Set<CqlOption> set) {
-    set.add(CqlOption.dont_validate_unsafe);
-    set.add(CqlOption.query_remove_redundancy);
-    set.add(CqlOption.require_consistency);
-    set.add(CqlOption.allow_java_eqs_unsafe);
-    set.add(CqlOption.toCoQuery_max_term_size);
-    set.add(CqlOption.dont_validate_unsafe);
-    set.addAll(CqlOptions.proverOptionNames());
-  }
+		return Query.makeQuery(ens, atts, fks, sks, F0.src, F0.dst,
+				new CqlOptions(ops, CqlOption.dont_validate_unsafe, true));
+	}
+
+	@Override
+	protected void allowedOptions(Set<CqlOption> set) {
+		set.add(CqlOption.dont_validate_unsafe);
+		set.add(CqlOption.query_remove_redundancy);
+		set.add(CqlOption.require_consistency);
+		set.add(CqlOption.allow_java_eqs_unsafe);
+		set.add(CqlOption.toCoQuery_max_term_size);
+		set.add(CqlOption.dont_validate_unsafe);
+		set.addAll(CqlOptions.proverOptionNames());
+	}
 }

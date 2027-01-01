@@ -49,7 +49,7 @@ class QueryExpComposeTest {
 
   /** The text of the only attribute of the only block of the composed query. */
   private static String attribute(String program) throws Exception {
-    return query(program).atts.get(Att.Att("A", "n")).l.toString();
+    return query(program).atts.get(Att.Att("A", "n")).toString();
   }
 
   private static QueryExpCompose exp(String q1, String q2, List<Pair<String, String>> options) {

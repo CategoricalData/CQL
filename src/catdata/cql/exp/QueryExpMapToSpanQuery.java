@@ -1,5 +1,15 @@
 package catdata.cql.exp;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Triple;
@@ -8,249 +18,208 @@ import catdata.cql.CqlOptions;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
-import catdata.cql.Mapping;
 import catdata.cql.Query;
-import catdata.cql.Query.Agg;
-import catdata.cql.Schema;
 import catdata.cql.Term;
 import gnu.trove.map.hash.THashMap;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Consumer;
 
 public class QueryExpMapToSpanQuery extends QueryExp {
 
-  private final MapExp map;
+	private final MapExp map;
 
-  public QueryExpMapToSpanQuery(MapExp r) {
-    this.map = r;
-  }
+	public QueryExpMapToSpanQuery(MapExp r) {
+		this.map = r;
+	}
 
-  @Override
-  public Pair<SchExp, SchExp> type(CqlTyping G) {
-    var u = map.type(G);
-    return new Pair<>(new SchExpSpan(u.second), new SchExpSpan(u.first));
-  }
+	@Override
+	public Pair<SchExp, SchExp> type(CqlTyping G) {
+		var u = map.type(G);
+		return new Pair<>(new SchExpSpan(u.second), new SchExpSpan(u.first));
+	}
 
-  @Override
-  public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
-    return v.visit(params, this);
-  }
+	@Override
+	public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
+		return v.visit(params, this);
+	}
 
-  @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-    map.mapSubExps(f);
-  }
+	@Override
+	public void mapSubExps(Consumer<Exp<?>> f) {
+		map.mapSubExps(f);
+	}
 
-  @Override
-  protected void allowedOptions(Set<CqlOption> set) {}
+	@Override
+	protected void allowedOptions(Set<CqlOption> set) {
+	}
 
-  @Override
-  protected Map<String, String> options() {
-    return Collections.emptyMap();
-  }
+	@Override
+	protected Map<String, String> options() {
+		return Collections.emptyMap();
+	}
 
-  @Override
-  protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(
-      CqlEnv env, boolean isCompileTime) {
-    if (isCompileTime) {
-      throw new IgnoreException();
-    }
-    var ops = env.defaults;
-    var relMap = map.eval(env, isCompileTime);
-    var srcR = relMap.src;
-    var dstR = relMap.dst;
+	@Override
+	protected Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isCompileTime) {
+		if (isCompileTime) {
+			throw new IgnoreException();
+		}
+		var ops = env.defaults;
+		var relMap = map.eval(env, isCompileTime);
+		var srcR = relMap.src;
+		var dstR = relMap.dst;
 
-    var src =
-        new SchExpSpan(new SchExpSrc(map)).eval(env, isCompileTime);
-    var dst =
-        new SchExpSpan(new SchExpDst(map)).eval(env, isCompileTime);
+		var src = new SchExpSpan(new SchExpSrc(map)).eval(env, isCompileTime);
+		var dst = new SchExpSpan(new SchExpDst(map)).eval(env, isCompileTime);
 
-    Map<
-            String,
-            Triple<
-                LinkedHashMap<String, Chc<String, String>>,
-                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                CqlOptions>>
-        ens = new THashMap<>();
-    Map<
-            Att,
-            Chc<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Agg<String, String, Sym, Fk, Att>>>
-        atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
-        new THashMap<>();
-    Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 =
-        new THashMap<>();
+		Map<String, Triple<LinkedHashMap<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, CqlOptions>> ens = new THashMap<>();
+		Map<Att, Term<String, String, Sym, Fk, Att, String, String>> atts = new THashMap<>();
+		Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks = new THashMap<>();
+		Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 = new THashMap<>();
 
-    for (var en : srcR.ens) {
-      var subatt = Att.Att(en, "subject");
+		for (var en : srcR.ens) {
+			var subatt = Att.Att(en, "subject");
 
-      List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      LinkedHashMap<String, Chc<String, String>> xxx =
-          new LinkedHashMap<>();
-      xxx.put("c", Chc.inLeft(relMap.ens.get(en)));
-      ens.put(en, new Triple<>(xxx, eqs, ops));
-      atts.put(
-          subatt, Chc.inLeft(Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen("c"))));
-    }
-    for (var fk : srcR.fks.entrySet()) {
-      var enX = fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second;
-      LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
+			List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
+			LinkedHashMap<String, Chc<String, String>> xxx = new LinkedHashMap<>();
+			xxx.put("c", Chc.inLeft(relMap.ens.get(en)));
+			ens.put(en, new Triple<>(xxx, eqs, ops));
+			atts.put(subatt, Term.Att(Att.Att(relMap.ens.get(en), "subject"), Term.Gen("c")));
+		}
+		for (var fk : srcR.fks.entrySet()) {
+			var enX = fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second;
+			LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
 
-      ctx.put("rs", Chc.inLeft(relMap.ens.get(fk.getValue().first)));
-      ctx.put("rt", Chc.inLeft(relMap.ens.get(fk.getValue().second)));
-      List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
+			ctx.put("rs", Chc.inLeft(relMap.ens.get(fk.getValue().first)));
+			ctx.put("rt", Chc.inLeft(relMap.ens.get(fk.getValue().second)));
+			List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
-      var p = relMap.fks.get(fk.getKey());
+			var p = relMap.fks.get(fk.getKey());
 
-      int i = 0;
-      Term<String, String, Sym, Fk, Att, String, String> term = null;
-      Term<String, String, Sym, Fk, Att, String, String> term2 = null;
-      String first = null;
-      for (var fk2 : p.second) {
-        var en2 = fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second;
-        if (first == null) {
-          first = en2;
-        }
-        ctx.put("r" + i, Chc.inLeft(en2));
-        var subfk1 = Fk.Fk(en2, "subject");
-        var subfk2 = Fk.Fk(en2, "object");
+			int i = 0;
+			Term<String, String, Sym, Fk, Att, String, String> term = null;
+			Term<String, String, Sym, Fk, Att, String, String> term2 = null;
+			String first = null;
+			for (var fk2 : p.second) {
+				var en2 = fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second;
+				if (first == null) {
+					first = en2;
+				}
+				ctx.put("r" + i, Chc.inLeft(en2));
+				var subfk1 = Fk.Fk(en2, "subject");
+				var subfk2 = Fk.Fk(en2, "object");
 
-        Term<String, String, Sym, Fk, Att, String, String> newterm =
-            Term.Fk(subfk1, Term.Gen("r" + i));
-        Term<String, String, Sym, Fk, Att, String, String> newterm2 =
-            Term.Fk(subfk2, Term.Gen("r" + i));
+				Term<String, String, Sym, Fk, Att, String, String> newterm = Term.Fk(subfk1, Term.Gen("r" + i));
+				Term<String, String, Sym, Fk, Att, String, String> newterm2 = Term.Fk(subfk2, Term.Gen("r" + i));
 
-        if (term != null) {
-          eqs.add(new Eq<>(null, term2, newterm));
-        }
+				if (term != null) {
+					eqs.add(new Eq<>(null, term2, newterm));
+				}
 
-        i++;
-        term = newterm;
-        term2 = newterm2;
-      }
+				i++;
+				term = newterm;
+				term2 = newterm2;
+			}
 
-      if (p.second.size() > 0) {
-        eqs.add(
-            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen("r0")), Term.Gen("rs")));
+			if (p.second.size() > 0) {
+				eqs.add(new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen("r0")), Term.Gen("rs")));
 
-        eqs.add(new Eq<>(null, term2, Term.Gen("rt")));
-      }
+				eqs.add(new Eq<>(null, term2, Term.Gen("rt")));
+			}
 
-      ens.put(enX, new Triple<>(ctx, eqs, ops));
+			ens.put(enX, new Triple<>(ctx, eqs, ops));
 
-      fks.put(
-          Fk.Fk(enX, "subject"),
-          new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
+			fks.put(Fk.Fk(enX, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
 
-      fks.put(
-          Fk.Fk(enX, "object"), new Pair<>(Collections.singletonMap("c", Term.Gen("rt")), ops));
+			fks.put(Fk.Fk(enX, "object"), new Pair<>(Collections.singletonMap("c", Term.Gen("rt")), ops));
 
-      fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
-      fks2.put(Fk.Fk(enX, "object"), Collections.emptyMap());
-    }
-    for (var att : srcR.atts.entrySet()) {
-      var enX = att.getKey().str + "_" + att.getValue().first;
-      LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
+			fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
+			fks2.put(Fk.Fk(enX, "object"), Collections.emptyMap());
+		}
+		for (var att : srcR.atts.entrySet()) {
+			var enX = att.getKey().str + "_" + att.getValue().first;
+			LinkedHashMap<String, Chc<String, String>> ctx = new LinkedHashMap<>();
 
-      ctx.put("rs", Chc.inLeft(relMap.ens.get(att.getValue().first)));
-      List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
+			ctx.put("rs", Chc.inLeft(relMap.ens.get(att.getValue().first)));
+			List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
 
-      var p =
-          relMap.atts.get(att.getKey());
+			var p = relMap.atts.get(att.getKey());
 
-      int i = 0;
+			int i = 0;
 
-      if (p.third.att() == null) {
-        throw new RuntimeException("Require attribute in rel olog mapping");
-      }
-      var xxx = p.third.arg.toFkList();
+			if (p.third.att() == null) {
+				throw new RuntimeException("Require attribute in rel olog mapping");
+			}
+			var xxx = p.third.arg.toFkList();
 
-      Term<String, String, Sym, Fk, Att, String, String> term = null;
-      Term<String, String, Sym, Fk, Att, String, String> term2 = null;
-      String first = null;
-      for (var fk2 : xxx) {
-        var en2 = fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second;
-        if (first == null) {
-          first = en2;
-        }
-        ctx.put("r" + i, Chc.inLeft(en2));
-        var subfk1 = Fk.Fk(en2, "subject");
-        var subfk2 = Fk.Fk(en2, "object");
+			Term<String, String, Sym, Fk, Att, String, String> term = null;
+			Term<String, String, Sym, Fk, Att, String, String> term2 = null;
+			String first = null;
+			for (var fk2 : xxx) {
+				var en2 = fk2.str + "_" + dstR.fks.get(fk2).first + "_" + dstR.fks.get(fk2).second;
+				if (first == null) {
+					first = en2;
+				}
+				ctx.put("r" + i, Chc.inLeft(en2));
+				var subfk1 = Fk.Fk(en2, "subject");
+				var subfk2 = Fk.Fk(en2, "object");
 
-        Term<String, String, Sym, Fk, Att, String, String> newterm =
-            Term.Fk(subfk1, Term.Gen("r" + i));
-        Term<String, String, Sym, Fk, Att, String, String> newterm2 =
-            Term.Fk(subfk2, Term.Gen("r" + i));
+				Term<String, String, Sym, Fk, Att, String, String> newterm = Term.Fk(subfk1, Term.Gen("r" + i));
+				Term<String, String, Sym, Fk, Att, String, String> newterm2 = Term.Fk(subfk2, Term.Gen("r" + i));
 
-        if (term != null) {
-          eqs.add(new Eq<>(null, term2, newterm));
-        }
+				if (term != null) {
+					eqs.add(new Eq<>(null, term2, newterm));
+				}
 
-        i++;
-        term = newterm;
-        term2 = newterm2;
-      }
+				i++;
+				term = newterm;
+				term2 = newterm2;
+			}
 
-      if (xxx.size() > 0) {
-        eqs.add(
-            new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen("r0")), Term.Gen("rs")));
+			if (xxx.size() > 0) {
+				eqs.add(new Eq<>(null, Term.Fk(Fk.Fk(first, "subject"), Term.Gen("r0")), Term.Gen("rs")));
 
-        eqs.add(new Eq<>(null, term2, Term.Gen("rt")));
-      }
+				eqs.add(new Eq<>(null, term2, Term.Gen("rt")));
+			}
 
-      Att a = Util.get0(p.third.atts());
-      var en2 = a.str + "_" + dstR.atts.get(a).first;
-      ctx.put("rt", Chc.inLeft(en2));
+			Att a = Util.get0(p.third.atts());
+			var en2 = a.str + "_" + dstR.atts.get(a).first;
+			ctx.put("rt", Chc.inLeft(en2));
 
-      var att2 = Att.Att(en2, "object");
+			var att2 = Att.Att(en2, "object");
 
-      ens.put(enX, new Triple<>(ctx, eqs, ops));
+			ens.put(enX, new Triple<>(ctx, eqs, ops));
 
-      fks.put(
-          Fk.Fk(enX, "subject"),
-          new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
+			fks.put(Fk.Fk(enX, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
 
-      fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
-      atts.put(Att.Att(enX, "object"), Chc.inLeft(Term.Att(att2, Term.Gen("rt"))));
-    }
+			fks2.put(Fk.Fk(enX, "subject"), Collections.emptyMap());
+			atts.put(Att.Att(enX, "object"), Term.Att(att2, Term.Gen("rt")));
+		}
 
-    return new Query<>(
-        ens, atts, fks, fks2, dst, src, ops);
-  }
+		return new Query<>(ens, atts, fks, fks2, dst, src, ops);
+	}
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(map);
-  }
+	@Override
+	public int hashCode() {
+		return Objects.hash(map);
+	}
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) return true;
-    if (obj == null || getClass() != obj.getClass()) return false;
-    var other = (QueryExpMapToSpanQuery) obj;
-    if (!Objects.equals(map, other.map)) {
-      return false;
-    }
-    return true;
-  }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null || getClass() != obj.getClass())
+			return false;
+		var other = (QueryExpMapToSpanQuery) obj;
+		if (!Objects.equals(map, other.map)) {
+			return false;
+		}
+		return true;
+	}
 
-  @Override
-  public Collection<Pair<String, Kind>> deps() {
-    return map.deps();
-  }
+	@Override
+	public Collection<Pair<String, Kind>> deps() {
+		return map.deps();
+	}
 
-  @Override
-  public String toString() {
-    return "spanify_mapping " + map;
-  }
+	@Override
+	public String toString() {
+		return "spanify_mapping " + map;
+	}
 }

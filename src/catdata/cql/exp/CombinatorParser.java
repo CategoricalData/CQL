@@ -2089,35 +2089,7 @@ public class CombinatorParser implements ICqlParser {
 	                x.b.e));
   }
 
-  private static Parser<PreAgg> agg() {
-    // from - where - return - aggregate - lambda - . -
-
-    Parser<List<catdata.Pair<String, String>>> fr =
-        Parsers.tuple(token("from"), env0(ident, ":")).map(x -> x.b);
-
-    Parser<catdata.Pair<RawTerm, RawTerm>> eq =
-        Parsers.tuple(term(), token("="), term()).map(x -> new catdata.Pair<>(x.a, x.c));
-
-    var wh =
-        Parsers.tuple(token("where"), eq.many()).map(x -> x.b).optional();
-
-    Parser<RawTerm> w = Parsers.tuple(token("return"), term(), token("aggregate")).map(x -> x.b);
-
-    Parser<catdata.Pair<String, String>> m =
-        Parsers.tuple(ident, ident.followedBy(token(".")))
-            .map(x -> new catdata.Pair<String, String>(x.a, x.b));
-
-    return Parsers.tuple(fr, wh, w, Parsers.tuple(term().followedBy(token("lambda")), m, term()))
-	    .map(
-	        x ->
-	            new PreAgg(
-	                x.a,
-	                x.b == null ? Collections.emptyList() : x.b,
-	                x.c,
-	                x.d.b,
-	                x.d.a,
-	                x.d.c));
-  }
+ 
 
   private static Parser<catdata.Pair<LocStr, PreBlock>> preblock(boolean isSimple) {
     Parser<List<catdata.Pair<LocStr, String>>> fr =
@@ -2132,10 +2104,9 @@ public class CombinatorParser implements ICqlParser {
     Parser<List<catdata.Pair<Integer, catdata.Pair<RawTerm, RawTerm>>>> wh =
         Parsers.tuple(token("where"), eq.many()).map(x -> x.b);
 
-    Parser<Chc<RawTerm, PreAgg>> agg =
-        Parsers.or(agg(), term())
-            .map(x -> x instanceof RawTerm r ? Chc.inLeft(r) : Chc.inRight((PreAgg) x));
-    Parser<Pair<Boolean, List<catdata.Pair<LocStr, Chc<RawTerm, PreAgg>>>>> atts =
+    Parser<RawTerm> agg =
+        term();
+    Parser<Pair<Boolean, List<catdata.Pair<LocStr, RawTerm>>>> atts =
         Parsers.tuple(
                 token("attributes"),
                 token("*").optional(),
@@ -2163,7 +2134,7 @@ public class CombinatorParser implements ICqlParser {
                 Tuple4<
                     List<catdata.Pair<LocStr, String>>,
                     List<catdata.Pair<Integer, catdata.Pair<RawTerm, RawTerm>>>,
-                    Pair<Boolean, List<catdata.Pair<LocStr, Chc<RawTerm, PreAgg>>>>,
+                    Pair<Boolean, List<catdata.Pair<LocStr, RawTerm>>>,
                     List<catdata.Pair<LocStr, Trans>>>,
                 List<catdata.Pair<String, String>>>>
         ret2 =

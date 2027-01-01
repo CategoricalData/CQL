@@ -1,5 +1,14 @@
 package catdata.cql.exp;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Program;
@@ -11,203 +20,160 @@ import catdata.cql.CqlOptions;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Eq;
 import catdata.cql.Kind;
-import catdata.cql.Query.Agg;
 import catdata.cql.Schema;
 import catdata.cql.Term;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Consumer;
 
 public class SchExpSpan extends SchExp {
 
-  private final SchExp rel;
+	private final SchExp rel;
 
-  @Override
-  public String toString() {
-    return "spanify " + rel;
-  }
+	@Override
+	public String toString() {
+		return "spanify " + rel;
+	}
 
-  public SchExpSpan(SchExp rel) {
-    this.rel = rel;
-  }
+	public SchExpSpan(SchExp rel) {
+		this.rel = rel;
+	}
 
-  @Override
-  public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
-    return this;
-  }
+	@Override
+	public SchExp resolve(CqlTyping G, Program<Exp<?>> prog) {
+		return this;
+	}
 
-  @Override
-  public TyExp type(CqlTyping G) {
-    return rel.type(G);
-  }
+	@Override
+	public TyExp type(CqlTyping G) {
+		return rel.type(G);
+	}
 
-  @Override
-  public <R, P, E extends Exception> R accept(P params, SchExpVisitor<R, P, E> v) throws E {
-    return v.visit(params, this);
-  }
+	@Override
+	public <R, P, E extends Exception> R accept(P params, SchExpVisitor<R, P, E> v) throws E {
+		return v.visit(params, this);
+	}
 
-  @Override
-  public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r)
-      throws E {
-    return v.visitSchExpSpan(params, r);
-  }
+	@Override
+	public <R, P, E extends Exception> SchExp coaccept(P params, SchExpCoVisitor<R, P, E> v, R r) throws E {
+		return v.visitSchExpSpan(params, r);
+	}
 
-  @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-    rel.map(f);
-  }
+	@Override
+	public void mapSubExps(Consumer<Exp<?>> f) {
+		rel.map(f);
+	}
 
-  @Override
-  protected void allowedOptions(Set<CqlOption> set) {}
+	@Override
+	protected void allowedOptions(Set<CqlOption> set) {
+	}
 
-  @Override
-  protected Map<String, String> options() {
-    return Collections.emptyMap();
-  }
+	@Override
+	protected Map<String, String> options() {
+		return Collections.emptyMap();
+	}
 
-  @Override
-  protected Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isCompileTime) {
-    var ops = env.defaults;
-    var src =
-        InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
-    var relOlog = rel.eval(env, isCompileTime);
-    Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(src.typeSide.collage());
-    if (!relOlog.eqs.isEmpty()) {
-      throw new RuntimeException("RelOlog equations not supported yet");
-    }
+	@Override
+	protected Schema<String, String, Sym, Fk, Att> eval0(CqlEnv env, boolean isCompileTime) {
+		var ops = env.defaults;
+		var src = InstExpRdfAll.makeSch(new TyExpSch(rel)).eval(env, isCompileTime);
+		var relOlog = rel.eval(env, isCompileTime);
+		Collage<String, String, Sym, Fk, Att, Void, Void> col = new CCollage<>(src.typeSide.collage());
+		if (!relOlog.eqs.isEmpty()) {
+			throw new RuntimeException("RelOlog equations not supported yet");
+		}
 
-    Map<
-            String,
-            Triple<
-                Map<String, Chc<String, String>>,
-                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                CqlOptions>>
-        ens = Util.mk();
-    Map<
-            Att,
-            Chc<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Agg<String, String, Sym, Fk, Att>>>
-        atts = Util.mk();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
-        Util.mk();
-    Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 = Util.mk();
+		Map<String, Triple<Map<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, CqlOptions>> ens = Util
+				.mk();
+		Map<Att,
 
-    var subatt = Att.Att("R", "subject");
-    var predatt = Att.Att("R", "predicate");
-    var obatt = Att.Att("R", "object");
-    for (var en : relOlog.ens) {
-      col.getEns().add(en);
-      List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      eqs.add(
-          new Eq<>(
-              null,
-              Term.Att(predatt, Term.Gen("c")),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("c")), Term.Obj(en, "Dom")));
+				Term<String, String, Sym, Fk, Att, String, String>> atts = Util.mk();
+		Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks = Util.mk();
+		Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> fks2 = Util.mk();
 
-      ens.put(en, new Triple<>(Collections.singletonMap("c", Chc.inLeft("R")), eqs, ops));
-      atts.put(Att.Att(en, "subject"), Chc.inLeft(Term.Att(subatt, Term.Gen("c"))));
-      col.atts().put(Att.Att(en, "subject"), new Pair<>(en, "Dom"));
-    }
-    for (var fk : relOlog.fks.entrySet()) {
-      var en = fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second;
-      col.getEns().add(en);
-      col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, fk.getValue().first));
-      col.fks().put(Fk.Fk(en, "object"), new Pair<>(en, fk.getValue().second));
+		var subatt = Att.Att("R", "subject");
+		var predatt = Att.Att("R", "predicate");
+		var obatt = Att.Att("R", "object");
+		for (var en : relOlog.ens) {
+			col.getEns().add(en);
+			List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
+			eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen("c")),
+					Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("c")), Term.Obj(en, "Dom")));
 
-      Map<String, Chc<String, String>> ctx = Util.mk();
-      ctx.put("r", Chc.inLeft("R"));
-      ctx.put("rs", Chc.inLeft("R"));
-      ctx.put("rt", Chc.inLeft("R"));
-      List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      eqs.add(
-          new Eq<>(null, Term.Att(predatt, Term.Gen("r")), Term.Obj(fk.getKey().str, "Dom")));
-      eqs.add(
-          new Eq<>(
-              null,
-              Term.Att(predatt, Term.Gen("rs")),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
-      eqs.add(
-          new Eq<>(
-              null,
-              Term.Att(predatt, Term.Gen("rt")),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
-      eqs.add(
-          new Eq<>(
-              null, Term.Att(obatt, Term.Gen("rs")), Term.Obj(fk.getValue().first, "Dom")));
-      eqs.add(
-          new Eq<>(
-              null, Term.Att(obatt, Term.Gen("rt")), Term.Obj(fk.getValue().second, "Dom")));
-      eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rt"))));
-      eqs.add(
-          new Eq<>(null, Term.Att(subatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rs"))));
+			ens.put(en, new Triple<>(Collections.singletonMap("c", Chc.inLeft("R")), eqs, ops));
+			atts.put(Att.Att(en, "subject"), Term.Att(subatt, Term.Gen("c")));
+			col.atts().put(Att.Att(en, "subject"), new Pair<>(en, "Dom"));
+		}
+		for (var fk : relOlog.fks.entrySet()) {
+			var en = fk.getKey().str + "_" + fk.getValue().first + "_" + fk.getValue().second;
+			col.getEns().add(en);
+			col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, fk.getValue().first));
+			col.fks().put(Fk.Fk(en, "object"), new Pair<>(en, fk.getValue().second));
 
-      ens.put(en, new Triple<>(ctx, eqs, ops));
-      fks.put(
-          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
-      fks.put(
-          Fk.Fk(en, "object"), new Pair<>(Collections.singletonMap("c", Term.Gen("rt")), ops));
-      fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
-      fks2.put(Fk.Fk(en, "object"), Collections.emptyMap());
-    }
-    for (var att : relOlog.atts.entrySet()) {
-      var en = att.getKey().str + "_" + att.getValue().first;
-      col.getEns().add(en);
-      col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, att.getValue().first));
-      col.atts().put(Att.Att(en, "object"), new Pair<>(en, att.getValue().second));
+			Map<String, Chc<String, String>> ctx = Util.mk();
+			ctx.put("r", Chc.inLeft("R"));
+			ctx.put("rs", Chc.inLeft("R"));
+			ctx.put("rt", Chc.inLeft("R"));
+			List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
+			eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen("r")), Term.Obj(fk.getKey().str, "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen("rs")),
+					Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen("rt")),
+					Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("rs")), Term.Obj(fk.getValue().first, "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("rt")), Term.Obj(fk.getValue().second, "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rt"))));
+			eqs.add(new Eq<>(null, Term.Att(subatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rs"))));
 
-      Map<String, Chc<String, String>> ctx = Util.mk();
-      ctx.put("r", Chc.inLeft("R"));
-      ctx.put("rs", Chc.inLeft("R"));
-      List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
-      eqs.add(
-          new Eq<>(null, Term.Att(predatt, Term.Gen("r")), Term.Obj(att.getKey().str, "Dom")));
-      eqs.add(
-          new Eq<>(
-              null,
-              Term.Att(predatt, Term.Gen("rs")),
-              Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
-      eqs.add(
-          new Eq<>(
-              null, Term.Att(obatt, Term.Gen("rs")), Term.Obj(att.getValue().first, "Dom")));
-      eqs.add(
-          new Eq<>(null, Term.Att(subatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rs"))));
+			ens.put(en, new Triple<>(ctx, eqs, ops));
+			fks.put(Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
+			fks.put(Fk.Fk(en, "object"), new Pair<>(Collections.singletonMap("c", Term.Gen("rt")), ops));
+			fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
+			fks2.put(Fk.Fk(en, "object"), Collections.emptyMap());
+		}
+		for (var att : relOlog.atts.entrySet()) {
+			var en = att.getKey().str + "_" + att.getValue().first;
+			col.getEns().add(en);
+			col.fks().put(Fk.Fk(en, "subject"), new Pair<>(en, att.getValue().first));
+			col.atts().put(Att.Att(en, "object"), new Pair<>(en, att.getValue().second));
 
-      ens.put(en, new Triple<>(ctx, eqs, ops));
-      fks.put(
-          Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
-      atts.put(Att.Att(en, "object"), Chc.inLeft(Term.Att(obatt, Term.Gen("r"))));
-      fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
-    }
+			Map<String, Chc<String, String>> ctx = Util.mk();
+			ctx.put("r", Chc.inLeft("R"));
+			ctx.put("rs", Chc.inLeft("R"));
+			List<Eq<String, String, Sym, Fk, Att, String, String>> eqs = new LinkedList<>();
+			eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen("r")), Term.Obj(att.getKey().str, "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(predatt, Term.Gen("rs")),
+					Term.Obj("http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(obatt, Term.Gen("rs")), Term.Obj(att.getValue().first, "Dom")));
+			eqs.add(new Eq<>(null, Term.Att(subatt, Term.Gen("r")), Term.Att(subatt, Term.Gen("rs"))));
 
-    return new Schema<>(src.typeSide, col, ops);
-  }
+			ens.put(en, new Triple<>(ctx, eqs, ops));
+			fks.put(Fk.Fk(en, "subject"), new Pair<>(Collections.singletonMap("c", Term.Gen("rs")), ops));
+			atts.put(Att.Att(en, "object"), Term.Att(obatt, Term.Gen("r")));
+			fks2.put(Fk.Fk(en, "subject"), Collections.emptyMap());
+		}
 
-  @Override
-  public Collection<Pair<String, Kind>> deps() {
-    return rel.deps();
-  }
+		return new Schema<>(src.typeSide, col, ops);
+	}
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(rel);
-  }
+	@Override
+	public Collection<Pair<String, Kind>> deps() {
+		return rel.deps();
+	}
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) return true;
-    if (obj == null || getClass() != obj.getClass()) return false;
-    var other = (SchExpSpan) obj;
-    if (!Objects.equals(rel, other.rel)) {
-      return false;
-    }
-    return true;
-  }
+	@Override
+	public int hashCode() {
+		return Objects.hash(rel);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null || getClass() != obj.getClass())
+			return false;
+		var other = (SchExpSpan) obj;
+		if (!Objects.equals(rel, other.rel)) {
+			return false;
+		}
+		return true;
+	}
 }

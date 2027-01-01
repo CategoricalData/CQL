@@ -1,19 +1,5 @@
 package catdata.cql.exp;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.CqlOptions;
-import catdata.cql.CqlOptions.CqlOption;
-import catdata.cql.Eq;
-import catdata.cql.Kind;
-import catdata.cql.Mapping;
-import catdata.cql.Query;
-import catdata.cql.Query.Agg;
-import catdata.cql.Term;
-import gnu.trove.map.hash.THashMap;
-import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -24,133 +10,135 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Triple;
+import catdata.Util;
+import catdata.cql.CqlOptions;
+import catdata.cql.CqlOptions.CqlOption;
+import catdata.cql.Eq;
+import catdata.cql.Kind;
+import catdata.cql.Mapping;
+import catdata.cql.Query;
+import catdata.cql.Term;
+import gnu.trove.map.hash.THashMap;
+import gnu.trove.set.hash.THashSet;
+
 public final class QueryExpDeltaEval extends QueryExp {
 
-  public final MapExp F;
-  public final Map<String, String> options;
+	public final MapExp F;
+	public final Map<String, String> options;
 
-  @Override
-  protected void allowedOptions(Set<CqlOption> set) {
-    set.add(CqlOption.dont_validate_unsafe);
-    set.add(CqlOption.query_remove_redundancy);
-  }
+	@Override
+	protected void allowedOptions(Set<CqlOption> set) {
+		set.add(CqlOption.dont_validate_unsafe);
+		set.add(CqlOption.query_remove_redundancy);
+	}
 
-  @Override
-  public void mapSubExps(Consumer<Exp<?>> f) {
-    F.map(f);
-  }
+	@Override
+	public void mapSubExps(Consumer<Exp<?>> f) {
+		F.map(f);
+	}
 
-  public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
-    return v.visit(params, this);
-  }
+	public <R, P, E extends Exception> R accept(P params, QueryExpVisitor<R, P, E> v) throws E {
+		return v.visit(params, this);
+	}
 
-  @Override
-  public Map<String, String> options() {
-    return options;
-  }
+	@Override
+	public Map<String, String> options() {
+		return options;
+	}
 
-  @Override
-  public Collection<Pair<String, Kind>> deps() {
-    return F.deps();
-  }
+	@Override
+	public Collection<Pair<String, Kind>> deps() {
+		return F.deps();
+	}
 
-  public QueryExpDeltaEval(MapExp F, List<Pair<String, String>> options) {
-    this.F = F;
-    this.options = Util.toMapSafely(options);
-  }
+	public QueryExpDeltaEval(MapExp F, List<Pair<String, String>> options) {
+		this.F = F;
+		this.options = Util.toMapSafely(options);
+	}
 
-  @Override
-  public int hashCode() {
-    final int prime = 3;
-    int result = 1;
-    result = prime * result + (F == null ? 0 : F.hashCode());
-    return prime * result + (options == null ? 0 : options.hashCode());
-  }
+	@Override
+	public int hashCode() {
+		final int prime = 3;
+		int result = 1;
+		result = prime * result + (F == null ? 0 : F.hashCode());
+		return prime * result + (options == null ? 0 : options.hashCode());
+	}
 
-  @Override
-  public boolean equals(Object obj) {
-    if (this == obj) return true;
-    if (obj == null || !(obj instanceof QueryExpDeltaEval other)) return false;
-    if (!Objects.equals(F, other.F)) {
-      return false;
-    }
-    if (!Objects.equals(options, other.options)) {
-      return false;
-    }
-    return true;
-  }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null || !(obj instanceof QueryExpDeltaEval other))
+			return false;
+		if (!Objects.equals(F, other.F)) {
+			return false;
+		}
+		if (!Objects.equals(options, other.options)) {
+			return false;
+		}
+		return true;
+	}
 
-  @Override
-  public String toString() {
-    var sb = new StringBuffer(" ");
-    if (!this.options.isEmpty()) {
-      sb.append("{ options ")
-          .append(
-              this.options.entrySet().stream()
-                  .map(sym -> sym.getKey() + " = " + sym.getValue())
-                  .collect(Collectors.joining("\n\t")));
-      sb.append(" }");
-    }
+	@Override
+	public String toString() {
+		var sb = new StringBuffer(" ");
+		if (!this.options.isEmpty()) {
+			sb.append("{ options ").append(this.options.entrySet().stream()
+					.map(sym -> sym.getKey() + " = " + sym.getValue()).collect(Collectors.joining("\n\t")));
+			sb.append(" }");
+		}
 
-    return "toQuery " + F + sb.toString();
-  }
+		return "toQuery " + F + sb.toString();
+	}
 
-  @Override
-  public Pair<SchExp, SchExp> type(CqlTyping G) {
-    return new Pair<>(F.type(G).second, F.type(G).first);
-  }
+	@Override
+	public Pair<SchExp, SchExp> type(CqlTyping G) {
+		return new Pair<>(F.type(G).second, F.type(G).first);
+	}
 
-  @Override
-  public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
-    var F0 = F.eval(env, isC);
-    if (isC) {
-      throw new IgnoreException();
-    }
-    var ops = new CqlOptions(options, env.defaults);
+	@Override
+	public Query<String, String, Sym, Fk, Att, String, Fk, Att> eval0(CqlEnv env, boolean isC) {
+		var F0 = F.eval(env, isC);
+		if (isC) {
+			throw new IgnoreException();
+		}
+		var ops = new CqlOptions(options, env.defaults);
 
-    return extracted(ops, F0);
-  }
+		return extracted(ops, F0);
+	}
 
-  public static Query<String, String, Sym, Fk, Att, String, Fk, Att> extracted(
-      CqlOptions ops, Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0) {
-    Map<
-            String,
-            Triple<
-                LinkedHashMap<String, Chc<String, String>>,
-                Collection<Eq<String, String, Sym, Fk, Att, String, String>>,
-                CqlOptions>>
-        ens = new THashMap<>();
-    Map<
-            Att,
-            Chc<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Agg<String, String, Sym, Fk, Att>>>
-        atts = new THashMap<>();
-    Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks =
-        new THashMap<>();
-    Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
+	public static Query<String, String, Sym, Fk, Att, String, Fk, Att> extracted(CqlOptions ops,
+			Mapping<String, String, Sym, Fk, Att, String, Fk, Att> F0) {
+		Map<String, Triple<LinkedHashMap<String, Chc<String, String>>, Collection<Eq<String, String, Sym, Fk, Att, String, String>>, CqlOptions>> ens = new THashMap<>();
+		Map<Att,
 
-    var v = "v";
-    for (var en : F0.src.ens) {
-      LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
-      fr.put(v, Chc.inLeft(F0.ens.get(en)));
-      ens.put(en, new Triple<>(fr, new THashSet<>(), ops));
-    }
-    for (var att : F0.src.atts.keySet()) {
-      Term<String, String, Sym, Fk, Att, String, String> h =
-          F0.atts.get(att).third.mapGenSk(Util.voidFn(), Util.voidFn());
-      Term<String, String, Sym, Fk, Att, String, String> g = Term.Gen(v);
-      var t =
-          h.subst(Collections.singletonMap(F0.atts.get(att).first, g));
-      atts.put(att, Chc.inLeft(t));
-    }
-    for (var fk : F0.src.fks.keySet()) {
-      Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new THashMap<>();
-      g.put(v, Term.Fks(F0.fks.get(fk).second, Term.Gen(v)));
-      fks.put(fk, new Pair<>(g, ops));
-      sks.put(fk, new THashMap<>());
-    }
+				Term<String, String, Sym, Fk, Att, String, String>> atts = new THashMap<>();
+		Map<Fk, Pair<Map<String, Term<Void, String, Void, Fk, Void, String, Void>>, CqlOptions>> fks = new THashMap<>();
+		Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
-    return Query.makeQuery(ens, atts, fks, sks, F0.dst, F0.src, ops);
-  }
+		var v = "v";
+		for (var en : F0.src.ens) {
+			LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
+			fr.put(v, Chc.inLeft(F0.ens.get(en)));
+			ens.put(en, new Triple<>(fr, new THashSet<>(), ops));
+		}
+		for (var att : F0.src.atts.keySet()) {
+			Term<String, String, Sym, Fk, Att, String, String> h = F0.atts.get(att).third.mapGenSk(Util.voidFn(),
+					Util.voidFn());
+			Term<String, String, Sym, Fk, Att, String, String> g = Term.Gen(v);
+			var t = h.subst(Collections.singletonMap(F0.atts.get(att).first, g));
+			atts.put(att, t);
+		}
+		for (var fk : F0.src.fks.keySet()) {
+			Map<String, Term<Void, String, Void, Fk, Void, String, Void>> g = new THashMap<>();
+			g.put(v, Term.Fks(F0.fks.get(fk).second, Term.Gen(v)));
+			fks.put(fk, new Pair<>(g, ops));
+			sks.put(fk, new THashMap<>());
+		}
+
+		return Query.makeQuery(ens, atts, fks, sks, F0.dst, F0.src, ops);
+	}
 }

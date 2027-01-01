@@ -132,11 +132,8 @@ public class ToJdbcPragmaQuery<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> extends 
         from.add(tick + pre + gens.get(v) + tick + " as " + v);
       }
       for (var att2 : Q.dst.attsFrom(en2)) {
-        if (!Q.atts.get(att2).left) {
-          throw new RuntimeException("SQL translation for aggregation not yet supported.");
-        }
         select.add(
-            Q.atts.get(att2).l.toStringSql(Q.src, tick, false) + " as " + tick + att2 + tick);
+            Q.atts.get(att2).toStringSql(Q.src, tick, false) + " as " + tick + att2 + tick);
       }
       for (var fk2 : Q.dst.fksFrom(en2)) {
         select.add(sk(Q.fks.get(fk2), idCol, ty, tick, vlen) + " as " + tick + fk2 + tick);

@@ -84,8 +84,8 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
     for (var att : Names.sorted(Q.atts.keySet())) {
       var from = Q.ens.get(Q.dst.atts.get(att).first);
       var as = Q.atts.get(att);
-      if (as.left && variables(as.l).isEmpty()) {
-        number(from, as.l);
+      if (variables(as).isEmpty()) {
+        number(from, as);
       }
     }
   }
@@ -247,7 +247,7 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
       var from = entities.get(Q.dst.atts.get(att).first);
       var rule = new Rule("B" + rules.size() + Names.kept(att), from);
       rule.premise.add(row(from.name, from.names.values()));
-      var number = Q.atts.get(att).left ? rule.term(Q.atts.get(att).l) : null;
+      var number = rule.term(Q.atts.get(att));
       if (number == null) {
         throw noProgram("the attribute " + att);
       }

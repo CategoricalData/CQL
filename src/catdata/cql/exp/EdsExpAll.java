@@ -280,7 +280,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       CqlEnv env, ED ed, Schema<String, String, Sym, Fk, Att> schema, boolean isBack, boolean isC) {
     List<Pair<LocStr, String>> gens = new LinkedList<>();
     List<Pair<Integer, Pair<RawTerm, RawTerm>>> eqs = new LinkedList<>();
-    List<Pair<LocStr, Chc<RawTerm, PreAgg>>> atts = new LinkedList<>();
+    List<Pair<LocStr, RawTerm>> atts = new LinkedList<>();
 
     QueryExpFront.f(schema, gens, atts, ed.As.entrySet(), ed.Awh, eqs);
     if (isBack) {
