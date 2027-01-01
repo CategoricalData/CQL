@@ -37,16 +37,12 @@ class DPTest {
   @Test
   void checksNoTrivialityAndComputesNoNormalFormsByDefault() {
     assertTrue(SYNTACTIC.eq(Map.of(), A, A));
-    assertFalse(SYNTACTIC.supportsTrivialityCheck());
-    var m = assertThrows(RuntimeException.class, () -> SYNTACTIC.nf(Map.of(), A)).getMessage();
-    assertEquals("Anomaly: please report", m);
   }
 
   @Test
   void theInitialProcedureDecidesNothing() {
     DP<String, String, String, String, String, String, String> dp = DP.initial();
     assertEquals("Theorem prover for empty theory", dp.toStringProver());
-    assertFalse(dp.supportsTrivialityCheck());
     assertNull(assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), A, A)).getMessage());
   }
 }

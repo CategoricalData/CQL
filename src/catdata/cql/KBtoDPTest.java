@@ -295,13 +295,6 @@ class KBtoDPTest {
           dp(NO_JAVA, kb).toStringProver());
     }
 
-    @Test
-    void checksTrivialityWhenTheProverDoes() {
-      var kb = new Recording(theory());
-      var dp = dp(NO_JAVA, kb);
-      assertFalse(dp.supportsTrivialityCheck());
-      kb.trivialityCheck = true;
-      assertTrue(dp.supportsTrivialityCheck());
-    }
+    
   }
 }

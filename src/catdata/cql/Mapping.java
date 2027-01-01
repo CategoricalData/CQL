@@ -240,10 +240,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
             return Util.anomaly();
           }
 
-          @Override
-          public boolean supportsTrivialityCheck() {
-            return false;
-          }
+        
         };
 
     Set<Chc<En1, En2>> ens2 = Chc.or(src.ens, dst.ens);

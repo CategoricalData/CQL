@@ -741,7 +741,6 @@ class MappingTest {
           assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), x("x"), x("x")));
       assertEquals("Anomaly: please report", e.getMessage());
       assertThrows(RuntimeException.class, dp::toStringProver);
-      assertFalse(dp.supportsTrivialityCheck());
     }
   }
 

@@ -105,9 +105,6 @@ public class KBtoDP<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk
         + dpkb;
   }
 
-  @Override
-  public boolean supportsTrivialityCheck() {
-    return dpkb.supportsTrivialityCheck();
-  }
+  
 }
 ;
