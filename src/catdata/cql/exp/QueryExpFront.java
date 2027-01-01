@@ -10,7 +10,6 @@ import catdata.cql.Kind;
 import catdata.cql.Query;
 import catdata.cql.Schema;
 import catdata.cql.Term;
-import catdata.cql.exp.QueryExpRaw.PreAgg;
 import catdata.cql.exp.QueryExpRaw.PreBlock;
 import java.util.Collection;
 import java.util.Collections;
@@ -136,8 +135,7 @@ public final class QueryExpFront extends QueryExp {
       }
     }
 
-    for (var
-        x : wh) {
+    for (var x : wh) {
       eqs.add(new Pair<>(eqC++, new Pair<>(conv(x.first), conv(x.second))));
     }
   }
@@ -156,7 +154,7 @@ public final class QueryExpFront extends QueryExp {
         if (o.isEmpty()) {
           return new RawTerm("null", t.ty());
         }
-		return new RawTerm(o.get().toString(), t.ty());
+        return new RawTerm(o.get().toString(), t.ty());
       }
       return new RawTerm(t.obj().toString(), t.ty());
     }

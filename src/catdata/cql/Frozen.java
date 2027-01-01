@@ -39,27 +39,6 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   public final List<String> order;
 
   public Frozen(
-      Map<String, En1> gens,
-      Map<String, Ty> sks,
-      List<String> order,
-      Set<
-              Pair<
-                  Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-                  Term<Ty, En1, Sym, Fk1, Att1, String, String>>>
-          eqs,
-      Schema<Ty, En1, Sym, Fk1, Att1> schema,
-      CqlOptions options) {
-    Util.assertNotNull(options);
-    this.order = order;
-    this.gens = gens;
-    this.sks = sks;
-    this.eqs = eqs;
-    this.schema = schema;
-    this.options = options;
-    validateNoTalg();
-  }
-
-  public Frozen(
       Map<String, Chc<En1, Ty>> gens,
       Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs,
       Schema<Ty, En1, Sym, Fk1, Att1> schema,
@@ -116,10 +95,10 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   @Override
   public synchronized DP<Ty, En1, Sym, Fk1, Att1, String, String> dp() {
     if (dp != null) {
-		return dp;
-	}
-	dp = CqlProver.createInstance(options, collage(), schema);
-	return dp;
+      return dp;
+    }
+    dp = CqlProver.createInstance(options, collage(), schema);
+    return dp;
   }
 
   private SlowInitialAlgebra<Ty, En1, Sym, Fk1, Att1, String, String, ID> hidden;
@@ -133,15 +112,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     }
     hidden =
         new SlowInitialAlgebra<>(
-            x -> dp(),
-            schema,
-            gens,
-            sks,
-            eqs,
-            new It(),
-            x -> x,
-            x -> x,
-            options);
+            x -> dp(), schema, gens, sks, eqs, new It(), x -> x, x -> x, options);
     return hidden;
   }
 
@@ -178,7 +149,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     for (int i = 1; i < plan.size() - 1; i++) {
       var vr = plan.get(i);
       float cost2;
-	  float sel;
+      float sel;
       if (sks.containsKey(plan.get(i))) {
         cost2 = Integer.MAX_VALUE / 4;
         sel = 1;
@@ -198,11 +169,8 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
 
   private Map<Pair<String, String>, Float> estimateSelectivities() {
     Map<Pair<String, String>, Float> ret = new THashMap<>();
-    gens()
-        .keySet(
-            v1 -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
-    for (var
-        eq : eqs) {
+    gens().keySet(v1 -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
+    for (var eq : eqs) {
       Set<String> l = new THashSet<>();
       Set<String> r = new THashSet<>();
       eq.first.gens(l);

@@ -39,13 +39,31 @@ class FrozenTest {
     return Term.Gen(g);
   }
 
+  /** The block with the given variables, of entities and of types, its equations and its order. */
+  private static Frozen<String, String, Sym, Fk, Att> frozen(
+      Map<String, String> gens,
+      Map<String, String> sks,
+      List<String> order,
+      Set<
+              Pair<
+                  Term<String, String, Sym, Fk, Att, String, String>,
+                  Term<String, String, Sym, Fk, Att, String, String>>>
+          eqs) {
+    Map<String, Chc<String, String>> vars = new LinkedHashMap<>();
+    gens.forEach((v, en) -> vars.put(v, Chc.inLeft(en)));
+    sks.forEach((v, ty) -> vars.put(v, Chc.inRight(ty)));
+    List<Eq<String, String, Sym, Fk, Att, String, String>> where = new ArrayList<>();
+    eqs.forEach(eq -> where.add(new Eq<>(null, eq.first, eq.second)));
+    return new Frozen<>(vars, where, SCHEMA, ops(), order);
+  }
+
   /** from a:A b:B c:C, in that order, with no where clause. */
   private static Frozen<String, String, Sym, Fk, Att> abc() {
     Map<String, String> gens = new LinkedHashMap<>();
     gens.put("a", "A");
     gens.put("b", "B");
     gens.put("c", "C");
-    return new Frozen<>(gens, Map.of(), List.of("a", "b", "c"), new HashSet<>(), SCHEMA, ops());
+    return frozen(gens, Map.of(), List.of("a", "b", "c"), Set.of());
   }
 
   /** An instance with the given numbers of rows in A, B and C. */
@@ -82,18 +100,11 @@ class FrozenTest {
                   Term<String, String, Sym, Fk, Att, String, String>>>
           eqs = new HashSet<>();
       eqs.add(new Pair<>(Term.Fk(F, gen("a")), gen("b")));
-      var f =
-          new Frozen<>(
-              Map.of("a", "A", "b", "B"),
-              Map.of("y", VARCHAR),
-              List.of("b", "a"),
-              eqs,
-              SCHEMA,
-              ops());
+      var f = frozen(Map.of("a", "A", "b", "B"), Map.of("y", VARCHAR), List.of("b", "a"), eqs);
       assertEquals("A", f.gens().get("a"));
       assertEquals(VARCHAR, f.sks().get("y"));
       assertEquals(List.of("b", "a"), f.order);
-      assertSame(eqs, f.eqsAsIterable());
+      assertEquals(eqs, f.eqsAsIterable());
       List<
               Pair<
                   Term<String, String, Sym, Fk, Att, String, String>,
@@ -112,11 +123,8 @@ class FrozenTest {
       Map<String, Chc<String, String>> vars = new LinkedHashMap<>();
       vars.put("a", Chc.inLeft("A"));
       vars.put("v", Chc.inRight(VARCHAR));
-      var eq =
-          new Eq<>(
-              null, Term.Att(N, gen("a")), Term.Sk("v"));
-      var f =
-          new Frozen<>(vars, List.of(eq), SCHEMA, ops(), List.of("a", "v"));
+      var eq = new Eq<>(null, Term.Att(N, gen("a")), Term.Sk("v"));
+      var f = new Frozen<>(vars, List.of(eq), SCHEMA, ops(), List.of("a", "v"));
       assertEquals(Map.of("a", "A"), f.gens);
       assertEquals(Set.of(new Pair<>(eq.lhs, eq.rhs)), f.eqs);
     }
@@ -132,9 +140,7 @@ class FrozenTest {
       assertEquals("a", alg.printX("A", a).toString());
       var y = Chc.<String, Pair<It.ID, Att>>inRight(new Pair<>(a, N));
       assertEquals("a.n", alg.printY(VARCHAR, y).toString());
-      var withNull =
-          new Frozen<>(
-              Map.of("a", "A"), Map.of("p", VARCHAR), List.of("a"), new HashSet<>(), SCHEMA, ops());
+      var withNull = frozen(Map.of("a", "A"), Map.of("p", VARCHAR), List.of("a"), Set.of());
       var nul = Chc.<String, Pair<It.ID, Att>>inLeft("p");
       assertEquals("p", withNull.algebra().printY(VARCHAR, nul).toString());
     }
@@ -154,9 +160,7 @@ class FrozenTest {
 
     @Test
     void hasNothingToOrderWithoutVariables() {
-      var f =
-          new Frozen<>(
-              Map.of(), Map.of(), List.of(), new HashSet<>(), SCHEMA, ops());
+      var f = frozen(Map.of(), Map.of(), List.of(), Set.of());
       assertEquals(List.of(), f.order(ops(), sized(1, 1, 1)));
     }
 
@@ -173,13 +177,9 @@ class FrozenTest {
 
     @Test
     void ordersASingleVariable() {
-      var one =
-          new Frozen<>(
-              Map.of("a", "A"), Map.of(), List.of("a"), new HashSet<>(), SCHEMA, ops());
+      var one = frozen(Map.of("a", "A"), Map.of(), List.of("a"), Set.of());
       assertEquals(List.of("a"), one.order(ops(), sized(2, 1, 1)));
-      var nul =
-          new Frozen<>(
-              Map.of(), Map.of("y", VARCHAR), List.of("y"), new HashSet<>(), SCHEMA, ops());
+      var nul = frozen(Map.of(), Map.of("y", VARCHAR), List.of("y"), Set.of());
       assertEquals(List.of("y"), nul.order(ops(), sized(2, 1, 1)));
     }
 
@@ -195,7 +195,7 @@ class FrozenTest {
       Map<String, String> gens = new LinkedHashMap<>();
       gens.put("a", "A");
       gens.put("b", "B");
-      var f = new Frozen<>(gens, Map.of("y", VARCHAR), List.of("a", "b", "y"), eqs, SCHEMA, ops());
+      var f = frozen(gens, Map.of("y", VARCHAR), List.of("a", "b", "y"), eqs);
       List<String> plan = f.order(ops(), sized(3, 2, 1));
       assertEquals(Set.of("a", "b", "y"), new HashSet<>(plan));
       assertEquals("y", plan.get(2));
@@ -204,9 +204,7 @@ class FrozenTest {
     @Test
     void putsALabelledNullAfterTheGenerators() {
       Map<String, String> gens = Map.of("a", "A");
-      var f =
-          new Frozen<>(
-              gens, Map.of("y", VARCHAR), List.of("y", "a"), new HashSet<>(), SCHEMA, ops());
+      var f = frozen(gens, Map.of("y", VARCHAR), List.of("y", "a"), Set.of());
       assertEquals(List.of("a", "y"), f.order(ops(), sized(2, 1, 1)));
     }
   }

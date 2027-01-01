@@ -98,9 +98,6 @@ public class CqlHelp {
       case bitsy_db_path -> {
         return "Sets the Bitsy database file path.";
       }
-      case allow_aggregation_unsafe -> {
-        return "Enables aggregation, which is not functorial.  Associativity, commutativity, and unitality of the given aggegrates are not checked for those properties by the prover.";
-      }
       case left_bias -> {
         return "Use the left-biased schema colimit renaming algorithm.";
       }

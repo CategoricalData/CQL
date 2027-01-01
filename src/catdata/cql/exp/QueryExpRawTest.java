@@ -17,7 +17,6 @@ import catdata.cql.Kind;
 import catdata.cql.exp.QueryExp.QueryExpVar;
 import catdata.cql.exp.QueryExp.QueryExpVisitor;
 import catdata.cql.exp.QueryExpRaw.Block;
-import catdata.cql.exp.QueryExpRaw.PreAgg;
 import catdata.cql.exp.SchExp.SchExpVar;
 import java.util.ArrayList;
 import java.util.List;
@@ -376,38 +375,6 @@ class QueryExpRawTest {
               .second);
       assertNotEquals(t, null);
       assertNotEquals(t, "{}");
-    }
-
-    @Test
-    void aggregatesCompareEveryPart() throws Exception {
-      var x = new RawTerm("x");
-      var y = new RawTerm("y");
-      List<Pair<String, String>> gens = List.of(new Pair<>("z", "Emp"));
-      List<Pair<RawTerm, RawTerm>> eqs = List.of(new Pair<>(x, y));
-      Pair<String, String> ctx = new Pair<>("a", "b");
-      var p = new PreAgg(gens, eqs, x, ctx, y, x);
-      assertEquals(p, p);
-      assertEquals(p, new PreAgg(gens, eqs, x, ctx, y, x));
-      assertEquals(p.hashCode(), new PreAgg(gens, eqs, x, ctx, y, x).hashCode());
-      assertNotEquals(p, new PreAgg(List.of(), eqs, x, ctx, y, x));
-      assertNotEquals(p, new PreAgg(gens, List.of(), x, ctx, y, x));
-      assertNotEquals(p, new PreAgg(gens, eqs, y, ctx, y, x));
-      assertNotEquals(p, new PreAgg(gens, eqs, x, new Pair<>("b", "a"), y, x));
-      assertNotEquals(p, new PreAgg(gens, eqs, x, ctx, x, x));
-      assertNotEquals(p, new PreAgg(gens, eqs, x, ctx, y, y));
-      assertNotEquals(p, null);
-      assertNotEquals(p, "aggregate");
-      var none = new PreAgg(null, null, null, null, null, null);
-      assertEquals(none, new PreAgg(null, null, null, null, null, null));
-      assertEquals(none.hashCode(), new PreAgg(null, null, null, null, null, null).hashCode());
-      assertNotEquals(none, p);
-      assertNotEquals(new PreAgg(gens, null, null, null, null, null), p);
-      assertNotEquals(new PreAgg(gens, eqs, null, null, null, null), p);
-      assertNotEquals(new PreAgg(gens, eqs, x, null, null, null), p);
-      assertNotEquals(new PreAgg(gens, eqs, x, ctx, null, null), p);
-      assertNotEquals(new PreAgg(gens, eqs, x, ctx, y, null), p);
-      assertEquals(
-          "from z:Emp\n\twhere x=y\n\treturn x\n\taggregate y\n\tlambda a b. x", p.toString());
     }
 
     @Test
