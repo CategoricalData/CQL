@@ -63,7 +63,13 @@ public class SchExpCod extends SchExp {
 
   @Override
   public TyExp type(CqlTyping G) {
-    return exp.type(G).second.type(G);
+    var query = exp.type(G);
+    // A simple query infers its target on the source typeside. Asking its
+    // codomain for the typeside again would recurse back into this method.
+    if (query.second instanceof SchExpCod cod && cod.exp == exp) {
+      return query.first.type(G);
+    }
+    return query.second.type(G);
   }
 
   @Override
