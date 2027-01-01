@@ -13,7 +13,6 @@ import catdata.cql.Query;
 import catdata.cql.Schema;
 import catdata.cql.Term;
 import catdata.cql.Transform;
-import catdata.cql.exp.QueryExpRaw.PreAgg;
 import catdata.cql.exp.QueryExpRaw.PreBlock;
 import java.util.Collection;
 import java.util.Collections;
@@ -90,7 +89,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
       throw new IgnoreException();
     }
     var i = I.eval(env, isC);
-   // var t = T.eval(env, isC);
+    // var t = T.eval(env, isC);
     List<ED> ls = new LinkedList<>();
     for (var l : gt(new LinkedList<>(i.schema().ens))) {
 
@@ -141,11 +140,9 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
 
       List<ED> tru = new LinkedList<>();
 
-      for (var awh :
-          Util.powerSet2(allEqs1)) {
+      for (var awh : Util.powerSet2(allEqs1)) {
 
-        for (var ewh :
-            Util.powerSet2(allEqs2)) {
+        for (var ewh : Util.powerSet2(allEqs2)) {
 
           if (ewh.isEmpty()) {
             continue;
@@ -244,7 +241,6 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
   }
 
   @SuppressWarnings("unused")
-
   private boolean srcToTgt(Set<String> as, Set<String> es, Collection<String> ts) {
     for (var a : as) {
       if (ts.contains(a)) {
@@ -315,7 +311,7 @@ public class EdsExpAll<Gen, Sk, X, Y> extends EdsExp {
   }
 
   @SuppressWarnings("unused")
-private boolean tauto(
+  private boolean tauto(
       ED e1, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {
     var e1x = foo(env, e1, schema, false, isC);
     var e3x = foo(env, e1, schema, true, isC);
@@ -323,7 +319,6 @@ private boolean tauto(
   }
 
   @SuppressWarnings("unused")
-
   private boolean equiv(
       ED e1, ED e2, Schema<String, String, Sym, Fk, Att> schema, CqlEnv env, boolean isC) {
 
@@ -357,7 +352,8 @@ private boolean tauto(
       for (var att1 : schema.attsFrom(en1)) {
         for (var en2 : as.keySet()) {
           for (var att2 : schema.attsFrom(en2)) {
-            if (att1.equals(att2) || !schema.atts.get(att1).second.equals(schema.atts.get(att2).second)) {
+            if (att1.equals(att2)
+                || !schema.atts.get(att1).second.equals(schema.atts.get(att2).second)) {
               continue;
             }
             ret.add(new UPair<>(Term.Att(att1, Term.Var(en1)), Term.Att(att2, Term.Var(en2))));

@@ -13,9 +13,7 @@ import gnu.trove.map.hash.TObjectIntHashMap;
 import gnu.trove.set.hash.THashSet;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.AbstractCollection;
 import java.util.ArrayList;
@@ -26,7 +24,6 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -225,33 +222,30 @@ public abstract class Algebra<
           }
           return new AbstractCollection<>() {
 
-		      @Override
-		      public synchronized Iterator<Eq<Ty, Void, Sym, Void, Void, Void, Y>> iterator() {
-		        Collage<Ty, Void, Sym, Void, Void, Void, Y> c = ts.collage();
-		        return Iterators.concat(
-		            c.eqs().iterator(),
-		            Iterators.transform(eqs.iterator(), x -> new Eq<>(null, x.first, x.second)));
-		      }
+            @Override
+            public synchronized Iterator<Eq<Ty, Void, Sym, Void, Void, Void, Y>> iterator() {
+              Collage<Ty, Void, Sym, Void, Void, Void, Y> c = ts.collage();
+              return Iterators.concat(
+                  c.eqs().iterator(),
+                  Iterators.transform(eqs.iterator(), x -> new Eq<>(null, x.first, x.second)));
+            }
 
-		      @Override
-		      public int size() {
-		        return eqs.size() + ts.eqs.size(); // + subst.size();
-		      }
-		    };
+            @Override
+            public int size() {
+              return eqs.size() + ts.eqs.size(); // + subst.size();
+            }
+          };
         }
       };
     }
   }
 
-
   public abstract Schema<Ty, En, Sym, Fk, Att> schema();
-
 
   public abstract boolean hasNulls();
 
   public boolean hasFreeTypeAlgebra() {
-    for (var
-        eq : talg().eqs) {
+    for (var eq : talg().eqs) {
       if (!schema()
           .typeSide
           .eqs
@@ -263,13 +257,14 @@ public abstract class Algebra<
   }
 
   public boolean hasFreeTypeAlgebraOnJava() {
-    for (var
-        eq : talg().eqs) {
-      boolean condition = schema().typeSide.js.java_tys.containsKey(talg().type(schema().typeSide, eq.first)) && !schema()
-			    .typeSide
-			    .eqs
-			    .contains(new Triple<>(Collections.EMPTY_MAP, eq.first, eq.second));
-	  if (condition) {
+    for (var eq : talg().eqs) {
+      boolean condition =
+          schema().typeSide.js.java_tys.containsKey(talg().type(schema().typeSide, eq.first))
+              && !schema()
+                  .typeSide
+                  .eqs
+                  .contains(new Triple<>(Collections.EMPTY_MAP, eq.first, eq.second));
+      if (condition) {
         return false;
       }
     }
@@ -642,8 +637,7 @@ public abstract class Algebra<
       Map<En, List<String>> indices, Pair<TObjectIntMap<X>, TIntObjectMap<X>> j, int vlen) {
     try {
       Map<Att, SqlDialect.ColumnType> columnTypes = new HashMap<>();
-      for (var e :
-          sqlColumnTypes(SqlDialect.H2, vlen).entrySet()) {
+      for (var e : sqlColumnTypes(SqlDialect.H2, vlen).entrySet()) {
         columnTypes.put(e.getKey(), e.getValue().orElse(SqlDialect.H2_JAVA_OBJECT));
       }
       var xxx =
@@ -826,18 +820,20 @@ public abstract class Algebra<
         return o.get();
       }
     }
-    boolean condition = (emitNulls && sqlty == Types.VARCHAR
-        || sqlty == Types.LONGVARCHAR
-        || sqlty == Types.NVARCHAR) && term.sk() != null;
-	//System.out.println("ret null");
-	if (!condition) {
-		return null;
-	}
-	if (forSql.containsKey(term.sk())) {
-	  return "?" + forSql.get(term.sk());
-	}
-	forSql.put(term.sk(), forSql.size());
-	return "?" + forSql.get(term.sk());
+    boolean condition =
+        (emitNulls && sqlty == Types.VARCHAR
+                || sqlty == Types.LONGVARCHAR
+                || sqlty == Types.NVARCHAR)
+            && term.sk() != null;
+    // System.out.println("ret null");
+    if (!condition) {
+      return null;
+    }
+    if (forSql.containsKey(term.sk())) {
+      return "?" + forSql.get(term.sk());
+    }
+    forSql.put(term.sk(), forSql.size());
+    return "?" + forSql.get(term.sk());
   }
 
   @Override

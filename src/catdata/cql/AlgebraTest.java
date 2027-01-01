@@ -22,17 +22,12 @@ import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
-import gnu.trove.map.TIntObjectMap;
-import gnu.trove.map.TObjectIntMap;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -43,8 +38,8 @@ import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-@SuppressWarnings("resource")
 
+@SuppressWarnings("resource")
 class AlgebraTest {
 
   /** A type with no java backing. */
@@ -385,8 +380,7 @@ class AlgebraTest {
     Map<Att, String> atts = new LinkedHashMap<>();
     atts.put(SQL_NAME, EMP);
     atts.put(SQL_LABEL, DEPT);
-    var s =
-        sqlSchema(List.of(EMP, DEPT), atts, Map.of(SQL_WORKS_IN, new Pair<>(EMP, DEPT)));
+    var s = sqlSchema(List.of(EMP, DEPT), atts, Map.of(SQL_WORKS_IN, new Pair<>(EMP, DEPT)));
     return new TableAlgebra<>(s)
         .withRows(EMP, "e1", "e2", "e3")
         .withRows(DEPT, "d1", "d2")
@@ -451,8 +445,7 @@ class AlgebraTest {
 
   private static Set<String> indexNames(Connection conn, String table) throws SQLException {
     Set<String> ret = new TreeSet<>();
-    try (var rs =
-        conn.getMetaData().getIndexInfo(null, null, table.toUpperCase(), false, false)) {
+    try (var rs = conn.getMetaData().getIndexInfo(null, null, table.toUpperCase(), false, false)) {
       while (rs.next()) {
         ret.add(rs.getString("INDEX_NAME"));
       }
@@ -614,8 +607,7 @@ class AlgebraTest {
     void collageWithoutTypeSideEquationsHasOnlyTheInstanceEquations() {
       TAlg<String, String, String> talg =
           new TAlg<>(Map.of("y1", B), List.of(eq(sk("y1"), t()), eq(sk("y1"), f())));
-      var eqs =
-          talg.toCollage(mixed(), false).eqs();
+      var eqs = talg.toCollage(mixed(), false).eqs();
       assertEquals(2, eqs.size());
       List<Eq<String, Void, String, Void, Void, Void, String>> l = new ArrayList<>(eqs);
       assertTrue(l.get(0).ctx.isEmpty());
@@ -628,8 +620,7 @@ class AlgebraTest {
     void collageWithTypeSideEquationsPutsThemFirst() {
       var ts = mixed();
       TAlg<String, String, String> talg = new TAlg<>(Map.of("y1", B), List.of(eq(sk("y1"), t())));
-      var eqs =
-          talg.toCollage(ts, true).eqs();
+      var eqs = talg.toCollage(ts, true).eqs();
       assertEquals(1 + ts.eqs.size(), eqs.size());
       List<
               Pair<
@@ -658,36 +649,31 @@ class AlgebraTest {
 
     @Test
     void isFreeWhenEveryEquationIsAGroundTypeSideEquation() {
-      var alg =
-          company().withTalg(Map.of(), List.of(eq(sym("neg", t()), f())));
+      var alg = company().withTalg(Map.of(), List.of(eq(sym("neg", t()), f())));
       assertTrue(alg.hasFreeTypeAlgebra());
     }
 
     @Test
     void isNotFreeWhenAGroundTypeSideEquationIsReversed() {
-      var alg =
-          company().withTalg(Map.of(), List.of(eq(f(), sym("neg", t()))));
+      var alg = company().withTalg(Map.of(), List.of(eq(f(), sym("neg", t()))));
       assertFalse(alg.hasFreeTypeAlgebra());
     }
 
     @Test
     void isNotFreeWithAnInstanceEquation() {
-      var alg =
-          company().withTalg(Map.of("y1", B), List.of(eq(sk("y1"), t())));
+      var alg = company().withTalg(Map.of("y1", B), List.of(eq(sk("y1"), t())));
       assertFalse(alg.hasFreeTypeAlgebra());
     }
 
     @Test
     void onJavaIgnoresEquationsOfTypesWithoutJava() {
-      var alg =
-          company().withTalg(Map.of("y1", B), List.of(eq(sk("y1"), t())));
+      var alg = company().withTalg(Map.of("y1", B), List.of(eq(sk("y1"), t())));
       assertTrue(alg.hasFreeTypeAlgebraOnJava());
     }
 
     @Test
     void onJavaAcceptsGroundTypeSideEquationsOfJavaTypes() {
-      var alg =
-          company().withTalg(Map.of(), List.of(eq(sym("not", bool(true)), bool(false))));
+      var alg = company().withTalg(Map.of(), List.of(eq(sym("not", bool(true)), bool(false))));
       assertTrue(alg.hasFreeTypeAlgebraOnJava());
     }
 
@@ -783,8 +769,7 @@ class AlgebraTest {
       Map<String, String> sks = new LinkedHashMap<>();
       sks.put("y1", B);
       sks.put("y2", BOOL);
-      var ids =
-          company().withTalg(sks, List.of()).intifyY(3);
+      var ids = company().withTalg(sks, List.of()).intifyY(3);
       assertEquals(3, ids.first.get("y1"));
       assertEquals(4, ids.first.get("y2"));
       assertEquals("y1", ids.second.get(3));
@@ -802,8 +787,7 @@ class AlgebraTest {
 
     @Test
     void talgToStringPrintsTheTypeAlgebra() {
-      var alg =
-          company().withTalg(Map.of("y1", B), List.of(eq(sk("y1"), t())));
+      var alg = company().withTalg(Map.of("y1", B), List.of(eq(sk("y1"), t())));
       assertEquals("\nEquations\ny1 = t", alg.talgToString());
     }
   }
@@ -964,8 +948,7 @@ class AlgebraTest {
     @Test
     void attAsSetPairsEachRowWithItsValue() {
       var alg = company();
-      var set =
-          alg.attAsSet(FLAG);
+      var set = alg.attAsSet(FLAG);
       assertEquals(
           Set.of(
               new Pair<>("e1", bool(true)),
@@ -1156,8 +1139,7 @@ class AlgebraTest {
     @Test
     void storesAnEmptyOptionalAsNull() throws Exception {
       Term<String, Void, Sym, Void, Void, Void, String> none = Term.Obj(Optional.empty(), VARCHAR);
-      var alg =
-          row(textTable(), "r1", none, none, Term.Obj(Optional.empty(), "Integer"), none);
+      var alg = row(textTable(), "r1", none, none, Term.Obj(Optional.empty(), "Integer"), none);
       try (var conn = textDatabase()) {
         store(alg, conn, "r1", true);
         assertEquals(List.of("null|null|null|null"), rows(conn, "select a, b, c, d from T"));
@@ -1167,8 +1149,7 @@ class AlgebraTest {
     @Test
     void storesLabelledNullsAsNullWithoutEmitNullsExceptOnLongvarcharAndNvarchar()
         throws Exception {
-      var alg =
-          row(textTable(), "r1", sqlSk("y1"), sqlSk("y2"), sqlSk("y3"), sqlSk("y4"));
+      var alg = row(textTable(), "r1", sqlSk("y1"), sqlSk("y2"), sqlSk("y3"), sqlSk("y4"));
       try (var conn = textDatabase()) {
         store(alg, conn, "r1", false);
         assertEquals(List.of("null|?0|null|?1"), rows(conn, "select a, b, c, d from T"));
@@ -1250,7 +1231,7 @@ class AlgebraTest {
       var emp = s.truncate(EMP, true);
       var index =
           "create index emp_name on " + emp + "(" + s.truncate(Chc.inRight(SQL_NAME), true) + ")";
-	  var conn =
+      var conn =
           alg.createAndLoad(Map.of(EMP, List.of(index), DEPT, List.of()), alg.intifyX(0), 32);
       try {
         assertTrue(indexNames(conn, emp).contains("EMP_NAME"), indexNames(conn, emp).toString());
@@ -1297,8 +1278,7 @@ class AlgebraTest {
       var ids = alg.intifyX(0);
       var first = alg.addIndices(ids, Map.of(EMP, List.of(byName), DEPT, List.of()), 32);
       try {
-        var second =
-            alg.addIndices(ids, Map.of(EMP, List.of(byName, byDept), DEPT, List.of()), 32);
+        var second = alg.addIndices(ids, Map.of(EMP, List.of(byName, byDept), DEPT, List.of()), 32);
         assertSame(first, second);
         var names = indexNames(first, emp);
         assertTrue(names.containsAll(Set.of("EMP_NAME", "EMP_DEPT")), names.toString());
@@ -1353,8 +1333,7 @@ class AlgebraTest {
       atts.put(number, new Pair<>(TABLE, "Numeric"));
       atts.put(other, new Pair<>(TABLE, "Other"));
       atts.put(COL_VARCHAR, new Pair<>(TABLE, VARCHAR));
-      return new TableAlgebra<>(
-              typedSqlSchema(List.of(TABLE), atts, Map.of(), List.of()))
+      return new TableAlgebra<>(typedSqlSchema(List.of(TABLE), atts, Map.of(), List.of()))
           .withRows(TABLE, "r1", "r2", "r3", "r4")
           .withAtt(number, "r1", Term.Obj(Optional.of(new BigDecimal("9.99")), "Numeric"))
           .withAtt(number, "r2", Term.Obj(Optional.of(new BigDecimal("123.4")), "Numeric"))

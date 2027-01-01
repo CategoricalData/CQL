@@ -112,11 +112,8 @@ class FrozenTest {
       Map<String, Chc<String, String>> vars = new LinkedHashMap<>();
       vars.put("a", Chc.inLeft("A"));
       vars.put("v", Chc.inRight(VARCHAR));
-      var eq =
-          new Eq<>(
-              null, Term.Att(N, gen("a")), Term.Sk("v"));
-      var f =
-          new Frozen<>(vars, List.of(eq), SCHEMA, ops(), List.of("a", "v"));
+      var eq = new Eq<>(null, Term.Att(N, gen("a")), Term.Sk("v"));
+      var f = new Frozen<>(vars, List.of(eq), SCHEMA, ops(), List.of("a", "v"));
       assertEquals(Map.of("a", "A"), f.gens);
       assertEquals(Set.of(new Pair<>(eq.lhs, eq.rhs)), f.eqs);
     }
@@ -154,9 +151,7 @@ class FrozenTest {
 
     @Test
     void hasNothingToOrderWithoutVariables() {
-      var f =
-          new Frozen<>(
-              Map.of(), Map.of(), List.of(), new HashSet<>(), SCHEMA, ops());
+      var f = new Frozen<>(Map.of(), Map.of(), List.of(), new HashSet<>(), SCHEMA, ops());
       assertEquals(List.of(), f.order(ops(), sized(1, 1, 1)));
     }
 
@@ -174,8 +169,7 @@ class FrozenTest {
     @Test
     void ordersASingleVariable() {
       var one =
-          new Frozen<>(
-              Map.of("a", "A"), Map.of(), List.of("a"), new HashSet<>(), SCHEMA, ops());
+          new Frozen<>(Map.of("a", "A"), Map.of(), List.of("a"), new HashSet<>(), SCHEMA, ops());
       assertEquals(List.of("a"), one.order(ops(), sized(2, 1, 1)));
       var nul =
           new Frozen<>(
