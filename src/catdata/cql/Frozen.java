@@ -3,16 +3,13 @@ package catdata.cql;
 import catdata.Chc;
 import catdata.Pair;
 import catdata.Util;
-import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.It.ID;
 import catdata.cql.fdm.SlowInitialAlgebra;
-import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -124,106 +121,6 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   @Override
   public boolean allowUnsafeJava() {
     return true;
-  }
-
-  private <Gen, Sk, X, Y> float estimateCost(
-      List<String> plan,
-      Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I,
-      Map<Pair<String, String>, Float> selectivities) {
-    if (plan.isEmpty()) {
-      return 0;
-    } else if (plan.size() == 1) {
-      if (sks.containsKey(plan.get(0))) {
-        return Integer.MAX_VALUE / 4;
-      }
-      return I.algebra().size(gens.get(plan.get(0)));
-    }
-    float cost;
-    if (gens.containsKey(plan.get(0))) {
-      cost = I.algebra().size(gens.get(plan.get(0)));
-    } else {
-      cost = Integer.MAX_VALUE / 4;
-    }
-    List<String> vl = new LinkedList<>();
-    vl.add(plan.get(0));
-    for (int i = 1; i < plan.size() - 1; i++) {
-      var vr = plan.get(i);
-      float cost2;
-      float sel;
-      if (sks.containsKey(plan.get(i))) {
-        cost2 = Integer.MAX_VALUE / 4;
-        sel = 1;
-      } else {
-        cost2 = I.algebra().size(gens.get(vr));
-        sel = estimateSelectivity(vl, vr, selectivities);
-      }
-      cost *= sel * cost2;
-      vl.add(vr);
-    }
-    return cost;
-  }
-
-  private Iterable<List<String>> generatePlans() {
-    return Util.permutationsOf(new ArrayList<>(Util.union(sks.keySet(), gens.keySet())));
-  }
-
-  private Map<Pair<String, String>, Float> estimateSelectivities() {
-    Map<Pair<String, String>, Float> ret = new THashMap<>();
-    gens().keySet(v1 -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
-    for (var eq : eqs) {
-      Set<String> l = new THashSet<>();
-      Set<String> r = new THashSet<>();
-      eq.first.gens(l);
-      eq.second.gens(r);
-      for (var v : l) {
-        for (var u : r) {
-          ret.put(new Pair<>(v, u), ret.get(new Pair<>(v, u)) * .5f);
-          ret.put(new Pair<>(u, v), ret.get(new Pair<>(u, v)) * .5f);
-        }
-      }
-    }
-    return ret;
-  }
-
-  private static float estimateSelectivity(
-      List<String> l, String v, Map<Pair<String, String>, Float> sel) {
-    if (!sel.containsKey(new Pair<>(v, v))) {
-      return 1;
-    }
-    if (l.isEmpty()) {
-      return sel.get(new Pair<>(v, v));
-    }
-    float ret = sel.get(new Pair<>(v, v));
-    for (var u : l) {
-      if (sel.containsKey(new Pair<>(u, v))) {
-        ret *= sel.get(new Pair<>(u, v));
-      }
-    }
-    return ret;
-  }
-
-  public synchronized <Gen, Sk, X, Y> List<String> order(
-      CqlOptions options, Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I) {
-
-    if (!(Boolean) options.getOrDefault(CqlOption.eval_reorder_joins)
-        || gens().size() > (Integer) options.getOrDefault(CqlOption.eval_max_plan_depth)) {
-      return order;
-      //      return new ArrayList<>(Util.union(gens.keySet(), sks.keySet()));
-    }
-    var selectivities = estimateSelectivities();
-    if (gens().isEmpty() && sks().isEmpty()) {
-      return Collections.emptyList();
-    }
-    List<String> lowest_plan = null;
-    float lowest_cost = -1;
-    for (var plan : generatePlans()) {
-      float cost = estimateCost(plan, I, selectivities);
-      if (lowest_plan == null || cost < lowest_cost) {
-        lowest_plan = plan;
-        lowest_cost = cost;
-      }
-    }
-    return lowest_plan;
   }
 
   /**
