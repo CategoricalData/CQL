@@ -294,6 +294,11 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
     return dp.eq(ctx, lhs, rhs);
   }
 
+  @Override
+  public synchronized Object normalForm(Term<Ty, En, Sym, Fk, Att, Gen, Sk> term) {
+    return dp.normalForm(term);
+  }
+
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> DP<Ty, En, Sym, Fk, Att, Gen, Sk> createInstance(
       CqlOptions options,
       Collage<Ty, En, Sym, Fk, Att, Gen, Sk> col,

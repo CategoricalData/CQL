@@ -3,6 +3,8 @@ package catdata.cql;
 import static catdata.cql.CqlTestHelpers.ops;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +13,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.cql.Collage.CCollage;
 import catdata.provers.DPKB;
+import catdata.provers.FreeProver;
 import catdata.provers.KBExp;
 import catdata.provers.KBTheory;
 import java.util.ArrayDeque;
@@ -201,6 +204,20 @@ class KBtoDPTest {
       assertTrue(dp.eq(null, Y, Z));
       assertEquals(List.of(question(app("opaque", Y), Z)), kb.asked);
       assertSame(Collections.emptyMap(), kb.contexts.get(0));
+    }
+
+    @Test
+    void hasTheNormalFormOfTheSimplifiedTermWhereTheProverHasOne() {
+      var dp =
+          new KBtoDP<>(
+              NO_JAVA,
+              (Term<String, String, String, String, String, String, String> t) -> t == Y ? Z : t,
+              new FreeProver<>(theory()),
+              true,
+              new CCollage<>());
+      assertEquals(dp.normalForm(Z), dp.normalForm(Y));
+      assertNotEquals(dp.normalForm(Z), dp.normalForm(app("opaque", Z)));
+      assertNull(dp(NO_JAVA, new Recording(theory())).normalForm(Y));
     }
 
     @Test

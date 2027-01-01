@@ -198,6 +198,11 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   @Override
+  public Object normalForm(KBExp<C, V> term) {
+    return red(term, Collections.emptyMap());
+  }
+
+  @Override
   public String toString() {
     return "Program prover " + this.kb.toString();
   }

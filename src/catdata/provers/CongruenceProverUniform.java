@@ -191,6 +191,11 @@ public class CongruenceProverUniform<T, C, V> extends DPKB<T, C, V> {
   }
 
   @Override
+  public synchronized Object normalForm(KBExp<C, V> term) {
+    return nf(kb.syms.get(term.f()).second, term);
+  }
+
+  @Override
   public synchronized void add(C c, T t) {
     this.kb.syms.put(c, new Pair<>(Collections.emptyList(), t));
     this.g.get(t).put(c, Collections.emptyMap());
