@@ -1,7 +1,6 @@
 package catdata.provers;
 
 import catdata.Pair;
-import catdata.Triple;
 import catdata.Util;
 import gnu.trove.map.hash.THashMap;
 import gnu.trove.set.hash.THashSet;
@@ -70,8 +69,7 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
         Pair<KBExp<C, V>, KBExp<C, V>> gd =
             LPOUKB.freshen(theory, fresh, new Pair<>(gd0.second, gd0.third));
 
-        var cps =
-            gd.first.cp(new LinkedList<>(), ab0.second, ab0.third, gd.first, gd.second);
+        var cps = gd.first.cp(new LinkedList<>(), ab0.second, ab0.third, gd.first, gd.second);
         for (var cp : cps) {
           if (!cp.first.equals(cp.second)) {
             if (throwerror) {
@@ -197,6 +195,11 @@ public class ProgramProver<T, C, V> extends DPKB<T, C, V> {
     inhabGen(g);
     // System.out.println(g);
     return red(lhs, ctx).equals(red(rhs, ctx));
+  }
+
+  @Override
+  public Object normalForm(KBExp<C, V> term) {
+    return red(term, Collections.emptyMap());
   }
 
   @Override

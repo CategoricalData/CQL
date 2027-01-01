@@ -23,6 +23,7 @@ import gnu.trove.set.hash.TIntHashSet;
 import java.util.AbstractCollection;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -57,6 +58,9 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
 
   private final TObjectIntHashMap<Term<Void, En, Void, Fk, Void, Gen, Void>> nfs =
       new TObjectIntHashMap<>(16, .75f, -1);
+
+  /** By entity, the row of each normal form, where the prover has normal forms. */
+  private final Map<En, Map<Object, Integer>> rows = new HashMap<>();
 
   private final Schema<Ty, En, Sym, Fk, Att> schema;
 
@@ -269,15 +273,21 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   private boolean add(En en, Term<Void, En, Void, Fk, Void, Gen, Void> term) {
-    int x = nf0(en, term);
-    if (x != -1) {
+    if (nfs.get(term) != -1) {
       return false;
     }
-    x = fresh++;
+    var form = dp_en.normalForm(term);
+    if (find(en, term, form) != -1) {
+      return false;
+    }
+    int x = fresh++;
 
     nfs.put(term, x);
     ens.get(en).add(x);
     reprs.put(x, term);
+    if (form != null) {
+      rows.computeIfAbsent(en, k -> new HashMap<>()).put(form, x);
+    }
 
     TObjectIntHashMap<Fk> map = new TObjectIntHashMap<>(16, .75f, -1);
     for (var fk : schema().fksFrom(en)) {
@@ -365,19 +375,28 @@ public final class InitialAlgebra<Ty, En, Sym, Fk, Att, Gen, Sk>
   }
 
   private synchronized int nf0(En en, Term<Void, En, Void, Fk, Void, Gen, Void> term) {
-    int xx = nfs.get(term);
-    if (xx != -1) {
-      return xx;
-    }
-    var it = ens.get(en).iterator();
-    while (it.hasNext()) {
-      int x = it.next();
-      if (dp_en.eq(null, term, repr(en, x))) {
-        nfs.put(term, x);
-        return x;
+    int x = nfs.get(term);
+    return x != -1 ? x : find(en, term, dp_en.normalForm(term));
+  }
+
+  /**
+   * The row that a term not met before is equal to, or -1: looked up by its normal form, or without
+   * one by asking about each row.
+   */
+  private int find(En en, Term<Void, En, Void, Fk, Void, Gen, Void> term, Object form) {
+    int ret = -1;
+    if (form != null) {
+      ret = rows.getOrDefault(en, Map.of()).getOrDefault(form, -1);
+    } else {
+      for (var it = ens.get(en).iterator(); ret == -1 && it.hasNext(); ) {
+        int x = it.next();
+        ret = dp_en.eq(null, term, repr(en, x)) ? x : -1;
       }
     }
-    return -1;
+    if (ret != -1) {
+      nfs.put(term, ret);
+    }
+    return ret;
   }
 
   @Override

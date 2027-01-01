@@ -19,6 +19,11 @@ public class FreeProver<T, C, V> extends DPKB<T, C, V> {
   }
 
   @Override
+  public Object normalForm(KBExp<C, V> term) {
+    return term;
+  }
+
+  @Override
   public String toString() {
     return "Free prover";
   }

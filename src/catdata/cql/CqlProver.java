@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-
 // no java here!
 public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym, Fk, Att, Gen, Sk> {
 
@@ -131,17 +130,16 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         if (str != null) {
           List<String> z = Arrays.asList(str.trim().split("\\s+"));
           prec = new ArrayList<>(z.size());
-          var
-              col2 =
-                  (Collage<
-                          String,
-                          String,
-                          catdata.cql.exp.Sym,
-                          catdata.cql.exp.Fk,
-                          catdata.cql.exp.Att,
-                          String,
-                          String>)
-                      col;
+          var col2 =
+              (Collage<
+                      String,
+                      String,
+                      catdata.cql.exp.Sym,
+                      catdata.cql.exp.Fk,
+                      catdata.cql.exp.Att,
+                      String,
+                      String>)
+                  col;
           for (var x : z) {
             try {
               Head o = catdata.cql.exp.RawTerm.toHeadNoPrim(x, col2);
@@ -183,9 +181,9 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       List<Chc<Ty, En>> trivial = Util.list();
       try {
         String x = Util.uniqueName();
-		String y = Util.uniqueName();
+        String y = Util.uniqueName();
         KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> l = dpkb.kb.factory.KBVar(x);
-		KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> r = dpkb.kb.factory.KBVar(y);
+        KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> r = dpkb.kb.factory.KBVar(y);
         for (var sort : dpkb.kb.inhabGen()) {
           Map<String, Chc<Ty, En>> m = Util.mk();
           m.put(x, sort);
@@ -294,6 +292,11 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs,
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs) {
     return dp.eq(ctx, lhs, rhs);
+  }
+
+  @Override
+  public synchronized Object normalForm(Term<Ty, En, Sym, Fk, Att, Gen, Sk> term) {
+    return dp.normalForm(term);
   }
 
   public static <Ty, En, Sym, Fk, Att, Gen, Sk> DP<Ty, En, Sym, Fk, Att, Gen, Sk> createInstance(

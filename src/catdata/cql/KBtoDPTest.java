@@ -3,6 +3,8 @@ package catdata.cql;
 import static catdata.cql.CqlTestHelpers.ops;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +13,7 @@ import catdata.Chc;
 import catdata.Pair;
 import catdata.cql.Collage.CCollage;
 import catdata.provers.DPKB;
+import catdata.provers.FreeProver;
 import catdata.provers.KBExp;
 import catdata.provers.KBTheory;
 import java.util.ArrayDeque;
@@ -204,6 +207,20 @@ class KBtoDPTest {
     }
 
     @Test
+    void hasTheNormalFormOfTheSimplifiedTermWhereTheProverHasOne() {
+      var dp =
+          new KBtoDP<>(
+              NO_JAVA,
+              (Term<String, String, String, String, String, String, String> t) -> t == Y ? Z : t,
+              new FreeProver<>(theory()),
+              true,
+              new CCollage<>());
+      assertEquals(dp.normalForm(Z), dp.normalForm(Y));
+      assertNotEquals(dp.normalForm(Z), dp.normalForm(app("opaque", Z)));
+      assertNull(dp(NO_JAVA, new Recording(theory())).normalForm(Y));
+    }
+
+    @Test
     void reducesTypeSortedSidesWithJavascript() {
       var kb = new Recording(theory());
       assertTrue(dp(JAVA, kb).eq(Map.of(), app("twice", str("ab")), str("abab")));
@@ -275,8 +292,7 @@ class KBtoDPTest {
       assertTrue(dp.eq(Map.of(), Y, Y));
       assertTrue(dp.eq(Map.of(), Y, Z));
       var opaque = app("opaque", Y);
-      var m =
-          assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), opaque, Z)).getMessage();
+      var m = assertThrows(RuntimeException.class, () -> dp.eq(Map.of(), opaque, Z)).getMessage();
       assertEquals("New lhs java object: " + opaque.toStringUnambig(), m);
       assertTrue(kb.asked.isEmpty());
     }
@@ -294,7 +310,5 @@ class KBtoDPTest {
               + "\n\nrecording",
           dp(NO_JAVA, kb).toStringProver());
     }
-
-    
   }
 }

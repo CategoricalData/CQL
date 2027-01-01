@@ -11,7 +11,9 @@ import catdata.Pair;
 import catdata.cql.Collage;
 import catdata.cql.Collage.CCollage;
 import catdata.cql.CqlOptions;
+import catdata.cql.CqlProver;
 import catdata.cql.CqlProver.ProverName;
+import catdata.cql.DP;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Term;
@@ -20,7 +22,10 @@ import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -164,8 +169,7 @@ class InitialAlgebraTest {
     /** The constructor that EgglogProver uses, given the instance's own decision procedure. */
     @Test
     void buildsTheSameRowsFromAGivenDecisionProcedure() throws Exception {
-      var i =
-          instance(run(PROGRAM));
+      var i = instance(run(PROGRAM));
       Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(i.collage());
       var alg =
           new InitialAlgebra<>(
@@ -179,6 +183,92 @@ class InitialAlgebraTest {
       assertEquals(i.algebra().size("A"), alg.size("A"));
       assertEquals("a.n", alg.printY("String", Chc.inRight(new Pair<>(alg.gen("a"), N))));
       assertEquals("x", alg.att(N, alg.gen("a")).toString());
+    }
+  }
+
+  /** a1.f and a2.f are one row, a3.f is b1, and g leads from a1.f to b1 and on to b2. */
+  @Nested
+  class Rows {
+
+    private static final String PROGRAM =
+        """
+        typeside Ty = literal { types String }
+        schema S = literal : Ty { entities A B foreign_keys f : A -> B g : B -> B }
+        instance I = literal : S { generators a1 a2 a3 a4 : A b1 b2 b3 : B
+          equations a1.f = a2.f a1.f.g = b1 a3.f = b1 b1.g = b2 b2.g = b2 a4.f.g = a4.f
+            b3.g.g = b3 b3.g = a4.f }
+        """;
+
+    /** Passes on what it is asked, with or without the normal forms, and counts the questions. */
+    private static final class Counting
+        implements DP<String, String, Sym, Fk, Att, String, String> {
+      final DP<String, String, Sym, Fk, Att, String, String> dp;
+      final boolean forms;
+      int asked = 0;
+
+      Counting(DP<String, String, Sym, Fk, Att, String, String> dp, boolean forms) {
+        this.dp = dp;
+        this.forms = forms;
+      }
+
+      @Override
+      public boolean eq(
+          Map<String, Chc<String, String>> ctx,
+          Term<String, String, Sym, Fk, Att, String, String> lhs,
+          Term<String, String, Sym, Fk, Att, String, String> rhs) {
+        asked++;
+        return dp.eq(ctx, lhs, rhs);
+      }
+
+      @Override
+      public Object normalForm(Term<String, String, Sym, Fk, Att, String, String> term) {
+        return forms ? dp.normalForm(term) : null;
+      }
+
+      @Override
+      public String toStringProver() {
+        return dp.toStringProver();
+      }
+    }
+
+    @Test
+    void areTheSameLookedUpOrAskedAbout() throws Exception {
+      var i = instance(run(PROGRAM));
+      Collage<String, String, Sym, Fk, Att, String, String> col = new CCollage<>(i.collage());
+      col.addAll(i.schema().collage());
+      var dp = CqlProver.createInstance(CqlOptions.initialOptions, col, i.schema());
+      var lookedUp = new Counting(dp, true);
+      var askedAbout = new Counting(dp, false);
+      List<InitialAlgebra<String, String, Sym, Fk, Att, String, String>> algs = new ArrayList<>();
+      for (var d : List.of(lookedUp, askedAbout)) {
+        algs.add(
+            new InitialAlgebra<>(
+                CqlOptions.initialOptions,
+                i.schema(),
+                new CCollage<>(i.collage()),
+                z -> z,
+                (t, s) -> s,
+                d,
+                ProverName.auto));
+      }
+      assertEquals(0, lookedUp.asked);
+      assertTrue(askedAbout.asked > 20, askedAbout.asked + " questions");
+      var l = algs.get(0);
+      var r = algs.get(1);
+      assertEquals(4, l.size("A"));
+      assertEquals(4, l.size("B"));
+      for (var en : i.schema().ens) {
+        assertEquals(Set.copyOf(r.en(en)), Set.copyOf(l.en(en)));
+        for (int x : l.en(en)) {
+          assertEquals(r.repr(en, x), l.repr(en, x));
+          for (var fk : i.schema().fksFrom(en)) {
+            assertEquals(r.fk(fk, x), l.fk(fk, x));
+          }
+        }
+      }
+      for (var gen : i.collage().gens().keySet()) {
+        assertEquals(r.gen(gen), l.gen(gen));
+      }
     }
   }
 }
