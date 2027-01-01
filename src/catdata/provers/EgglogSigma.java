@@ -164,7 +164,6 @@ public final class EgglogSigma<Gen, Sk> extends EgglogAlgebra<Gen, Sk> {
     return value;
   }
 
-  /** The entity is not used, since an aggregate asks for a row without it. */
   @Override
   public Term<Void, String, Void, Fk, Void, Gen, Void> repr(String en, Integer x) {
     return terms.get(x);

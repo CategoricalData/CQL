@@ -116,9 +116,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     return gen;
   }
 
-  //	private final Map<Att2, Map<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1,
-  // Ty>>, Term<Ty, Void, Sym, Void, Void, Void, Y>>> aggs;
-
   @Override
   public synchronized Term<Ty, Void, Sym, Void, Void, Void, Y> att(
       Att2 att, Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> x) {
@@ -233,9 +230,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
             && I.size() >= minSizeForSql()
             && safe
             && SqlTypeSide.tys().containsAll(I.schema().typeSide.tys)
-            && SqlTypeSide.syms()
-                .keySet()
-                .containsAll(I.schema().typeSide.syms.keySet()) /* && !q.hasAgg() should be fine */;
+            && SqlTypeSide.syms().keySet().containsAll(I.schema().typeSide.syms.keySet());
     int vlen = (int) options.getOrDefault(CqlOption.varchar_length);
     boolean chaseActiveDomain = (boolean) options.getOrDefault(CqlOption.active_domain);
     this.Q = q;
@@ -269,10 +264,8 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
       order.put(en2, x.first);
       ens.put(en2, x);
     }
-    //	aggs = new THashMap<>();
 
     boolean condition = conn != null && !persistentIndices();
-    // System.out.println(aggs);
     if (condition) {
       try {
         conn.close();
@@ -462,9 +455,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
           Term<Ty, En1, Sym, Fk1, Att1, String, String> first,
           Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i2,
           Frozen<Ty, En1, Sym, Fk1, Att1> Q) {
-    if (first.var != null) {
-      return first.convert();
-    }
     if (first.gen() != null) {
       var en1 = Q.gens.get(first.gen());
       // System.out.println(tuple);

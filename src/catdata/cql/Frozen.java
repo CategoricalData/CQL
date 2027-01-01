@@ -39,27 +39,6 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
   public final List<String> order;
 
   public Frozen(
-      Map<String, En1> gens,
-      Map<String, Ty> sks,
-      List<String> order,
-      Set<
-              Pair<
-                  Term<Ty, En1, Sym, Fk1, Att1, String, String>,
-                  Term<Ty, En1, Sym, Fk1, Att1, String, String>>>
-          eqs,
-      Schema<Ty, En1, Sym, Fk1, Att1> schema,
-      CqlOptions options) {
-    Util.assertNotNull(options);
-    this.order = order;
-    this.gens = gens;
-    this.sks = sks;
-    this.eqs = eqs;
-    this.schema = schema;
-    this.options = options;
-    validateNoTalg();
-  }
-
-  public Frozen(
       Map<String, Chc<En1, Ty>> gens,
       Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>> eqs,
       Schema<Ty, En1, Sym, Fk1, Att1> schema,

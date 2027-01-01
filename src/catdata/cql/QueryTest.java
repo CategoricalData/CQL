@@ -1024,16 +1024,8 @@ class QueryTest {
   @Nested
   class Freeze {
 
-    private final Sym pairSym = Sym.Sym("pair", new Pair<>(List.of(TY, TY), TY));
-
     private Term<String, String, Sym, Fk, Att, String, String> v(String name) {
       return Term.Var(name);
-    }
-
-    private Term<String, String, Sym, Fk, Att, String, String> pair(
-        Term<String, String, Sym, Fk, Att, String, String> l,
-        Term<String, String, Sym, Fk, Att, String, String> r) {
-      return Term.Sym(pairSym, List.of(l, r));
     }
 
     @Test
@@ -1056,25 +1048,6 @@ class QueryTest {
     @Test
     void leavesClosedTermsAlone() {
       assertEquals(str("x"), Query.freeze(str("x"), Set.of()));
-    }
-
-    @Test
-    void freezeAggTreatsTypeVariablesAsSkolems() {
-      assertEquals(sk("x"), Query.freezeAgg(v("x"), Set.of("x"), "a", "b"));
-    }
-
-    @Test
-    void freezeAggLeavesTheLambdaVariablesAsVariables() {
-      assertEquals(pair(v("a"), v("b")), Query.freezeAgg(pair(v("a"), v("b")), Set.of(), "a", "b"));
-    }
-
-    @Test
-    void freezeAggFreezesNothingOnceALambdaVariableOccurs() {
-      // The loop returns the original term as soon as it meets a or b, so x is not
-      // frozen even
-      // though it is neither a lambda variable nor a parameter.
-      var t = pair(v("a"), v("x"));
-      assertEquals(t, Query.freezeAgg(t, Set.of(), "a", "b"));
     }
   }
 

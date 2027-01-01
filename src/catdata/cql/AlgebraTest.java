@@ -995,13 +995,12 @@ class AlgebraTest {
     }
 
     @Test
-    void intoYEvaluatesAttributesAndKeepsConstantsSkolemsAndVariables() {
+    void intoYEvaluatesAttributesAndKeepsConstantsAndSkolems() {
       var alg = company();
       Term<String, String, String, String, String, String, String> e2 = Term.Gen("e2");
       assertEquals(sk("y1"), alg.intoY(Term.Att(NAME, e2)));
       assertEquals(bool(true), alg.intoY(Term.Obj(true, BOOL)));
       assertEquals(sk("y7"), alg.intoY(Term.Sk("y7")));
-      assertEquals(Term.Var("v"), alg.intoY(Term.Var("v")));
     }
 
     @Test
@@ -1016,6 +1015,13 @@ class AlgebraTest {
       var alg = company();
       RuntimeException e = assertThrows(RuntimeException.class, () -> alg.intoY(Term.Gen("e1")));
       assertEquals("Anomaly: please report: e1", e.getMessage());
+    }
+
+    @Test
+    void intoYRejectsAVariable() {
+      var alg = company();
+      RuntimeException e = assertThrows(RuntimeException.class, () -> alg.intoY(Term.Var("v")));
+      assertEquals("Anomaly: please report: v", e.getMessage());
     }
 
     @Test

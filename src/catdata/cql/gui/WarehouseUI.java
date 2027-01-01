@@ -4,7 +4,6 @@ import catdata.Pair;
 import catdata.Program;
 import catdata.Triple;
 import catdata.cql.Constraints;
-import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Instance;
 import catdata.cql.Kind;
 import catdata.cql.Query;
@@ -74,7 +73,6 @@ public class WarehouseUI<N, T> {
 							require_consistency=false
 							sql_constraints_simple=true
 							simplify_names=false
-							allow_aggregation_unsafe=true
 							""";
     }
 
@@ -930,7 +928,6 @@ public class WarehouseUI<N, T> {
   private void doSetTargets(Program<Exp<?>> prog) {
     prog.exps.put("Warehouse", new ColimSchExpLit(warehouse.getColimit()));
     prog.order.add(0, "Warehouse");
-    prog.options.options.put(CqlOption.allow_aggregation_unsafe, true);
     // last_env.defs.scs.put("Warehouse", warehouse.getColimit());
     var x = new CqlMultiDriver(prog, null);
     // System.out.println(prog);

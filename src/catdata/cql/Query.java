@@ -1147,22 +1147,6 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
     return term.subst(m);
   }
 
-  public static <Ty, En, Sym, Fk, Att> Term<Ty, En, Sym, Fk, Att, String, String> freezeAgg(
-      Term<Ty, En, Sym, Fk, Att, String, String> term, Set<String> tyvars, String a, String b) {
-
-    Map<String, Term<Ty, En, Sym, Fk, Att, String, String>> m = new THashMap<>();
-    for (var v : term.vars()) {
-      if (v.equals(a) || v.equals(b)) {
-        return term;
-      } else if (tyvars.contains(v)) {
-        m.put(v, Term.Sk(v));
-      } else {
-        m.put(v, Term.Gen(v));
-      }
-    }
-    return term.subst(m);
-  }
-
   @Override
   public int hashCode() {
     return Objects.hash(atts, dst, ens, fks, src, tys);

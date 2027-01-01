@@ -2082,12 +2082,11 @@ public class CombinatorParser implements ICqlParser {
     Parser<List<catdata.Pair<Integer, catdata.Pair<RawTerm, RawTerm>>>> wh =
         Parsers.tuple(token("where"), eq.many()).map(x -> x.b);
 
-    Parser<RawTerm> agg = term();
     Parser<Pair<Boolean, List<catdata.Pair<LocStr, RawTerm>>>> atts =
         Parsers.tuple(
                 token("attributes"),
                 token("*").optional(),
-                Parsers.tuple(locstr, token("->"), agg)
+                Parsers.tuple(locstr, token("->"), term())
                     .map(x -> new catdata.Pair<>(x.a, x.c))
                     .many())
             .map(x -> new Pair<>(x.b == null ? false : true, x.c));

@@ -30,7 +30,6 @@ class QueryExpComposeTest {
 
   private static final String BASE =
       """
-      options allow_aggregation_unsafe = true
       typeside Ty = literal {
         types String Int
         constants x y : String zero : Int

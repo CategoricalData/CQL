@@ -65,7 +65,6 @@ public final class CqlOptions {
   public enum CqlOption {
     maedmax_path,
     jena_reasoner,
-    allow_aggregation_unsafe,
     import_sql_direct_prefix,
     fast_consistency_check,
     diverge_warn,
@@ -279,7 +278,6 @@ public final class CqlOptions {
       case tinkerpop_port -> 8182;
       case tinkerpop_graph_name -> "g";
       case bitsy_db_path -> ".";
-      case allow_aggregation_unsafe -> false;
       case csv_entity_name -> "E";
       case import_sql_direct_prefix -> "";
       case left_bias -> false;
@@ -422,7 +420,6 @@ public final class CqlOptions {
       case tinkerpop_graph_name -> op.getString(map);
       case bitsy_db_path -> op.getString(map);
       case active_domain -> op.getBoolean(map);
-      case allow_aggregation_unsafe -> op.getBoolean(map);
       case fast_consistency_check -> op.getBoolean(map);
       case csv_entity_name -> op.getString(map);
       case left_bias -> op.getBoolean(map);

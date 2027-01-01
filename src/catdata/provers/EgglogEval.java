@@ -109,8 +109,8 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
    * sent to. CQL itself computes the latter from the rows, so {@link #eval} asks for the rows
    * alone.
    *
-   * <p>A query has no such program if it has an aggregate, or a condition or an attribute that
-   * egglog cannot be given, as the class says.
+   * <p>A query has no such program if it has a condition or an attribute that egglog cannot be
+   * given, as the class says.
    */
   public static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y> String toEgglog(
       Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Q,
