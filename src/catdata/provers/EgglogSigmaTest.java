@@ -576,44 +576,6 @@ class EgglogSigmaTest {
       assertTrue(instance(d, "J").algebra().toStringProver().startsWith("Egglog-sigma"));
     }
 
-    /** An aggregate asks the instance for the term of a row, and does not say of which entity. */
-    @Test
-    void servesAnAggregate() throws Exception {
-      var d =
-          run(
-              "options allow_aggregation_unsafe = true "
-                  + byEgglog()
-                  + """
-
-                  typeside Ty = literal {
-                    external_types N -> "java.lang.Integer"
-                    external_parsers N -> "x => java.lang.Integer.parseInt(x)"
-                    external_functions plus : N, N -> N = "(x, y) => x + y" }
-                  schema C = literal : Ty {
-                    entities Dept Emp
-                    foreign_keys works : Emp -> Dept
-                    attributes pay : Emp -> N }
-                  mapping F = identity C
-                  instance I = literal : C {
-                    generators a b c : Emp d e : Dept
-                    equations a.works = d b.works = d c.works = e a.pay = 1 b.pay = 2 c.pay = 4 }
-                  instance J = sigma F I
-                  schema T = literal : Ty { entities Cost attributes total : Cost -> N }
-                  query Q = literal : C -> T {
-                    entity Cost -> {
-                      from d : Dept
-                      attributes
-                        total -> from x : Emp where x.works = d return x.pay
-                          aggregate 0 lambda s t. plus(s, t) } }
-                  instance K = eval Q J
-                  """);
-      assertNull(d.env.exn);
-      var costs = this.<Object, Object, Object, Object>instance(d, "K").algebra();
-      Set<Object> totals = new HashSet<>();
-      costs.en("Cost").forEach(x -> totals.add(costs.att(Att.Att("Cost", "total"), x).obj()));
-      assertEquals(Set.of(3, 4), totals);
-    }
-
     @Test
     void knowsItsOwnGeneratorsAndNullsOnly() throws Exception {
       var d = assertSameSigma(STAFF, "require_consistency = false");

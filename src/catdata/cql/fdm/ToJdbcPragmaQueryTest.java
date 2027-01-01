@@ -14,10 +14,7 @@ import catdata.cql.exp.CqlMultiDriver;
 import catdata.cql.exp.CqlParserFactory;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
-import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
@@ -169,24 +166,6 @@ class ToJdbcPragmaQueryTest {
       assertEquals("Empty from clause doesn't work with sql", e.getMessage());
     }
 
-    /** The command unnests the query first, which already refuses an aggregate. */
-    @Test
-    void refusesAnAggregate() throws Exception {
-      var program =
-          "options allow_aggregation_unsafe = true\n"
-              + SCHEMAS
-              + """
-              schema T = literal : Ty { entities Y attributes total : Y -> Integer }
-              query Q = literal : S -> T { entity Y -> { from b:B attributes total ->
-                from a:A where a.f = b return a.n aggregate 0 lambda x y. "+"(x, y) } }
-              """;
-      var q = query(program);
-      RuntimeException e = assertThrows(RuntimeException.class, q::unnest);
-      assertEquals("Unnesting not yet supported with aggregation.", e.getMessage());
-      e = assertThrows(RuntimeException.class, () -> views(q));
-      assertEquals("SQL translation for aggregation not yet supported.", e.getMessage());
-    }
-
     private static final String EXPORT =
         """
         typeside Ty = sql
@@ -206,8 +185,7 @@ class ToJdbcPragmaQueryTest {
     @Test
     void reportsTheErrorOfTheDatabase() throws Exception {
       var program = EXPORT.replace("ATT", "m").replace("URL", "jdbc:h2:mem:jdbcquery_empty");
-      var d =
-          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
+      var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(program), null);
       d.start();
       var msg = d.env.exn.getMessage();
       assertTrue(msg.contains("Table \"s_A\" not found"), msg);

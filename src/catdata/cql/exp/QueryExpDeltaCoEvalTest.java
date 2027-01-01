@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import catdata.Chc;
 import catdata.Pair;
 import catdata.Unit;
 import catdata.cql.CqlOptions;
@@ -101,10 +100,10 @@ class QueryExpDeltaCoEvalTest {
     void readsEachAttributeFromItsPreimageOrAFreshVariable() throws Exception {
       var q = query(PROGRAM);
       Term<String, String, Sym, Fk, Att, String, String> gen = Term.Gen("gen1000");
-      assertEquals(Chc.inLeft(Term.Att(Att.Att("A", "n"), gen)), q.atts.get(Att.Att("X", "p")));
-      assertEquals(Chc.inLeft(Term.Att(Att.Att("B", "m"), gen)), q.atts.get(Att.Att("Y", "q")));
+      assertEquals(Term.Att(Att.Att("A", "n"), gen), q.atts.get(Att.Att("X", "p")));
+      assertEquals(Term.Att(Att.Att("B", "m"), gen), q.atts.get(Att.Att("Y", "q")));
       var sk = q.ens.get("X").sks.keySet().iterator().next();
-      assertEquals(Chc.inLeft(Term.Sk(sk)), q.atts.get(Att.Att("X", "r")));
+      assertEquals(Term.Sk(sk), q.atts.get(Att.Att("X", "r")));
     }
 
     @Test
@@ -142,11 +141,9 @@ class QueryExpDeltaCoEvalTest {
     @Test
     void rejectsEveryValueOfTheMaximumTermSize() throws Exception {
       var option = "query Q = toCoQuery F { options toCoQuery_max_term_size = ";
-      var integer =
-          ExpTestHelpers.error(PROGRAM.replace("query Q = toCoQuery F", option + "1 }"));
+      var integer = ExpTestHelpers.error(PROGRAM.replace("query Q = toCoQuery F", option + "1 }"));
       assertTrue(integer.contains("neither true nor false: 1"), integer);
-      var bool =
-          ExpTestHelpers.error(PROGRAM.replace("query Q = toCoQuery F", option + "true }"));
+      var bool = ExpTestHelpers.error(PROGRAM.replace("query Q = toCoQuery F", option + "true }"));
       assertTrue(
           bool.contains("java.lang.Boolean cannot be cast to class java.lang.Integer"), bool);
     }

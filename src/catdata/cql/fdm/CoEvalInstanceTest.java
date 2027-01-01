@@ -2,7 +2,6 @@ package catdata.cql.fdm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.cql.CqlOptions;
 import catdata.cql.Instance;
@@ -125,25 +124,6 @@ class CoEvalInstanceTest {
       var k = d.env.defs.insts.get("K");
       assertEquals(j.allowUnsafeJava(), k.allowUnsafeJava());
       assertEquals(2, k.algebra().size("B"));
-    }
-
-    @Test
-    void refusesAnAggregate() throws Exception {
-      var msg =
-          error(
-              run(
-                  "options allow_aggregation_unsafe = true\n"
-                      + """
-                      typeside Ty = sql
-                      schema S = literal : Ty { entities A B foreign_keys f : A -> B
-                        attributes n : A -> Integer }
-                      schema T = literal : Ty { entities Y attributes total : Y -> Integer }
-                      query Q = literal : S -> T { entity Y -> { from b:B attributes total ->
-                        from a:A where a.f = b return a.n aggregate 0 lambda x y. "+"(x, y) } }
-                      instance J = literal : T { generators y : Y }
-                      instance K = coeval Q J
-                      """));
-      assertTrue(msg.contains("Cannot co-eval with aggregation"), msg);
     }
   }
 }

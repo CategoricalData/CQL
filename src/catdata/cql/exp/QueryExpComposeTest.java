@@ -89,30 +89,6 @@ class QueryExpComposeTest {
     }
 
     @Test
-    void cannotComposeWithAnAggregateInTheSecondQuery() throws Exception {
-      var program =
-          """
-          query Q2 = literal : S -> S {
-            entity A -> { from a:A attributes n -> from b:A return b.n aggregate x lambda u v. u }
-          }
-          query C = [Id ; Q2]
-          """;
-      assertTrue(ExpTestHelpers.error(BASE + program).contains("Cannot compose with aggregation"));
-    }
-
-    @Test
-    void cannotComposeWithAnAggregateInTheFirstQuery() throws Exception {
-      var program =
-          """
-          query Q1 = literal : S -> S {
-            entity A -> { from a:A attributes n -> from b:A return b.n aggregate x lambda u v. u }
-          }
-          query C = [Q1 ; Id]
-          """;
-      assertTrue(ExpTestHelpers.error(BASE + program).contains("Cannot compose with aggregation"));
-    }
-
-    @Test
     void rejectsQueriesThatDoNotMeet() {
       var program = BASE + "query QT = identity T\nquery C = [Id ; QT]\n";
       RuntimeException e =

@@ -18,7 +18,6 @@ import catdata.cql.exp.QueryExp.QueryExpVar;
 import catdata.cql.exp.QueryExp.QueryExpVisitor;
 import catdata.cql.exp.QueryExpRaw.Block;
 import catdata.cql.exp.QueryExpRaw.PreAgg;
-import catdata.cql.exp.QueryExpRaw.Trans;
 import catdata.cql.exp.SchExp.SchExpVar;
 import java.util.ArrayList;
 import java.util.List;
@@ -134,22 +133,6 @@ class QueryExpRawTest {
           Set.of(new Pair<>("x", "Emp"), new Pair<>("v", "Integer")),
           Set.copyOf(blockOf(e, "E").gens));
       assertTrue(ExpTestHelpers.eval(q, "Q", Kind.QUERY) != null);
-    }
-
-    @Test
-    void needsTheUnsafeOptionToAggregate() throws Exception {
-      var msg =
-          ExpTestHelpers.error(
-              SCHEMAS
-                  + block(
-                      "E",
-                      "from x:Emp attributes n -> from z:Emp return z.name aggregate x.name lambda"
-                          + " a b. a foreign_keys d -> { y -> x.worksIn }"));
-      assertTrue(
-          msg.contains(
-              "To enable aggregation, set allow_aggregation_unsafe=true globally.  Aggregation is"
-                  + " not functorial."),
-          msg);
     }
 
     @Test
@@ -481,8 +464,7 @@ class QueryExpRawTest {
     /** {@code plus(a, b) = plus(b, a)} is an instance of an axiom, so the query passes. */
     @Test
     void acceptsAnInstanceOfCommutativityGivenARightUnit() throws Exception {
-      var d =
-          ExpTestHelpers.run(program("forall x. plus(x, a) = x", "plus(a, b)", "plus(b, a)"));
+      var d = ExpTestHelpers.run(program("forall x. plus(x, a) = x", "plus(a, b)", "plus(b, a)"));
       assertNull(d.env.exn);
     }
   }
