@@ -414,27 +414,6 @@ public class SynchExample extends Example {
 						}
 					}
 
-#####################
-
-schema Agg = literal : sql {
-	entities
-		Sum
-	attributes
-		c_name : Sum -> Varchar
-		value : Sum -> Real
-}
-constraints AggConstraints = literal : Agg {
-}
-query AggQuery = literal : getSchema Warehouse -> Agg {
-	entity Sum -> {from t1:Trans_currency
-  			attributes
-  			c_name -> t1.name
-  			value -> from t2:Trans_transaction
-				where t2.currency_id = t1.id
-  	    		return t2.price
-  	    		aggregate 0@Real lambda arg1 arg2. "+"(arg1,arg2)
-	}
-}
 										""";
   }
 }
