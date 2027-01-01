@@ -1,5 +1,15 @@
 package catdata.cql.fdm;
 
+import catdata.Chc;
+import catdata.Pair;
+import catdata.Util;
+import catdata.cql.Algebra;
+import catdata.cql.Algebra.TAlg;
+import catdata.cql.Head;
+import catdata.cql.Schema;
+import catdata.cql.Term;
+import gnu.trove.map.hash.THashMap;
+import gnu.trove.set.hash.THashSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -10,26 +20,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import catdata.Chc;
-import catdata.Pair;
-import catdata.Triple;
-import catdata.Util;
-import catdata.cql.Algebra;
-import catdata.cql.Algebra.TAlg;
-import catdata.cql.Head;
-import catdata.cql.Schema;
-import catdata.cql.Term;
-import gnu.trove.map.hash.THashMap;
-import gnu.trove.set.hash.THashSet;
-
 public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   class Step {
     public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> in;
 
-	public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> out;
+    public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> out;
 
-    
     // public final Map<Head<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X,
     // Att>>>, Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>> s0 =
     // subst;
@@ -78,7 +75,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
                 x,
             Set<String> errs) {
       Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> l = simpl(x.first);
-	  Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r = simpl(x.second);
+      Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>> r = simpl(x.second);
 
       if (l.equals(r)) {
         return Optional.empty();
@@ -89,9 +86,9 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         return Optional.empty();
       }
       boolean condition = a.obj() != null && b.obj() != null && !a.equals(b);
-	  if (condition) {
-	    errs.add(a + " = " + b);
-	  }
+      if (condition) {
+        errs.add(a + " = " + b);
+      }
 
       return Optional.of(new Pair<>(l, r));
     }
@@ -106,8 +103,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
     private synchronized boolean talg_h1() {
       boolean b = false;
-      for (var
-          eq : in.eqsNoDefns()) {
+      for (var eq : in.eqsNoDefns()) {
         b = talg_h(eq) || b;
       }
       return b;
@@ -132,11 +128,11 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       }
       var r = simpl(eq.second);
       if (!(r.sk() != null && out.sks.containsKey(r.sk()) && !l.contains(Head.SkHead(r.sk())))) {
-		return false; // !l.equals(eq.lhs) || !r.equals(eq.rhs);
-	}
-	  out.sks.remove(r.sk());
-	  compose(r.sk(), l);
-	  return true;
+        return false; // !l.equals(eq.lhs) || !r.equals(eq.rhs);
+      }
+      out.sks.remove(r.sk());
+      compose(r.sk(), l);
+      return true;
     }
 
     @SuppressWarnings("unchecked")
@@ -260,8 +256,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> in,
       Iterator<Pair<Term<Ty, En, Sym, Fk, Att, Gen, Sk>, Term<Ty, En, Sym, Fk, Att, Gen, Sk>>> it,
       Map<Sk, Ty> colsks) {
-    colsks.forEach(
-        (a, b) -> in.sks.put(Chc.inLeftNC(a), b));
+    colsks.forEach((a, b) -> in.sks.put(Chc.inLeftNC(a), b));
     for (var en : alg.schema().ens) {
       for (var x : alg.en(en)) {
         for (var att : sch.attsFrom(en)) {
@@ -284,8 +279,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         in.eqsNoDefns().add(new Pair<>(l, r));
       }
     }
-    for (var
-        eq : alg.schema().eqs) {
+    for (var eq : alg.schema().eqs) {
       if (!sch.type(eq.first, eq.second).left) {
         continue;
       }
@@ -295,10 +289,8 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         Map<String, Term<Ty, En, Sym, Fk, Att, Void, Void>> map =
             Collections.singletonMap(eq.first.first, q);
 
-        var l =
-            transX(eq.second.subst(map).convert());
-        var r =
-            transX(eq.third.subst(map).convert());
+        var l = transX(eq.second.subst(map).convert());
+        var r = transX(eq.third.subst(map).convert());
 
         if (!l.equals(r)) {
           // System.out.println("-- " + l + " = " + r);
