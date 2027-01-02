@@ -112,8 +112,9 @@ class SaturatedInstanceTest {
           (SaturatedInstance<
                   String, String, String, String, String, String, String, String, String>)
               FdmTestHelpers.singleElementInstance();
-      RuntimeException e = assertThrows(RuntimeException.class, () -> inst.gens().get("e2"));
-      assertTrue(e.getMessage().contains("Anomaly"), e.getMessage());
+      IllegalStateException e =
+          assertThrows(IllegalStateException.class, () -> inst.gens().get("e2"));
+      assertEquals("No entity found for generator: e2", e.getMessage());
     }
   }
 
