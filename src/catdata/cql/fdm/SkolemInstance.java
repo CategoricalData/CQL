@@ -2,7 +2,6 @@ package catdata.cql.fdm;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.Util;
 import catdata.cql.Algebra;
 import catdata.cql.Algebra.TAlg;
 import catdata.cql.DP;
@@ -129,12 +128,12 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
       @Override
       public Ty remove(Pair<X, Att> x) {
-        return Util.anomaly();
+        throw new UnsupportedOperationException("SkolemInstance.sks does not support remove");
       }
 
       @Override
       public void put(Pair<X, Att> x, Ty y) {
-        Util.anomaly();
+        throw new UnsupportedOperationException("SkolemInstance.sks does not support put");
       }
     };
   }
@@ -192,14 +191,14 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       }
       if (t.sym().toString().equals("isNull")) {
         if (l.size() != 1) {
-          Util.anomaly();
+          throw new IllegalArgumentException("isNull got " + l.size() + " args in " + t);
         }
 
         if (l.get(0).sk() != null) {
           var sk = l.get(0).sk();
           var ret = I.algebra().att(sk.second, sk.first);
           if (ret.obj() == null) {
-            Util.anomaly();
+            throw new IllegalStateException("Expected object for " + sk + ", got " + ret);
           }
           var o = (Optional<Object>) ret.obj();
           return o.isPresent() ? SqlTypeSide.f.convert() : SqlTypeSide.t.convert();
@@ -209,7 +208,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           Pair<X, Att> sk = new Pair<>(x, l.get(0).att());
           var ret = I.algebra().att(sk.second, sk.first);
           if (ret.obj() == null) {
-            Util.anomaly();
+            throw new IllegalStateException("Expected object for " + sk + ", got " + ret);
           }
           var o = (Optional<Object>) ret.obj();
           return o.isPresent() ? SqlTypeSide.f.convert() : SqlTypeSide.t.convert();
@@ -252,7 +251,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         for (var x : I.algebra().en(en)) {
           var v = I.algebra().att(att, x);
           if (v.obj() == null) {
-            Util.anomaly();
+            throw new IllegalStateException("Expected object for " + att + ", got " + v);
           }
           var o = (Optional<Object>) v.obj();
           Term<Ty, Void, Sym, Void, Void, Void, Pair<X, Att>> lhs = Term.Sk(new Pair<>(x, att));
@@ -310,7 +309,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       public Term<Ty, Void, Sym, Void, Void, Void, Pair<X, Att>> sk(Pair<X, Att> sk) {
         var ret = I.algebra().att(sk.second, sk.first);
         if (ret.obj() == null) {
-          Util.anomaly();
+          throw new IllegalStateException("Expected object for " + sk + ", got " + ret);
         }
         var o = (Optional<Object>) ret.obj();
         return o.isPresent() ? Term.Obj(o, ret.ty()) : Term.Sk(sk);
