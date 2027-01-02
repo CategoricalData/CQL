@@ -2,7 +2,6 @@ package catdata.cql;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.Util;
 import catdata.Util.UpTo;
 import catdata.cql.CqlOptions.CqlOption;
 import gnu.trove.map.hash.THashMap;
@@ -41,7 +40,7 @@ public class SkeletonInstanceWrapperInv<Ty, En, Sym, Fk, Att, Gen, Sk>
               Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs,
               Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs) {
             if (ctx != null && !ctx.isEmpty()) {
-              Util.anomaly();
+              throw new IllegalArgumentException("Expected empty context, got: " + ctx);
             }
             if (lhs.hasTypeType()) {
               return I.eqT(I.evalT(lhs), I.evalT(rhs));
