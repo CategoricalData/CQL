@@ -105,12 +105,11 @@ class SkeletonInstanceWrapperInvTest {
     @Test
     void rejectsAContext() {
       var dp = wrapped().dp();
-      assertEquals(
-          "Anomaly: please report",
+      var e =
           assertThrows(
-                  RuntimeException.class,
-                  () -> dp.eq(Map.of("x", Chc.inRight("E")), gen(0), gen(0)))
-              .getMessage());
+              IllegalArgumentException.class,
+              () -> dp.eq(Map.of("x", Chc.inRight("E")), gen(0), gen(0)));
+      assertTrue(e.getMessage().startsWith("Expected empty context, got: "), e.getMessage());
     }
   }
 
