@@ -88,7 +88,10 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
               entities = known;
             }
             var en = known.get(x);
-            return en == null ? Util.anomaly() : en;
+            if (en == null) {
+              throw new IllegalStateException("No entity found for generator: " + x);
+            }
+            return en;
           }
 
           @Override
@@ -112,12 +115,12 @@ public class SaturatedInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
           @Override
           public En remove(X x) {
-            return Util.anomaly();
+            throw new UnsupportedOperationException("Cannot remove from gens: " + x);
           }
 
           @Override
           public void put(X x, En y) {
-            Util.anomaly();
+            throw new UnsupportedOperationException("Cannot put into gens: " + x);
           }
         };
 
