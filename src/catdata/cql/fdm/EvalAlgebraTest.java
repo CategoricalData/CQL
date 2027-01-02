@@ -233,7 +233,7 @@ class EvalAlgebraTest {
       assertEquals(List.of("(a=a1)", "(a=a2)"), rows);
     }
 
-    /** The last column is c, a Color: each row prints its value, then the row it is paired with. */
+    /** Each row prints the row of A, then the Color that it is paired with. */
     @Test
     void printsARowThatPairsARowWithAValue() throws Exception {
       var k = instance(run(PROGRAM), "K").algebra();
@@ -249,12 +249,12 @@ class EvalAlgebraTest {
       rows.sort(null);
       assertEquals(
           List.of(
-              "(c=a2.n)(a=a1)",
-              "(c=a2.n)(a=a2)",
-              "(c=green)(a=a1)",
-              "(c=green)(a=a2)",
-              "(c=red)(a=a1)",
-              "(c=red)(a=a2)"),
+              "(a=a1)(c=a2.n)",
+              "(a=a1)(c=green)",
+              "(a=a1)(c=red)",
+              "(a=a2)(c=a2.n)",
+              "(a=a2)(c=green)",
+              "(a=a2)(c=red)"),
           rows);
     }
 

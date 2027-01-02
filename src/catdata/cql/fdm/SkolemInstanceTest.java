@@ -127,8 +127,7 @@ class SkolemInstanceTest {
         Sym.Sym("isNull", new Pair<>(Collections.singletonList("Varchar"), "Boolean"));
 
     private static CqlMultiDriver run() throws Exception {
-      var d =
-          new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
+      var d = new CqlMultiDriver(CqlParserFactory.getParser().parseProgram(PROGRAM), null);
       d.start();
       assertNull(d.env.exn);
       return d;
@@ -260,7 +259,8 @@ class SkolemInstanceTest {
     /**
      * isNull of a term that is neither a value of a row nor a labelled null has no rewriting, and
      * stops the query with the term as the message. The inner isNull below becomes a constant, so
-     * the outer one is such a term. Which row the query reaches first is not fixed.
+     * the outer one is such a term. Only the row b comes to that: a.f.m has a value, and isNull of
+     * a value is computed.
      */
     @Test
     void refusesIsNullOfAComputedTerm() throws Exception {
@@ -270,13 +270,12 @@ class SkolemInstanceTest {
                   .parseProgram(
                       PROGRAM
                           + "query Q = literal : S -> T { entity R -> { from x:A where"
-                          + " isNull(isNull(x.n)) = false attributes name -> x.n } }\n"
+                          + " isNull(isNull(x.f.m)) = false attributes name -> x.n } }\n"
                           + "instance J = eval Q K\n"),
               null);
       d.start();
       var msg = d.env.exn.getMessage();
-      assertTrue(
-          msg.matches("java\\.lang\\.RuntimeException: isNull\\(isNull\\([ab]\\.n\\)\\)"), msg);
+      assertEquals("java.lang.RuntimeException: isNull(isNull(b.f.m))", msg);
     }
   }
 }

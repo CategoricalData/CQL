@@ -134,7 +134,8 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
 
   /**
    * The rows of an entity of the target, after the order in which each has the variables. They are
-   * the rows that CQL's own joins find, in the same order.
+   * the rows that CQL's own joins find, in the order in which these find them without {@code
+   * eval_reorder_joins}.
    */
   public Pair<
           List<String>,
@@ -552,7 +553,7 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
         left = new ArrayList<>();
 
     /** The order in which the rows have the variables, which is that of CQL's own joins. */
-    List<String> order;
+    final List<String> order;
 
     final List<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> rows =
         new ArrayList<>();
@@ -560,6 +561,7 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
     Block(En2 en, Frozen<Ty, En1, Sym, Fk1, Att1> from) {
       this.en = en;
       this.from = from;
+      order = from.orderInRows();
       name = "Q" + entities.size() + Names.kept(en);
       for (var v : from.order) {
         names.put(v, Names.variable(names.size(), v));
@@ -591,19 +593,19 @@ public final class EgglogEval<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, 
 
     /**
      * Makes the rows from the numbers that egglog wrote, and sorts them by what the first variable
-     * is, then the second, and so on, which is the order in which CQL's own joins find them.
+     * of the FROM clause is, then the second, and so on, which is the order in which CQL's own
+     * joins find them without {@code eval_reorder_joins}.
      */
     void read(Path file) throws IOException {
-      order = from.order(ops, I);
-      int[] places = names.keySet().stream().mapToInt(order::indexOf).toArray();
+      int[] places = names.keySet().stream().mapToInt(from.order::indexOf).toArray();
       var found = Sexp.numbers(file, name, places);
       found.sort(Arrays::compare);
-      var ranges = order.stream().map(v -> table(sort(v))).toList();
+      var ranges = from.order.stream().map(v -> table(sort(v))).toList();
       for (int[] numbers : found) {
         Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> row = new Row<>(en);
-        for (int i = 0; i < numbers.length; i++) {
+        for (int i = numbers.length - 1; i >= 0; i--) {
           var range = ranges.get(i);
-          row = new Row<>(row, order.get(i), range.elements.get(numbers[i]), en, range.sort);
+          row = new Row<>(row, from.order.get(i), range.elements.get(numbers[i]), en, range.sort);
         }
         if (holds(row)) {
           rows.add(row);

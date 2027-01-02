@@ -16,17 +16,14 @@ import catdata.provers.EgglogEval;
 import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.THashMap;
-import gnu.trove.set.hash.THashSet;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     extends Algebra<
@@ -232,7 +229,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
             && SqlTypeSide.tys().containsAll(I.schema().typeSide.tys)
             && SqlTypeSide.syms().keySet().containsAll(I.schema().typeSide.syms.keySet());
     int vlen = (int) options.getOrDefault(CqlOption.varchar_length);
-    boolean chaseActiveDomain = (boolean) options.getOrDefault(CqlOption.active_domain);
     this.Q = q;
     Map<En2, String> sql = null;
     if (useSql) {
@@ -257,10 +253,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
                 (String) options.getOrDefault(CqlOption.egglog_path), this.Q, I, options)
             : null;
     for (var en2 : Q.ens.keySet()) {
-      var x =
-          egglog != null
-              ? egglog.rows(en2)
-              : eval(en2, this.Q.ens.get(en2), conn, sql, chaseActiveDomain);
+      var x = egglog != null ? egglog.rows(en2) : eval(en2, this.Q.ens.get(en2), conn, sql);
       order.put(en2, x.first);
       ens.put(en2, x);
     }
@@ -298,13 +291,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   private Pair<
           List<String>,
           Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>>>
-      eval(
-          En2 en2,
-          Frozen<Ty, En1, Sym, Fk1, Att1> q,
-          Connection conn,
-          Map<En2, String> sql,
-          boolean useActiveDomain) {
-    // Integer k = maxTempSize();
+      eval(En2 en2, Frozen<Ty, En1, Sym, Fk1, Att1> q, Connection conn, Map<En2, String> sql) {
     if (q.gens.isEmpty() && q.sks.isEmpty()) {
       // There is no row to extend, which is where the others have their conditions
       // checked
@@ -329,23 +316,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
           sql.get(en2));
     }
 
-    Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
-        new LinkedList<>();
-    List<String> plan = q.order(options, I);
-    boolean useIndices = useIndices() && q.gens.size() > 1 && I.algebra().hasFreeTypeAlgebra();
-    ret.add(new Row<>(en2));
-    Collection<Object> done = new THashSet<>(plan.size());
-    for (var v : plan) {
-      Chc<En1, Ty> x =
-          q.gens().containsKey(v) ? Chc.inLeft(q.gens.get(v)) : Chc.inRight(q.sks.get(v));
-      ret = EvalAlgebra.extend(ret, v, q, I, useIndices, x, done, useActiveDomain);
-      // System.out.println("XXOn " + v + " have " + ret.size() + " to start");
-
-      done.add(v);
-    }
-    // System.out.println("plan " + plan);
-    // System.out.println("order " + Q.ens.get(en2).order);
-    return new Pair<>(plan, ret);
+    return new Pair<>(q.orderInRows(), new EvalJoin<>(en2, q, I, options).rows());
   }
 
   private Pair<
@@ -360,8 +331,7 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
 
     // The SQL has a variable more for each path of foreign keys, which the rows do
     // not get
-    var order = new LinkedList<String>();
-    q.gens().keySet(order::add);
+    var order = q.orderInRows();
     try (var stmt = conn.createStatement()) {
       var rs = stmt.executeQuery(sql);
       var ret =
@@ -385,68 +355,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
       ex.printStackTrace();
       throw new RuntimeException(ex);
     }
-  }
-
-  static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y, En2> List<Pair<Fk1, X>> getAccessPath(
-      String v,
-      Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> tuple,
-      Frozen<Ty, En1, Sym, Fk1, Att1> q2,
-      Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i2,
-      Collection<Object> done) {
-    List<Pair<Fk1, X>> ret = new LinkedList<>();
-    var xxx = Term.Gen(v);
-    q2.eqs(
-        (a, b) -> {
-          if (a.fk() != null && a.arg.equals(xxx)) {
-            Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs = trans1(tuple, a, i2, q2, done);
-            rhs.ifPresent(
-                value -> {
-                  var x = i2.algebra().nf(value.convert());
-                  ret.add(new Pair<>(a.fk(), x));
-                });
-          } else if (b.fk() != null && b.arg.equals(xxx)) {
-            Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs = trans1(tuple, b, i2, q2, done);
-            lhs.ifPresent(
-                value -> {
-                  var x = i2.algebra().nf(value.convert());
-                  ret.add(new Pair<>(b.fk(), x));
-                });
-          }
-        });
-    return ret;
-  }
-
-  static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y, En2> List<Pair<Att1, Object>> getAccessPath2(
-      String v,
-      Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> tuple,
-      Frozen<Ty, En1, Sym, Fk1, Att1> q2,
-      Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i2,
-      Collection<Object> done) {
-    List<Pair<Att1, Object>> ret = new LinkedList<>();
-    var xxx = Term.Gen(v);
-    q2.eqs(
-        (a, b) -> {
-          if (a.att() != null && a.arg.equals(xxx)) {
-            Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs = trans1(tuple, b, i2, q2, done);
-            rhs.ifPresent(
-                value -> {
-                  var x = i2.algebra().intoY(value.convert());
-                  if (x.obj() != null) {
-                    ret.add(new Pair<>(a.att(), x.obj()));
-                  }
-                });
-          } else if (b.att() != null && b.arg.equals(xxx)) {
-            Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs = trans1(tuple, a, i2, q2, done);
-            lhs.ifPresent(
-                value -> {
-                  var x = i2.algebra().intoY(value.convert());
-                  if (x.obj() != null) {
-                    ret.add(new Pair<>(b.att(), x.obj()));
-                  }
-                });
-          }
-        });
-    return ret;
   }
 
   public static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, X, Y>
@@ -488,64 +396,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
     throw new RuntimeException("Anomaly: please report");
   }
 
-  static <Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, X, Y>
-      Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> trans1(
-          Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> tuple,
-          Term<Ty, En1, Sym, Fk1, Att1, String, String> first,
-          Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> i2,
-          Frozen<Ty, En1, Sym, Fk1, Att1> Q,
-          Collection<Object> done) {
-    // if (!tuple.asMap().keySet().equals(done)) {
-    // System.out.println(tuple + " and " + done);
-    // Util.anomaly();
-    // }
-
-    if (first.gen() != null) {
-      // if (!tuple.containsKey(first.gen())) {
-      // return Optional.empty();
-      // }
-      if (!done.contains(first.gen())) {
-        return Optional.empty();
-      }
-      var en1 = Q.gens.get(first.gen());
-      return Optional.of(i2.algebra().repr(en1, tuple.get(first.gen()).l).convert());
-    } else if (first.sk() != null) {
-      // if (!tuple.containsKey(first.sk())) {
-      // return Optional.empty();
-      // }
-      if (!done.contains(first.sk())) {
-        return Optional.empty();
-      }
-      var z = tuple.get(first.sk());
-      return !z.left ? Optional.of(z.r) : Util.anomaly();
-    } else if (first.obj() != null) {
-      return Optional.of(first.asObj());
-    } else if (first.fk() != null) {
-      Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> arg = trans1(tuple, first.arg, i2, Q, done);
-      if (!arg.isPresent()) {
-        return Optional.empty();
-      }
-      return Optional.of(Term.Fk(first.fk(), arg.get()));
-    } else if (first.att() != null) {
-      Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> arg = trans1(tuple, first.arg, i2, Q, done);
-      if (!arg.isPresent()) {
-        return Optional.empty();
-      }
-      return Optional.of(Term.Att(first.att(), arg.get()));
-    } else if (first.sym() != null) {
-      var args = new ArrayList<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>(first.args.size());
-      for (var arg : first.args) {
-        Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> arg2 = trans1(tuple, arg, i2, Q, done);
-        if (!arg2.isPresent()) {
-          return Optional.empty();
-        }
-        args.add(arg2.get());
-      }
-      return Optional.of(Term.Sym(first.sym(), args));
-    }
-    throw new RuntimeException("Anomaly: please report");
-  }
-
   @Override
   public boolean hasFreeTypeAlgebra() {
     return I.algebra().hasFreeTypeAlgebra();
@@ -554,59 +404,6 @@ public class EvalAlgebra<Ty, En1, Sym, Fk1, Att1, Gen, Sk, En2, Fk2, Att2, X, Y>
   @Override
   public boolean hasFreeTypeAlgebraOnJava() {
     return I.algebra().hasFreeTypeAlgebraOnJava();
-  }
-
-  // TODO CQL slowness hurts chase
-  public static <En2, X, Y, Ty, En1, Sym, Fk1, Att1, Gen, Sk>
-      Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> extend(
-          Collection<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> tuples,
-          String v,
-          Frozen<Ty, En1, Sym, Fk1, Att1> q,
-          Instance<Ty, En1, Sym, Fk1, Att1, Gen, Sk, X, Y> I,
-          boolean useIndices,
-          Chc<En1, Ty> enOrTy,
-          Collection<Object> done,
-          boolean useActiveDomain) {
-    List<Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>>> ret =
-        new LinkedList<>();
-
-    Iterator<Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>> dom;
-    for (var tuple : tuples) {
-      if (useIndices && enOrTy.left) {
-        List<Pair<Fk1, X>> l1 = EvalAlgebra.getAccessPath(v, tuple, q, I, done);
-        List<Pair<Att1, Object>> l2 = EvalAlgebra.getAccessPath2(v, tuple, q, I, done);
-        dom = Chc.leftIterator(I.algebra().en_indexed(q.gens.get(v), l1, l2).iterator());
-      } else {
-        dom = I.enOrTy(enOrTy, useActiveDomain);
-      }
-      done.add(v);
-
-      outer:
-      while (dom.hasNext()) {
-        var x = dom.next();
-
-        Row<En2, Chc<X, Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>>, Chc<En1, Ty>> row =
-            new Row<>(tuple, v, x, tuple.en2(), enOrTy);
-
-        for (var eq : q.eqsAsIterable()) {
-          Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> lhs =
-              EvalAlgebra.trans1(row, eq.first, I, q, done);
-          Optional<Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk>> rhs =
-              EvalAlgebra.trans1(row, eq.second, I, q, done);
-          if (!lhs.isPresent() || !rhs.isPresent()) {
-            ret.add(row);
-            continue outer;
-          }
-          if (!I.dp().eq(null, lhs.get(), rhs.get())) {
-            continue outer;
-          }
-        }
-        ret.add(row);
-      }
-      done.remove(v);
-    }
-
-    return ret;
   }
 
   public String talgToString() {

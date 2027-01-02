@@ -1,7 +1,6 @@
 package catdata.cql;
 
 import static catdata.cql.CqlTestHelpers.VARCHAR;
-import static catdata.cql.CqlTestHelpers.literal;
 import static catdata.cql.CqlTestHelpers.ops;
 import static catdata.cql.CqlTestHelpers.sqlSchema;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,11 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import catdata.Chc;
 import catdata.Pair;
-import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.exp.Att;
 import catdata.cql.exp.Fk;
 import catdata.cql.exp.Sym;
-import catdata.cql.fdm.LiteralInstance;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -25,7 +22,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** A query block's from and where clauses as an instance, and its join order. */
+/** A query block's from and where clauses as an instance. */
 class FrozenTest {
 
   private static final Att N = Att.Att("A", "n");
@@ -66,29 +63,6 @@ class FrozenTest {
     return frozen(gens, Map.of(), List.of("a", "b", "c"), Set.of());
   }
 
-  /** An instance with the given numbers of rows in A, B and C. */
-  private static LiteralInstance<
-          String, String, Sym, Fk, Att, String, String, Integer, Chc<String, Pair<Integer, Att>>>
-      sized(int a, int b, int c) {
-    Map<String, String> gens = new LinkedHashMap<>();
-    for (int k = 0; k < b; k++) {
-      gens.put("b" + k, "B");
-    }
-    for (int k = 0; k < c; k++) {
-      gens.put("c" + k, "C");
-    }
-    List<
-            Pair<
-                Term<String, String, Sym, Fk, Att, String, String>,
-                Term<String, String, Sym, Fk, Att, String, String>>>
-        eqs = new ArrayList<>();
-    for (int k = 0; k < a; k++) {
-      gens.put("a" + k, "A");
-      eqs.add(new Pair<>(Term.Fk(F, gen("a" + k)), gen("b0")));
-    }
-    return literal(SCHEMA, gens, eqs);
-  }
-
   @Nested
   class Construction {
 
@@ -104,6 +78,7 @@ class FrozenTest {
       assertEquals("A", f.gens().get("a"));
       assertEquals(VARCHAR, f.sks().get("y"));
       assertEquals(List.of("b", "a"), f.order);
+      assertEquals(List.of("a", "b"), f.orderInRows());
       assertEquals(eqs, f.eqsAsIterable());
       List<
               Pair<
@@ -143,69 +118,6 @@ class FrozenTest {
       var withNull = frozen(Map.of("a", "A"), Map.of("p", VARCHAR), List.of("a"), Set.of());
       var nul = Chc.<String, Pair<It.ID, Att>>inLeft("p");
       assertEquals("p", withNull.algebra().printY(VARCHAR, nul).toString());
-    }
-  }
-
-  @Nested
-  class Order {
-
-    @Test
-    void keepsTheGivenOrderUnlessAskedToReorder() {
-      var f = abc();
-      var off = new CqlOptions(ops(), CqlOption.eval_reorder_joins, false);
-      assertSame(f.order, f.order(off, sized(1, 1, 1)));
-      var shallow = new CqlOptions(ops(), CqlOption.eval_max_plan_depth, 2);
-      assertSame(f.order, f.order(shallow, sized(1, 1, 1)));
-    }
-
-    @Test
-    void hasNothingToOrderWithoutVariables() {
-      var f = frozen(Map.of(), Map.of(), List.of(), Set.of());
-      assertEquals(List.of(), f.order(ops(), sized(1, 1, 1)));
-    }
-
-    /**
-     * Issue 68: with no where clause every order costs the size of the product, but the estimate
-     * leaves out the last variable, so the biggest entity, B, always comes last.
-     */
-    @Test
-    void putsTheBiggestEntityLast() {
-      List<String> plan = abc().order(ops(), sized(1, 100, 10));
-      assertEquals(Set.of("a", "b", "c"), new HashSet<>(plan));
-      assertEquals("b", plan.get(2));
-    }
-
-    @Test
-    void ordersASingleVariable() {
-      var one = frozen(Map.of("a", "A"), Map.of(), List.of("a"), Set.of());
-      assertEquals(List.of("a"), one.order(ops(), sized(2, 1, 1)));
-      var nul = frozen(Map.of(), Map.of("y", VARCHAR), List.of("y"), Set.of());
-      assertEquals(List.of("y"), nul.order(ops(), sized(2, 1, 1)));
-    }
-
-    /** a.f = b halves the selectivity of a and b; y, a labelled null, is costly anywhere. */
-    @Test
-    void weighsTheWhereClauseAndTheLabelledNulls() {
-      Set<
-              Pair<
-                  Term<String, String, Sym, Fk, Att, String, String>,
-                  Term<String, String, Sym, Fk, Att, String, String>>>
-          eqs = new HashSet<>();
-      eqs.add(new Pair<>(Term.Fk(F, gen("a")), gen("b")));
-      Map<String, String> gens = new LinkedHashMap<>();
-      gens.put("a", "A");
-      gens.put("b", "B");
-      var f = frozen(gens, Map.of("y", VARCHAR), List.of("a", "b", "y"), eqs);
-      List<String> plan = f.order(ops(), sized(3, 2, 1));
-      assertEquals(Set.of("a", "b", "y"), new HashSet<>(plan));
-      assertEquals("y", plan.get(2));
-    }
-
-    @Test
-    void putsALabelledNullAfterTheGenerators() {
-      Map<String, String> gens = Map.of("a", "A");
-      var f = frozen(gens, Map.of("y", VARCHAR), List.of("y", "a"), Set.of());
-      assertEquals(List.of("a", "y"), f.order(ops(), sized(2, 1, 1)));
     }
   }
 }
