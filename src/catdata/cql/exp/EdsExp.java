@@ -4,7 +4,6 @@ import catdata.Pair;
 import catdata.cql.Constraints;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
-import catdata.cql.Schema;
 import catdata.cql.exp.SchExp.SchExpLit;
 import java.util.Collection;
 import java.util.Collections;
@@ -65,7 +64,6 @@ public abstract class EdsExp extends Exp<Constraints> {
     public R visit(P params, EdsExpInclude exp) throws E;
 
     public R visit(P params, EdsExpTinkerpop exp) throws E;
-
 
     public R visit(P params, EdsExpSql exp) throws E;
 
