@@ -48,7 +48,8 @@ public class UnionFind<X> {
       top++;
     }
     if (top > n) {
-      Util.anomaly();
+      throw new IllegalArgumentException(
+          "Expected at most " + n + " elements, but got " + top);
     }
   }
 
@@ -126,10 +127,11 @@ public class UnionFind<X> {
     for (var x : m.entrySet()) {
       X y = Util.findMinimal(x.getValue(), leq);
       if (x.getKey() == null) {
-        Util.anomaly();
+        throw new IllegalStateException("Null key in equivalence-class map");
       }
       if (y == null) {
-        Util.anomaly();
+        throw new IllegalStateException(
+            "No minimal representative found for " + x.getKey());
       }
       ret.put(x.getKey(), y);
     }
@@ -144,7 +146,7 @@ public class UnionFind<X> {
       }
     }
     if (ret.isEmpty()) {
-      Util.anomaly();
+      throw new IllegalStateException("Empty equivalence class for " + x);
     }
     return ret;
   }
