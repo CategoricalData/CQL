@@ -6,7 +6,6 @@ import gnu.trove.map.hash.TObjectIntHashMap;
 import gnu.trove.set.hash.THashSet;
 import java.util.Collection;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.BiPredicate;
 
@@ -48,8 +47,7 @@ public class UnionFind<X> {
       top++;
     }
     if (top > n) {
-      throw new IllegalArgumentException(
-          "Expected at most " + n + " elements, but got " + top);
+      throw new IllegalArgumentException("Expected at most " + n + " elements, but got " + top);
     }
   }
 
@@ -130,8 +128,7 @@ public class UnionFind<X> {
         throw new IllegalStateException("Null key in equivalence-class map");
       }
       if (y == null) {
-        throw new IllegalStateException(
-            "No minimal representative found for " + x.getKey());
+        throw new IllegalStateException("No minimal representative found for " + x.getKey());
       }
       ret.put(x.getKey(), y);
     }
