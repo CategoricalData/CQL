@@ -197,10 +197,10 @@ class SkolemInstanceTest {
     void refusesToChangeItsLabelledNulls() throws Exception {
       var sks = k(run()).sks();
       Pair<Object, Att> sk = new Pair<>(0, N);
-      RuntimeException e = assertThrows(RuntimeException.class, () -> sks.remove(sk));
-      assertEquals("Anomaly: please report", e.getMessage());
-      e = assertThrows(RuntimeException.class, () -> sks.put(sk, "Varchar"));
-      assertEquals("Anomaly: please report", e.getMessage());
+      var e = assertThrows(UnsupportedOperationException.class, () -> sks.remove(sk));
+      assertEquals("SkolemInstance.sks does not support remove", e.getMessage());
+      e = assertThrows(UnsupportedOperationException.class, () -> sks.put(sk, "Varchar"));
+      assertEquals("SkolemInstance.sks does not support put", e.getMessage());
     }
   }
 
