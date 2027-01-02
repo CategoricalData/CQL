@@ -1,7 +1,6 @@
 package catdata.cql.exp;
 
 import catdata.Pair;
-import catdata.Util;
 import catdata.cql.Constraints;
 import catdata.cql.CqlOptions.CqlOption;
 import catdata.cql.Kind;
@@ -180,7 +179,7 @@ public abstract class EdsExp extends Exp<Constraints> {
     public synchronized Constraints eval0(CqlEnv env, boolean isC) {
       var ret = env.defs.eds.get(var);
       if (ret == null) {
-        Util.anomaly();
+        throw new IllegalStateException("Constraints definition not found: " + var);
       }
       return ret;
     }
