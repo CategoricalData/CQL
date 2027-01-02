@@ -83,11 +83,13 @@ class InstExpSkolemTest {
       assertEquals(0, t.dst().sks().size());
     }
 
-    /** A labelled null of I, or a value that is not a SQL value, reaches an anomaly. */
+    /**
+     * A labelled null of I, or a value that is not a SQL value, throws an IllegalStateException.
+     */
     @Test
     void failsOnAMissingValue() throws Exception {
       var msg = ExpTestHelpers.error(SQL_K.replace(" b.n = null", ""));
-      assertTrue(msg.contains("Anomaly: please report"), msg);
+      assertTrue(msg.contains("Expected object for "), msg);
     }
 
     @Test
@@ -99,7 +101,8 @@ class InstExpSkolemTest {
           instance I = literal : S { generators a : A equations a.n = x }
           instance K = skolem I
           """;
-      assertTrue(ExpTestHelpers.error(program).contains("Anomaly: please report"));
+      var msg = ExpTestHelpers.error(program);
+      assertTrue(msg.contains("Expected object for "), msg);
     }
   }
 
