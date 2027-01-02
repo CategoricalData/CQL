@@ -1,6 +1,5 @@
 package catdata.cql.fdm;
 
-import catdata.Util;
 import gnu.trove.map.hash.THashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +49,7 @@ public class Row<En2, X, T> {
       return x;
     }
     if (tail == null) {
-      Util.anomaly();
+      throw new IllegalArgumentException("Variable not found in row: " + vv);
     }
     return tail.get(vv);
   }
@@ -70,7 +69,7 @@ public class Row<En2, X, T> {
     this.en2 = en2;
     this.t = t;
     if (v == null) {
-      Util.anomaly();
+      throw new IllegalArgumentException("Row variable name cannot be null");
     }
   }
 
@@ -134,7 +133,7 @@ public class Row<En2, X, T> {
     } else if (v.equals(e.v)) {
       return f.test(x, e.x) && tail.rowEquals(f, e.tail);
     }
-    return Util.anomaly();
+    throw new IllegalArgumentException("Mismatched row variables: " + v + " vs " + e.v);
   }
 
   public En2 en2() {
