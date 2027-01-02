@@ -269,6 +269,26 @@ public class QueryExpRaw extends QueryExp implements Raw {
     public final Map<String, String> options;
     public final Integer enLoc;
 
+    // A simple query's result entity can come from the program defaults, which
+    // are not known at parse time. Qualify its fields without changing the parsed block.
+    Block(Block source, String entity) {
+      en = entity;
+      enLoc = source.enLoc;
+      star = source.star;
+      gens = source.gens;
+      eqs = source.eqs;
+      options = source.options;
+      raw = source.raw;
+      atts =
+          source.atts.stream()
+              .map(p -> new Pair<>(Att.Att(entity, p.first.str), p.second))
+              .collect(Collectors.toSet());
+      fks =
+          source.fks.stream()
+              .map(p -> new Pair<>(Fk.Fk(entity, p.first.str), p.second))
+              .collect(Collectors.toSet());
+    }
+
     public Block(PreBlock b, LocStr en, boolean star) {
       this.en = en.str;
       this.enLoc = en.loc;
