@@ -22,8 +22,12 @@ public class EdsExpSigma extends EdsExp {
   public EdsExpSigma(MapExp f, EdsExp c) {
     F = f;
     C = c;
-    if (c == null) Util.anomaly();
-    if (f == null) Util.anomaly();
+    if (c == null) {
+      throw new IllegalArgumentException("EdsExpSigma constraint expression c must not be null");
+    }
+    if (f == null) {
+      throw new IllegalArgumentException("EdsExpSigma mapping expression f must not be null");
+    }
   }
 
   @Override
